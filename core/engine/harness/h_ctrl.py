@@ -1,8 +1,10 @@
 """h_ctrl — pre-turn hook: turn cap and duplicate tool-call breaker, plus the bounded handoff loop."""
 import json
 from collections import Counter
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable, Dict, Optional, Tuple
+from typing import Any, Awaitable, Callable, Dict, Iterator, Optional, Tuple
 
 from core.engine.harness.policy import ControlPolicy, HarnessHalt
 from core.schemas.agent_schema import AgentOutput
@@ -14,6 +16,33 @@ Dispatch = Callable[[str, Dict[str, Any]], Awaitable[Any]]
 class TurnState:
     turns: int = 0
     tool_calls: Counter = field(default_factory=Counter)
+
+
+_ACTIVE_STATE: ContextVar[Optional[TurnState]] = ContextVar("harness_turn_state", default=None)
+
+
+def active_state() -> Optional[TurnState]:
+    """The ``TurnState`` of the request running in this task, if any."""
+    return _ACTIVE_STATE.get()
+
+
+@contextmanager
+def request_scope() -> Iterator[TurnState]:
+    """Open a fresh ``TurnState`` per request; re-entrant calls in the same task share the outer one.
+
+    Sequential requests never accumulate turns, concurrent asyncio tasks stay isolated, and an agent that
+    recursively re-enters ``execute`` is still bounded by ``max_turns``.
+    """
+    state = _ACTIVE_STATE.get()
+    if state is not None:
+        yield state
+        return
+    state = TurnState()
+    token = _ACTIVE_STATE.set(state)
+    try:
+        yield state
+    finally:
+        _ACTIVE_STATE.reset(token)
 
 
 def pre_turn(state: TurnState, policy: ControlPolicy) -> None:

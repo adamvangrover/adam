@@ -8,8 +8,9 @@ A thin, documented subclass of ``PydanticAgentBase``. Copy it, override ``analyz
 - Confidence tiers: thresholds come from ``config/agent_schema.yaml`` and are reported in
   ``metadata["confidence_tier"]`` (``autonomous`` / ``hitl_required`` / ``hard_abort``).
 - Harness (``core/engine/harness``): ``h_ctrl`` + ``h_ctx`` run before ``analyze``; ``run_tool`` applies
-  the duplicate-call breaker and ``h_act``; ``h_ver`` runs before the output is returned. The turn cap
-  counts ``execute`` calls per agent instance (one HNASP trace).
+  the duplicate-call breaker and ``h_act``; ``h_ver`` runs before the output is returned. Turn and tool-call
+  counts are scoped to one request (``h_ctrl.request_scope``), so re-entrant loops are capped while
+  long-lived agent instances never accumulate turns across requests.
 - Routing: never instantiate other agents; request follow-ups via ``metadata["next_step"]``.
 """
 import inspect
@@ -46,6 +47,10 @@ class TemplateAgentV30(PydanticAgentBase):
 
     @property
     def turn_state(self) -> h_ctrl.TurnState:
+        """The current request's state; outside ``execute`` a per-instance fallback is used."""
+        active = h_ctrl.active_state()
+        if active is not None:
+            return active
         if getattr(self, "_turn_state", None) is None:
             self._turn_state = h_ctrl.TurnState()
         return self._turn_state
@@ -67,12 +72,13 @@ class TemplateAgentV30(PydanticAgentBase):
 
     async def execute_pydantic(self, input_data: AgentInput) -> AgentOutput:
         policy = self.harness_policy
-        try:
-            h_ctrl.pre_turn(self.turn_state, policy.control)
-            input_data, context_report = h_ctx.pre_turn(input_data, policy.context)
-            answer, sources, confidence, metadata = await self.analyze(input_data)
-        except HarnessHalt as halt:
-            return h_ver.hard_abort_output([halt.reason], policy, halt.details)
+        with h_ctrl.request_scope() as state:
+            try:
+                h_ctrl.pre_turn(state, policy.control)
+                input_data, context_report = h_ctx.pre_turn(input_data, policy.context)
+                answer, sources, confidence, metadata = await self.analyze(input_data)
+            except HarnessHalt as halt:
+                return h_ver.hard_abort_output([halt.reason], policy, halt.details)
         header = build_provenance_header(
             {"query": input_data.query, "answer": answer, "sources": sources},
             jsonLogic_version=self.jsonlogic_version,

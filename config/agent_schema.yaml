@@ -50,12 +50,23 @@ harness:
   control:            # h_ctrl — pre-turn
     max_turns: 8
     max_duplicate_tool_calls: 2
+    # metadata.next_step -> MetaOrchestrator Route. Unlisted steps (e.g. "update_hdkg") stay on the
+    # result for the caller; they are never dispatched by name.
+    handoff_routes:
+      invoke_deep_dive: "DEEP_DIVE"
+      invoke_red_team: "RED_TEAM"
+      invoke_crisis: "CRISIS"
+      invoke_surveillance: "SURVEILLANCE"
+      invoke_esg: "ESG"
+      invoke_compliance: "COMPLIANCE"
+      consult_legal: "COMPLIANCE"     # CovenantAnalystAgent on a covenant breach
   action:             # h_act — post-tool
     max_stdout_chars: 4000
     truncation_marker: "\n...[truncated {omitted} chars]"
   verification:       # h_ver — pre-stop
     abort_confidence: 0.0
     hitl_impact_levels: ["high", "critical"]
+    escalation_steps: ["human_escalate"]   # next_step values that request a human (force HITL)
     high_impact_actions:
       - "commit_capital"
       - "sign_advisory_notice"
