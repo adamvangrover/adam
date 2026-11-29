@@ -16,3 +16,25 @@ item needs its own Tier 2 approved PR (Sprint 1+).
 | # | Item | Status | Replacement / new location | Notes |
 |:-:|:-----|:-------|:---------------------------|:------|
 | D-001 | v30.1 `LLM_README.md`, `CONSTITUTION.md` text | ARCHIVED | `docs/legacy/boot_docs_v30.1/` | Root files rewritten as the v30.next boot chain; v30.1 constitution articles retained verbatim as Part III. `AGENTS.md`, `AGENT_CATALOG.md`, `docs/AGENTS_KNOWLEDGE_BASE.md` were extended in place (new §0 / header), legacy sections kept. |
+| D-002 | 12 legacy ADRs in `docs/adr/` | MOVED → ARCHIVED | `docs/adr/legacy/` (via `git mv`); superseded by ADR-001…004 | Mapping below. |
+
+### D-002 ADR archive mapping
+
+| Archived ADR (`docs/adr/legacy/`) | Superseded by |
+|:----------------------------------|:--------------|
+| `ADR-0001-Decision-Centric-Architecture.md` | ADR-001 |
+| `ADR-0001-core-orchestration-decoupling.md` | ADR-001 |
+| `ADR-0001-deterministic-policy-engine.md` | ADR-002 |
+| `ADR-0002-event-sourcing-core.md` | ADR-002 |
+| `ADR-0002-temporal-workflow-hardening.md` | ADR-002 |
+| `ADR-0003-Swarm-Environment.md` | ADR-003 |
+| `ADR-0003-portable-async-adversarial-swarm.md` | ADR-004 |
+| `ADR-0004-harness-telemetry-and-managed-loops.md` | ADR-004 |
+| `ADR-0005-predictive-tail-scenarios-in-world-models.md` | ADR-003 |
+| `ADR-0006-dual-plane-architecture.md` | ADR-004 |
+| `ADR-0007-dynamic-in-context-code-evolution.md` | ADR-001 |
+| `adam_v30_next_genesis_capsule_adr_0001.md` | ADR-001, ADR-003, ADR-004 (maintained copy: `docs/ADAM_V30_NEXT_GENESIS_CAPSULE.md`) |
+
+Generated dashboards `showcase/dashboards/index_all.html` and `adam_neural_browser_index.html` still link the
+old `docs/adr/ADR-000*` paths; they are generated artifacts and will be refreshed by their generators in Sprint 1.
+
