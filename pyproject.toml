@@ -17,6 +17,7 @@ dependencies = [
     "colorlog>=6.10.1",
     "python-json-logger>=4.0.0",
     "json-logic-qubit",
+    "pyyaml>=6.0",
     "temporalio",
 ]
 
@@ -128,7 +129,7 @@ python-packages = [
 # Path A domain packs. afos/ keeps its own pyproject + uv.lock and is not a member.
 [tool.uv.workspace]
 members = ["src/adam/domains/*"]
-exclude = ["afos"]
+exclude = ["afos", "src/adam/domains/README.md"]
 
 [dependency-groups]
 dev = [
