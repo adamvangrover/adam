@@ -109,7 +109,7 @@ risk-agent = [
 [tool.maturin]
 python-source = "."
 features = ["pyo3/extension-module"]
-manifest-path = "rust_ext/Cargo.toml"
+manifest-path = "rust/adam_core/Cargo.toml"
 python-packages = [
     "core",
     "services",
@@ -120,6 +120,12 @@ python-packages = [
     "adam_governance",
     "adam_graph",
 ]
+
+# uv workspace: the root package (adam-kernel, built by maturin from rust/adam_core) plus future
+# Path A domain packs. afos/ keeps its own pyproject + uv.lock and is not a member.
+[tool.uv.workspace]
+members = ["src/adam/domains/*"]
+exclude = ["afos"]
 
 [dependency-groups]
 dev = [

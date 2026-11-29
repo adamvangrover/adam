@@ -2,7 +2,7 @@
 # Edit this file, then run `python3 scripts/build_machine_index.py` (never hand-edit llms.txt / machine_index.json).
 # tag        = current owner tag (code wins: reflects today's imports; drives tests/unit/test_architecture_boundaries.py)
 # target     = canonical destination for the Sprint 1 harvest
-# disposition: canonical | harvest (migrate in Sprint 1) | retain (stays at root) | moved (relocated; root absent)
+# disposition: canonical | harvest (migrate in Sprint 1) | retain (stays at root) | shim (compat package for a moved asset) | moved (relocated; root absent)
 version: v30.next-sprint0
 boot_chain: [LLM_README.md, AGENTS.md, CONSTITUTION.md, AGENT_CATALOG.md]
 knowledge: [docs/AGENTS_KNOWLEDGE_BASE.md, docs/DEPRECATIONS.md, docs/ADAM_V30_NEXT_GENESIS_CAPSULE.md]
@@ -46,6 +46,7 @@ canonical_roots:
   apps: UI
   lab: PATH_B
   deploy: TOOLING
+  .cargo: TOOLING
 
 legacy_roots:
   ".Jules": {tag: TOOLING, target: ".", disposition: retain}
@@ -127,7 +128,7 @@ legacy_roots:
   root: {tag: PATH_B, target: src/adam/core, disposition: harvest}
   rules: {tag: PATH_A, target: skills, disposition: harvest}
   runs: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
-  rust_ext: {tag: PATH_A, target: rust/adam_core, disposition: harvest}
+  rust_ext: {tag: PATH_A, target: rust/adam_core, disposition: shim, note: "crate moved to rust/adam_core; rust_ext/__init__.py is the maturin Python package shim"}
   server: {tag: PATH_A, target: src/adam/core, disposition: harvest}
   servers: {tag: PATH_A, target: src/adam/core, disposition: harvest}
   services: {tag: PATH_A, target: src/adam/core, disposition: harvest}

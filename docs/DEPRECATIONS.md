@@ -18,6 +18,7 @@ item needs its own Tier 2 approved PR (Sprint 1+).
 | D-001 | v30.1 `LLM_README.md`, `CONSTITUTION.md` text | ARCHIVED | `docs/legacy/boot_docs_v30.1/` | Root files rewritten as the v30.next boot chain; v30.1 constitution articles retained verbatim as Part III. `AGENTS.md`, `AGENT_CATALOG.md`, `docs/AGENTS_KNOWLEDGE_BASE.md` were extended in place (new §0 / header), legacy sections kept. |
 | D-002 | 12 legacy ADRs in `docs/adr/` | MOVED → ARCHIVED | `docs/adr/legacy/` (via `git mv`); superseded by ADR-001…004 | Mapping below. |
 | D-003 | Curated `llms.txt` (v30.1) and hand-maintained `machine_index.json` → `directory_map` | MOVED / WRAPPED | `docs/legacy/llms_v30.1.txt`; both outputs now generated from `config/canonical_tree.yaml` by `scripts/build_machine_index.py` | Existing `machine_index.json` keys are preserved; generator adds `boot_chain`, `canonical_tree`, `legacy_root_map`. |
+| D-004 | `rust_ext/` crate | MOVED | `rust/adam_core/` (package `adam_core`, Python module still `rust_ext`) in Cargo workspace `rust/Cargo.toml`; lockfile `rust/Cargo.lock` (moved, then updated by cargo) | Sources unchanged (`pdil_gate.rs`, `risk.rs`, `stress.rs`, `statistics.rs`, `portfolio.rs`, `error.rs`, `lib.rs`). `pyproject.toml` maturin `manifest-path` updated. `.cargo/config.toml` points PyO3 at the uv venv Python (3.11+). `rust_ext/__init__.py` remains as the maturin mixed-layout Python package shim so `import rust_ext` keeps working. |
 
 ### D-002 ADR archive mapping
 
