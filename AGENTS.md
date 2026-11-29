@@ -245,8 +245,9 @@ class CovenantHeadroomAgent(TemplateAgentV30):
 ### Runtime root prompt and lifecycle harness
 
 * **Root prompt:** [`prompt_library/core_system.md`](prompt_library/core_system.md) (`CORE-SYS-001`) is the
-  lean runtime root for System 2 agents; new prompts use `# INHERITS: prompt_library/core_system.md`.
-  `prompt_library/system/agent_core.md` is superseded. `CONSTITUTION.md` stays the authority.
+  lean runtime root for System 2 agents; every prompt uses `# INHERITS: prompt_library/core_system.md`
+  (the old `prompt_library/system/agent_core.md` was folded in and removed). A task prompt's own OUTPUT
+  FORMAT wins; `TemplateAgentV30` wraps it in `AgentOutput`. `CONSTITUTION.md` stays the authority.
 * **Harness:** `core/engine/harness/` holds four lifecycle hooks, run by `TemplateAgentV30.execute_pydantic`
   and `MetaOrchestrator.route_request`. Every limit is read from the `harness:` block of
   `config/agent_schema.yaml` (`policy.py::load_harness_policy`).
@@ -254,7 +255,7 @@ class CovenantHeadroomAgent(TemplateAgentV30):
 | Hook | Stage | Does |
 |---|---|---|
 | `h_ctx.py` | pre-turn | Masks stale observations; halts when the context token budget is exceeded. |
-| `h_ctrl.py` | pre-turn | Turn cap, duplicate tool-call breaker, bounded `metadata.next_step` handoffs. |
+| `h_ctrl.py` | pre-turn | Per-request turn cap and duplicate tool-call breaker (`request_scope`); bounded `metadata.next_step` handoffs. |
 | `h_act.py` | post-tool | Truncates tool stdout; normalizes errors into `ToolResult`. |
 | `h_ver.py` | pre-stop | Hard-aborts outputs without provenance / `jsonLogic_version`; forces HITL on high-impact actions. |
 
@@ -274,6 +275,8 @@ Tools called by a `TemplateAgentV30` subclass go through `self.run_tool(name, ar
 ### Routing & consensus rules
 
 1. Agents never instantiate other agents. Request follow-ups via `metadata={"next_step": "...", "query": "..."}`.
+   The orchestrator dispatches only steps mapped in `harness.control.handoff_routes`; steps in
+   `harness.verification.escalation_steps` (`human_escalate`) force HITL; other steps are returned to the caller.
 2. `MetaOrchestrator` routes by ordered word-boundary patterns (`ROUTE_PATTERNS`); unresolved tickers /
    entities return `status: clarification_needed` instead of a guess.
 3. Conflicting model outputs go to a consensus engine (`core/engine/consensus_engine*.py`,
