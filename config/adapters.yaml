@@ -1,0 +1,94 @@
+# ADAM v30.next — port → adapter bindings (Sprint 0).
+# Ports: src/adam/core/ports/__init__.py. Loader: src/adam/core/adapters/registry.py (load_adapters).
+# Profiles mirror deploy/compose.yml. `core` binds every port to an in-memory/local adapter and is loadable.
+# `full_stack` entries reference implementations that already exist in the repo (or are planned); they are
+# documentation-only in Sprint 0 and are wired behind the same ports in Sprint 2.
+# Policy and source configuration are referenced, never copied, from:
+config_refs:
+  data_sources: config/data_sources.yaml
+  llm_routing: config/llm_routing.yaml
+  governance_policy: config/governance_policy.yaml
+
+version: v30.next-sprint0
+default_profile: core
+# Only modules under this prefix may be loaded (no arbitrary imports from config).
+allowed_adapter_prefix: src.adam.core.adapters.
+
+ports:
+  ComputeKernelPort:
+    core:
+      adapter: src.adam.core.adapters.local:JsonLogicKernel
+      note: "Uses the json_logic engine already used by core/agents/agent_base.py; ruleset passed per call (PDIL)"
+    full_stack:
+      implementation: rust_ext.RustPDILGatekeeper
+      source: rust/adam_core/src/pdil_gate.rs
+      kernels: [rust/adam_core/src/risk.rs, rust/adam_core/src/stress.rs, rust/adam_core/src/statistics.rs, rust/adam_core/src/portfolio.rs]
+
+  MessageBusPort:
+    core:
+      adapter: src.adam.core.adapters.local:InMemoryMessageBus
+    full_stack:
+      implementation: core.infrastructure.nats_jetstream.EventBusNATS
+      source: core/infrastructure/nats_jetstream.py
+
+  WorkflowOrchestratorPort:
+    core:
+      adapter: src.adam.core.adapters.local:InlineWorkflowOrchestrator
+    full_stack:
+      implementation: src.backend.temporal.workflows.agent_workflow.AgentExecutionWorkflow
+      source: src/backend/temporal/workflows/agent_workflow.py
+      compose_service: temporal
+
+  VectorContextPort:
+    core:
+      adapter: src.adam.core.adapters.local:InMemoryVectorContext
+    full_stack:
+      implementation: src.backend.memory.qdrant_client.JitMemoryClient
+      source: src/backend/memory/qdrant_client.py
+      compose_service: qdrant
+
+  DataIngestionPort:
+    core:
+      adapter: src.adam.core.adapters.local:LocalFileDataIngestion
+      options:
+        root: reports
+        sources_config: config/data_sources.yaml
+    full_stack:
+      implementation: core.utils.data_utils.DataLoader
+      source: core/utils/data_utils.py
+      config_ref: data_sources
+
+  ToolRegistryPort:
+    core:
+      adapter: src.adam.core.adapters.local:StaticToolRegistry
+    full_stack:
+      implementation: mcp.server.MCPServer
+      source: mcp/server.py
+      registry: mcp/registry.py
+
+  AuditSinkPort:
+    core:
+      adapter: src.adam.core.adapters.local:InMemoryAuditSink
+    full_stack:
+      implementation: core.governance.immutable_ledger.ImmutableLedger
+      source: core/governance/immutable_ledger.py
+      config_ref: governance_policy
+
+  HaltLatchPort:
+    core:
+      adapter: src.adam.core.adapters.local:FileHaltLatch
+      options:
+        path: .adam_halt
+    full_stack:
+      implementation: planned  # Redis halt key alongside .adam_halt (capsule Phase 0 / RT-07)
+      compose_service: redis
+
+  LlmRouterPort:
+    core:
+      adapter: src.adam.core.adapters.local:StaticLlmRouter
+      options:
+        routing_config: config/llm_routing.yaml
+    full_stack:
+      implementation: core.engine.meta_orchestrator.MetaOrchestrator
+      source: core/engine/meta_orchestrator.py
+      config_ref: llm_routing
