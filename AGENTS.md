@@ -64,8 +64,10 @@ templates: [`docs/TEMPLATES.md`](docs/TEMPLATES.md). If this file disagrees with
 | `pnpm-lock.yaml` | `pnpm install` | `pnpm install --frozen-lockfile --lockfile-only` |
 
 * **Never hand-edit a lockfile.** Diffs to lockfiles must be explainable by a manifest change in the same commit.
-* `scripts/boot_sec_check.sh` fails (exit `4`) on a missing or drifted lockfile, and holds (exit `2`) when the
-  verifying tool is unavailable.
+* `scripts/boot_sec_check.sh` fails (exit `4`) on a missing or drifted lockfile, and holds (exit `2`) when a
+  Path A verifying tool (`uv`, `cargo`, `python3`) is unavailable. Node/`pnpm` is optional (studio UI only):
+  without it the `pnpm-lock.yaml` drift check is skipped, never held. `pnpm` is pinned by `packageManager` in
+  `package.json` (Corepack).
 * Legacy per-package lockfiles (`afos/uv.lock`, `webapp/pnpm-lock.yaml`, `services/**/package-lock.json`,
   `backend/core_engine/Cargo.lock`, ...) belong to their own projects and are not workspace members.
 

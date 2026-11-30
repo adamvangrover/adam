@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ADAM v30.next boot / security preflight (Layer 0). POSIX exit codes:
 #   0 PASS  — latch clear, lockfiles present + in sync with manifests, canonical tree present
-#   2 HOLD  — kill latch set ($ADAM_HALT_FILE or ./.adam_halt), or a required tool is unavailable
+#   2 HOLD  — kill latch set ($ADAM_HALT_FILE or ./.adam_halt), or a required Path A tool (uv, cargo, python3) is unavailable
 #   4 FAIL  — missing/tampered/drifted lockfile or missing canonical tree (hard abort)
 # Never edits lockfiles; drift checks are read-only (uv lock --check, cargo --locked, pnpm --frozen-lockfile).
 set -u
@@ -51,7 +51,7 @@ if [ -n "$pnpm_bin" ]; then
   if PATH="$(dirname "$pnpm_bin"):$PATH" "$pnpm_bin" install --frozen-lockfile --lockfile-only --ignore-scripts \
        --reporter=silent >/dev/null 2>&1; then ok "pnpm-lock.yaml in sync"
   else fail "pnpm-lock.yaml drift (run: pnpm install)"; fi
-else hold "pnpm not installed; cannot verify pnpm-lock.yaml"; fi
+else echo "skip: pnpm not installed; pnpm-lock.yaml drift unchecked (optional studio profile, never blocks Path A)"; fi
 
 # 3. Canonical tree presence (boot chain + canonical paths + generated index, from config/canonical_tree.yaml).
 for f in LLM_README.md AGENTS.md CONSTITUTION.md AGENT_CATALOG.md config/canonical_tree.yaml; do

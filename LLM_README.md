@@ -81,7 +81,7 @@ and prints the Layer 0 status. An unsealed Tier 2 publication without a valid hu
 | Code | Meaning | Layer 0 | Action |
 |:----:|:--------|:--------|:-------|
 | `0` | PASS | `PASS` | Proceed (autonomous only for low/medium impact with C ≥ 0.85). |
-| `2` | HOLD | `HOLD` | Suspend; human review required (halt latch present, unsealed hashes, missing Tier 2 approval, missing tooling). |
+| `2` | HOLD | `HOLD` | Suspend; human review required (halt latch present, unsealed hashes, missing Tier 2 approval, missing Path A tooling: uv/cargo/python3). |
 | `4` | FAIL | `FAIL` | Hard abort. Constitutional violation (missing lockfile, lockfile drift, missing canonical tree, epistemic laundering, missing PDIL version). |
 
 Any other non-zero code is an unexpected crash and must be treated as `FAIL`.
