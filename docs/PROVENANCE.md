@@ -76,6 +76,9 @@ trading days 2025-12-01 → latest print. It has the same shape as the synthetic
   synthetic` rebuilds from §2a instead. With the observed source, snapshot levels drop `_estimated` and cite
   the file; calls, scenarios, risks and price targets are rule/assumption outputs and keep `_estimated: true`,
   so every edition still shows the illustrative label.
+- Agents read it through `core/market_data/observed_path.py` (ticker → series via `symbols` in the
+  config). `MarketRegimeAgent` falls back to it when `yfinance` is missing or returns nothing, and reports
+  `data_source`, `provenance` (source URL, fetch time, hash) and `close_only: true` in its result.
 
 ## 3. Ledgers
 

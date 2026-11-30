@@ -3,7 +3,12 @@ import logging
 import numpy as np
 import pandas as pd
 from core.agents.agent_base import AgentBase
-import yfinance as yf
+from core.market_data import observed_path
+
+try:
+    import yfinance as yf
+except ImportError:  # optional: fall back to the committed observed path
+    yf = None
 
 # Configure logging
 logger = logging.getLogger("MarketRegimeAgent")
@@ -39,8 +44,10 @@ class MarketRegimeAgent(AgentBase):
         symbol = kwargs.get("symbol", self.symbol)
         logger.info(f"MarketRegimeAgent analyzing {symbol}...")
 
-        # 1. Fetch Data
-        df = self._fetch_data(symbol)
+        # 1. Fetch Data (live provider, else the committed observed closes)
+        df, provenance = self._fetch_data(symbol), {"source_data_object": "yfinance", "_estimated": False}
+        if df is None or df.empty:
+            df, provenance = self._fetch_observed(symbol)
         if df is None or df.empty:
             logger.error(f"No data found for {symbol}")
             return {"status": "error", "message": "No data found"}
@@ -62,6 +69,8 @@ class MarketRegimeAgent(AgentBase):
                 "volatility_state": vol_regime
             },
             "status": "success",
+            "data_source": provenance["source_data_object"],
+            "provenance": provenance,
             "timestamp": pd.Timestamp.now().isoformat()
         }
 
@@ -70,6 +79,8 @@ class MarketRegimeAgent(AgentBase):
 
     def _fetch_data(self, symbol: str) -> Optional[pd.DataFrame]:
         """Fetches historical data using yfinance."""
+        if yf is None:
+            return None
         try:
             # We need enough data for Hurst (requires reasonable sample size, e.g. 100+)
             # and ADX (requires lookback + smoothing)
@@ -82,6 +93,15 @@ class MarketRegimeAgent(AgentBase):
         except Exception as e:
             logger.error(f"Error fetching data for {symbol}: {e}")
             return None
+
+    def _fetch_observed(self, symbol: str) -> Tuple[Optional[pd.DataFrame], Dict[str, Any]]:
+        """Close-only frame from the committed observed path; ADX then uses close-to-close ranges."""
+        series = observed_path.load_series(symbol)
+        if series is None:
+            return None, {}
+        closes = pd.Series(series.closes, index=pd.to_datetime(series.dates)).tail(250)
+        df = pd.DataFrame({"Open": closes, "High": closes, "Low": closes, "Close": closes})
+        return df, {**series.provenance, "close_only": True}
 
     def _calculate_hurst(self, series: pd.Series) -> float:
         """
