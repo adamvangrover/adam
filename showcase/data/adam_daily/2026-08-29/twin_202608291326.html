@@ -1251,7 +1251,7 @@ function logT(tag,msg,lv='info'){tLog.push({ts:new Date().toISOString().substr(1
 function renderLogs(){
   const c=document.getElementById('telemetryLog');
   if(!c)return;
-  c.innerHTML=tLog.slice(-200).reverse().map(e=>`<div class="log-entry"><span class="log-ts">${e.ts}</span><span class="log-tag ${e.lv}">[${e.tag}]</span><span class="log-msg">${e.msg}</span></div>`).join('');
+  c.innerHTML=tLog.slice(-200).reverse().map(e=>`<div class="log-entry"><span class="log-ts">${AdamKit.esc(e.ts)}</span><span class="log-tag ${AdamKit.esc(e.lv)}">[${AdamKit.esc(e.tag)}]</span><span class="log-msg">${AdamKit.esc(e.msg)}</span></div>`).join('');
 }
 
 function clearLogs(){tLog.length=0;renderLogs()}
@@ -1591,15 +1591,15 @@ function renderSpreadF(){
 
 function renderWatchlist(){
   const top=[...entities].sort((a,b)=>b.pd-a.pd).slice(0,20);
-  document.querySelector('#watchlistTable tbody').innerHTML=top.map(e=>`<tr style="cursor:pointer" onclick="showDetail(${e.id})">
-    <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-    <td><span class="sector-tag">${e.sector}</span></td>
+  document.querySelector('#watchlistTable tbody').innerHTML=top.map(e=>`<tr style="cursor:pointer" onclick="showDetail(${AdamKit.esc(e.id)})">
+    <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+    <td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td>
     <td>${R_SHORT[REGIONS.indexOf(e.region)]}</td>
-    <td><span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${e.rating}</span></td>
-    <td><span class="rating-badge ${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${e.fwdRating}</span></td>
+    <td><span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.rating)}</span></td>
+    <td><span class="rating-badge ${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span></td>
     <td style="color:var(--accent-rose);font-weight:700">${e.pd.toFixed(0)}</td>
-    <td>${e.leverage}x</td><td>${e.icr}x</td>
-    <td><span class="status-dot status-${e.cov.status==='breach'?'red':(e.cov.status==='watch'?'amber':'green')}"></span> ${e.cov.status}</td>
+    <td>${AdamKit.esc(e.leverage)}x</td><td>${AdamKit.esc(e.icr)}x</td>
+    <td><span class="status-dot status-${e.cov.status==='breach'?'red':(e.cov.status==='watch'?'amber':'green')}"></span> ${AdamKit.esc(e.cov.status)}</td>
   </tr>`).join('');
 }
 
@@ -1635,7 +1635,7 @@ function renderCredit(){
   const ap=mean(entities.map(e=>e.pd)),al=mean(entities.map(e=>e.leverage)),ai=mean(entities.map(e=>e.icr)),ae=mean(entities.map(e=>e.el)),dg=entities.filter(e=>e.migDir==='downgrade').length;
   document.getElementById('creditKPIs').innerHTML=[
     {l:'Avg PD (bps)',v:ap.toFixed(1)},{l:'Avg Leverage',v:al.toFixed(2)+'x'},{l:'Avg ICR',v:ai.toFixed(2)+'x'},{l:'Avg EL',v:(ae*10000).toFixed(1)+' bps'},{l:'Net Downgrades',v:dg.toLocaleString()}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   mc('chartMigrationFlow',{type:'bar',data:{labels:RATINGS,datasets:[
     {label:'Upgrade',data:RATINGS.map(r=>entities.filter(e=>e.rating===r&&e.migDir==='upgrade').length),backgroundColor:'rgba(16,185,129,0.7)',borderRadius:2},
@@ -1680,7 +1680,7 @@ function renderEntTable(){
   document.getElementById('entityTableBody').innerHTML=pg.map(e=>{
     const mi=e.migDir==='upgrade'?'↑':(e.migDir==='downgrade'?'↓':'→');
     const mc=e.migDir==='upgrade'?'var(--accent-emerald)':(e.migDir==='downgrade'?'var(--accent-rose)':'var(--text-muted)');
-    return`<tr style="cursor:pointer" onclick="showDetail(${e.id})"><td style="color:var(--text-primary);font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.name}</td><td><span class="sector-tag">${e.sector}</span></td><td>${R_SHORT[REGIONS.indexOf(e.region)]}</td><td><span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${e.rating}</span></td><td><span class="rating-badge ${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${e.fwdRating}</span></td><td>${e.pd.toFixed(0)}</td><td>${e.leverage}x</td><td>${e.icr}x</td><td>$${e.ebitda.toLocaleString()}</td><td style="color:${mc};font-weight:700">${mi} ${Math.abs(e.migN)}n</td><td><span class="status-dot status-${e.cov.status==='breach'?'red':(e.cov.status==='watch'?'amber':'green')}"></span></td></tr>`;
+    return`<tr style="cursor:pointer" onclick="showDetail(${AdamKit.esc(e.id)})"><td style="color:var(--text-primary);font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${AdamKit.esc(e.name)}</td><td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td><td>${R_SHORT[REGIONS.indexOf(e.region)]}</td><td><span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.rating)}</span></td><td><span class="rating-badge ${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span></td><td>${e.pd.toFixed(0)}</td><td>${AdamKit.esc(e.leverage)}x</td><td>${AdamKit.esc(e.icr)}x</td><td>$${e.ebitda.toLocaleString()}</td><td style="color:${AdamKit.esc(mc)};font-weight:700">${AdamKit.esc(mi)} ${Math.abs(e.migN)}n</td><td><span class="status-dot status-${e.cov.status==='breach'?'red':(e.cov.status==='watch'?'amber':'green')}"></span></td></tr>`;
   }).join('');
 
   const tp=Math.ceil(fEnt.length/PS),p=document.getElementById('entityPagination');
@@ -1694,21 +1694,21 @@ function showDetail(id){
   const si=SECTORS.indexOf(e.sector);
   const cpList = (e.counterparties||[]).map(cp=>{
     const target = entities[cp.id];
-    return `<span style="display:inline-block;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:4px;font-size:10px;margin:2px">${target?target.name.substring(0,18):'Node_'+cp.id} ($${cp.exposure}M)</span>`;
+    return `<span style="display:inline-block;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:4px;font-size:10px;margin:2px">${target?target.name.substring(0,18):'Node_'+cp.id} ($${AdamKit.esc(cp.exposure)}M)</span>`;
   }).join(' ') || '<span style="color:var(--text-muted);font-size:10px">No primary exposures</span>';
 
   document.getElementById('entityModalContent').innerHTML=`
     <button class="modal-close" onclick="document.getElementById('entityModal').classList.remove('show')">✕</button>
     <div style="margin-bottom:16px">
       <div style="display:flex;align-items:center;gap:10px">
-        ${e.ticker?`<span class="ticker-badge">${e.ticker}</span>`:''}
+        ${e.ticker?`<span class="ticker-badge">${AdamKit.esc(e.ticker)}</span>`:''}
         <h2 style="font-size:20px;font-weight:800;letter-spacing:-0.02em">${AdamKit.esc(e.name)}</h2>
         <span class="agent-state-pill state-${e.agentState.toLowerCase()}">${AdamKit.esc(e.agentState)}</span>
       </div>
       <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap">
         <span class="sector-tag" style="border-left:3px solid ${S_COLORS[si]}">${AdamKit.esc(e.sector)}</span>
         <span style="font-size:11px;color:var(--text-muted)">${AdamKit.esc(e.region)}</span>
-        ${e.marketCap?`<span style="font-size:11px;color:var(--accent-cyan);font-weight:700">Mkt Cap: $${e.marketCap}B</span>`:''}
+        ${e.marketCap?`<span style="font-size:11px;color:var(--accent-cyan);font-weight:700">Mkt Cap: $${AdamKit.esc(e.marketCap)}B</span>`:''}
         <span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.rating)}</span>
         <span style="color:${AdamKit.esc(mc2)};font-weight:700;font-size:12px">${AdamKit.esc(mi)} (${Math.abs(e.migN)}n)</span>
         <span class="rating-badge ${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span>
@@ -1772,11 +1772,11 @@ function renderMigration(){
   const mx={};sR.forEach(f=>{mx[f]={};sR.forEach(t=>{mx[f][t]=0;});});
   entities.forEach(e=>{mx[gg(e.ratingIdx)][gg(e.fwdRatingIdx)]++;});
 
-  let h='<thead><tr><th>From\\To</th>';sR.forEach(r=>{h+=`<th>${r}</th>`;});h+='</tr></thead><tbody>';
-  sR.forEach(f=>{const tot=Object.values(mx[f]).reduce((a,b)=>a+b,0);h+=`<tr><td style="font-weight:700;color:var(--text-primary)">${f}</td>`;
+  let h='<thead><tr><th>From\\To</th>';sR.forEach(r=>{h+=`<th>${AdamKit.esc(r)}</th>`;});h+='</tr></thead><tbody>';
+  sR.forEach(f=>{const tot=Object.values(mx[f]).reduce((a,b)=>a+b,0);h+=`<tr><td style="font-weight:700;color:var(--text-primary)">${AdamKit.esc(f)}</td>`;
     sR.forEach(t=>{const p=tot>0?(mx[f][t]/tot*100):0;const diag=f===t;const int=Math.min(1,p/80);let bg,cl;
       if(diag){bg=`rgba(59,130,246,${0.1+int*0.4})`;cl='#93c5fd';}else if(sR.indexOf(t)>sR.indexOf(f)){bg=`rgba(244,63,94,${int*0.4})`;cl=p>5?'#fb7185':'var(--text-muted)';}else{bg=`rgba(16,185,129,${int*0.4})`;cl=p>5?'#34d399':'var(--text-muted)';}
-      h+=`<td style="background:${bg};color:${cl};text-align:center;font-weight:${p>10?'700':'400'}">${p>0?p.toFixed(1):'-'}</td>`;});h+='</tr>';});
+      h+=`<td style="background:${AdamKit.esc(bg)};color:${AdamKit.esc(cl)};text-align:center;font-weight:${p>10?'700':'400'}">${p>0?p.toFixed(1):'-'}</td>`;});h+='</tr>';});
   h+='</tbody>';document.getElementById('migrationMatrix').innerHTML=h;
 
   mc('chartNetMigration',{type:'bar',data:{labels:SECTORS.map(s=>s.length>12?s.substring(0,12)+'…':s),datasets:[{label:'Net Migration (notches)',data:SECTORS.map(s=>{const se=entities.filter(e=>e.sector===s);return+(se.reduce((a,e)=>a+e.migN,0)/se.length).toFixed(3);}),backgroundColor:SECTORS.map(s=>{const se=entities.filter(e=>e.sector===s);const v=se.reduce((a,e)=>a+e.migN,0)/se.length;return v>0?'rgba(244,63,94,0.6)':'rgba(16,185,129,0.6)';}),borderRadius:3}]},options:{indexAxis:'y',scales:{x:{title:{display:true,text:'Avg Notches',color:'#64748b'}},y:{}},plugins:{legend:{display:false}}}});
@@ -1784,7 +1784,7 @@ function renderMigration(){
   const fa=entities.filter(e=>e.ratingIdx<=IG_BOUND&&e.fwdRatingIdx>IG_BOUND).length;
   const rs=entities.filter(e=>e.ratingIdx>IG_BOUND&&e.fwdRatingIdx<=IG_BOUND).length;
   mc('chartFallenAngels',{type:'bar',data:{labels:SECTORS.map(s=>s.length>12?s.substring(0,12)+'…':s),datasets:[
-    {label:`Fallen Angels (${fa})`,data:SECTORS.map(s=>entities.filter(e=>e.sector===s&&e.ratingIdx<=IG_BOUND&&e.fwdRatingIdx>IG_BOUND).length),backgroundColor:'rgba(244,63,94,0.6)',borderRadius:3},
+    {label:`Fallen Angels (${AdamKit.esc(fa)})`,data:SECTORS.map(s=>entities.filter(e=>e.sector===s&&e.ratingIdx<=IG_BOUND&&e.fwdRatingIdx>IG_BOUND).length),backgroundColor:'rgba(244,63,94,0.6)',borderRadius:3},
     {label:`Rising Stars (${rs})`,data:SECTORS.map(s=>entities.filter(e=>e.sector===s&&e.ratingIdx>IG_BOUND&&e.fwdRatingIdx<=IG_BOUND).length),backgroundColor:'rgba(16,185,129,0.6)',borderRadius:3}
   ]},options:{indexAxis:'y',scales:{x:{},y:{}},plugins:{legend:{position:'top'}}}});
 }
@@ -1802,7 +1802,7 @@ function renderCovenants(){
   const cE=[...br,...wa].sort((a,b)=>Math.min(a.cov.lh,a.cov.ih)-Math.min(b.cov.lh,b.cov.ih)).slice(0,100);
   document.querySelector('#covenantTable tbody').innerHTML=cE.map(e=>{
     const wm=e.cov.lh<e.cov.ih?'Leverage':'ICR';const lim=wm==='Leverage'?e.cov.ll:e.cov.il;const cur=wm==='Leverage'?e.leverage:e.icr;const hr=wm==='Leverage'?e.cov.lh:e.cov.ih;
-    return`<tr onclick="showDetail(${e.id})" style="cursor:pointer"><td style="color:var(--text-primary);font-weight:600">${e.name}</td><td><span class="sector-tag">${e.sector}</span></td><td><span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':'rating-hy'}">${e.rating}</span></td><td>${wm}</td><td>${lim}x</td><td style="font-weight:700;color:${e.cov.status==='breach'?'var(--accent-rose)':'var(--accent-amber)'}">${cur}x</td><td style="color:${hr<0?'var(--accent-rose)':'var(--accent-amber)'}">${(hr*100).toFixed(1)}%</td><td><span class="status-dot status-${e.cov.status==='breach'?'red':'amber'}"></span> ${e.cov.status.toUpperCase()}</td></tr>`;
+    return`<tr onclick="showDetail(${AdamKit.esc(e.id)})" style="cursor:pointer"><td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td><td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td><td><span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':'rating-hy'}">${AdamKit.esc(e.rating)}</span></td><td>${AdamKit.esc(wm)}</td><td>${AdamKit.esc(lim)}x</td><td style="font-weight:700;color:${e.cov.status==='breach'?'var(--accent-rose)':'var(--accent-amber)'}">${AdamKit.esc(cur)}x</td><td style="color:${hr<0?'var(--accent-rose)':'var(--accent-amber)'}">${(hr*100).toFixed(1)}%</td><td><span class="status-dot status-${e.cov.status==='breach'?'red':'amber'}"></span> ${e.cov.status.toUpperCase()}</td></tr>`;
   }).join('');
 
   mc('chartCovenantSector',{type:'bar',data:{labels:SECTORS.map(s=>s.length>12?s.substring(0,12)+'…':s),datasets:[
@@ -1853,7 +1853,7 @@ function runSim(){
       {label:'Downgrades',data:SECTORS.map(s=>Math.round(entities.filter(e=>e.sector===s&&e.migDir==='downgrade').length*mt)),backgroundColor:'rgba(244,63,94,0.6)',borderRadius:2}
     ]},options:{scales:{x:{},y:{beginAtZero:true}}}});
 
-    st.textContent=`Complete — ${sc}`;st.style.color='var(--accent-emerald)';
+    st.textContent=`Complete — ${AdamKit.esc(sc)}`;st.style.color='var(--accent-emerald)';
     logT('Simulation',`Done: ${sc}. Mean DR: ${av.toFixed(2)}%, 95th: ${p95.toFixed(2)}%`,'success');renderLogs();
   },800);
 }
@@ -2040,7 +2040,7 @@ function runAdversarialEpoch() {
   const sorted = [...advScatterData].sort((a, b) => b.spread - a.spread).slice(0, 50);
   const qc = document.getElementById('advQueue');
   qc.innerHTML = sorted.map(d => `
-    <div class="adv-queue-item" onclick="selectAdvNode(${d.id})">
+    <div class="adv-queue-item" onclick="selectAdvNode(${AdamKit.esc(d.id)})">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:11px;font-weight:600;color:var(--text-primary)">${d.name.length > 22 ? d.name.substring(0, 22) + '…' : d.name}</span>
         <span class="adv-delta-badge">Δ ${(d.spread * 100).toFixed(1)}%</span>
@@ -2048,7 +2048,7 @@ function runAdversarialEpoch() {
       <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:3px;font-family:'JetBrains Mono',monospace">
         <span>α: ${(d.pdA * 100).toFixed(1)}%</span>
         <span>β: ${(d.pdB * 100).toFixed(1)}%</span>
-        <span>${d.sector}</span>
+        <span>${AdamKit.esc(d.sector)}</span>
       </div>
     </div>
   `).join('');
@@ -2187,7 +2187,7 @@ function renderCapStruct() {
     { l: 'Avg Stressed Leverage', v: avgStressLev.toFixed(2) + 'x' },
     { l: 'High Stress (>7x)', v: highStress.toLocaleString() },
     { l: 'Avg Lev Δ (Stress)', v: '+' + avgDelta.toFixed(2) + 'x' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   // Capital stack by sector
   const sectorStack = SECTORS.map(s => {
@@ -2220,15 +2220,15 @@ function renderCapStruct() {
   const top30 = [...entities].sort((a, b) => b.capStruct.totalDebt - a.capStruct.totalDebt).slice(0, 30);
   document.querySelector('#capStructTable tbody').innerHTML = top30.map(e => {
     const cs = e.capStruct;
-    return `<tr onclick="showDetail(${e.id})" style="cursor:pointer">
-      <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : (e.ratingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${e.rating}</span></td>
+    return `<tr onclick="showDetail(${AdamKit.esc(e.id)})" style="cursor:pointer">
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : (e.ratingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${AdamKit.esc(e.rating)}</span></td>
       <td>$${cs.totalDebt.toLocaleString()}</td><td>$${cs.tlb.toLocaleString()}</td>
       <td>$${cs.revCap.toLocaleString()}</td><td>$${cs.revDrawn.toLocaleString()}</td>
       <td style="color:${cs.revUtil > 0.5 ? 'var(--accent-rose)' : (cs.revUtil > 0.3 ? 'var(--accent-amber)' : 'var(--accent-emerald)')};font-weight:700">${(cs.revUtil * 100).toFixed(0)}%</td>
-      <td>${e.leverage}x</td>
-      <td style="color:${cs.stressLev > 7 ? 'var(--accent-rose)' : (cs.stressLev > 5.5 ? 'var(--accent-amber)' : 'var(--accent-emerald)')};font-weight:700">${cs.stressLev}x</td>
-      <td style="color:var(--accent-rose)">+${cs.levDelta}x</td>
+      <td>${AdamKit.esc(e.leverage)}x</td>
+      <td style="color:${cs.stressLev > 7 ? 'var(--accent-rose)' : (cs.stressLev > 5.5 ? 'var(--accent-amber)' : 'var(--accent-emerald)')};font-weight:700">${AdamKit.esc(cs.stressLev)}x</td>
+      <td style="color:var(--accent-rose)">+${AdamKit.esc(cs.levDelta)}x</td>
     </tr>`;
   }).join('');
 }
@@ -2248,7 +2248,7 @@ function renderDCF() {
     { l: 'Avg EV', v: '$' + avgEV.toLocaleString(undefined, { maximumFractionDigits: 0 }) + 'M' },
     { l: 'Avg EV/EBITDA', v: avgMultiple.toFixed(1) + 'x' },
     { l: 'Implied Avg FCF', v: '$' + avgFCF.toLocaleString(undefined, { maximumFractionDigits: 0 }) + 'M' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   // FCF Waterfall
   const waterfall = [
@@ -2313,7 +2313,7 @@ function renderSP500Swarm() {
     { l: 'Liquidity Buffers', v: '$' + totalLiq.toFixed(1) + 'B', c: 'var(--accent-cyan)' },
     { l: 'Optimal / Stable', v: optimalCount.toLocaleString(), c: 'var(--accent-emerald)' },
     { l: 'Stressed / Constrained', v: stressedCount.toLocaleString(), c: stressedCount > 100 ? 'var(--accent-rose)' : 'var(--accent-amber)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   // States Chart
   const stateCounts = { OPTIMAL: 0, STRESSED: 0, CONSTRAINED: 0, DISTRESSED: 0 };
@@ -2370,19 +2370,19 @@ function filterSP500() {
   if (!tbody) return;
 
   tbody.innerHTML = filteredSP500.slice(0, 100).map(e => `
-    <tr style="cursor:pointer" onclick="showDetail(${e.id})">
+    <tr style="cursor:pointer" onclick="showDetail(${AdamKit.esc(e.id)})">
       <td><span class="ticker-badge">${e.ticker || '---'}</span></td>
-      <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-      <td><span class="sector-tag">${e.sector}</span></td>
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+      <td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td>
       <td style="font-family:'JetBrains Mono',monospace">$${e.marketCap ? e.marketCap + 'B' : '---'}</td>
-      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${e.rating}</span></td>
-      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${e.fwdRating}</span></td>
+      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${AdamKit.esc(e.rating)}</span></td>
+      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${AdamKit.esc(e.fwdRating)}</span></td>
       <td style="color:${e.pd > 200 ? 'var(--accent-rose)' : 'var(--accent-emerald)'};font-weight:700">${e.pd.toFixed(0)}</td>
-      <td>${e.leverage}x</td>
+      <td>${AdamKit.esc(e.leverage)}x</td>
       <td style="color:var(--accent-cyan)">$${e.liquidityBuffer.toLocaleString()}M</td>
-      <td style="font-size:11px;color:var(--accent-violet)">${e.agentPolicy}</td>
-      <td><span class="agent-state-pill state-${e.agentState.toLowerCase()}">${e.agentState}</span></td>
-      <td style="font-size:10px;color:var(--accent-amber)">${e.activeAction}</td>
+      <td style="font-size:11px;color:var(--accent-violet)">${AdamKit.esc(e.agentPolicy)}</td>
+      <td><span class="agent-state-pill state-${e.agentState.toLowerCase()}">${AdamKit.esc(e.agentState)}</span></td>
+      <td style="font-size:10px;color:var(--accent-amber)">${AdamKit.esc(e.activeAction)}</td>
     </tr>
   `).join('');
 }
@@ -2475,7 +2475,7 @@ function runQuantumSimulation() {
       { l: 'Tail Risk Index (TRI)', v: tri.toFixed(2) + 'x', c: tri > 3 ? 'var(--accent-rose)' : 'var(--accent-amber)' },
       { l: 'QAE Speedup Ratio', v: (Math.sqrt(shots) * 1.2).toFixed(1) + 'x', c: 'var(--accent-cyan)' },
       { l: 'Ising Magnetization (⟨σ⟩)', v: magnetization.toFixed(3), c: magnetization < 0 ? 'var(--accent-rose)' : 'var(--accent-emerald)' }
-    ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+    ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
 
     // Convergence Chart (QAE vs Classical)
     const errSteps = [100, 250, 500, 1000, 2500, 5000, 10000];
@@ -2815,10 +2815,10 @@ function triggerContagionShock() {
       const impacted = [...networkNodes].filter(n => n.state !== 'SAFE').sort((a, b) => b.writeDown - a.writeDown).slice(0, 10);
       document.getElementById('topImpactedBody').innerHTML = impacted.map(n => `
         <tr>
-          <td style="color:var(--text-primary);font-weight:600">${n.ticker ? '<span class="ticker-badge">' + n.ticker + '</span> ' : ''}${n.name}</td>
-          <td>Tier ${n.tier}</td>
+          <td style="color:var(--text-primary);font-weight:600">${n.ticker ? '<span class="ticker-badge">' + n.ticker + '</span> ' : ''}${AdamKit.esc(n.name)}</td>
+          <td>Tier ${AdamKit.esc(n.tier)}</td>
           <td style="color:var(--accent-rose);font-weight:700">$${n.writeDown.toLocaleString()}M</td>
-          <td><span class="agent-state-pill state-${n.state.toLowerCase()}">${n.state}</span></td>
+          <td><span class="agent-state-pill state-${n.state.toLowerCase()}">${AdamKit.esc(n.state)}</span></td>
         </tr>
       `).join('');
 
@@ -2879,11 +2879,11 @@ function runConstitutionalAudit() {
 
   document.getElementById('constAuditTableBody').innerHTML = auditRules.map(r => `
     <tr>
-      <td style="color:var(--text-primary);font-weight:600">${r.rule}</td>
-      <td style="font-family:'JetBrains Mono',monospace">${r.thresh}</td>
-      <td style="color:var(--accent-cyan);font-weight:700;font-family:'JetBrains Mono',monospace">${r.obs}</td>
-      <td style="color:var(--accent-emerald);font-weight:800">✓ ${r.status}</td>
-      <td style="font-family:'JetBrains Mono',monospace;color:var(--text-muted)">${r.nonce}</td>
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(r.rule)}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${AdamKit.esc(r.thresh)}</td>
+      <td style="color:var(--accent-cyan);font-weight:700;font-family:'JetBrains Mono',monospace">${AdamKit.esc(r.obs)}</td>
+      <td style="color:var(--accent-emerald);font-weight:800">✓ ${AdamKit.esc(r.status)}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--text-muted)">${AdamKit.esc(r.nonce)}</td>
     </tr>
   `).join('');
 

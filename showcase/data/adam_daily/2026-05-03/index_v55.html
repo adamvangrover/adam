@@ -1398,7 +1398,7 @@ System ready. Type 'help' for commands.
                     const isBadUp = key==='vix' || key==='brent';
                     let colorClass = data.trend === 'up' ? (isBadUp ? 'text-[#ff1e38]' : 'text-[#00fa9a]') : (isBadUp ? 'text-[#00fa9a]' : 'text-[#ff1e38]');
                     const icon = data.trend === 'up' ? '▲' : '▼';
-                    html += `<span><span class="text-white">${key.toUpperCase()}</span> ${data.value} <span class="${colorClass}">${icon} ${data.change}${data.unit}</span></span>`;
+                    html += `<span><span class="text-white">${key.toUpperCase()}</span> ${AdamKit.esc(data.value)} <span class="${AdamKit.esc(colorClass)}">${icon} ${AdamKit.esc(data.change)}${AdamKit.esc(data.unit)}</span></span>`;
                 });
             }
             tk.innerHTML = html;
@@ -1436,10 +1436,10 @@ System ready. Type 'help' for commands.
             payload.ledger.forEach(row => {
                 html += `
                     <tr>
-                        <td class="font-bold text-white">${row.variable}</td>
-                        <td class="text-theme font-mono">${row.value}</td>
-                        <td class="text-[#cbd5e1]"><span class="bg-[#1e2532] px-2 py-0.5 rounded text-[9px]">${row.target}</span></td>
-                        <td class="text-[#64748b] italic">${row.context}</td>
+                        <td class="font-bold text-white">${AdamKit.esc(row.variable)}</td>
+                        <td class="text-theme font-mono">${AdamKit.esc(row.value)}</td>
+                        <td class="text-[#cbd5e1]"><span class="bg-[#1e2532] px-2 py-0.5 rounded text-[9px]">${AdamKit.esc(row.target)}</span></td>
+                        <td class="text-[#64748b] italic">${AdamKit.esc(row.context)}</td>
                     </tr>
                 `;
             });
@@ -1493,8 +1493,8 @@ System ready. Type 'help' for commands.
                 kpiHtml += `
                     <div class="glass-panel p-3 border-b-2 border-white/10">
                         <div class="text-[9px] text-[#64748b] mb-1 font-mono uppercase">${key.replace('_', ' ')}</div>
-                        <div class="text-lg font-bold text-white">${data.value}${data.unit||''}</div>
-                        <div class="text-[9px] ${colorClass} mt-1 font-mono">${sign}${data.change}${data.unit||''}</div>
+                        <div class="text-lg font-bold text-white">${AdamKit.esc(data.value)}${data.unit||''}</div>
+                        <div class="text-[9px] ${AdamKit.esc(colorClass)} mt-1 font-mono">${AdamKit.esc(sign)}${AdamKit.esc(data.change)}${data.unit||''}</div>
                     </div>`;
             }
             kpiGrid.innerHTML = kpiHtml;
@@ -1539,10 +1539,10 @@ System ready. Type 'help' for commands.
                 const color = w.sentiment === 'bullish' ? 'text-[#00fa9a]' : 'text-[#ff1e38]';
                 wHtml += `
                     <tr class="border-b border-[#1e2532] hover:bg-white/5 transition-colors">
-                        <td class="py-1 text-[#64748b]">${w.time}</td>
-                        <td class="py-1 font-bold text-white">${w.ticker}</td>
-                        <td class="py-1"><span class="text-[#cbd5e1] bg-[#1e2532] rounded px-1.5 py-0.5 text-[8px]">${w.type}</span></td>
-                        <td class="py-1 text-right font-bold ${color}">${w.prem}</td>
+                        <td class="py-1 text-[#64748b]">${AdamKit.esc(w.time)}</td>
+                        <td class="py-1 font-bold text-white">${AdamKit.esc(w.ticker)}</td>
+                        <td class="py-1"><span class="text-[#cbd5e1] bg-[#1e2532] rounded px-1.5 py-0.5 text-[8px]">${AdamKit.esc(w.type)}</span></td>
+                        <td class="py-1 text-right font-bold ${AdamKit.esc(color)}">${AdamKit.esc(w.prem)}</td>
                     </tr>
                 `;
             });
@@ -1554,7 +1554,7 @@ System ready. Type 'help' for commands.
             const list = document.getElementById('dcf-ticker-list');
             let html = '';
             payload.universe.forEach((co, idx) => {
-                html += `<button id="tick-btn-${co.ticker}" class="text-left px-3 py-2 rounded text-xs font-mono transition-colors text-[#cbd5e1] hover:bg-[#1e2532] border border-transparent" onclick="loadDCFData('${co.ticker}')">${co.ticker} - ${co.name}</button>`;
+                html += `<button id="tick-btn-${AdamKit.esc(co.ticker)}" class="text-left px-3 py-2 rounded text-xs font-mono transition-colors text-[#cbd5e1] hover:bg-[#1e2532] border border-transparent" onclick="loadDCFData('${AdamKit.esc(co.ticker)}')">${AdamKit.esc(co.ticker)} - ${AdamKit.esc(co.name)}</button>`;
             });
             list.innerHTML = html;
             loadDCFData(payload.universe[0].ticker);
@@ -1671,12 +1671,12 @@ System ready. Type 'help' for commands.
             let tableHtml = '';
             metrics.forEach(m => {
                 tableHtml += `<tr class="${m.isFcf ? 'bg-theme-glow' : ''}">`;
-                tableHtml += `<td class="font-bold ${m.color || 'text-white'}">${m.name}</td>`;
+                tableHtml += `<td class="font-bold ${m.color || 'text-white'}">${AdamKit.esc(m.name)}</td>`;
                 scenData.projections.forEach((p, idx) => {
                     let val = p[m.key];
                     if (m.isFcf) val = fcfArray[idx];
                     if (m.name === 'CapEx') val = -val;
-                    tableHtml += `<td class="text-right ${m.color || 'text-[#cbd5e1]'}">${val.toFixed(1)}${m.format}</td>`;
+                    tableHtml += `<td class="text-right ${m.color || 'text-[#cbd5e1]'}">${val.toFixed(1)}${AdamKit.esc(m.format)}</td>`;
                 });
                 tableHtml += `</tr>`;
             });
@@ -1690,7 +1690,7 @@ System ready. Type 'help' for commands.
                 wfHtml += `
                     <div class="dcf-col">
                         <div class="dcf-val" style="top: ${isNeg ? 'auto' : `-${height+15}px`}; bottom: ${isNeg ? `-${height+20}px` : 'auto'}; color: ${isNeg ? '#ff1e38':'#fff'}">${val.toFixed(1)}</div>
-                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${height}%; ${!isNeg ? 'background-color: var(--theme-primary); border-top: 1px solid #fff;' : ''}"></div>
+                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${AdamKit.esc(height)}%; ${!isNeg ? 'background-color: var(--theme-primary); border-top: 1px solid #fff;' : ''}"></div>
                         <div class="dcf-label" style="bottom: ${isNeg ? `-${height+35}px` : '-20px'}">FY${26+i}</div>
                     </div>
                 `;
@@ -1729,7 +1729,7 @@ System ready. Type 'help' for commands.
                         
                         if (w===0 && t===0) { bgColor = "bg-theme-glow"; txtColor = "text-theme"; priceStr = "[" + priceStr + "]"; }
                     }
-                    html += `<div class="sens-cell ${bgColor} ${txtColor} transition-colors">${priceStr}</div>`;
+                    html += `<div class="sens-cell ${AdamKit.esc(bgColor)} ${AdamKit.esc(txtColor)} transition-colors">${AdamKit.esc(priceStr)}</div>`;
                 });
             });
             document.getElementById('sens-matrix').innerHTML = html;
@@ -1898,9 +1898,9 @@ System ready. Type 'help' for commands.
                 const timeStr = item.timestamp.split('T')[1].substring(0,8);
                 html += `
                     <tr class="cursor-pointer hover:bg-[#11151e] transition-colors border-b border-[#1e2532] text-[10px] font-mono" onclick="this.nextElementSibling.classList.toggle('hidden')">
-                        <td class="text-[#64748b] py-3 px-2">${timeStr}</td>
-                        <td class="text-[#cbd5e1] font-bold py-3 px-2">${item.agent_id}</td>
-                        <td class="py-3 px-2"><span class="px-2 py-0.5 rounded border ${getEventStyles(item.event_type)} text-[8px] font-bold">${item.event_type}</span></td>
+                        <td class="text-[#64748b] py-3 px-2">${AdamKit.esc(timeStr)}</td>
+                        <td class="text-[#cbd5e1] font-bold py-3 px-2">${AdamKit.esc(item.agent_id)}</td>
+                        <td class="py-3 px-2"><span class="px-2 py-0.5 rounded border ${getEventStyles(item.event_type)} text-[8px] font-bold">${AdamKit.esc(item.event_type)}</span></td>
                         <td class="truncate max-w-md py-3 px-2 text-white">${getEventSummary(item)}</td>
                     </tr>
                     <tr class="hidden bg-[#030509]">

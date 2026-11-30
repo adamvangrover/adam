@@ -463,11 +463,11 @@
                 
                 return `
                     <tr class="matrix-row border-b border-white/5 transition-colors">
-                        <td class="py-3"><strong class="text-white text-sm">${d.ticker}</strong><br><span class="text-[10px] text-term-muted">${d.name}</span></td>
+                        <td class="py-3"><strong class="text-white text-sm">${AdamKit.esc(d.ticker)}</strong><br><span class="text-[10px] text-term-muted">${AdamKit.esc(d.name)}</span></td>
                         <td class="py-3"><span class="text-term-cyan font-bold">${formatMoney(d.currentPrice)}</span></td>
-                        <td class="py-3">${formatMoney(d.fairValue.base)} <br><span style="color:${getColor(sBase, d.inverseRisk)}; font-size:10px;">${sBase}% PD</span></td>
-                        <td class="py-3">${formatMoney(d.fairValue.stress)} <br><span style="color:${getColor(sStress, d.inverseRisk)}; font-size:10px;">${sStress}% PD</span></td>
-                        <td class="py-3">${formatMoney(d.fairValue.severe)} <br><span style="color:${getColor(sSevere, d.inverseRisk)}; font-size:10px;">${sSevere}% PD</span></td>
+                        <td class="py-3">${formatMoney(d.fairValue.base)} <br><span style="color:${getColor(sBase, d.inverseRisk)}; font-size:10px;">${AdamKit.esc(sBase)}% PD</span></td>
+                        <td class="py-3">${formatMoney(d.fairValue.stress)} <br><span style="color:${getColor(sStress, d.inverseRisk)}; font-size:10px;">${AdamKit.esc(sStress)}% PD</span></td>
+                        <td class="py-3">${formatMoney(d.fairValue.severe)} <br><span style="color:${getColor(sSevere, d.inverseRisk)}; font-size:10px;">${AdamKit.esc(sSevere)}% PD</span></td>
                     </tr>
                 `;
             }).join('');
@@ -484,11 +484,11 @@
                 let colorVar = getColor(score, d.inverseRisk);
                 let blinkCss = (score >= 90 && !d.inverseRisk) ? 'animate-pulse glow-red' : '';
                 
-                let predictionsHtml = d.scenarios[currentScenario].map(p => `<li class="mb-1.5 flex gap-2"><span class="text-term-muted mt-0.5">›</span> <span>${p}</span></li>`).join('');
+                let predictionsHtml = d.scenarios[currentScenario].map(p => `<li class="mb-1.5 flex gap-2"><span class="text-term-muted mt-0.5">›</span> <span>${AdamKit.esc(p)}</span></li>`).join('');
                 let capStackHtml = d.capitalStack.map(tr => `
                     <div class="flex justify-between items-center py-1.5 border-b border-dashed border-white/10 text-xs">
-                        <span class="text-slate-300">${tr.tranche}</span>
-                        <div class="text-right"><span class="text-term-muted mr-3">${tr.price}</span><span class="text-term-cyan font-bold">${tr.val}</span></div>
+                        <span class="text-slate-300">${AdamKit.esc(tr.tranche)}</span>
+                        <div class="text-right"><span class="text-term-muted mr-3">${AdamKit.esc(tr.price)}</span><span class="text-term-cyan font-bold">${AdamKit.esc(tr.val)}</span></div>
                     </div>
                 `).join('');
 
@@ -532,7 +532,7 @@
                 let score = calculateScore(d.baseScore, currentScenario, d.inverseRisk);
                 let fv = d.fairValue[currentScenario];
                 let mlObj = {
-                    node_id: `ADAM_V34_${d.ticker}`, scenario: currentScenario.toUpperCase(), pd_score: score, catalyst: d.catalyst,
+                    node_id: `ADAM_V34_${AdamKit.esc(d.ticker)}`, scenario: currentScenario.toUpperCase(), pd_score: score, catalyst: d.catalyst,
                     pricing: { eq_lvl: d.currentPrice, model_fv: fv, disloc_pct: parseFloat((((fv - d.currentPrice) / d.currentPrice) * 100).toFixed(2)) }
                 };
                 return `

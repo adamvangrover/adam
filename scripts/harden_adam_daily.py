@@ -5,6 +5,8 @@ Idempotent rewrite, re-run after adding a page:
 * wraps simple ``${name}`` / ``${obj.field}`` interpolations inside ``.innerHTML = `...` `` /
   ``+= `...` `` template literals with ``AdamKit.esc(...)`` (names that carry pre-built markup, e.g.
   ``rowsHtml``, or variables holding an HTML literal, rendered Markdown or a ``.map`` of HTML, are left alone);
+* escapes the same way inside nested literals (``${xs.map(x => `<b>${x}</b>`)}``) and in the literals that
+  build those markup variables, so markup left unescaped at the sink never carries raw data;
 * renders Markdown through ``AdamKit.markdown(...)`` (raw HTML escaped, fences kept) and writes raw LLM
   ``response`` strings as text.
 
@@ -81,21 +83,58 @@ def unescaped_interpolations(text: str) -> list[str]:
     return out
 
 
+_TAGGED_RE = re.compile(r"(?:AdamKit|K)\.html\s*$")
+
+
+def _escape_literal(text: str, start: int, markup: set[str]) -> tuple[str, int]:
+    """The literal opened at ``start`` with its data interpolations escaped (nested literals too)."""
+    end, spans = _literal_end(text, start)
+    out, last = [], start
+    for a, b in spans:
+        expr = text[a:b]
+        out.append(text[last:a])
+        out.append(f"AdamKit.esc({expr.strip()})" if _is_data(expr, markup) else _escape_nested(expr, markup))
+        last = b
+    out.append(text[last:end + 1])
+    return "".join(out), end
+
+
+def _escape_nested(expr: str, markup: set[str]) -> str:
+    """Escape every untagged template literal inside ``expr`` (e.g. ``items.map(i => `<b>${i}</b>`)``)."""
+    out, last, i = [], 0, 0
+    while (i := expr.find("`", i)) != -1:
+        lit, end = _escape_literal(expr, i, markup)
+        if not _TAGGED_RE.search(expr[:i]):
+            out += [expr[last:i], lit]
+            last = end + 1
+        i = end + 1
+    return "".join(out) + expr[last:]
+
+
+def _html_literal_starts(text: str) -> list[int]:
+    """Openings of literals that reach the DOM: innerHTML sinks, markup-variable assignments, ``.map`` bodies."""
+    starts = [m.end() - 1 for m in _SINK_RE.finditer(text)]
+    for m in _MARKUP_ASSIGN_RE.finditer(text):
+        quote = m.start() + len(m.group(0).rstrip("<").rstrip()) - 1
+        if text[quote] == "`":
+            starts.append(quote)
+    for m in _MAP_ASSIGN_RE.finditer(text):
+        end = text.find(".join(", m.end())
+        if end != -1 and end - m.end() < 2000:
+            starts += [i for i in range(m.end(), end) if text[i] == "`"][:1]
+    return sorted(set(starts))
+
+
 def harden(text: str, kit_href: str) -> str:
     markup = _markup_vars(text)
     for name in markup:
         text = text.replace("${AdamKit.esc(" + name + ")}", "${" + name + "}")
     pieces, last = [], 0
-    for m in _SINK_RE.finditer(text):
-        if m.start() < last:
+    for start in _html_literal_starts(text):
+        if start < last:
             continue
-        end, spans = _literal_end(text, m.end() - 1)
-        for a, b in spans:
-            expr = text[a:b]
-            if _is_data(expr, markup):
-                pieces += [text[last:a], f"AdamKit.esc({expr.strip()})"]
-                last = b
-        pieces.append(text[last:end + 1])
+        lit, end = _escape_literal(text, start, markup)
+        pieces += [text[last:start], lit]
         last = end + 1
     text = "".join(pieces) + text[last:]
     text = _MARKED_RE.sub(lambda m: f"AdamKit.markdown({m.group(1)})" if m.group(1) is not None else "AdamKit.markdown(", text)

@@ -597,7 +597,7 @@
             let tbody = '';
             conf.data.forEach((row, idx) => {
                 let rClass = idx === 2 ? 'text-red-400' : (idx===1?'text-os-muted':'');
-                tbody += `<tr class="border-b border-white/5"><td class="py-3 px-4">${row[0]}</td><td class="py-3 px-4 text-right ${rClass}">${row[1]}</td><td class="py-3 px-4 text-right ${rClass}">${row[2]}</td><td class="py-3 px-4 text-right ${rClass}">${row[3]}</td><td class="py-3 px-4 text-right ${rClass}">${row[4]}</td><td class="py-3 px-4 text-right ${rClass}">${row[5]}</td></tr>`;
+                tbody += `<tr class="border-b border-white/5"><td class="py-3 px-4">${AdamKit.esc(row[0])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[1])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[2])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[3])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[4])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[5])}</td></tr>`;
             });
             document.getElementById('dcf-table').innerHTML = tbody;
 
@@ -626,7 +626,7 @@
                 wfHtml += `
                     <div class="dcf-col">
                         <div class="dcf-val" style="top: ${isNeg ? 'auto' : `-${height+20}px`}; bottom: ${isNeg ? `-${height+25}px` : 'auto'}; color: ${isNeg ? '#ef4444':'#fff'}">${val.toFixed(1)}</div>
-                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${height}%"></div>
+                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${AdamKit.esc(height)}%"></div>
                         <div class="dcf-label" style="bottom: ${isNeg ? `-${height+40}px` : '-22px'}">Y${i+1}</div>
                     </div>
                 `;

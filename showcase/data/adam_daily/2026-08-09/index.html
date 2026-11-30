@@ -691,14 +691,14 @@
 
                 return `
                     <tr class="hover:bg-term-card/60 transition">
-                        <td class="p-3 font-bold text-white"><span class="text-term-cyan font-mono text-[10px] mr-2">[${item.cusip}]</span>${item.borrower}</td>
-                        <td class="p-3 text-slate-400">${item.sector}</td>
-                        <td class="p-3">$${item.facility}M</td>
-                        <td class="p-3 font-bold">${item.lev}x</td>
-                        <td class="p-3">${item.icr}x</td>
-                        <td class="p-3"><span class="border px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}">${item.rating}</span></td>
-                        <td class="p-3 text-slate-400">${item.covenants}</td>
-                        <td class="p-3 text-slate-300 italic">${item.status}</td>
+                        <td class="p-3 font-bold text-white"><span class="text-term-cyan font-mono text-[10px] mr-2">[${AdamKit.esc(item.cusip)}]</span>${AdamKit.esc(item.borrower)}</td>
+                        <td class="p-3 text-slate-400">${AdamKit.esc(item.sector)}</td>
+                        <td class="p-3">$${AdamKit.esc(item.facility)}M</td>
+                        <td class="p-3 font-bold">${AdamKit.esc(item.lev)}x</td>
+                        <td class="p-3">${AdamKit.esc(item.icr)}x</td>
+                        <td class="p-3"><span class="border px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}">${AdamKit.esc(item.rating)}</span></td>
+                        <td class="p-3 text-slate-400">${AdamKit.esc(item.covenants)}</td>
+                        <td class="p-3 text-slate-300 italic">${AdamKit.esc(item.status)}</td>
                     </tr>
                 `;
             }).join('');
@@ -887,11 +887,11 @@
                 allocationData.push(allocated);
                 tableHtml += `
                     <tr>
-                        <td class="p-3 font-bold text-white">${t.name}</td>
-                        <td class="p-3">$${t.claim}M</td>
+                        <td class="p-3 font-bold text-white">${AdamKit.esc(t.name)}</td>
+                        <td class="p-3">$${AdamKit.esc(t.claim)}M</td>
                         <td class="p-3 text-term-cyan">$${allocated.toFixed(1)}M</td>
-                        <td class="p-3 font-bold">${recoveryRate}%</td>
-                        <td class="p-3 ${statusColor}">${statusText}</td>
+                        <td class="p-3 font-bold">${AdamKit.esc(recoveryRate)}%</td>
+                        <td class="p-3 ${AdamKit.esc(statusColor)}">${AdamKit.esc(statusText)}</td>
                     </tr>
                 `;
             });

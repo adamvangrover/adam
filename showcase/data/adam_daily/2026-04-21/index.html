@@ -1235,7 +1235,7 @@
             const userHtml = `
                 <div class="flex gap-3 justify-end mt-4 animate-[fadeIn_0.3s_ease-out]">
                     <div class="bg-term-card p-3 rounded-lg rounded-tr-none border border-white/5 text-slate-300 max-w-[85%] shadow-md">
-                        <p class="font-mono text-sm">${query}</p>
+                        <p class="font-mono text-sm">${AdamKit.esc(query)}</p>
                     </div>
                 </div>
             `;
@@ -1245,7 +1245,7 @@
 
             const typingId = 'typing-' + Date.now();
             const typingHtml = `
-                <div id="${typingId}" class="flex gap-3 mt-4 animate-[fadeIn_0.3s_ease-out]">
+                <div id="${AdamKit.esc(typingId)}" class="flex gap-3 mt-4 animate-[fadeIn_0.3s_ease-out]">
                     <div class="w-6 h-6 rounded bg-term-surface border border-term-red/30 flex items-center justify-center shrink-0 mt-1 shadow-[0_0_8px_rgba(255,42,42,0.3)]">
                         <span class="text-[10px] font-mono text-term-red">A</span>
                     </div>
@@ -1277,7 +1277,7 @@
                         </div>
                         <div class="bg-term-surface p-4 rounded-lg rounded-tl-none border-l-2 border-term-red text-slate-300 max-w-[90%] shadow-lg relative overflow-hidden">
                             <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-term-red to-transparent"></div>
-                            ${responseText.includes('<p') ? responseText : `<p class="mb-0 leading-relaxed">${responseText}</p>`}
+                            ${responseText.includes('<p') ? responseText : `<p class="mb-0 leading-relaxed">${AdamKit.esc(responseText)}</p>`}
                         </div>
                     </div>
                 `;
