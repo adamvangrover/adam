@@ -30,6 +30,7 @@ _MARKED_RE = re.compile(r"marked\.parse\(AdamKit\.esc\(([^()]*(?:\([^()]*\))?[^(
 _MARKUP_ASSIGN_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*\+?=\s*(?:[^;`'\"]*\?\s*)?[`'\"]\s*<")
 _RENDERED_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*=\s*(?:AdamKit\.markdown|marked\.parse|DOMPurify\.sanitize)\(")
 _MAP_ASSIGN_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*=\s*[^;\n]*?\.map\(")
+_TAG_REWRITE_RE = re.compile(r"\b(?:let|const|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[\w$.]+\s*\.replace\(/(?:<|class=|style=)")
 _RESPONSE_RE = re.compile(r"\.innerHTML\s*=\s*response\s*;")
 
 
@@ -61,8 +62,8 @@ def _literal_end(text: str, start: int) -> tuple[int, list[tuple[int, int]]]:
 
 
 def _markup_vars(text: str) -> set[str]:
-    """Variables holding pre-built markup: assigned an HTML literal, rendered Markdown, or a ``.map`` of HTML."""
-    names = set(_MARKUP_ASSIGN_RE.findall(text)) | set(_RENDERED_RE.findall(text))
+    """Variables holding pre-built markup: assigned an HTML literal, rendered Markdown, a ``.replace(/<tag.../)`` rewrite, or a ``.map`` of HTML."""
+    names = set(_MARKUP_ASSIGN_RE.findall(text)) | set(_RENDERED_RE.findall(text)) | set(_TAG_REWRITE_RE.findall(text))
     for m in _MAP_ASSIGN_RE.finditer(text):
         end = text.find(".join(", m.end())
         if end != -1 and end - m.end() < 2000 and re.search(r"[`'\"]\s*<", text[m.end():end]):
@@ -121,7 +122,8 @@ def _html_literal_starts(text: str) -> list[int]:
     for m in _MAP_ASSIGN_RE.finditer(text):
         end = text.find(".join(", m.end())
         if end != -1 and end - m.end() < 2000:
-            starts += [i for i in range(m.end(), end) if text[i] == "`"][:1]
+            ticks = [i for i in range(m.end(), end) if text[i] == "`"][:1]
+            starts += [i for i in ticks if text[i + 1:].lstrip().startswith("<")]
     return sorted(set(starts))
 
 

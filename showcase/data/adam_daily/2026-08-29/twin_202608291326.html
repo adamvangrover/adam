@@ -1784,7 +1784,7 @@ function renderMigration(){
   const fa=entities.filter(e=>e.ratingIdx<=IG_BOUND&&e.fwdRatingIdx>IG_BOUND).length;
   const rs=entities.filter(e=>e.ratingIdx>IG_BOUND&&e.fwdRatingIdx<=IG_BOUND).length;
   mc('chartFallenAngels',{type:'bar',data:{labels:SECTORS.map(s=>s.length>12?s.substring(0,12)+'…':s),datasets:[
-    {label:`Fallen Angels (${AdamKit.esc(fa)})`,data:SECTORS.map(s=>entities.filter(e=>e.sector===s&&e.ratingIdx<=IG_BOUND&&e.fwdRatingIdx>IG_BOUND).length),backgroundColor:'rgba(244,63,94,0.6)',borderRadius:3},
+    {label:`Fallen Angels (${fa})`,data:SECTORS.map(s=>entities.filter(e=>e.sector===s&&e.ratingIdx<=IG_BOUND&&e.fwdRatingIdx>IG_BOUND).length),backgroundColor:'rgba(244,63,94,0.6)',borderRadius:3},
     {label:`Rising Stars (${rs})`,data:SECTORS.map(s=>entities.filter(e=>e.sector===s&&e.ratingIdx>IG_BOUND&&e.fwdRatingIdx<=IG_BOUND).length),backgroundColor:'rgba(16,185,129,0.6)',borderRadius:3}
   ]},options:{indexAxis:'y',scales:{x:{},y:{}},plugins:{legend:{position:'top'}}}});
 }
@@ -1853,7 +1853,7 @@ function runSim(){
       {label:'Downgrades',data:SECTORS.map(s=>Math.round(entities.filter(e=>e.sector===s&&e.migDir==='downgrade').length*mt)),backgroundColor:'rgba(244,63,94,0.6)',borderRadius:2}
     ]},options:{scales:{x:{},y:{beginAtZero:true}}}});
 
-    st.textContent=`Complete — ${AdamKit.esc(sc)}`;st.style.color='var(--accent-emerald)';
+    st.textContent=`Complete — ${sc}`;st.style.color='var(--accent-emerald)';
     logT('Simulation',`Done: ${sc}. Mean DR: ${av.toFixed(2)}%, 95th: ${p95.toFixed(2)}%`,'success');renderLogs();
   },800);
 }

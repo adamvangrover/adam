@@ -569,8 +569,8 @@
             btn.innerHTML = `Exporting...`;
             
             const timestamp = new Date().toISOString();
-            const activeActions = actionItems.filter(a => !a.completed).map(a => `- [ ] [${AdamKit.esc(a.category)}] ${AdamKit.esc(a.text)}`).join('\n');
-            const completedActions = actionItems.filter(a => a.completed).map(a => `- [x] [${AdamKit.esc(a.category)}] ${AdamKit.esc(a.text)}`).join('\n');
+            const activeActions = actionItems.filter(a => !a.completed).map(a => `- [ ] [${a.category}] ${a.text}`).join('\n');
+            const completedActions = actionItems.filter(a => a.completed).map(a => `- [x] [${a.category}] ${a.text}`).join('\n');
             
             const markdownBlob = `# ADAM v26.1 - CRO Action Plan & Telemetry Export
 Date/Time: ${timestamp}

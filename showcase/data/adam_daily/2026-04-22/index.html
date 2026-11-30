@@ -532,7 +532,7 @@
                 let score = calculateScore(d.baseScore, currentScenario, d.inverseRisk);
                 let fv = d.fairValue[currentScenario];
                 let mlObj = {
-                    node_id: `ADAM_V34_${AdamKit.esc(d.ticker)}`, scenario: currentScenario.toUpperCase(), pd_score: score, catalyst: d.catalyst,
+                    node_id: `ADAM_V34_${d.ticker}`, scenario: currentScenario.toUpperCase(), pd_score: score, catalyst: d.catalyst,
                     pricing: { eq_lvl: d.currentPrice, model_fv: fv, disloc_pct: parseFloat((((fv - d.currentPrice) / d.currentPrice) * 100).toFixed(2)) }
                 };
                 return `
