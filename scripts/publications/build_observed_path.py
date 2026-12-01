@@ -54,8 +54,10 @@ def source_url(cfg: dict, spec: dict) -> str:
 
 
 def fetch(url: str) -> str:
+    if not url.startswith("https://"):
+        raise ValueError(f"refusing non-https source URL: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (adam publications)"})
-    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 - fixed https hosts from config
+    with urllib.request.urlopen(req, timeout=30) as resp:  # nosec B310 - https only, hosts fixed in config
         return resp.read().decode()
 
 
