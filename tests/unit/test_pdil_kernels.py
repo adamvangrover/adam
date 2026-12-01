@@ -73,6 +73,22 @@ def test_var_with_default_is_not_required():
     assert K.evaluate(ruleset, "r", {}) == 3
 
 
+@pytest.mark.parametrize("expr,data,expected", [
+    ({">=": [{"var": "a.b"}, 1]}, {"a": {"b": 2}}, True),
+    ({"==": [{"var": "xs.1"}, 5]}, {"xs": [4, 5]}, True),
+    ({"!!": [{"var": [""]}]}, {"k": 1}, True),
+    ({"some": [{"var": "xs"}, {">": [{"var": ""}, 4]}]}, {"xs": [4, 5]}, True),
+    ({"reduce": [{"var": "xs"}, {"+": [{"var": "current"}, {"var": "accumulator"}]}, 0]}, {"xs": [1, 2]}, 3),
+])
+def test_dotted_whole_data_and_scoped_vars_resolve(expr, data, expected):
+    assert K.evaluate({"jsonLogic_version": "t", "rules": {"r": expr}}, "r", data) == expected
+
+
+def test_missing_dotted_var_fails_closed():
+    with pytest.raises(KeyError, match="a.c"):
+        K.evaluate({"jsonLogic_version": "t", "rules": {"r": {"==": [{"var": "a.c"}, False]}}}, "r", {"a": {"b": 1}})
+
+
 @pytest.mark.parametrize("expr,data", [({"/": [{"var": "a"}, {"var": "b"}]}, {"a": 1, "b": 0}),
                                        ({"%": [{"var": "a"}, {"var": "b"}]}, {"a": 1, "b": 0}),
                                        ({"*": [{"var": "a"}, 2]}, {"a": INF})])

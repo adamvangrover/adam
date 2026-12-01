@@ -24,7 +24,7 @@ class JsonLogicKernel:
         rules = ruleset.get("rules") or {}
         if rule not in rules:
             raise KeyError(f"rule not in ruleset {ruleset['jsonLogic_version']}: {rule}")
-        missing = sorted(name for name in _required_vars(rules[rule]) if data.get(name) is None)
+        missing = sorted(name for name in _required_vars(rules[rule]) if _resolve(data, name) is None)
         if missing:
             raise KeyError(f"{rule}: missing input variable(s) {missing}")
         try:
@@ -36,20 +36,41 @@ class JsonLogicKernel:
         return result
 
 
+_SCOPED_OPS = {"map", "filter", "reduce", "all", "some", "none"}
+
+
 def _required_vars(expr: Any) -> set[str]:
-    """``var`` names a rule reads without a default (fail closed: absent or null inputs are rejected)."""
+    """``var`` names a rule reads from the input without a default (absent or null inputs are rejected).
+
+    Only the data argument of scoped array operators is scanned: their inner logic reads per-item scope."""
     if isinstance(expr, list):
         return set().union(*(_required_vars(e) for e in expr)) if expr else set()
     if not isinstance(expr, dict):
         return set()
-    names = set().union(*(_required_vars(v) for k, v in expr.items() if k != "var")) if expr else set()
-    if "var" in expr:
-        ref = expr["var"]
-        if isinstance(ref, str) and ref:
-            names.add(ref)
-        elif isinstance(ref, list) and len(ref) == 1 and isinstance(ref[0], str):
-            names.add(ref[0])
+    names: set[str] = set()
+    for op, args in expr.items():
+        if op == "var":
+            ref = args[0] if isinstance(args, list) and len(args) == 1 else args
+            if isinstance(ref, str) and ref:
+                names.add(ref)
+        elif op in _SCOPED_OPS and isinstance(args, list):
+            names |= _required_vars(args[:1])
+        else:
+            names |= _required_vars(args)
     return names
+
+
+def _resolve(data: Payload, name: str) -> Any:
+    """Dotted-path lookup matching JSONLogic ``var`` (``a.b``, ``items.0``)."""
+    value: Any = data
+    for part in name.split("."):
+        if isinstance(value, Mapping):
+            value = value.get(part)
+        elif isinstance(value, Sequence) and not isinstance(value, str) and part.isdigit() and int(part) < len(value):
+            value = value[int(part)]
+        else:
+            return None
+    return value
 
 
 class InMemoryMessageBus:
