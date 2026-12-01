@@ -52,3 +52,9 @@ def test_manifest_cannot_add_paths_outside_protected_set():
     manifest = load_manifest()
     manifest["assets"]["../../etc/passwd"] = "00" * 32
     assert manifest_findings(manifest) == ["unexpected manifest asset: ../../etc/passwd"]
+
+
+def test_stale_pdil_pin_fails_standalone_verify():
+    manifest = load_manifest()
+    next(iter(manifest["pdil_rulesets"].values()))["sha256"] = "00" * 32
+    assert manifest_findings(manifest) == [f"pinned PDIL ruleset digest mismatch: {PDIL_RULESETS[0]}"]
