@@ -64,3 +64,11 @@ def test_miskeyed_pdil_pin_fails_standalone_verify():
     manifest = load_manifest()
     manifest["pdil_rulesets"] = {"wrong.version": next(iter(manifest["pdil_rulesets"].values()))}
     assert manifest_findings(manifest) == ["PDIL ruleset version not pinned: 'pdil_v30.next.2026-11-25'"]
+
+
+def test_manifest_approval_block_and_status():
+    from src.adam.core.verify import approval_status, build_manifest
+    assert approval_status(build_manifest()).startswith("UNSIGNED")
+    signed = build_manifest(approval={"approved_by": "reviewer", "approved_at": "t", "base_ref": "origin/x@1"})
+    assert approval_status(signed) == "signed by reviewer at t against origin/x@1"
+    assert manifest_findings(signed) == []
