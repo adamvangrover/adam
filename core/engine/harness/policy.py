@@ -32,6 +32,7 @@ class ContextPolicy(BaseModel):
 class ControlPolicy(BaseModel):
     max_turns: int = Field(..., gt=0)
     max_duplicate_tool_calls: int = Field(..., gt=0)
+    handoff_routes: Dict[str, str]
 
 
 class ActionPolicy(BaseModel):
@@ -42,6 +43,7 @@ class ActionPolicy(BaseModel):
 class VerificationPolicy(BaseModel):
     abort_confidence: float = Field(..., ge=0.0, le=1.0)
     hitl_impact_levels: List[str]
+    escalation_steps: List[str]
     high_impact_actions: List[str]
 
 

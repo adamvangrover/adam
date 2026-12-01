@@ -223,6 +223,8 @@ class MetaOrchestrator:
         self.config = self._resolve_config(config or OrchestratorConfig())
 
         self.harness_policy = load_harness_policy()
+        self._handoff_routes = {step: Route(route) for step, route in
+                                self.harness_policy.control.handoff_routes.items()}
 
         self.swarm_logger = SwarmLogger()
         self.swarm_logger.log_event("SYSTEM_BOOT", "MetaOrchestrator", {"version": "v26.0.0-Beta"})
@@ -358,9 +360,11 @@ class MetaOrchestrator:
 
     async def _dispatch_handoff(self, step: str, metadata: Dict[str, Any], query: str,
                                 context: Dict[str, Any]) -> Any:
-        """Route a ``metadata.next_step`` request (e.g. ``invoke_surveillance``); ``None`` if not routable."""
-        route = Route.coerce(step.removeprefix("invoke_"))
+        """Route a ``metadata.next_step`` via ``harness.control.handoff_routes``; ``None`` if not mapped."""
+        route = self._handoff_routes.get(step)
         if route is None:
+            logger.info(f"Handoff '{step}' has no route in harness.control.handoff_routes; left for caller")
+            self.pot_logger.log_thought("MetaOrchestrator", "HANDOFF_UNROUTED", metadata={"next_step": step})
             return None
         handoff_context = {**context, "handoff_from": step, "handoff_payload": metadata.get("payload", {})}
         return await self._run_route(route, metadata.get("query") or query, handoff_context)
