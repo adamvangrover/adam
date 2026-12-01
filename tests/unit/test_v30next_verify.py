@@ -46,3 +46,9 @@ def test_consensus_without_calibrated_votes_holds():
 def test_fanout_rejects_unbounded_settings():
     with pytest.raises(ValueError):
         asyncio.run(bounded_fanout([], concurrency=0, timeout_s=1, retries=0))
+
+
+def test_manifest_cannot_add_paths_outside_protected_set():
+    manifest = load_manifest()
+    manifest["assets"]["../../etc/passwd"] = "00" * 32
+    assert manifest_findings(manifest) == ["unexpected manifest asset: ../../etc/passwd"]

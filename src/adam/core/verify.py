@@ -59,11 +59,14 @@ def manifest_findings(manifest: dict[str, Any] | None, root: Path = REPO_ROOT) -
         return ["trusted manifest missing or unreadable"]
     assets = manifest.get("assets") or {}
     findings = [f"protected asset not pinned: {rel}" for rel in PROTECTED_ASSETS if rel not in assets]
-    for rel, expected in sorted(assets.items()):
+    findings += [f"unexpected manifest asset: {rel}" for rel in sorted(set(assets) - set(PROTECTED_ASSETS))]
+    for rel in PROTECTED_ASSETS:
         path = root / rel
+        if rel not in assets:
+            continue
         if not path.is_file():
             findings.append(f"protected asset missing: {rel}")
-        elif sha256_file(path) != expected:
+        elif sha256_file(path) != assets[rel]:
             findings.append(f"protected asset digest mismatch: {rel}")
     return findings
 
