@@ -120,6 +120,48 @@ def test_unroutable_next_step_is_left_for_the_caller(orchestrator):
     assert result.metadata["next_step"] == "update_hdkg"
 
 
+def test_handoff_routes_come_from_yaml_and_name_real_routes(orchestrator):
+    doc = yaml.safe_load(POLICY_PATH.read_text())
+    routes = doc["harness"]["control"]["handoff_routes"]
+    assert routes == POLICY.control.handoff_routes
+    assert {step: mo.Route(r) for step, r in routes.items()} == orchestrator._handoff_routes
+
+
+def test_invalid_handoff_route_fails_closed():
+    bad = POLICY.model_copy(update={"control": POLICY.control.model_copy(
+        update={"handoff_routes": {"invoke_typo": "NOT_A_ROUTE"}})})
+    with patch.object(mo, "load_harness_policy", return_value=bad), patch.object(mo, "LLMPlugin"), \
+            pytest.raises(ValueError):
+        mo.MetaOrchestrator(legacy_orchestrator=MagicMock())
+
+
+def test_covenant_breach_consult_legal_routes_to_compliance(orchestrator):
+    compliance = AsyncMock(return_value=_output(metadata={"source": "compliance"}))
+    orchestrator._route_registry[mo.Route.ESG] = AsyncMock(return_value=_output(
+        metadata={"next_step": "consult_legal", "payload": {"fccr": 1.4}}))
+    orchestrator._route_registry[mo.Route.COMPLIANCE] = compliance
+    result = asyncio.run(orchestrator.route_request("esg review", {"force_route": "esg"}))
+    assert result.metadata["source"] == "compliance"
+    assert compliance.await_args.args[1]["handoff_payload"] == {"fccr": 1.4}
+
+
+def test_unmapped_invoke_prefix_is_not_dispatched(orchestrator):
+    code_gen = AsyncMock()
+    orchestrator._route_registry[mo.Route.ESG] = AsyncMock(return_value=_output(metadata={"next_step": "invoke_code_gen"}))
+    orchestrator._route_registry[mo.Route.CODE_GEN] = code_gen
+    assert "invoke_code_gen" not in POLICY.control.handoff_routes
+    result = asyncio.run(orchestrator.route_request("esg review", {"force_route": "esg"}))
+    assert result.metadata["next_step"] == "invoke_code_gen"
+    code_gen.assert_not_awaited()
+
+
+def test_escalation_step_forces_hitl_at_high_confidence():
+    step = POLICY.verification.escalation_steps[0]
+    out = _run(_Agent(result=("escalate", ["src"], 0.99, {"next_step": step})))
+    assert out.metadata["hitl_required"] is True
+    assert out.metadata["confidence_tier"] == "hitl_required"
+
+
 def test_hitl_output_is_not_auto_handed_off(orchestrator):
     surveillance = AsyncMock()
     orchestrator._route_registry[mo.Route.ESG] = AsyncMock(return_value=_output(
@@ -181,12 +223,56 @@ def test_turn_cap_halts_after_max_turns():
     assert exc.value.reason == "turn_cap_exceeded"
 
 
+class _RecursiveAgent(TemplateAgentV30):
+    """Runaway agent: every turn re-enters ``execute`` within the same request."""
+
+    def __init__(self):
+        super().__init__(config={})
+        self.calls, self.inner = 0, []
+
+    async def analyze(self, input_data):
+        self.calls += 1
+        self.inner.append(await self.execute(AgentInput(query=f"again {self.calls}")))
+        return ("ok", ["src"], 0.95, {})
+
+
 def test_template_agent_turn_cap_aborts_runaway_execution():
+    agent = _RecursiveAgent()
+    _run(agent)
+    assert agent.calls == POLICY.control.max_turns
+    halted = agent.inner[0]  # deepest call, appended first as the recursion unwinds
+    assert halted.metadata["harness_violations"] == ["turn_cap_exceeded"]
+    assert halted.confidence < POLICY.hitl_min
+
+
+def test_long_lived_agent_turns_reset_per_request():
     agent = _Agent()
-    outs = [_run(agent, query=f"q{i}") for i in range(POLICY.control.max_turns + 1)]
-    assert all(o.metadata["confidence_tier"] == "autonomous" for o in outs[:-1])
-    assert outs[-1].metadata["harness_violations"] == ["turn_cap_exceeded"]
-    assert outs[-1].confidence < POLICY.hitl_min
+    outs = [_run(agent, query=f"q{i}") for i in range(POLICY.control.max_turns * 2)]
+    assert all(o.metadata["confidence_tier"] == "autonomous" for o in outs)
+    assert h_ctrl.active_state() is None
+
+
+class _ToolAgent(TemplateAgentV30):
+    def __init__(self):
+        super().__init__(config={})
+        self.tool = MagicMock(return_value="42")
+
+    async def analyze(self, input_data):
+        for _ in range(POLICY.control.max_duplicate_tool_calls):
+            await asyncio.sleep(0)
+            await self.run_tool("calc", {"x": 1}, self.tool)
+        return ("ok", ["src"], 0.95, {})
+
+
+def test_concurrent_requests_have_isolated_tool_call_budgets():
+    agent = _ToolAgent()
+
+    async def both():
+        return await asyncio.gather(*(agent.execute(AgentInput(query=q)) for q in ("a", "b")))
+
+    outs = asyncio.run(both())
+    assert [o.metadata["confidence_tier"] for o in outs] == ["autonomous", "autonomous"]
+    assert _run(agent).metadata["confidence_tier"] == "autonomous"
 
 
 def test_orchestrator_terminates_self_handoff_loop(orchestrator):
