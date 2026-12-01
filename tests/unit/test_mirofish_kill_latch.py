@@ -33,3 +33,21 @@ def test_no_latch_runs_unchanged(tmp_path, monkeypatch):
     engine, persona = MiroFishSwarmEngine(agent_count=1, max_cycles=3), _Persona()
     _run(engine, persona, 3)
     assert persona.cycles == [0, 1, 2] and engine.halt_record is None
+
+
+def test_swarm_flow_returns_halt_instead_of_synthesis(tmp_path, monkeypatch):
+    from core.engine.meta_orchestrator import MetaOrchestrator
+
+    monkeypatch.setenv("ADAM_HALT_FILE", str(tmp_path / ".adam_halt"))
+    orchestrator = MetaOrchestrator()
+    engine = orchestrator.mirofish_engine
+
+    async def init(**_):
+        engine.is_running, engine.active_agents = True, [_Persona(tmp_path / ".adam_halt")]
+
+    async def no_synthesis():
+        raise AssertionError("synthesis must not run after a kill-latch halt")
+
+    engine.initialize_environment, engine.synthesize_report = init, no_synthesis
+    result = asyncio.run(orchestrator._run_swarm_flow("swarm AAPL", {}))
+    assert result["status"] == "harness_halt" and result["reason"] == "kill_latch"

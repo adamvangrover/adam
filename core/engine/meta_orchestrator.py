@@ -644,6 +644,9 @@ class MetaOrchestrator:
             # Phase 2: Agent Decoupling via Event Bus with dynamic wind-down
             # Allows the simulation to halt early if consensus is reached, saving tokens.
             simulation_data = await self.mirofish_engine.run_simulation_cycles(cycles=5)
+            halt = getattr(self.mirofish_engine, "halt_record", None)
+            if halt:
+                return {**halt, "raw_simulation_log": simulation_data}
 
             # Phase 3: Reporting Agent Tool Calling
             final_synthesis = await self.mirofish_engine.synthesize_report()
