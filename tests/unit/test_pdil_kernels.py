@@ -84,6 +84,13 @@ def test_dotted_whole_data_and_scoped_vars_resolve(expr, data, expected):
     assert K.evaluate({"jsonLogic_version": "t", "rules": {"r": expr}}, "r", data) == expected
 
 
+@pytest.mark.parametrize("items", [[{"ok": True}, {}], [{"ok": True}, {"ok": None}]])
+def test_missing_field_inside_scoped_rule_fails_closed(items):
+    rule = {"some": [{"var": "items"}, {"==": [{"var": "ok"}, False]}]}
+    with pytest.raises(KeyError, match=r"some\[1\]\.ok"):
+        K.evaluate({"jsonLogic_version": "t", "rules": {"r": rule}}, "r", {"items": items})
+
+
 def test_missing_dotted_var_fails_closed():
     with pytest.raises(KeyError, match="a.c"):
         K.evaluate({"jsonLogic_version": "t", "rules": {"r": {"==": [{"var": "a.c"}, False]}}}, "r", {"a": {"b": 1}})

@@ -24,7 +24,7 @@ class JsonLogicKernel:
         rules = ruleset.get("rules") or {}
         if rule not in rules:
             raise KeyError(f"rule not in ruleset {ruleset['jsonLogic_version']}: {rule}")
-        missing = sorted(name for name in _required_vars(rules[rule]) if _resolve(data, name) is None)
+        missing = sorted(_missing_vars(rules[rule], data))
         if missing:
             raise KeyError(f"{rule}: missing input variable(s) {missing}")
         try:
@@ -39,28 +39,36 @@ class JsonLogicKernel:
 _SCOPED_OPS = {"map", "filter", "reduce", "all", "some", "none"}
 
 
-def _required_vars(expr: Any) -> set[str]:
-    """``var`` names a rule reads from the input without a default (absent or null inputs are rejected).
+def _missing_vars(expr: Any, data: Any) -> set[str]:
+    """``var`` names a rule reads without a default that are absent or null (fail closed).
 
-    Only the data argument of scoped array operators is scanned: their inner logic reads per-item scope."""
+    Scoped array operators check their inner logic against every item (``reduce``: ``current``/``accumulator``)."""
     if isinstance(expr, list):
-        return set().union(*(_required_vars(e) for e in expr)) if expr else set()
+        return set().union(*(_missing_vars(e, data) for e in expr)) if expr else set()
     if not isinstance(expr, dict):
         return set()
-    names: set[str] = set()
+    missing: set[str] = set()
     for op, args in expr.items():
         if op == "var":
             ref = args[0] if isinstance(args, list) and len(args) == 1 else args
-            if isinstance(ref, str) and ref:
-                names.add(ref)
-        elif op in _SCOPED_OPS and isinstance(args, list):
-            names |= _required_vars(args[:1])
+            if isinstance(ref, str) and ref and _resolve(data, ref) is None:
+                missing.add(ref)
+        elif op in _SCOPED_OPS and isinstance(args, list) and len(args) >= 2:
+            missing |= _missing_vars(args[0], data)
+            try:
+                items = jsonLogic(args[0], dict(data) if isinstance(data, Mapping) else data)
+            except Exception:  # noqa: BLE001 - evaluation errors surface from the main jsonLogic call
+                items = None
+            for i, item in enumerate(items if isinstance(items, list) else []):
+                scope = {"current": item, "accumulator": 0} if op == "reduce" else item
+                missing |= {f"{op}[{i}].{name}" for name in _missing_vars(args[1], scope) if name != "accumulator"}
+            missing |= _missing_vars(args[2:], data)
         else:
-            names |= _required_vars(args)
-    return names
+            missing |= _missing_vars(args, data)
+    return missing
 
 
-def _resolve(data: Payload, name: str) -> Any:
+def _resolve(data: Any, name: str) -> Any:
     """Dotted-path lookup matching JSONLogic ``var`` (``a.b``, ``items.0``)."""
     value: Any = data
     for part in name.split("."):
