@@ -6,6 +6,7 @@ import pkgutil
 from typing import Any, Dict, List
 
 from core.agents.agent_base import AgentBase
+from core.engine.harness import h_ctrl
 from core.engine.swarm.personas import (
     BasePersona,
     InstitutionalTraderPersona,
@@ -111,6 +112,7 @@ class MiroFishSwarmEngine:
         self.consensus_threshold = consensus_threshold
         self.active_agents = []
         self.is_running = False
+        self.halt_record: Dict[str, Any] | None = None
 
         self.llm = LLMPlugin(config={
             "provider": "gemini",
@@ -207,6 +209,13 @@ class MiroFishSwarmEngine:
         try:
             for cycle in range(target_cycles):
                 if not self.is_running:
+                    break
+                latch = h_ctrl.halt_latch_path()
+                if latch.exists():  # out-of-band kill latch, checked at each round boundary
+                    self.halt_record = {"status": "harness_halt", "reason": "kill_latch", "latch": str(latch),
+                                        "halted_before_cycle": cycle + 1,
+                                        "prov:wasInvalidatedBy": "adam:kill_latch"}
+                    logger.warning(f"[MiroFish] Kill latch present at {latch}; halting before cycle {cycle + 1}.")
                     break
 
                 logger.info(f"[MiroFish] Commencing Cycle {cycle + 1}")
