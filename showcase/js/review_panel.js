@@ -43,7 +43,7 @@
   }
 
   function options(id, values) {
-    $(id).insertAdjacentHTML("beforeend", values.map((v) => K.html`<option value="${v}">${v}</option>`).join(""));
+    values.forEach((v) => $(id).add(new Option(v, v)));
   }
 
   async function init() {
