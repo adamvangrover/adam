@@ -1,5 +1,21 @@
 # Publication backfill: cadence, call rules and narrative phrasing (consumed by core/publication/backfill.py).
-# Thresholds and phrasing live here, not in Python. All generated numbers are _estimated (synthetic path).
+# Thresholds and phrasing live here, not in Python. Market numbers come from the selected `sources` entry:
+# `observed` (published closes, _estimated: false) or `synthetic` (seeded path, _estimated: true). Calls,
+# scenarios, risks and price targets are rule/assumption outputs and stay _estimated either way.
+default_source: observed
+sources:
+  observed:
+    path: data/observed/2026H2_observed.json   # scripts/publications/build_observed_path.py
+    label: "Observed closes (FRED, Yahoo Finance)"
+    tape: observed
+    estimated: false
+    disclaimer: "Market levels are published daily closes (FRED, Yahoo Finance; data/observed/2026H2_observed.json); a series without a print that day carries its last close. Calls, scenarios and risks are rule-based estimates. Illustrative scenario — not investment advice."
+  synthetic:
+    path: data/scenarios/2026H2_path.json      # scripts/publications/build_scenario_path.py
+    label: "Synthetic 2026H2 path"
+    tape: synthetic
+    estimated: true
+    disclaimer: "Synthetic scenario path (data/scenarios/2026H2_path.json); no live market data. Illustrative scenario — not investment advice."
 window: {start: "2026-04-01", end: "2026-11-24"}
 families:
   market_mayhem:  {cadence: weekly,   weekday: 4, cadence_days: 7,  html: "showcase/Market_Mayhem_{Y}_{m}_{d}.html", title: "Week in review: {lead}"}
@@ -32,9 +48,9 @@ scenarios:          # SPX targets over the horizon = level * (1 + drift +/- k * 
     bull: "Volatility compresses and equities extend; long-end yields ease."
     bear: "Volatility re-prices higher; credit spreads widen and equities give back recent gains."
 risks:              # probability = base * clamp(vix / 20, 0.5, 1.6)
-  - {name: "Long-end rates shock", base: 0.25, impact: high, description: "10Y breaks the upper end of its synthetic range."}
+  - {name: "Long-end rates shock", base: 0.25, impact: high, description: "10Y breaks the upper end of its recent range."}
   - {name: "Credit spread gap", base: 0.2, impact: high, description: "HY OAS widens faster than equity volatility implies."}
-  - {name: "Energy supply shock", base: 0.15, impact: medium, description: "Brent re-tests the late-October synthetic high."}
+  - {name: "Energy supply shock", base: 0.15, impact: medium, description: "Brent re-tests its recent high."}
 sectors:            # sector outlook: sector -> driver series and sign (+1: rising series is positive)
   Technology: {series: ndx, sign: 1}
   Financials: {series: ust2y, sign: 1}
@@ -47,9 +63,8 @@ phrases:
   flat: "was little changed"
   move: "{label} {verb} {chg} to {value}"
   lead_section: "Over the {window}, {moves}."
-  regime_section: "VIX at {vix} puts the synthetic tape in a {regime} regime."
+  regime_section: "VIX at {vix} puts the {tape} tape in a {regime} regime."
   window: {daily: "session", weekly: "week", monthly: "month", quarterly: "quarter"}
-  pt_section: "Targets are computed by core/engine/valuation_utils.py from config/valuation/coverage_2026.yaml with the {rfr}% synthetic 10Y as the risk-free rate."
+  pt_section: "Targets are computed by core/engine/valuation_utils.py from config/valuation/coverage_2026.yaml with the {rfr}% {tape} 10Y as the risk-free rate."
   narrative_ref: "Narrative for this week is in {ref} (unverified, kept as written)."
-  disclaimer: "Synthetic scenario path (data/scenarios/2026H2_path.json); no live market data. Illustrative scenario — not investment advice."
 pt_calls: {overweight_upside: 0.10, underweight_downside: -0.10}   # weighted target vs reference price

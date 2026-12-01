@@ -1,7 +1,9 @@
-"""Build schema-valid ``Edition`` records from the committed synthetic path (Phase 2 backfill).
+"""Build schema-valid ``Edition`` records from a committed market path (Phase 2 backfill).
 
-Numbers come only from ``data/scenarios/2026H2_path.json`` and the deterministic valuation engine;
-rules, thresholds and phrasing come from ``config/publications.yaml``. Every record is ``_estimated``.
+Numbers come only from the selected ``sources`` entry of ``config/publications.yaml`` (observed closes in
+``data/observed/2026H2_observed.json`` or the synthetic ``data/scenarios/2026H2_path.json``) and the
+deterministic valuation engine; rules, thresholds and phrasing come from the same config. Snapshot levels
+carry the source's ``estimated`` flag; calls, scenarios, risks and targets are always ``_estimated``.
 """
 from __future__ import annotations
 
@@ -58,6 +60,17 @@ def load_config(path: str = PUB_CONFIG) -> Dict[str, Any]:
     return yaml.safe_load((REPO_ROOT / path).read_text())
 
 
+def source_spec(cfg: Dict[str, Any], name: Optional[str] = None) -> Dict[str, Any]:
+    """The ``sources`` entry ``name`` (default ``default_source``) with its name attached."""
+    name = name or cfg["default_source"]
+    return {"name": name, **cfg["sources"][name]}
+
+
+def load_source(cfg: Dict[str, Any], name: Optional[str] = None) -> tuple[ScenarioPath, Dict[str, Any]]:
+    spec = source_spec(cfg, name)
+    return ScenarioPath.load(spec["path"]), spec
+
+
 def _modes() -> Dict[str, str]:
     cfg = yaml.safe_load((REPO_ROOT / "config/scenarios/2026H2_path.yaml").read_text())
     return {k: v["mode"] for k, v in cfg["series"].items()}
@@ -88,8 +101,10 @@ def _fmt_chg(chg: float, mode: str) -> str:
 
 
 class EditionBuilder:
-    def __init__(self, path: ScenarioPath, cfg: Dict[str, Any], mm_refs: Optional[Dict[date, str]] = None):
+    def __init__(self, path: ScenarioPath, cfg: Dict[str, Any], mm_refs: Optional[Dict[date, str]] = None,
+                 source: Optional[Dict[str, Any]] = None):
         self.path, self.cfg, self.modes, self.mm_refs = path, cfg, _modes(), mm_refs or {}
+        self.source = source or source_spec(cfg, "synthetic")
 
     def _snapshot(self, d: date, lookback: int) -> List[SnapshotItem]:
         items = []
@@ -97,7 +112,8 @@ class EditionBuilder:
             mode, s = self.modes[name], self.path.series[name]
             items.append(SnapshotItem(name=s["label"], value=self.path.value(name, d), unit=s["unit"],
                                       change=self.path.change(name, d, lookback, mode),
-                                      change_unit=self.cfg["change_units"][mode], estimated=True))
+                                      change_unit=self.cfg["change_units"][mode],
+                                      estimated=self.source["estimated"]))
         return items
 
     def _lead(self, d: date, lookback: int, cadence: str) -> tuple[str, str]:
@@ -173,11 +189,13 @@ class EditionBuilder:
         vix = self.path.value("vix", d)
         reg = regime(self.cfg, vix)
         lead_body, lead_label = self._lead(d, lookback, cadence)
+        src, tape = self.source, self.source["tape"]
+        regime_body = ph["regime_section"].format(vix=vix, regime=reg, tape=tape)
         sections = [Section(hook="lead", title="Lead", body=lead_body),
-                    Section(hook="regime", title="Regime", body=ph["regime_section"].format(vix=vix, regime=reg)),
-                    Section(hook="disclaimer", title="Data note", body=ph["disclaimer"])]
-        inputs = [PATH_FILE, PUB_CONFIG]
-        sources = [Source(label="Synthetic 2026H2 path", ref=PATH_FILE, as_of=d.isoformat()),
+                    Section(hook="regime", title="Regime", body=regime_body),
+                    Section(hook="disclaimer", title="Data note", body=src["disclaimer"])]
+        inputs = [src["path"], PUB_CONFIG]
+        sources = [Source(label=src["label"], ref=src["path"], as_of=d.isoformat()),
                    Source(label="Publication rules", ref=PUB_CONFIG)]
         kw: Dict[str, Any] = {"market_snapshot": self._snapshot(d, lookback)}
         if family in ("market_mayhem", "daily_briefing", "market_pulse", "house_view"):
@@ -190,7 +208,7 @@ class EditionBuilder:
             rfr = self.path.value("ust10y", d)
             targets = compute_targets(rfr)
             kw["price_targets"], kw["calls"] = targets, self._pt_calls(targets)
-            sections.insert(1, Section(hook="valuation", title="Valuation method", body=ph["pt_section"].format(rfr=rfr)))
+            sections.insert(1, Section(hook="valuation", title="Valuation method", body=ph["pt_section"].format(rfr=rfr, tape=tape)))
             inputs.append(COVERAGE_CONFIG)
             sources.append(Source(label="Coverage assumptions", ref=COVERAGE_CONFIG))
         ref = next((r for rd, r in self.mm_refs.items() if family == "market_mayhem" and abs((rd - d).days) <= 3), None)
@@ -201,7 +219,7 @@ class EditionBuilder:
         title = fam["title"].format(lead=lead_label, regime=reg, month=d.strftime("%B %Y"),
                                     quarter=f"Q{(d.month - 1) // 3 + 1} {d.year}")
         return Edition(
-            family=family, date=d, title=title, summary=f"{lead_body} {ph['regime_section'].format(vix=vix, regime=reg)}",
+            family=family, date=d, title=title, summary=f"{lead_body} {regime_body}",
             sections=sections, sources=sources, estimated=True,
             provenance_trace=[ProvenanceRecord(generator=GENERATOR, inputs=inputs, timestamp=f"{d.isoformat()}T21:00:00Z",
                                                version=VERSION)],
