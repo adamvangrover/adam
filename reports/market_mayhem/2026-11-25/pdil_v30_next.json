@@ -1,0 +1,80 @@
+{
+  "jsonLogic_version": "pdil_v30.next.2026-11-25",
+  "owner": "2LoD Credit Risk Control / AFOS-SNT-01",
+  "read_only_runtime": true,
+  "rules": {
+    "credit_regime_classification": {
+      "if": [
+        { ">=": [{ "var": "hy_oas_bps" }, 450] },
+        "DISTRESSED_FREEZE",
+        {
+          "or": [
+            { ">=": [{ "var": "hy_oas_bps" }, 375] },
+            { ">=": [{ "var": "hy_5d_widening_bps" }, 50] }
+          ]
+        },
+        "ELEVATED_STRESS",
+        "NORMAL_MONITORING"
+      ]
+    },
+    "bidirectional_divergence_alert": {
+      "and": [
+        { ">=": [{ "var": "hy_5d_widening_bps" }, 40] },
+        { ">": [{ "var": "dow_close_pct" }, 0] },
+        { ">=": [{ "var": "vix" }, 25] }
+      ]
+    },
+    "snc_grade_from_icr": {
+      "if": [
+        { "<": [{ "var": "stressed_icr" }, 1.1] },
+        "DOUBTFUL",
+        { "<": [{ "var": "stressed_icr" }, 1.5] },
+        "SUBSTANDARD",
+        { "<": [{ "var": "stressed_icr" }, 1.85] },
+        "SPECIAL_MENTION",
+        "PASS_WATCH"
+      ]
+    },
+    "layer0_gate_status": {
+      "if": [
+        {
+          "or": [
+            { ">": [{ "var": "epistemic_laundering_violations" }, 0] },
+            { "==": [{ "var": "pdil_version_present" }, false] },
+            { "==": [{ "var": "evaluator_integrity_ok" }, false] }
+          ]
+        },
+        "FAIL",
+        {
+          "or": [
+            { ">": [{ "var": "max_series_lag_days" }, 1] },
+            { ">": [{ "var": "unsealed_hash_count" }, 0] },
+            {
+              "and": [
+                { "==": [{ "var": "is_tier2_publication" }, true] },
+                { "==": [{ "var": "human_approval_valid" }, false] }
+              ]
+            },
+            { "==": [{ "var": "sentinel_veto_triggered" }, true] }
+          ]
+        },
+        "HOLD",
+        "PASS"
+      ]
+    },
+    "layer1_weighted_score": {
+      "+": [
+        { "*": [{ "var": "analytical_accuracy" }, 0.45] },
+        { "*": [{ "var": "epistemic_governance" }, 0.35] },
+        { "*": [{ "var": "actionability_pareto" }, 0.20] }
+      ]
+    },
+    "effective_autonomous_score": {
+      "if": [
+        { "==": [{ "var": "layer0_status" }, "PASS"] },
+        { "var": "layer1_score" },
+        0.0
+      ]
+    }
+  }
+}

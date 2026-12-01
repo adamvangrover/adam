@@ -17,6 +17,7 @@ dependencies = [
     "colorlog>=6.10.1",
     "python-json-logger>=4.0.0",
     "json-logic-qubit",
+    "pyyaml>=6.0",
     "temporalio",
 ]
 
@@ -106,10 +107,13 @@ risk-agent = [
     "openai>=1.0.0",
 ]
 
+[project.scripts]
+adam = "src.adam.core.cli:main"
+
 [tool.maturin]
 python-source = "."
 features = ["pyo3/extension-module"]
-manifest-path = "rust_ext/Cargo.toml"
+manifest-path = "rust/adam_core/Cargo.toml"
 python-packages = [
     "core",
     "services",
@@ -120,6 +124,12 @@ python-packages = [
     "adam_governance",
     "adam_graph",
 ]
+
+# uv workspace: the root package (adam-kernel, built by maturin from rust/adam_core) plus future
+# Path A domain packs. afos/ keeps its own pyproject + uv.lock and is not a member.
+[tool.uv.workspace]
+members = ["src/adam/domains/*"]
+exclude = ["afos", "src/adam/domains/README.md"]
 
 [dependency-groups]
 dev = [

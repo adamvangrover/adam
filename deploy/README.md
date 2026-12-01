@@ -1,0 +1,25 @@
+# deploy/ — canonical container topology
+
+`deploy/compose.yml` replaces `docker-compose.yml`, `docker-compose.infra.yml` and `docker-compose.agents.yml`.
+The three root files stay in place, deprecated (`docs/DEPRECATIONS.md` D-005).
+
+| Profile | Services | Notes |
+|---|---|---|
+| `core` | `api`, `worker`, `core-engine` | Path A runtime. |
+| `infra` | `db`, `timescaledb`, `qdrant`, `redis`, `temporal`, `neo4j` | Backing stores. |
+| `swarm` | `system1_swarm`, `system2_dag`, `system3_quant` | System 1/2 agents and the quant service. |
+| `ui` | `client`, `v24-dashboard` | Presentation only. |
+| `lab` | `lab-sandbox` | Path B: `network_mode: none`, read-only `lab/` mount. |
+
+```bash
+docker compose -f deploy/compose.yml --profile core --profile infra up
+docker compose -f deploy/compose.yml --profile swarm config   # validate one profile
+```
+
+Host ports: `core-engine` publishes `50051`. `system3_quant` still listens on `50051` inside its container
+(its healthcheck uses that port). On the host it publishes `${ADAM_QUANT_PORT:-50052}`, so it does not collide
+with `core-engine` when profiles are combined. Legacy `docker-compose.agents.yml` keeps `50051:50051`.
+
+Kill latch: every ADAM-built service runs `deploy/entrypoint_guard.sh`. The guard exits `2` (HOLD) without
+starting the service when `/opt/adam/latch/.adam_halt` exists. The repo-root `.adam_halt` is mounted
+read-only at that path; override the path with `ADAM_HALT_FILE`.
