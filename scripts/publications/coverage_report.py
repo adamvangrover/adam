@@ -62,14 +62,14 @@ def build() -> str:
     lines += ["", "## All dated showcase pages by family (manifest)", "",
               "Includes earlier hand-made generations kept as templates. Gaps are between consecutive dated pages.", "",
               "| Family | Dated pages | First | Last | Largest gap |", "|---|---|---|---|---|"]
-    dated = collections.defaultdict(set)
+    dated = collections.defaultdict(list)
     for p in pages:
         if p.get("date") and len(p["date"]) == 10:
-            dated[p["family"]].add(date.fromisoformat(p["date"]))
+            dated[p["family"]].append(date.fromisoformat(p["date"]))
     for family in sorted(dated, key=lambda f: -len(dated[f])):
-        ds = sorted(dated[family])
+        ds = sorted(set(dated[family]))
         days, span = _gap(ds)
-        lines.append(f"| {family} | {len(ds)} | {ds[0]} | {ds[-1]} | {days} d ({span}) |")
+        lines.append(f"| {family} | {len(dated[family])} | {ds[0]} | {ds[-1]} | {days} d ({span}) |")
     fams = collections.Counter(p["family"] for p in pages)
     lines += ["", f"Manifest: {len(pages)} pages, {len(fams)} families, {fams.get('other', 0)} classified `other`.", "",
               "## Known gaps", "",
