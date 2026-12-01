@@ -1320,13 +1320,13 @@
         <div class="flex items-center justify-between p-2.5 bg-slate-900/90 rounded border border-slate-800 text-xs">
           <div>
             <div class="font-bold text-white flex items-center gap-1.5 font-mono">
-              <span>${e.ticker}</span>
-              <span class="text-[10px] text-slate-400 font-normal">(${e.name})</span>
+              <span>${AdamKit.esc(e.ticker)}</span>
+              <span class="text-[10px] text-slate-400 font-normal">(${AdamKit.esc(e.name)})</span>
             </div>
-            <div class="text-[11px] text-slate-400">Projected Crossover: <span class="text-slate-200 font-medium">${e.date}</span></div>
+            <div class="text-[11px] text-slate-400">Projected Crossover: <span class="text-slate-200 font-medium">${AdamKit.esc(e.date)}</span></div>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-${e.color}-950 text-${e.color}-400 border border-${e.color}-800">
-            ${e.status}
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-${AdamKit.esc(e.color)}-950 text-${AdamKit.esc(e.color)}-400 border border-${AdamKit.esc(e.color)}-800">
+            ${AdamKit.esc(e.status)}
           </span>
         </div>
       `).join('');
@@ -1431,7 +1431,7 @@
             ? 'bg-sky-950/80 text-sky-300 font-bold border border-sky-500' 
             : (w - g) < 4.5 ? 'text-emerald-400' : 'text-slate-300';
 
-          rowHtml += `<td class="py-2 px-2 ${cellColor}">${displayEv}</td>`;
+          rowHtml += `<td class="py-2 px-2 ${AdamKit.esc(cellColor)}">${AdamKit.esc(displayEv)}</td>`;
         });
 
         tr.innerHTML = rowHtml;

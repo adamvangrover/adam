@@ -1019,7 +1019,7 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
                 Object.entries(payload.kpis).forEach(([key, data]) => {
                     const colorClass = data.trend === 'up' ? 'text-[#00fa9a]' : 'text-[#ff1e38]';
                     const icon = data.trend === 'up' ? '▲' : '▼';
-                    html += `<span><span class="text-white">${key.toUpperCase()}</span> ${data.value} <span class="${colorClass}">${icon} ${data.change}${data.unit}</span></span>`;
+                    html += `<span><span class="text-white">${key.toUpperCase()}</span> ${AdamKit.esc(data.value)} <span class="${AdamKit.esc(colorClass)}">${icon} ${AdamKit.esc(data.change)}${AdamKit.esc(data.unit)}</span></span>`;
                 });
             }
             tk.innerHTML = html;
@@ -1042,8 +1042,8 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
                 kpiHtml += `
                     <div class="glass-panel p-3 border-b-2 border-b-[#1e2532]">
                         <div class="text-[9px] text-[#64748b] mb-1 font-mono uppercase truncate">${key.replace('_', ' ')}</div>
-                        <div class="text-lg font-bold text-white font-display">${data.value}${data.unit||''}</div>
-                        <div class="text-[9px] ${color} mt-1 font-mono">${sign}${data.change}${data.unit||''}</div>
+                        <div class="text-lg font-bold text-white font-display">${AdamKit.esc(data.value)}${data.unit||''}</div>
+                        <div class="text-[9px] ${AdamKit.esc(color)} mt-1 font-mono">${AdamKit.esc(sign)}${AdamKit.esc(data.change)}${data.unit||''}</div>
                     </div>`;
             }
             kpiContainer.innerHTML = kpiHtml;
@@ -1090,7 +1090,7 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
             const list = document.getElementById('dcf-ticker-list');
             let html = '';
             payload.universe.forEach((co, idx) => {
-                html += `<button id="tick-btn-${co.ticker}" class="text-left px-3 py-2 rounded text-xs font-mono transition-colors text-[#cbd5e1] hover:bg-[#1e2532] border border-transparent" onclick="loadDCFData('${co.ticker}')">${co.ticker} - ${co.name}</button>`;
+                html += `<button id="tick-btn-${AdamKit.esc(co.ticker)}" class="text-left px-3 py-2 rounded text-xs font-mono transition-colors text-[#cbd5e1] hover:bg-[#1e2532] border border-transparent" onclick="loadDCFData('${AdamKit.esc(co.ticker)}')">${AdamKit.esc(co.ticker)} - ${AdamKit.esc(co.name)}</button>`;
             });
             list.innerHTML = html;
             loadDCFData(payload.universe[0].ticker);
@@ -1194,12 +1194,12 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
             let tableHtml = '';
             metrics.forEach(m => {
                 tableHtml += `<tr class="${m.isFcf ? 'bg-theme-glow' : ''}">`;
-                tableHtml += `<td class="font-bold ${m.color || 'text-white'}">${m.name}</td>`;
+                tableHtml += `<td class="font-bold ${m.color || 'text-white'}">${AdamKit.esc(m.name)}</td>`;
                 scenData.projections.forEach((p, idx) => {
                     let val = p[m.key];
                     if (m.isFcf) val = fcfArray[idx];
                     if (m.name === 'CapEx') val = -val;
-                    tableHtml += `<td class="text-right ${m.color || 'text-[#cbd5e1]'}">${val.toFixed(1)}${m.format}</td>`;
+                    tableHtml += `<td class="text-right ${m.color || 'text-[#cbd5e1]'}">${val.toFixed(1)}${AdamKit.esc(m.format)}</td>`;
                 });
                 tableHtml += `</tr>`;
             });
@@ -1213,7 +1213,7 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
                 wfHtml += `
                     <div class="dcf-col">
                         <div class="dcf-val" style="top: ${isNeg ? 'auto' : `-${height+20}px`}; bottom: ${isNeg ? `-${height+25}px` : 'auto'}; color: ${isNeg ? '#ff1e38':'#fff'}">${val.toFixed(1)}</div>
-                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${height}%"></div>
+                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${AdamKit.esc(height)}%"></div>
                         <div class="dcf-label" style="bottom: ${isNeg ? `-${height+40}px` : '-22px'}">FY${26+i}</div>
                     </div>
                 `;
@@ -1252,7 +1252,7 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
                         
                         if (w===0 && t===0) { bgColor = "bg-theme-glow"; txtColor = "text-theme"; priceStr = "[" + priceStr + "]"; }
                     }
-                    html += `<div class="sens-cell ${bgColor} ${txtColor}">${priceStr}</div>`;
+                    html += `<div class="sens-cell ${AdamKit.esc(bgColor)} ${AdamKit.esc(txtColor)}">${AdamKit.esc(priceStr)}</div>`;
                 });
             });
             document.getElementById('sens-matrix').innerHTML = html;
@@ -1270,11 +1270,11 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
                 
                 html += `
                     <tr class="border-b border-[#1e2532] hover:bg-white/5 transition-colors">
-                        <td class="py-2 text-[#64748b]">${log.time}</td>
-                        <td class="py-2 font-bold text-white">${log.asset}</td>
-                        <td class="py-2 text-[#cbd5e1]">${log.agent}</td>
-                        <td class="py-2"><span class="px-2 py-0.5 rounded border ${badgeColor} text-[9px] font-bold">${log.type}</span></td>
-                        <td class="py-2 text-[#cbd5e1] truncate max-w-xs">${log.summary}</td>
+                        <td class="py-2 text-[#64748b]">${AdamKit.esc(log.time)}</td>
+                        <td class="py-2 font-bold text-white">${AdamKit.esc(log.asset)}</td>
+                        <td class="py-2 text-[#cbd5e1]">${AdamKit.esc(log.agent)}</td>
+                        <td class="py-2"><span class="px-2 py-0.5 rounded border ${badgeColor} text-[9px] font-bold">${AdamKit.esc(log.type)}</span></td>
+                        <td class="py-2 text-[#cbd5e1] truncate max-w-xs">${AdamKit.esc(log.summary)}</td>
                     </tr>
                 `;
             });

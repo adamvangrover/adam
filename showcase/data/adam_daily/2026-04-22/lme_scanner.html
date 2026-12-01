@@ -527,10 +527,10 @@
                 
                 html += `
                     <tr>
-                        <td style="font-weight:bold; color: var(--text-main);">${d.ticker} <br><span style="color:var(--neon-blue); font-size:0.85em; font-weight:normal;">${formatMoney(d.currentPrice)}</span></td>
-                        <td>${formatMoney(d.fairValue.base)} <br><span style="color:${getColor(base)}; font-size:0.8em;">${base}% PD</span></td>
-                        <td>${formatMoney(d.fairValue.stress)} <br><span style="color:${getColor(stress)}; font-size:0.8em;">${stress}% PD</span></td>
-                        <td>${formatMoney(d.fairValue.severe)} <br><span style="color:${getColor(severe)}; font-size:0.8em;">${severe}% PD</span></td>
+                        <td style="font-weight:bold; color: var(--text-main);">${AdamKit.esc(d.ticker)} <br><span style="color:var(--neon-blue); font-size:0.85em; font-weight:normal;">${formatMoney(d.currentPrice)}</span></td>
+                        <td>${formatMoney(d.fairValue.base)} <br><span style="color:${getColor(base)}; font-size:0.8em;">${AdamKit.esc(base)}% PD</span></td>
+                        <td>${formatMoney(d.fairValue.stress)} <br><span style="color:${getColor(stress)}; font-size:0.8em;">${AdamKit.esc(stress)}% PD</span></td>
+                        <td>${formatMoney(d.fairValue.severe)} <br><span style="color:${getColor(severe)}; font-size:0.8em;">${AdamKit.esc(severe)}% PD</span></td>
                     </tr>
                 `;
             });
@@ -559,12 +559,12 @@
                 let blinkCss = score >= 90 ? 'animation: blink 1s infinite;' : '';
                 
                 // Generate inner HTML fragments
-                let predictionsHtml = d.scenarios[currentScenario].map(p => `<li>${p}</li>`).join('');
+                let predictionsHtml = d.scenarios[currentScenario].map(p => `<li>${AdamKit.esc(p)}</li>`).join('');
                 let capStackHtml = d.capitalStack.map(tr => `
                     <tr>
-                        <td>${tr.tranche}</td>
-                        <td>${tr.price}</td>
-                        <td style="color: var(--neon-blue);">${tr.val}</td>
+                        <td>${AdamKit.esc(tr.tranche)}</td>
+                        <td>${AdamKit.esc(tr.price)}</td>
+                        <td style="color: var(--neon-blue);">${AdamKit.esc(tr.val)}</td>
                     </tr>
                 `).join('');
                 

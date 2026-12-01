@@ -1,20 +1,19 @@
-# ADAM — Agent Guide
+# ADAM — Agent Guide (Boot Chain Step 2 of 4)
 
-## The Adam Agent Developer's Bible (v30.1)
+## The Adam Agent Developer's Bible (v30.next, Sprint 0)
 
 > **"Architecture dictates destiny. The UI observes, but the asynchronous swarm executes."**
+> Doctrine: **Safety Over Reward** — any Layer 0 violation is a hard abort (exit `4`).
+> Principle: **ADDITIVE and LEVERAGE-FIRST** — wrap existing assets behind new contracts
+> (`src/adam/core/ports/`); never rewrite working code or delete legacy material.
 
-How to create, modify and debug agents in the **Adam v30.1** ecosystem — an institutional-grade,
-neuro-symbolic multi-agent framework (AFOS) for autonomous credit risk control and financial modeling
-under `ARCHITECT_INFINITE` governance protocols. System state, underwriting decisions and portfolio
-monitoring are driven by agent consensus, telemetry and deterministic logic; humans govern through the
-confidence tiers (§3), policy files and the governance plane (§7).
+Boot chain: [`LLM_README.md`](LLM_README.md) → **`AGENTS.md`** → [`CONSTITUTION.md`](CONSTITUTION.md) →
+[`AGENT_CATALOG.md`](AGENT_CATALOG.md). Then consult [`docs/AGENTS_KNOWLEDGE_BASE.md`](docs/AGENTS_KNOWLEDGE_BASE.md)
+and [`docs/DEPRECATIONS.md`](docs/DEPRECATIONS.md). Legacy layout: [`REPO_MAP.md`](REPO_MAP.md),
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); provenance: [`docs/PROVENANCE.md`](docs/PROVENANCE.md);
+templates: [`docs/TEMPLATES.md`](docs/TEMPLATES.md). If this file disagrees with code, the code wins — fix this file.
 
-Start with [`REPO_MAP.md`](REPO_MAP.md) (where things are), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-(how they connect) and [`docs/PROVENANCE.md`](docs/PROVENANCE.md) (what an auditable output looks like).
-Copyable agent, prompt and page templates are catalogued in [`docs/TEMPLATES.md`](docs/TEMPLATES.md); the
-project overview is [`README.md`](README.md). If this file disagrees with code, the code wins — fix this file.
-
+* [0. Sprint 0 Operating Rules (Path A/B firewall, PDIL, lockfiles, kill latch)](#0-sprint-0-operating-rules)
 * [1. Bifurcation: Core vs. Lab](#1-bifurcation-core-vs-lab)
 * [2. Architecture: System 1 vs. System 2](#2-architecture-system-1-vs-system-2)
 * [3. Operating Confidence Tiers](#3-operating-confidence-tiers)
@@ -27,17 +26,78 @@ project overview is [`README.md`](README.md). If this file disagrees with code, 
 
 ---
 
+## 0. Sprint 0 Operating Rules
+
+### 0.1 Path A / Path B Firewall (Constitution Invariant 1, ADR-001)
+
+| Plane | Canonical roots | Legacy roots still in place (until Sprint 1 harvest) |
+|---|---|---|
+| **Path A** (production) | `src/adam/core/`, `src/adam/domains/`, `rust/adam_core/`, `config/`, `schemas/` | `core/` (minus `core/experimental/`), `services/`, `server/`, `adam_os/`, `adam_*`, `mcp/`, `src/` |
+| **Path B** (lab) | `lab/` | `research/`, `core/experimental/`, `archive/snapshots/` (historical `experimental/`, `tinker_lab/`) |
+| **UI** (presentation) | `apps/studio/` | `showcase/`, `frontend/`, `services/webapp/client/`, `portal/`, `public/`, `applications/` |
+
+* **Path A MUST NOT import Path B** — not directly, not lazily, not via `importlib`. Path B may import Path A
+  public interfaces (ports). Promotion is copy + test, never import.
+* Enforced by `tests/unit/test_architecture_boundaries.py` (AST import firewall over every `PATH_A` root in
+  `machine_index.json` → `directory_map`) and by `scripts/build_machine_index.py --verify`
+  (every top-level root must be tagged and mapped to a canonical target).
+* New top-level directories are forbidden unless added to `config/canonical_tree.yaml` and regenerated.
+
+### 0.2 PDIL Mandate (Constitution Invariant 3, ADR-002)
+
+* LLMs may extract, classify, hypothesize and narrate. They may **not** compute or authorize ratios,
+  leverage, coverage, covenants, waterfalls, PDs, thresholds or capital/credit constraints.
+* Those calculations execute only through the `ComputeKernelPort`: versioned JSONLogic rules
+  (`reports/market_mayhem/2026-11-25/pdil_v30_next.json`, `assets/`, `config/*.yaml`) evaluated locally, or the
+  Rust kernel `rust/adam_core/` (`RustPDILGatekeeper`, `risk.rs`, `stress.rs`, `statistics.rs`).
+* Every applicable output carries `jsonLogic_version` (e.g. `pdil_v30.next.2026-11-25`); a missing version
+  forces Layer 0 `FAIL`. `h_ver` hard-aborts outputs without it.
+* Protected evaluator assets (`h_ver`, AFOS-SNT-01, PDIL rule files, golden fixtures) are never edited
+  by an agent without Tier 2 human approval.
+
+### 0.3 Lockfile Protection
+
+| Lockfile | Regenerate with | Verify with |
+|---|---|---|
+| `uv.lock` | `uv lock` | `uv lock --check` |
+| `rust/Cargo.lock` | `cargo update -w --manifest-path rust/Cargo.toml` (or any cargo build) | `cargo metadata --locked --manifest-path rust/Cargo.toml` |
+| `pnpm-lock.yaml` | `pnpm install` | `pnpm install --frozen-lockfile --lockfile-only` |
+
+* **Never hand-edit a lockfile.** Diffs to lockfiles must be explainable by a manifest change in the same commit.
+* `scripts/boot_sec_check.sh` fails (exit `4`) on a missing or drifted lockfile, and holds (exit `2`) when a
+  Path A verifying tool (`uv`, `cargo`, `python3`) is unavailable. Node/`pnpm` is optional (studio UI only):
+  without it the `pnpm-lock.yaml` drift check is skipped, never held. `pnpm` is pinned by `packageManager` in
+  `package.json` (Corepack).
+* Legacy per-package lockfiles (`afos/uv.lock`, `webapp/pnpm-lock.yaml`, `services/**/package-lock.json`,
+  `backend/core_engine/Cargo.lock`, ...) belong to their own projects and are not workspace members.
+
+### 0.4 Kill Latch and Exit Codes
+
+* `.adam_halt` in the repo root (or `ADAM_HALT_FILE`) stops the `adam` CLI, `scripts/boot_sec_check.sh` and
+  every container (`deploy/entrypoint_guard.sh`) with exit `2`. Never delete a latch you did not create.
+* POSIX exit codes: `0` PASS, `2` HOLD (human review), `4` FAIL (hard abort). See `LLM_README.md` §4.
+
+### 0.5 Ports Before Rewrites
+
+Integrate through `src/adam/core/ports/` (`ComputeKernelPort`, `MessageBusPort`, `WorkflowOrchestratorPort`,
+`VectorContextPort`, `DataIngestionPort`, `ToolRegistryPort`, `AuditSinkPort`, `HaltLatchPort`,
+`LlmRouterPort`). Bindings live in `config/adapters.yaml`; the `core` profile is in-memory/local, the
+`full_stack` profile points at existing in-repo implementations (e.g. `mcp/server.py`, `rust/adam_core`).
+
+---
+
 ## 1. Bifurcation: Core vs. Lab
 
-Do not import Lab code into Core modules.
+Do not import Lab code into Core modules. (§0.1 is the canonical v30.next map; this table describes the
+legacy layout that is still live.)
 
 | Path | Locations | Rules |
 |---|---|---|
-| **Core** | `core/`, `services/`, `server/`, `adam_os/`, `config/`, `schemas/` | Pydantic at every I/O boundary; provenance on material decisions; defensive handling of external calls; optional heavy deps must not break imports. |
-| **Lab** | `research/`, `core/experimental/` | Free iteration. Promote into `core/` by copying + testing, never by importing. |
+| **Core** | `core/`, `services/`, `server/`, `adam_os/`, `config/`, `schemas/`, `src/adam/` | Pydantic at every I/O boundary; provenance on material decisions; defensive handling of external calls; optional heavy deps must not break imports. |
+| **Lab** | `lab/`, `research/`, `core/experimental/` | Free iteration. Promote into Path A by copying + testing, never by importing. |
 | **Snapshots** | `archive/snapshots/<name>/` | Frozen learning snapshots, each with `SNAPSHOT.md`. Excluded from ruff, pytest and CI. Never imported. |
 
-Presentation (`showcase/`, `frontend/`, `services/webapp/client/`) stays separate from execution code.
+Presentation (`apps/studio/`, `showcase/`, `frontend/`, `services/webapp/client/`) stays separate from execution code.
 
 Every top-level directory carries an owner tag (`PATH_A`, `PATH_B`, `UI`, `DATA_EXPORTS`, `TOOLING`, `DOCS`,
 `DEPRECATED_ARCHIVE`) in `machine_index.json` → `directory_map`. `tests/unit/test_architecture_boundaries.py`
@@ -47,7 +107,7 @@ fails CI on an untagged new top-level directory, a `PATH_A` import of `PATH_B`/a
 ### Path A: The Core (Reliability & Risk Control)
 
 * **Philosophy:** "Deterministic Execution. Zero Hallucination."
-* **Key locations:** `core/agents/`, `core/credit_sentinel/`, `core/engine/`, `adam_os/`.
+* **Key locations:** `src/adam/core/`, `core/agents/`, `core/credit_sentinel/`, `core/engine/`, `adam_os/`.
 * **Mandates:**
   * **Underwriting & sizing:** TMT and Leveraged Finance forward-looking cash-flow modeling, Enterprise
     Value (EV) abstraction, Base/Bull/Bear scenarios.
@@ -59,10 +119,10 @@ fails CI on an untagged new top-level directory, a `PATH_A` import of `PATH_B`/a
 ### Path B: The Lab (Velocity & Discovery)
 
 * **Philosophy:** "Expansive Iteration."
-* **Locations:** `research/`, `core/experimental/`. Historical labs (`experimental/`, `tinker_lab/`) now
+* **Locations:** `lab/`, `research/`, `core/experimental/`. Historical labs (`experimental/`, `tinker_lab/`) now
   live under `archive/snapshots/` and are read-only.
 * **Requirements:** optimized token throughput and bleeding-edge swarm protocols are welcome here, but Lab
-  code is never imported into Path A — promote by copying into `core/` with tests.
+  code is never imported into Path A — promote by copying into Path A with tests.
 
 ## 2. Architecture: System 1 vs. System 2
 
@@ -245,8 +305,9 @@ class CovenantHeadroomAgent(TemplateAgentV30):
 ### Runtime root prompt and lifecycle harness
 
 * **Root prompt:** [`prompt_library/core_system.md`](prompt_library/core_system.md) (`CORE-SYS-001`) is the
-  lean runtime root for System 2 agents; new prompts use `# INHERITS: prompt_library/core_system.md`.
-  `prompt_library/system/agent_core.md` is superseded. `CONSTITUTION.md` stays the authority.
+  lean runtime root for System 2 agents; every prompt uses `# INHERITS: prompt_library/core_system.md`
+  (the old `prompt_library/system/agent_core.md` was folded in and removed). A task prompt's own OUTPUT
+  FORMAT wins; `TemplateAgentV30` wraps it in `AgentOutput`. `CONSTITUTION.md` stays the authority.
 * **Harness:** `core/engine/harness/` holds four lifecycle hooks, run by `TemplateAgentV30.execute_pydantic`
   and `MetaOrchestrator.route_request`. Every limit is read from the `harness:` block of
   `config/agent_schema.yaml` (`policy.py::load_harness_policy`).
@@ -254,7 +315,7 @@ class CovenantHeadroomAgent(TemplateAgentV30):
 | Hook | Stage | Does |
 |---|---|---|
 | `h_ctx.py` | pre-turn | Masks stale observations; halts when the context token budget is exceeded. |
-| `h_ctrl.py` | pre-turn | Turn cap, duplicate tool-call breaker, bounded `metadata.next_step` handoffs. |
+| `h_ctrl.py` | pre-turn | Per-request turn cap and duplicate tool-call breaker (`request_scope`); bounded `metadata.next_step` handoffs. |
 | `h_act.py` | post-tool | Truncates tool stdout; normalizes errors into `ToolResult`. |
 | `h_ver.py` | pre-stop | Hard-aborts outputs without provenance / `jsonLogic_version`; forces HITL on high-impact actions. |
 
@@ -274,6 +335,8 @@ Tools called by a `TemplateAgentV30` subclass go through `self.run_tool(name, ar
 ### Routing & consensus rules
 
 1. Agents never instantiate other agents. Request follow-ups via `metadata={"next_step": "...", "query": "..."}`.
+   The orchestrator dispatches only steps mapped in `harness.control.handoff_routes`; steps in
+   `harness.verification.escalation_steps` (`human_escalate`) force HITL; other steps are returned to the caller.
 2. `MetaOrchestrator` routes by ordered word-boundary patterns (`ROUTE_PATTERNS`); unresolved tickers /
    entities return `status: clarification_needed` instead of a guess.
 3. Conflicting model outputs go to a consensus engine (`core/engine/consensus_engine*.py`,

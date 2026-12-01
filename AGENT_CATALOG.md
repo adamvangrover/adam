@@ -1,9 +1,44 @@
-# ADAM Financial Operating System (AFOS) — Agent Catalog
+# ADAM Financial Operating System (AFOS) — Agent Catalog (Boot Chain Step 4 of 4)
 
-This document is the central registry and Agent Card catalog for all autonomous agents, personas, and specialized operators in the ADAM v30.1 ecosystem. It details each agent's role, bounded context, state schema, allowed tools, operating confidence tier, and contractual governance constraints.
+This is the central registry of Agent Cards for ADAM v30.next: role, bounded context, state schema, allowed
+tools, confidence tier and governance constraints. Read it after [`CONSTITUTION.md`](CONSTITUTION.md).
+Persona instructions live in [`AGENTS.md`](AGENTS.md) §8–§9; traps live in
+[`docs/AGENTS_KNOWLEDGE_BASE.md`](docs/AGENTS_KNOWLEDGE_BASE.md).
+
+## Catalog Rules (v30.next)
+
+1. **One card per agent.** `**File:**` is either a real path (checked by
+   `tests/unit/test_architecture_boundaries.py`) or `_planned_`. Never point a card at Path B code.
+2. **Agents never call agents.** Cards declare handoffs as `metadata.next_step` intents; only Nexus dispatches
+   (Invariant 2).
+3. **Ports, not imports.** New implementations reach infrastructure only through `src/adam/core/ports/`
+   (bindings in `config/adapters.yaml`). Legacy file paths below remain valid until the Sprint 1 harvest.
+4. **PDIL.** No card may compute material financial numbers itself; it calls `ComputeKernelPort` and cites
+   `jsonLogic_version` (Invariant 3).
+5. **Tiers.** Autonomous only with Layer 0 `PASS` and \(C_{\text{eff}} \ge 0.85\); Tier 2 actions always need a
+   human (Constitution Part II).
+
+## Index
+
+| Agent | Role ID | Plane | Ports used | Layer 0 authority | Status |
+|:------|:--------|:------|:-----------|:------------------|:-------|
+| `underwriting_agent` | `AFOS-UWR-01` | System 2 | ComputeKernel, VectorContext, AuditSink | — | planned |
+| `compliance_agent` | `AFOS-CMP-01` | System 2 | ComputeKernel, AuditSink | **Asymmetric veto** (spread divergence > θ) | planned |
+| `sentinel_agent` | `AFOS-SNT-01` | Governance | HaltLatch, AuditSink, ComputeKernel | **Asymmetric veto**; protected evaluator | planned |
+| `architect_jules` | — | Tooling | ToolRegistry | — | implemented |
+| `llm_as_judge_arbiter` | `AFOS-EVAL-01` | Evaluation | LlmRouter, AuditSink | Layer 1 scoring only | implemented |
+| `librarian_archivist` | `AFOS-LIB-01` | Memory | VectorContext, AuditSink | — | implemented |
+| `macro_liquidity_agent` | — | System 2 | DataIngestion, ComputeKernel | — | implemented |
+| `sovereign_ai_analyst_agent` | — | System 2 | DataIngestion, LlmRouter | — | implemented |
+| `institutional_trend_agent` | — | System 2 | DataIngestion | — | implemented |
+| `NewsDesk_Orchestrator` | — | Orchestrator | WorkflowOrchestrator, MessageBus | — | implemented |
+| `news_bot_agent` | — | System 1 | DataIngestion, MessageBus | — | implemented |
+| `CreditSentry` suite | — | System 2 | ComputeKernel | — | implemented |
+| `repo_guardian_agent` | — | Governance | ToolRegistry, AuditSink | — | implemented |
+| `agent_forge_agent` | — | Tooling | ToolRegistry | — | implemented |
+| `shared_context_manager_agent` | — | Memory | VectorContext | — | implemented |
 
 ---
-
 ## Core Arbitration & Governance Agents
 
 ### `underwriting_agent` (`AFOS-UWR-01`)

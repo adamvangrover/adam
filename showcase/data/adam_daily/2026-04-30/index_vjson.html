@@ -159,10 +159,10 @@
             appState.kpis.forEach(kpi => {
                 const colorClass = kpi.trend === 'up' ? 'text-core-green' : 'text-accent';
                 const html = `
-                    <div class="glass-panel p-4 rounded border-b-2 border-b-${kpi.theme_color} flex flex-col justify-between bento-widget bento-draggable flex-1 min-w-[150px]">
-                        <span class="font-mono text-[10px] text-slate-400 uppercase mb-1">${kpi.label}</span>
-                        <div class="font-display text-2xl xl:text-3xl font-bold text-white">${kpi.value}</div>
-                        <div class="font-mono text-[10px] ${colorClass} mt-1">${kpi.delta}</div>
+                    <div class="glass-panel p-4 rounded border-b-2 border-b-${AdamKit.esc(kpi.theme_color)} flex flex-col justify-between bento-widget bento-draggable flex-1 min-w-[150px]">
+                        <span class="font-mono text-[10px] text-slate-400 uppercase mb-1">${AdamKit.esc(kpi.label)}</span>
+                        <div class="font-display text-2xl xl:text-3xl font-bold text-white">${AdamKit.esc(kpi.value)}</div>
+                        <div class="font-mono text-[10px] ${AdamKit.esc(colorClass)} mt-1">${AdamKit.esc(kpi.delta)}</div>
                     </div>
                 `;
                 kpiGrid.insertAdjacentHTML('beforeend', html);
@@ -187,7 +187,7 @@
 
             // Ticker
             const ticker = document.getElementById('tickerText');
-            ticker.innerHTML = appState.ticker_items.map(t => `<span class="text-white">${t.asset}</span> ${t.price} <span class="${t.dir === 'up' ? 'text-core-green' : 'text-accent'}">${t.dir === 'up' ? '▲' : '▼'}</span>`).join(' &nbsp;&nbsp;&nbsp; ');
+            ticker.innerHTML = appState.ticker_items.map(t => `<span class="text-white">${AdamKit.esc(t.asset)}</span> ${AdamKit.esc(t.price)} <span class="${t.dir === 'up' ? 'text-core-green' : 'text-accent'}">${t.dir === 'up' ? '▲' : '▼'}</span>`).join(' &nbsp;&nbsp;&nbsp; ');
         }
 
         // 3. Render a specific module

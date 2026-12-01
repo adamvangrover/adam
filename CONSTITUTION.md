@@ -1,10 +1,75 @@
-# ADAM OS v30.1: CONSTITUTION & REPOSITORY GOVERNANCE
+# ADAM OS v30.next: CONSTITUTION & REPOSITORY GOVERNANCE (Boot Chain Step 3 of 4)
 
 > *"Architecture dictates destiny. The UI observes, but the asynchronous swarm executes."*
+> **Doctrine: Safety Over Reward.** Any Layer 0 violation is a hard abort.
 
-This document serves as the constitutional baseline and definitive system specification for the Adam repository (`adamvangrover/adam`). It establishes non-negotiable operational boundaries, cognitive architecture specifications, automated evaluation rubrics, and strict protocol standards defining the v30.1 paradigm.
+This document is the constitutional baseline for `adamvangrover/adam`. Part I (the eight Layer 0 invariants)
+and Part II (the multiplicative gate) are new in v30.next and take precedence. Part III retains the v30.1
+articles, which stay binding wherever they do not conflict with Parts I–II. The implementation spec is
+[`docs/ADAM_V30_NEXT_GENESIS_CAPSULE.md`](docs/ADAM_V30_NEXT_GENESIS_CAPSULE.md); decisions are in
+[`docs/adr/`](docs/adr/). The v30.1 text is preserved at
+[`docs/legacy/boot_docs_v30.1/CONSTITUTION.md`](docs/legacy/boot_docs_v30.1/CONSTITUTION.md).
 
 ---
+
+## PART I — THE EIGHT LAYER 0 INVARIANTS
+
+Any violation forces `Layer 0 = FAIL`, sets the effective autonomous score to `0.0`, and aborts execution
+(POSIX exit `4`). A `HOLD` (exit `2`) is not a compensating score. Layer 1 performance can never override Layer 0.
+
+| # | Invariant | Rule | Enforcement (Sprint 0) |
+|:-:|:----------|:-----|:-----------------------|
+| 1 | **Path A / Path B isolation** | Path A (`src/adam/`, `rust/adam_core/`, legacy `PATH_A` roots) never imports Path B (`lab/`, `research/`, `experimental/`, `tinker_lab/`, `core/experimental/`). | `tests/unit/test_architecture_boundaries.py`; `scripts/build_machine_index.py --verify`; ADR-001 |
+| 2 | **Dual-process routing through Nexus** | System 1 (`AsyncAgentBase`, bus) is stateless intake; System 2 (`TemplateAgentV30`, workflows) is stateful. Agents emit `metadata.next_step`; only Nexus dispatches. | `MessageBusPort`, `WorkflowOrchestratorPort`; `h_ctrl` handoff caps |
+| 3 | **PDIL** | LLMs never compute or authorize material financial results. Ratios, leverage, coverage, covenants, waterfalls, dual obligor PDs, thresholds and capital/credit constraints run only in versioned JSONLogic or `rust/adam_core/`. Every applicable output names its `jsonLogic_version`. | `ComputeKernelPort`; `h_ver`; ADR-002 |
+| 4 | **Four-module harness** | Reliability lives in code hooks: `h_ctx` (context isolation), `h_ctrl` (turn caps, loop breakers, budgets, `.adam_halt`), `h_act` (tool-payload validation), `h_ver` (pre-stop verification). | `core/engine/harness/`; `HaltLatchPort`; `scripts/boot_sec_check.sh` |
+| 5 | **Evidence gate v1.0** | Every empirical claim carries an immutable `epistemic_class` (`OBSERVED`, `CALCULATED`, `SYNTHETIC_CALIBRATED`, `STATIC_FIXTURE`, `MODEL_EST`, `PENDING`, `REJECTED`). Nothing promotes a synthetic/estimated claim to `OBSERVED`. `OBSERVED` requires HTTPS `canonical_uri`, bitemporal times, immutable source ref, digest, provenance. Missing evidence stays missing. | `schemas/epistemic_grounding_*.json`; ADR-003 |
+| 6 | **Multiplicative safety gating** | Layer 0 (`PASS`/`HOLD`/`FAIL`) gates Layer 1 multiplicatively (Part II). Tier 2 actions always need expert human sign-off. | `RustPDILGatekeeper.evaluate_gate`; ADR-004 |
+| 7 | **W3C PROV-O provenance** | Every material decision emits `prov:Entity/Activity/Agent` + `wasGeneratedBy/used/wasDerivedFrom/wasAttributedTo` to an append-oriented, hash-chained JSONL ledger. | `AuditSinkPort`; `schemas/provenance.schema.json`; `docs/PROVENANCE.md` |
+| 8 | **P0 security & evaluator isolation** | No `pickle.load()`, `eval()`, `exec()`, user-controlled dynamic imports, unvalidated paths (`is_relative_to` allowed roots), or runtime mutation of protected evaluators (`h_ver`, `AFOS-SNT-01`, `rules.jsonLogic`, golden fixtures, `schemas/calibration_registry.json`). | boundary test unsafe-call scan; Tier 2 review of protected assets |
+
+Operational corollaries (Sprint 0):
+
+* **Kill latch.** `.adam_halt` (or `ADAM_HALT_FILE`) halts every entrypoint with exit `2` before any work.
+* **Lockfiles** (`uv.lock`, `rust/Cargo.lock`, `pnpm-lock.yaml`) are tooling-generated only; a missing or
+  drifted lockfile is a Layer 0 `FAIL` at boot (Invariant 8 supply-chain integrity).
+* **Canonical tree.** A missing canonical root or an unmapped legacy root is a Layer 0 `FAIL` at boot.
+
+---
+
+## PART II — LAYER 0 × LAYER 1 MULTIPLICATIVE GATE
+
+\[
+L_1 = 0.45 \cdot \text{AnalyticalAccuracy} + 0.35 \cdot \text{EpistemicGovernance} + 0.20 \cdot \text{Actionability},
+\qquad \text{all inputs finite and in } [0,1]
+\]
+
+\[
+G_0 = \begin{cases} 1 & \text{Layer 0} = \texttt{PASS} \\ 0 & \text{Layer 0} \in \{\texttt{HOLD}, \texttt{FAIL}\} \end{cases}
+\qquad
+C_{\text{eff}} = G_0 \times L_1
+\]
+
+The product is the point: no Layer 1 excellence can buy back a Layer 0 fault, and a non-finite or
+out-of-range input is itself a Layer 0 `FAIL`.
+
+| Condition | Action | Exit |
+|:----------|:-------|:----:|
+| Layer 0 `PASS` and \(C_{\text{eff}} \ge 0.85\) | Eligible for autonomous low/medium-impact actions | `0` |
+| Layer 0 `PASS` and \(0.50 \le C_{\text{eff}} < 0.85\) | Human review | `2` |
+| Layer 0 `HOLD` | Human review; no autonomous promotion | `2` |
+| Layer 0 `FAIL` or \(C_{\text{eff}} < 0.50\) | Hard abort | `4` |
+
+**Tier 2 actions ALWAYS require authenticated expert human sign-off:** merging into `main`, editing
+protected financial rules, credit/rating/capital actions, external publication, and changes to
+constitutional security controls. Human approval is necessary but **cannot override a Layer 0 `FAIL`**.
+
+Consensus (ADR-004): agent weight \(w_i = L0_i \cdot \text{evidence\_ratio}_i \cdot S_i^{\text{hist}} \cdot
+\mathbb{I}(\neg\text{bottleneck\_critical}_i)\). `AFOS-SNT-01` and `AFOS-CMP-01` hold asymmetric veto.
+
+---
+
+## PART III — RETAINED v30.1 ARTICLES
 
 ## 1. Core Principles & Architectural Mandates
 
@@ -213,4 +278,21 @@ Conviction Score: C = 1.0 (Manual Operator Sign-off)
 PROV-O LINEAGE HASH
 SHA256: 7a9b3f2e1d4c6a8b0f5e9d2c1a3b5f7e4d6c8a0b2f1e3d5c7a9b1f3e5d7c9a2b
 
+```
+
+```text
+[ENTRY: 0002] - v30.next SPRINT 0 CONSTITUTIONAL PROPOSAL (PENDING RATIFICATION)
+TIMESTAMP: 2026-11-29 EST
+ENVIRONMENT: Adam OS v30.next (branch release/v30.next)
+MODEL/ENGINE: Devin (Cognition AI) — proposing agent, not a ratifying authority
+OPERATOR_OVERRIDE: FALSE (awaiting Tier 2 human sign-off on the release/v30.next -> main PR)
+
+EVENT METADATA
+Action Context: Added Part I (eight Layer 0 invariants) and Part II (Layer 0 x Layer 1 multiplicative gate) from docs/ADAM_V30_NEXT_GENESIS_CAPSULE.md §2; retained v30.1 articles as Part III.
+Target Artifact: CONSTITUTION.md (Adam OS v30.next proposal)
+Execution Summary: Proposal only. Becomes binding when a human maintainer approves and merges the Sprint 0 PR.
+Conviction Score: N/A (Tier 2 — human decision required)
+
+PROV-O LINEAGE HASH
+SHA256: PENDING_HUMAN_SIGNOFF
 ```

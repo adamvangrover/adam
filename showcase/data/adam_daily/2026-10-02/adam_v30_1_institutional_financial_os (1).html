@@ -934,11 +934,11 @@ function populateCommandFeed() {
   tbody.innerHTML = events.map(e => `
     <tr>
       <td>${new Date().toLocaleTimeString()}</td>
-      <td style="color:var(--cyan);font-weight:600;">${e.agent}</td>
-      <td>${e.act}</td>
-      <td><span class="mono" style="color:var(--text);" onclick="openDossier('${e.ent}')">${e.ent}</span></td>
+      <td style="color:var(--cyan);font-weight:600;">${AdamKit.esc(e.agent)}</td>
+      <td>${AdamKit.esc(e.act)}</td>
+      <td><span class="mono" style="color:var(--text);" onclick="openDossier('${AdamKit.esc(e.ent)}')">${AdamKit.esc(e.ent)}</span></td>
       <td class="mono" style="font-size:0.65rem;color:var(--text-dim);">${Math.random().toString(16).substr(2, 8).toUpperCase()}</td>
-      <td><span class="badge ${e.badge}">${e.status}</span></td>
+      <td><span class="badge ${e.badge}">${AdamKit.esc(e.status)}</span></td>
     </tr>
   `).join('');
 }
@@ -1313,11 +1313,11 @@ window.mmRunWaterfall = function() {
     const status = t.recovery >= 99.9 ? 'FULL PAR' : t.recovery > 0 ? 'PARTIAL IMPAIRMENT' : 'WIPED OUT';
     const badgeClass = t.recovery >= 99.9 ? 'badge-pass' : t.recovery > 0 ? 'badge-warn' : 'badge-fail';
     html += `<tr>
-      <td style="font-weight:600;">${t.name}</td>
-      <td>$${t.claim}M</td>
-      <td style="color:${color};font-weight:700;">$${t.alloc.toFixed(1)}M</td>
-      <td style="color:${color};font-weight:700;">${t.recovery.toFixed(1)}%</td>
-      <td><span class="badge ${badgeClass}">${status}</span></td>
+      <td style="font-weight:600;">${AdamKit.esc(t.name)}</td>
+      <td>$${AdamKit.esc(t.claim)}M</td>
+      <td style="color:${AdamKit.esc(color)};font-weight:700;">$${t.alloc.toFixed(1)}M</td>
+      <td style="color:${AdamKit.esc(color)};font-weight:700;">${t.recovery.toFixed(1)}%</td>
+      <td><span class="badge ${badgeClass}">${AdamKit.esc(status)}</span></td>
     </tr>`;
   });
   html += `</tbody></table>`;
@@ -1545,7 +1545,7 @@ function initDigitalTwin() {
           <input type="text" class="input" id="twin-search" placeholder="Filter by Name, ID, Sector..." style="width:240px;" oninput="twinFilter()">
           <select class="input" id="twin-sector-filter" onchange="twinFilter()">
             <option value="ALL">All Sectors</option>
-            ${SECTORS.map(s => `<option value="${s}">${s}</option>`).join('')}
+            ${SECTORS.map(s => `<option value="${AdamKit.esc(s)}">${AdamKit.esc(s)}</option>`).join('')}
           </select>
         </div>
       </div>
@@ -1636,16 +1636,16 @@ window.twinRenderTable = function() {
     const divColor = e.divergence > 3 ? 'var(--rose)' : e.divergence > 1.2 ? 'var(--amber)' : 'var(--emerald)';
     const stateBadge = e.agentState === 'OPTIMAL' ? 'badge-pass' : e.agentState === 'STRESSED' ? 'badge-warn' : e.agentState === 'CONSTRAINED' ? 'badge-info' : 'badge-fail';
     return `
-      <tr onclick="openDossier('${e.id}')">
-        <td class="mono" style="color:var(--cyan);font-weight:700;">${e.id}</td>
-        <td style="font-weight:600;color:var(--text);">${e.name}</td>
-        <td>${e.sector}</td>
-        <td><span class="badge ${e.isIG ? 'badge-ig' : 'badge-hy'}">${e.rating}</span></td>
-        <td>${e.alphaPD}%</td>
-        <td>${e.betaPD}%</td>
-        <td style="color:${divColor};font-weight:700;">${e.divergence}%</td>
-        <td>${e.leverage}x</td>
-        <td><span class="badge ${stateBadge}">${e.agentState}</span></td>
+      <tr onclick="openDossier('${AdamKit.esc(e.id)}')">
+        <td class="mono" style="color:var(--cyan);font-weight:700;">${AdamKit.esc(e.id)}</td>
+        <td style="font-weight:600;color:var(--text);">${AdamKit.esc(e.name)}</td>
+        <td>${AdamKit.esc(e.sector)}</td>
+        <td><span class="badge ${e.isIG ? 'badge-ig' : 'badge-hy'}">${AdamKit.esc(e.rating)}</span></td>
+        <td>${AdamKit.esc(e.alphaPD)}%</td>
+        <td>${AdamKit.esc(e.betaPD)}%</td>
+        <td style="color:${AdamKit.esc(divColor)};font-weight:700;">${AdamKit.esc(e.divergence)}%</td>
+        <td>${AdamKit.esc(e.leverage)}x</td>
+        <td><span class="badge ${stateBadge}">${AdamKit.esc(e.agentState)}</span></td>
       </tr>
     `;
   }).join('');
@@ -1703,7 +1703,7 @@ function initAgentGallery() {
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
           <label class="mono" style="font-size:0.75rem;color:var(--text-muted);">Select Target Issuer:</label>
           <select class="input" id="delib-entity" style="width:260px;">
-            ${ENTITIES.slice(0, 15).map(e => `<option value="${e.id}">${e.id} — ${e.name} (${e.rating})</option>`).join('')}
+            ${ENTITIES.slice(0, 15).map(e => `<option value="${AdamKit.esc(e.id)}">${AdamKit.esc(e.id)} — ${AdamKit.esc(e.name)} (${AdamKit.esc(e.rating)})</option>`).join('')}
           </select>
           <button class="btn btn-primary" onclick="launchSwarmDeliberation()">⚡ Initiate Swarm Deliberation</button>
         </div>
@@ -1732,29 +1732,29 @@ function initAgentGallery() {
 window.renderAgentCards = function(agentList) {
   const container = document.getElementById('agent-cards-container');
   container.innerHTML = agentList.map(a => `
-    <div class="card" style="border-top:3px solid var(${a.color});">
+    <div class="card" style="border-top:3px solid var(${AdamKit.esc(a.color)});">
       <div class="card-body">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
           <div style="font-size:1.5rem;">${a.icon}</div>
-          <span class="badge ${a.status === 'ACTIVE' ? 'badge-live' : 'badge-warn'}">${a.status}</span>
+          <span class="badge ${a.status === 'ACTIVE' ? 'badge-live' : 'badge-warn'}">${AdamKit.esc(a.status)}</span>
         </div>
-        <h4 style="font-size:0.88rem;font-weight:700;color:var(${a.color});margin-bottom:2px;">${a.name}</h4>
-        <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:8px;">${a.role} • <span style="color:var(--text);">${a.domain}</span></div>
-        <p style="font-size:0.72rem;color:var(--text-secondary);margin-bottom:10px;min-height:36px;">${a.summary}</p>
+        <h4 style="font-size:0.88rem;font-weight:700;color:var(${AdamKit.esc(a.color)});margin-bottom:2px;">${AdamKit.esc(a.name)}</h4>
+        <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:8px;">${AdamKit.esc(a.role)} • <span style="color:var(--text);">${AdamKit.esc(a.domain)}</span></div>
+        <p style="font-size:0.72rem;color:var(--text-secondary);margin-bottom:10px;min-height:36px;">${AdamKit.esc(a.summary)}</p>
         
         <div style="margin-bottom:10px;">
           <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px;">
             <span>Confidence Index</span>
-            <span style="color:var(${a.color});font-weight:700;">${(a.confidence * 100).toFixed(0)}%</span>
+            <span style="color:var(${AdamKit.esc(a.color)});font-weight:700;">${(a.confidence * 100).toFixed(0)}%</span>
           </div>
           <div style="background:var(--border);border-radius:4px;height:5px;overflow:hidden;">
-            <div style="width:${a.confidence * 100}%;height:100%;background:var(${a.color});border-radius:4px;"></div>
+            <div style="width:${a.confidence * 100}%;height:100%;background:var(${AdamKit.esc(a.color)});border-radius:4px;"></div>
           </div>
         </div>
 
         <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;">Approved Tools</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;">
-          ${a.tools.map(t => `<span class="badge badge-info" style="font-size:0.56rem;padding:2px 5px;">${t}</span>`).join('')}
+          ${a.tools.map(t => `<span class="badge badge-info" style="font-size:0.56rem;padding:2px 5px;">${AdamKit.esc(t)}</span>`).join('')}
         </div>
       </div>
     </div>
@@ -1973,7 +1973,7 @@ window.caCalc = function() {
 
   document.getElementById('ca-metrics').innerHTML = metrics.map(m => {
     const badge = (m[3] === 'STRONG' || m[3] === 'COMPLIANT' || m[3] === 'POSITIVE' || m[3] === 'LOW RISK') ? 'badge-pass' : 'badge-fail';
-    return `<tr><td>${m[0]}</td><td class="mono" style="font-weight:700;">${m[1]}</td><td>${m[2]}</td><td><span class="badge ${badge}">${m[3]}</span></td></tr>`;
+    return `<tr><td>${AdamKit.esc(m[0])}</td><td class="mono" style="font-weight:700;">${AdamKit.esc(m[1])}</td><td>${AdamKit.esc(m[2])}</td><td><span class="badge ${badge}">${AdamKit.esc(m[3])}</span></td></tr>`;
   }).join('');
 
   // Render Sensitivity Table
@@ -2034,7 +2034,7 @@ function renderSensitivityHeatmap(baseFcf, growth, netDebt) {
 
       const val = Math.round(simEv);
       const bg = val > 3200 ? 'rgba(16,185,129,0.25)' : val > 2600 ? 'rgba(6,182,212,0.18)' : 'rgba(244,63,94,0.2)';
-      html += `<td class="sens-cell" style="background:${bg};">$${val}M</td>`;
+      html += `<td class="sens-cell" style="background:${AdamKit.esc(bg)};">$${AdamKit.esc(val)}M</td>`;
     });
     html += `</tr>`;
   });
@@ -2077,7 +2077,7 @@ function initIntelHub() {
 
     <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;" id="intel-filter-container">
       <button class="btn active" onclick="intelFilter('all', this)">All Documents (${AdamKit.esc(INTEL_REPORTS.length)})</button>
-      ${types.map(t => `<button class="btn" onclick="intelFilter('${t}', this)">${t}</button>`).join('')}
+      ${types.map(t => `<button class="btn" onclick="intelFilter('${AdamKit.esc(t)}', this)">${AdamKit.esc(t)}</button>`).join('')}
     </div>
 
     <div id="intel-list"></div>
@@ -2098,21 +2098,21 @@ window.intelRender = function(reports) {
   document.getElementById('intel-list').innerHTML = reports.map(r => {
     const c = typeColors[r.type] || '--cyan';
     return `
-      <div class="card" style="margin-bottom:12px;border-left:3px solid var(${c});">
+      <div class="card" style="margin-bottom:12px;border-left:3px solid var(${AdamKit.esc(c)});">
         <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div style="flex:1;min-width:300px;">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
-              <span class="badge" style="background:rgba(255,255,255,0.06);color:var(${c});border:1px solid var(${c});">${r.type}</span>
-              <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">${r.date}</span>
-              <span style="font-size:0.7rem;color:var(--text-dim);">By: ${r.author}</span>
+              <span class="badge" style="background:rgba(255,255,255,0.06);color:var(${AdamKit.esc(c)});border:1px solid var(${AdamKit.esc(c)});">${AdamKit.esc(r.type)}</span>
+              <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">${AdamKit.esc(r.date)}</span>
+              <span style="font-size:0.7rem;color:var(--text-dim);">By: ${AdamKit.esc(r.author)}</span>
             </div>
-            <h4 style="font-size:0.92rem;font-weight:700;margin-bottom:5px;">${r.title}</h4>
-            <p style="font-size:0.76rem;color:var(--text-secondary);line-height:1.45;margin-bottom:8px;">${r.summary}</p>
+            <h4 style="font-size:0.92rem;font-weight:700;margin-bottom:5px;">${AdamKit.esc(r.title)}</h4>
+            <p style="font-size:0.76rem;color:var(--text-secondary);line-height:1.45;margin-bottom:8px;">${AdamKit.esc(r.summary)}</p>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              ${r.tags.map(t => `<span class="badge" style="font-size:0.56rem;background:var(--bg-glass);color:var(--text-muted);border:1px solid var(--border);">#${t}</span>`).join('')}
+              ${r.tags.map(t => `<span class="badge" style="font-size:0.56rem;background:var(--bg-glass);color:var(--text-muted);border:1px solid var(--border);">#${AdamKit.esc(t)}</span>`).join('')}
             </div>
           </div>
-          <button class="btn btn-primary" onclick="openReportModal('${r.id}')" style="font-size:0.72rem;">Read Dossier →</button>
+          <button class="btn btn-primary" onclick="openReportModal('${AdamKit.esc(r.id)}')" style="font-size:0.72rem;">Read Dossier →</button>
         </div>
       </div>
     `;
@@ -2155,10 +2155,10 @@ function initBenchmark() {
           <tbody id="bm-table-body">
             ${b.sections.map(s => `
               <tr>
-                <td style="font-weight:600;">${s.name}</td>
-                <td class="mono" style="font-weight:700;color:${s.score >= 95 ? 'var(--emerald)' : s.score >= 90 ? 'var(--amber)' : 'var(--rose)'};">${s.score}%</td>
-                <td><span class="badge ${s.status === 'PASS' ? 'badge-pass' : 'badge-warn'}">${s.status}</span></td>
-                <td style="font-size:0.72rem;color:var(--text-secondary);">${s.detail}</td>
+                <td style="font-weight:600;">${AdamKit.esc(s.name)}</td>
+                <td class="mono" style="font-weight:700;color:${s.score >= 95 ? 'var(--emerald)' : s.score >= 90 ? 'var(--amber)' : 'var(--rose)'};">${AdamKit.esc(s.score)}%</td>
+                <td><span class="badge ${s.status === 'PASS' ? 'badge-pass' : 'badge-warn'}">${AdamKit.esc(s.status)}</span></td>
+                <td style="font-size:0.72rem;color:var(--text-secondary);">${AdamKit.esc(s.detail)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -2335,7 +2335,7 @@ ${AdamKit.esc(rep.body)}
 
     <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:12px;">
       <div style="display:flex;gap:4px;">
-        ${rep.tags.map(t => `<span class="badge" style="font-size:0.6rem;background:var(--bg-secondary);border:1px solid var(--border);">#${t}</span>`).join('')}
+        ${rep.tags.map(t => `<span class="badge" style="font-size:0.6rem;background:var(--bg-secondary);border:1px solid var(--border);">#${AdamKit.esc(t)}</span>`).join('')}
       </div>
       <button class="btn btn-primary" onclick="closeReportModal()">Done Reading</button>
     </div>
@@ -2397,10 +2397,10 @@ function renderCmdResults(q) {
   }
 
   list.innerHTML = matches.map((m, idx) => `
-    <div class="cmd-item" id="cmd-opt-${idx}">
+    <div class="cmd-item" id="cmd-opt-${AdamKit.esc(idx)}">
       <div style="display:flex;align-items:center;gap:8px;">
         <span>${m.icon}</span>
-        <span>${m.label}</span>
+        <span>${AdamKit.esc(m.label)}</span>
       </div>
       <span style="font-size:0.65rem;color:var(--text-dim);">ENTER ↵</span>
     </div>

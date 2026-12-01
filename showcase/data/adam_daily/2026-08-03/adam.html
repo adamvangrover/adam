@@ -337,9 +337,9 @@ Strategy requires a "Barbell" approach to navigate the yield plateau.
         function renderDossierNav() {
             const nav = document.getElementById('dossierNav');
             nav.innerHTML = reportData.map(d => `
-                <button onclick="loadDossier('${d.id}')" class="w-full text-left p-3 rounded hover:bg-term-card transition border border-transparent hover:border-term-border group">
+                <button onclick="loadDossier('${AdamKit.esc(d.id)}')" class="w-full text-left p-3 rounded hover:bg-term-card transition border border-transparent hover:border-term-border group">
                     <div class="text-[10px] font-mono text-term-cyan opacity-50 group-hover:opacity-100">DATA_NODE_${d.id.toUpperCase()}</div>
-                    <div class="text-xs font-bold text-slate-300 group-hover:text-white">${d.title}</div>
+                    <div class="text-xs font-bold text-slate-300 group-hover:text-white">${AdamKit.esc(d.title)}</div>
                 </button>
             `).join('');
         }

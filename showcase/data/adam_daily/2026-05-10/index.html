@@ -1795,7 +1795,7 @@ root@adam-node:~# _</div>
                     const isBadUp = key==='vix' || key==='brent';
                     const colorClass = data.trend === 'up' ? (isBadUp ? 'text-[#ff1e38]' : 'text-[#00fa9a]') : (isBadUp ? 'text-[#00fa9a]' : 'text-[#ff1e38]');
                     const icon = data.trend === 'up' ? '▲' : '▼';
-                    html += `<span class="mr-6"><span class="text-os-text">${key.toUpperCase()}</span> ${data.value} <span class="${colorClass}">${icon} ${data.change}${data.unit||''}</span></span>`;
+                    html += `<span class="mr-6"><span class="text-os-text">${key.toUpperCase()}</span> ${AdamKit.esc(data.value)} <span class="${AdamKit.esc(colorClass)}">${icon} ${AdamKit.esc(data.change)}${data.unit||''}</span></span>`;
                 });
             }
             tk.innerHTML = html;
@@ -1838,10 +1838,10 @@ root@adam-node:~# _</div>
             payload.ledger.forEach(row => {
                 html += `
                     <tr class="hover:bg-os-window transition-colors">
-                        <td class="font-bold text-os-text">${row.variable}</td>
-                        <td class="text-theme font-mono font-bold transition-colors">${row.value}</td>
-                        <td class="text-os-text"><span class="bg-os-bg border border-os-border px-2 py-0.5 rounded text-[9px] font-bold">${row.target}</span></td>
-                        <td class="text-os-muted italic">${row.context}</td>
+                        <td class="font-bold text-os-text">${AdamKit.esc(row.variable)}</td>
+                        <td class="text-theme font-mono font-bold transition-colors">${AdamKit.esc(row.value)}</td>
+                        <td class="text-os-text"><span class="bg-os-bg border border-os-border px-2 py-0.5 rounded text-[9px] font-bold">${AdamKit.esc(row.target)}</span></td>
+                        <td class="text-os-muted italic">${AdamKit.esc(row.context)}</td>
                     </tr>
                 `;
             });
@@ -1885,8 +1885,8 @@ root@adam-node:~# _</div>
                 kpiHtml += `
                     <div class="glass-panel bg-os-window p-3 border-b-4 border-theme/20 shadow-sm">
                         <div class="text-[9px] text-os-muted mb-1 font-mono font-bold uppercase truncate">${key.replace('_', ' ')}</div>
-                        <div class="text-lg font-bold text-os-text font-display">${data.value}${data.unit||''}</div>
-                        <div class="text-[9px] ${colorClass} font-bold mt-1 font-mono">${sign}${data.change}${data.unit||''}</div>
+                        <div class="text-lg font-bold text-os-text font-display">${AdamKit.esc(data.value)}${data.unit||''}</div>
+                        <div class="text-[9px] ${AdamKit.esc(colorClass)} font-bold mt-1 font-mono">${AdamKit.esc(sign)}${AdamKit.esc(data.change)}${data.unit||''}</div>
                     </div>`;
             }
             kpiGrid.innerHTML = kpiHtml;
@@ -1934,10 +1934,10 @@ root@adam-node:~# _</div>
                 const color = w.sentiment === 'bullish' ? 'text-[#00fa9a]' : 'text-[#ff1e38]';
                 wHtml += `
                     <tr class="border-b border-os-border hover:bg-os-bg transition-colors">
-                        <td class="py-1.5 text-os-muted font-bold">${w.time}</td>
-                        <td class="py-1.5 font-bold text-os-text">${w.ticker}</td>
-                        <td class="py-1.5"><span class="text-os-text bg-os-bg border border-os-border rounded px-1.5 py-0.5 text-[8px] font-bold">${w.type}</span></td>
-                        <td class="py-1.5 text-right font-bold ${color}">${w.prem}</td>
+                        <td class="py-1.5 text-os-muted font-bold">${AdamKit.esc(w.time)}</td>
+                        <td class="py-1.5 font-bold text-os-text">${AdamKit.esc(w.ticker)}</td>
+                        <td class="py-1.5"><span class="text-os-text bg-os-bg border border-os-border rounded px-1.5 py-0.5 text-[8px] font-bold">${AdamKit.esc(w.type)}</span></td>
+                        <td class="py-1.5 text-right font-bold ${AdamKit.esc(color)}">${AdamKit.esc(w.prem)}</td>
                     </tr>
                 `;
             });
@@ -1958,7 +1958,7 @@ root@adam-node:~# _</div>
             const themeRgb = hexToRgb(themeColorHex);
 
             let head = `<div class="flex"><div class="w-12 h-6"></div>`;
-            assets.forEach(a => head += `<div class="flex-1 text-center text-[8px] font-mono font-bold text-os-muted">${a}</div>`);
+            assets.forEach(a => head += `<div class="flex-1 text-center text-[8px] font-mono font-bold text-os-muted">${AdamKit.esc(a)}</div>`);
             head += `</div>`;
             container.innerHTML = head;
 
@@ -1967,7 +1967,7 @@ root@adam-node:~# _</div>
                 row.forEach(val => {
                     const alpha = Math.abs(val).toFixed(2);
                     const color = val > 0 ? `rgba(${themeRgb.r}, ${themeRgb.g}, ${themeRgb.b}, ${alpha})` : `rgba(255, 30, 56, ${alpha})`;
-                    rowHtml += `<div class="corr-cell flex-1 border border-os-border" style="background:${color}" data-val="${val}"></div>`;
+                    rowHtml += `<div class="corr-cell flex-1 border border-os-border" style="background:${AdamKit.esc(color)}" data-val="${AdamKit.esc(val)}"></div>`;
                 });
                 rowHtml += `</div>`;
                 container.innerHTML += rowHtml;
@@ -1979,7 +1979,7 @@ root@adam-node:~# _</div>
             const list = document.getElementById('dcf-ticker-list');
             let html = '';
             payload.universe.forEach((co, idx) => {
-                html += `<button id="tick-btn-${co.ticker}" class="text-left px-3 py-2 rounded-md text-xs font-mono font-bold transition-colors text-os-text hover:bg-os-bg border border-transparent dcf-tab" onclick="loadDCFData('${co.ticker}')">${co.ticker} - ${co.name}</button>`;
+                html += `<button id="tick-btn-${AdamKit.esc(co.ticker)}" class="text-left px-3 py-2 rounded-md text-xs font-mono font-bold transition-colors text-os-text hover:bg-os-bg border border-transparent dcf-tab" onclick="loadDCFData('${AdamKit.esc(co.ticker)}')">${AdamKit.esc(co.ticker)} - ${AdamKit.esc(co.name)}</button>`;
             });
             list.innerHTML = html;
             if(payload.universe.length > 0) loadDCFData(payload.universe[0].ticker);
@@ -2099,12 +2099,12 @@ root@adam-node:~# _</div>
             let tableHtml = '';
             metrics.forEach(m => {
                 tableHtml += `<tr class="${m.isFcf ? 'bg-theme-glow border-t border-theme border-opacity-30' : ''} transition-colors hover:bg-os-window">`;
-                tableHtml += `<td class="font-bold ${m.color || 'text-os-text'} transition-colors">${m.name}</td>`;
+                tableHtml += `<td class="font-bold ${m.color || 'text-os-text'} transition-colors">${AdamKit.esc(m.name)}</td>`;
                 scenData.projections.forEach((p, idx) => {
                     let val = p[m.key];
                     if (m.isFcf) val = fcfArray[idx];
                     if (m.name === 'CapEx') val = -val;
-                    tableHtml += `<td class="text-right ${m.color || 'text-os-text'} font-bold">${val.toFixed(1)}${m.format}</td>`;
+                    tableHtml += `<td class="text-right ${m.color || 'text-os-text'} font-bold">${val.toFixed(1)}${AdamKit.esc(m.format)}</td>`;
                 });
                 tableHtml += `</tr>`;
             });
@@ -2118,7 +2118,7 @@ root@adam-node:~# _</div>
                 wfHtml += `
                     <div class="dcf-col">
                         <div class="dcf-val" style="top: ${isNeg ? 'auto' : `-${height+15}px`}; bottom: ${isNeg ? `-${height+20}px` : 'auto'}; color: ${isNeg ? '#ff1e38':'var(--os-text)'}">${val.toFixed(1)}</div>
-                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${height}%; ${!isNeg ? 'background-color: var(--theme-primary); border-top: 1px solid rgba(255,255,255,0.5);' : ''}"></div>
+                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${AdamKit.esc(height)}%; ${!isNeg ? 'background-color: var(--theme-primary); border-top: 1px solid rgba(255,255,255,0.5);' : ''}"></div>
                         <div class="dcf-lbl" style="bottom: ${isNeg ? `-${height+35}px` : '-20px'}">FY${27+i}E</div>
                     </div>
                 `;
@@ -2157,7 +2157,7 @@ root@adam-node:~# _</div>
                         
                         if (w===0 && t===0) { bgColor = "bg-theme-glow"; txtColor = "text-theme"; priceStr = "[" + priceStr + "]"; }
                     }
-                    html += `<div class="sens-cell border border-transparent hover:border-os-text ${bgColor} ${txtColor} transition-colors">${priceStr}</div>`;
+                    html += `<div class="sens-cell border border-transparent hover:border-os-text ${AdamKit.esc(bgColor)} ${AdamKit.esc(txtColor)} transition-colors">${AdamKit.esc(priceStr)}</div>`;
                 });
             });
             document.getElementById('sens-matrix').innerHTML = html;
@@ -2903,9 +2903,9 @@ root@adam-node:~# _</div>
                 const n1 = activeAgentsNetwork.find(n => n.id === e.agent_id);
                 const n2 = activeAgentsNetwork.find(n => n.id === e.details.receiver_id);
                 if (n1 && n2) {
-                    html += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${lineColor}" stroke-width="1.5" stroke-opacity="0.6" />`;
-                    html += `<circle r="3" fill="${lineColor}">
-                                <animateMotion dur="1s" repeatCount="indefinite" path="M ${n1.x} ${n1.y} L ${n2.x} ${n2.y}" />
+                    html += `<line x1="${AdamKit.esc(n1.x)}" y1="${AdamKit.esc(n1.y)}" x2="${AdamKit.esc(n2.x)}" y2="${AdamKit.esc(n2.y)}" stroke="${AdamKit.esc(lineColor)}" stroke-width="1.5" stroke-opacity="0.6" />`;
+                    html += `<circle r="3" fill="${AdamKit.esc(lineColor)}">
+                                <animateMotion dur="1s" repeatCount="indefinite" path="M ${AdamKit.esc(n1.x)} ${AdamKit.esc(n1.y)} L ${AdamKit.esc(n2.x)} ${AdamKit.esc(n2.y)}" />
                              </circle>`;
                 }
             });
@@ -2916,7 +2916,7 @@ root@adam-node:~# _</div>
                     if (i < j) {
                         const dist = Math.sqrt(Math.pow(n1.x - n2.x, 2) + Math.pow(n1.y - n2.y, 2));
                         if(dist < 150) {
-                            html += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="${lineColor}" stroke-width="1" stroke-opacity="0.25" />`;
+                            html += `<line x1="${AdamKit.esc(n1.x)}" y1="${AdamKit.esc(n1.y)}" x2="${AdamKit.esc(n2.x)}" y2="${AdamKit.esc(n2.y)}" stroke="${AdamKit.esc(lineColor)}" stroke-width="1" stroke-opacity="0.25" />`;
                         }
                     }
                 });
@@ -3108,10 +3108,10 @@ root@adam-node:~# _</div>
                 // Add to preview document
                 previewHtml += `
                     <div class="mb-8">
-                        <h2 class="text-xl font-bold font-sans text-gray-900 border-b border-gray-200 pb-1 mb-3">${i+1}. ${item.title}</h2>
+                        <h2 class="text-xl font-bold font-sans text-gray-900 border-b border-gray-200 pb-1 mb-3">${i+1}. ${AdamKit.esc(item.title)}</h2>
                         <div class="flex gap-3 mb-4">
-                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 bg-gray-100 text-gray-700 border border-gray-300 rounded">${item.type}</span>
-                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 bg-gray-100 text-gray-700 border border-gray-300 rounded">${item.sector}</span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 bg-gray-100 text-gray-700 border border-gray-300 rounded">${AdamKit.esc(item.type)}</span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 bg-gray-100 text-gray-700 border border-gray-300 rounded">${AdamKit.esc(item.sector)}</span>
                         </div>
                         <div class="prose prose-sm max-w-none text-gray-800 ai-markdown">
                             ${AdamKit.markdown(item.content)}

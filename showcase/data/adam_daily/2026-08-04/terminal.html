@@ -731,11 +731,11 @@
                 allocationData.push(allocated);
                 tableHtml += `
                     <tr>
-                        <td class="p-3 font-bold text-white">${t.name}</td>
-                        <td class="p-3">$${t.claim}M</td>
+                        <td class="p-3 font-bold text-white">${AdamKit.esc(t.name)}</td>
+                        <td class="p-3">$${AdamKit.esc(t.claim)}M</td>
                         <td class="p-3 text-term-cyan">$${allocated.toFixed(1)}M</td>
-                        <td class="p-3 font-bold">${recoveryRate}%</td>
-                        <td class="p-3 ${statusColor}">${statusText}</td>
+                        <td class="p-3 font-bold">${AdamKit.esc(recoveryRate)}%</td>
+                        <td class="p-3 ${AdamKit.esc(statusColor)}">${AdamKit.esc(statusText)}</td>
                     </tr>
                 `;
             });

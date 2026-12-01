@@ -733,7 +733,7 @@
                 if(row[0] === 'Taxes' || row[0] === 'D&A') rClass = 'text-os-muted';
                 if(row[0] === 'Unlevered FCF') rClass = 'font-bold text-blue-400 bg-blue-500/10';
                 
-                tbody += `<tr><td class="${rClass}">${row[0]}</td><td class="text-right ${rClass}">${row[1]}</td><td class="text-right ${rClass}">${row[2]}</td><td class="text-right ${rClass}">${row[3]}</td><td class="text-right ${rClass}">${row[4]}</td><td class="text-right ${rClass}">${row[5]}</td></tr>`;
+                tbody += `<tr><td class="${AdamKit.esc(rClass)}">${AdamKit.esc(row[0])}</td><td class="text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[1])}</td><td class="text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[2])}</td><td class="text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[3])}</td><td class="text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[4])}</td><td class="text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[5])}</td></tr>`;
             });
             document.getElementById('dcf-table').innerHTML = tbody;
 
@@ -761,7 +761,7 @@
                 wfHtml += `
                     <div class="dcf-col">
                         <div class="dcf-val" style="top: ${isNeg ? 'auto' : `-${height+20}px`}; bottom: ${isNeg ? `-${height+25}px` : 'auto'}; color: ${isNeg ? '#ef4444':'#fff'}">${val.toFixed(1)}</div>
-                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${height}%"></div>
+                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${AdamKit.esc(height)}%"></div>
                         <div class="dcf-label" style="bottom: ${isNeg ? `-${height+40}px` : '-22px'}">Y${i+1}</div>
                     </div>
                 `;

@@ -1,4 +1,4 @@
-"""h_ver — pre-stop hook: block ungrounded exits and force HITL on high-impact actions."""
+"""h_ver — pre-stop hook: block ungrounded exits; force HITL on high-impact actions and escalations."""
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -50,7 +50,8 @@ def pre_stop(output: AgentOutput, policy: HarnessPolicy) -> AgentOutput:
         return hard_abort_output(violations, policy, {"pre_abort_confidence": output.confidence})
     tier = confidence_tier(output.confidence, policy)
     high_impact = is_high_impact(output.metadata, policy.verification)
-    if high_impact and tier == "autonomous":
+    escalation = output.metadata.get("next_step") in policy.verification.escalation_steps
+    if (high_impact or escalation) and tier == "autonomous":
         tier = "hitl_required"
     metadata = {**output.metadata, "confidence_tier": tier, "hitl_required": tier == "hitl_required",
                 "high_impact": high_impact}
