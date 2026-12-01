@@ -1,10 +1,13 @@
 """h_ctrl — pre-turn hook: turn cap and duplicate tool-call breaker, plus the bounded handoff loop."""
 import json
+import os
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, Optional, Tuple
 
-from core.engine.harness.policy import ControlPolicy, HarnessHalt
+from core.engine.harness.policy import POLICY_PATH, ControlPolicy, HarnessHalt
 from core.schemas.agent_schema import AgentOutput
 
 Dispatch = Callable[[str, Dict[str, Any]], Awaitable[Any]]
@@ -16,8 +19,18 @@ class TurnState:
     tool_calls: Counter = field(default_factory=Counter)
 
 
+def halt_latch_path() -> Path:
+    """Out-of-band kill latch: ``$ADAM_HALT_FILE`` or ``<repo>/.adam_halt`` (same latch as the ``adam`` CLI)."""
+    return Path(os.environ.get("ADAM_HALT_FILE") or POLICY_PATH.parents[1] / ".adam_halt")
+
+
 def pre_turn(state: TurnState, policy: ControlPolicy) -> None:
-    """Count a turn; raise ``HarnessHalt`` once ``max_turns`` have already run."""
+    """Count a turn; raise ``HarnessHalt`` when the kill latch is set or ``max_turns`` have already run."""
+    latch = halt_latch_path()
+    if latch.exists():
+        raise HarnessHalt("kill_latch", {"latch": str(latch), "halted_before_turn": state.turns + 1,
+                                         "prov:wasInvalidatedBy": "adam:kill_latch",
+                                         "prov:invalidatedAtTime": datetime.now(timezone.utc).isoformat()})
     if state.turns >= policy.max_turns:
         raise HarnessHalt("turn_cap_exceeded", {"turns": state.turns, "max_turns": policy.max_turns})
     state.turns += 1
