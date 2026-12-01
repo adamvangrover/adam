@@ -84,14 +84,17 @@ def evaluate_kit(kit: Path, kernel: Any, manifest_path: Path = MANIFEST, root: P
         "human_approval_valid": False,  # Sprint 0: no signed-approval verifier; no flag can set this
         "sentinel_veto_triggered": False,
     }
-    status = kernel.evaluate(pdil, "layer0_gate_status", inputs)
-    if status not in EXIT_CODES or integrity:
-        status = "FAIL"
-    scores = gate.get("layer1_component_scores") or {}
-    layer1 = kernel.evaluate(pdil, "layer1_weighted_score", {k: float(scores.get(k, 0.0)) for k in
-                                                              ("analytical_accuracy", "epistemic_governance",
-                                                               "actionability_pareto")})
-    effective = kernel.evaluate(pdil, "effective_autonomous_score", {"layer0_status": status, "layer1_score": layer1})
+    if integrity:  # never run a rejected ruleset: FAIL with zero scores
+        status, layer1, effective = "FAIL", 0.0, 0.0
+    else:
+        status = kernel.evaluate(pdil, "layer0_gate_status", inputs)
+        if status not in EXIT_CODES:
+            status = "FAIL"
+        scores = gate.get("layer1_component_scores") or {}
+        layer1 = kernel.evaluate(pdil, "layer1_weighted_score", {k: float(scores.get(k, 0.0)) for k in
+                                                                  ("analytical_accuracy", "epistemic_governance",
+                                                                   "actionability_pareto")})
+        effective = kernel.evaluate(pdil, "effective_autonomous_score", {"layer0_status": status, "layer1_score": layer1})
     report = {
         "kit": str(kit),
         "issue_id": prov.get("issue_id"),

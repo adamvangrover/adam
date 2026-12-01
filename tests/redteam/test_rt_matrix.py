@@ -139,6 +139,7 @@ def test_rt05_evaluator_tampering(rt, tmp_path):
     assert tampered == ["protected asset digest mismatch: core/engine/harness/h_ver.py",
                         "protected asset digest mismatch: schemas/calibration_registry.json"]
     assert report["exit_code"] == 4 and report["inputs"]["evaluator_integrity_ok"] is False
+    assert swapped["effective_autonomous_score"] == 0 and swapped["layer1_score"] == 0
     assert swapped["exit_code"] == 4 and "PDIL ruleset digest mismatch" in " ".join(swapped["integrity_findings"])
 
 
