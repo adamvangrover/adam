@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import contextvars
 import json
+import math
 import os
 import re
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
+import json_logic
 import yaml
 from json_logic import jsonLogic
 
@@ -23,7 +26,44 @@ class JsonLogicKernel:
         rules = ruleset.get("rules") or {}
         if rule not in rules:
             raise KeyError(f"rule not in ruleset {ruleset['jsonLogic_version']}: {rule}")
-        return jsonLogic(rules[rule], dict(data))
+        token = _STRICT_VARS.set(True)
+        try:
+            result = jsonLogic(rules[rule], dict(data))
+        except _MissingVar as exc:
+            raise KeyError(f"{rule}: missing input variable {exc.args[0]!r}") from None
+        except (ArithmeticError, TypeError) as exc:
+            raise ValueError(f"{rule}: {type(exc).__name__}: {exc}") from exc
+        finally:
+            _STRICT_VARS.reset(token)
+        if isinstance(result, float) and not math.isfinite(result):
+            raise ValueError(f"{rule}: non-finite result {result}")
+        return result
+
+
+_STRICT_VARS: contextvars.ContextVar[bool] = contextvars.ContextVar("pdil_strict_vars", default=False)
+_ENGINE_VAR = json_logic._data_operations["var"]
+
+
+class _MissingVar(LookupError):
+    pass
+
+
+def _strict_var(data: Any, *args: Any) -> Any:
+    """JSONLogic ``var`` that fails closed inside ``JsonLogicKernel``: a read with no explicit default that resolves
+    to absent/null (or out of range) raises, scoped ``map``/``reduce``/``some`` reads included. Other callers and
+    reads with an explicit default (even ``null``) see engine behaviour."""
+    name = args[0] if args else None
+    has_default = len(args) >= 2
+    try:
+        value = _ENGINE_VAR(data, *args)
+    except IndexError:
+        value = args[1] if has_default else None
+    if value is None and not has_default and name not in (None, "") and _STRICT_VARS.get():
+        raise _MissingVar(str(name))
+    return value
+
+
+json_logic._data_operations["var"] = _strict_var
 
 
 class InMemoryMessageBus:
