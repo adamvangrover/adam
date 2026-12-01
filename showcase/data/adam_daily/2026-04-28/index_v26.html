@@ -680,7 +680,7 @@
             chatLog.insertAdjacentHTML('beforeend', `
                 <div class="flex justify-end gap-3 w-full">
                     <div class="bg-term-red/10 border border-term-red/30 text-white p-3 rounded-xl rounded-tr-none max-w-[85%] text-sm font-mono shadow-[0_0_10px_rgba(239,68,68,0.1)]">
-                        ${AdamKit.esc(query)}
+                        ${query}
                     </div>
                 </div>
             `);
@@ -690,7 +690,7 @@
             // Typing Indicator
             const typingId = 'typing-' + Date.now();
             chatLog.insertAdjacentHTML('beforeend', `
-                <div id="${AdamKit.esc(typingId)}" class="flex gap-3 w-full">
+                <div id="${typingId}" class="flex gap-3 w-full">
                     <div class="w-7 h-7 rounded border border-term-red/50 bg-term-red/10 flex items-center justify-center shrink-0">
                         <span class="text-[10px] font-display font-bold text-term-red">A</span>
                     </div>
@@ -717,7 +717,7 @@
                             <span class="text-[10px] font-display font-bold text-term-red">A</span>
                         </div>
                         <div class="glass-panel p-4 rounded-xl rounded-tl-none border-l-2 border-l-term-red text-slate-300 max-w-[90%] shadow-lg">
-                            <p class="leading-relaxed m-0">${AdamKit.esc(response)}</p>
+                            <p class="leading-relaxed m-0">${response}</p>
                         </div>
                     </div>
                 `);

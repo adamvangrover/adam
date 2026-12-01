@@ -74,7 +74,7 @@
   }
 
   function options(id, values) {
-    values.forEach((v) => $(id).add(new Option(v, v)));
+    $(id).append(...values.map((v) => new Option(v, v)));
   }
 
   async function init() {

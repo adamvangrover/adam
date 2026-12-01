@@ -1555,7 +1555,7 @@ function renderKPIs(){
     {l:'Avg Forward PD',v:ap.toFixed(1)+' bps',d:ap>200?'↑ Elevated':'→ Normal',c:ap>200?'delta-down':'delta-up'},
     {l:'Covenant Breaches',v:br.toLocaleString(),d:`${(br/N*100).toFixed(1)}%`,c:br>500?'delta-down':'delta-neutral'},
     {l:'Downgrade Watch',v:dg.toLocaleString(),d:`${(dg/N*100).toFixed(1)}%`,c:'delta-down'}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div><div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div><div class="metric-delta ${k.c}">${k.d}</div></div>`).join('');
 }
 
 function renderRatingDist(){
@@ -1610,7 +1610,7 @@ function renderMacro(){
     {l:'Fed Rate (12M)',v:fwd.rate.toFixed(2)+'%',d:'',c:'delta-neutral'},
     {l:'US CPI (12M)',v:fwd.inflation.toFixed(1)+'%',d:fwd.inflation>3?'↑ Hot':'→ Target',c:fwd.inflation>3?'delta-down':'delta-up'},
     {l:'VIX',v:'18.5',d:'Calm',c:'delta-up'}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div><div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div><div class="metric-delta ${k.c}">${k.d}</div></div>`).join('');
 
   const rc=['#3b82f6','#f59e0b','#10b981','#f43f5e'];
   mc('chartGDP',{type:'line',data:{labels:MONTHS,datasets:Object.entries(macroF).map(([r,d],i)=>({label:r,data:d.map(x=>x.gdp),borderColor:rc[i],tension:0.4,pointRadius:2,fill:false,borderWidth:2}))},options:{scales:{x:{},y:{title:{display:true,text:'GDP %',color:'#64748b'}}}}});
@@ -1797,7 +1797,7 @@ function renderCovenants(){
     {l:'Watch List',v:wa.length.toLocaleString(),c:'var(--accent-amber)'},
     {l:'Compliant',v:sa.length.toLocaleString(),c:'var(--accent-emerald)'},
     {l:'Breach Rate',v:(br.length/N*100).toFixed(1)+'%',c:br.length/N>0.1?'var(--accent-rose)':'var(--accent-amber)'}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const cE=[...br,...wa].sort((a,b)=>Math.min(a.cov.lh,a.cov.ih)-Math.min(b.cov.lh,b.cov.ih)).slice(0,100);
   document.querySelector('#covenantTable tbody').innerHTML=cE.map(e=>{
@@ -1862,7 +1862,7 @@ function runSim(){
 function renderTelemetry(){
   document.getElementById('telemetryKPIs').innerHTML=[
     {l:'Entities Processed',v:N.toLocaleString()},{l:'Avg Latency',v:(12+rng.next()*8).toFixed(1)+' ms'},{l:'Throughput',v:Math.round(800+rng.next()*400)+' ops/s'},{l:'PROV-O Compliance',v:'100%'}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
 
   const tp=[];for(let m=0;m<12;m++)tp.push(Math.round(800+rng.g(0,100)));
   mc('chartThroughput',{type:'line',data:{labels:MONTHS,datasets:[{label:'Ops/sec',data:tp,borderColor:'#06b6d4',backgroundColor:'rgba(6,182,212,0.1)',fill:true,tension:0.4,pointRadius:3}]},options:{scales:{x:{},y:{beginAtZero:true}}}});
@@ -2032,7 +2032,7 @@ function runAdversarialEpoch() {
     { l: 'Max Divergence Node', v: maxNode ? (maxNode.length > 18 ? maxNode.substring(0, 18) + '…' : maxNode) : '---', c: 'var(--text-primary)' },
     { l: 'Worker Latency', v: latency + 'ms', c: 'var(--accent-emerald)' },
     { l: 'PROV-O Sync', v: 'VERIFIED', c: 'var(--accent-cyan)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)};font-size:18px">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c};font-size:18px">${k.v}</div></div>`).join('');
 
   drawAdvScatter();
 
@@ -2726,7 +2726,7 @@ function updateContagionKPIs(hops, destroyed, velocity, vuln, debtrank) {
     { l: 'Contagion Velocity', v: velocity.toFixed(1) + ' hops/s', c: 'var(--accent-cyan)' },
     { l: 'Vulnerability Index', v: (vuln * 100).toFixed(1) + '%', c: vuln > 0.3 ? 'var(--accent-rose)' : 'var(--accent-emerald)' },
     { l: 'DebtRank Loss Impact', v: (debtrank * 100).toFixed(2) + '%', c: debtrank > 0.15 ? 'var(--accent-rose)' : 'var(--text-primary)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 }
 
 function triggerContagionShock() {
@@ -2866,7 +2866,7 @@ function runConstitutionalAudit() {
     { l: 'Disparate Impact Ratio', v: dirNormalized.toString(), c: dirNormalized >= 0.8 && dirNormalized <= 1.25 ? 'var(--accent-emerald)' : 'var(--accent-rose)' },
     { l: 'Zero-Hallucination Proof', v: '100% PASS', c: 'var(--accent-cyan)' },
     { l: 'PROV-O Nonce Ledger', v: '10,000 / 10k', c: 'var(--accent-emerald)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const auditRules = [
     { rule: 'Article I: Deterministic Math Execution', thresh: '100% via jsonLogic v2.0', obs: '100.0% Verified Deterministic', status: 'PASS', nonce: '0x9a8f21bc' },

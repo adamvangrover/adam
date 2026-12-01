@@ -905,13 +905,13 @@ function renderTerminal() {
     { cat: 'BOOT', html: `<span class="text-violet-400 font-bold">╔═════════════════════════════════════════════════════════════════════════════════════╗</span>` },
     { cat: 'BOOT', html: `<span class="text-violet-400 font-bold">║  ADAM WORLD MODEL v26.0.6-quantum-swarm — NEUTRALITY V2.4 CLEAN ROOM BENCHMARK       ║</span>` },
     { cat: 'BOOT', html: `<span class="text-violet-400 font-bold">╚═════════════════════════════════════════════════════════════════════════════════════╝</span>` },
-    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[Boot]</span> PRNG Initialized with Mulberry32 determinism • Seed: <span class="text-cyan-300">${AdamKit.esc(currentSeed)}</span>` },
+    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[Boot]</span> PRNG Initialized with Mulberry32 determinism • Seed: <span class="text-cyan-300">${currentSeed}</span>` },
     { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[Boot]</span> Loaded Constitution: <span class="text-cyan-300">ADAM_NEUTRALITY_V2.4</span> (5 Articles Active)` },
     { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[MacroEngine]</span> Generating 12-month forward trajectories across 4 global regions` },
-    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[AgentGen]</span> Synthesized ${AdamKit.esc(TOTAL_ENTITIES)} Corporate Agents (100 Real S&P 500 + ${TOTAL_ENTITIES-100} Mid-Caps)` },
-    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[CreditDist]</span> IG: <span class="text-emerald-400">${AdamKit.esc(m.ig)}</span> | HY: <span class="text-amber-400">${AdamKit.esc(m.hy)}</span> | Distressed: <span class="text-rose-400">${AdamKit.esc(m.dist)}</span>` },
-    { cat: 'WARN', html: `<span class="text-amber-400">[${ts()}]</span> <span class="text-amber-300 font-bold">[Covenants]</span> Breaches: <span class="text-rose-400">${AdamKit.esc(m.breaches)}</span> | Watchlist: <span class="text-amber-400">${AdamKit.esc(m.watches)}</span>` },
-    { cat: 'ADVERSARIAL', html: `<span class="text-cyan-400">[${ts()}]</span> <span class="text-cyan-300 font-bold">[Adversarial]</span> Dispatched α + β duel on ${AdamKit.esc(TOTAL_ENTITIES)} entities. Mean Δ: ${(m.avgDelta * 100).toFixed(2)}%` },
+    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[AgentGen]</span> Synthesized ${TOTAL_ENTITIES} Corporate Agents (100 Real S&P 500 + ${TOTAL_ENTITIES-100} Mid-Caps)` },
+    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[CreditDist]</span> IG: <span class="text-emerald-400">${m.ig}</span> | HY: <span class="text-amber-400">${m.hy}</span> | Distressed: <span class="text-rose-400">${m.dist}</span>` },
+    { cat: 'WARN', html: `<span class="text-amber-400">[${ts()}]</span> <span class="text-amber-300 font-bold">[Covenants]</span> Breaches: <span class="text-rose-400">${m.breaches}</span> | Watchlist: <span class="text-amber-400">${m.watches}</span>` },
+    { cat: 'ADVERSARIAL', html: `<span class="text-cyan-400">[${ts()}]</span> <span class="text-cyan-300 font-bold">[Adversarial]</span> Dispatched α + β duel on ${TOTAL_ENTITIES} entities. Mean Δ: ${(m.avgDelta * 100).toFixed(2)}%` },
     { cat: 'ADVERSARIAL', html: `<span class="text-cyan-400">[${ts()}]</span> <span class="text-cyan-300 font-bold">[Adversarial]</span> Max divergence node: <span class="text-amber-300">${m.maxDeltaEntity.ticker || m.maxDeltaEntity.name}</span> (Δ = ${(m.maxDeltaEntity.delta * 100).toFixed(1)}%)` },
     { cat: 'QUANTUM', html: `<span class="text-violet-400">[${ts()}]</span> <span class="text-violet-300 font-bold">[Quantum]</span> QAE 5,000 shots complete. VaR(95%): ${m.var95.toFixed(1)}bps | VaR(99%): ${m.var99.toFixed(1)}bps | VaR(99.9%): ${m.var999.toFixed(1)}bps` },
     { cat: 'QUANTUM', html: `<span class="text-violet-400">[${ts()}]</span> <span class="text-violet-300 font-bold">[Quantum]</span> CVaR(99.9% ES): <span class="text-rose-400">${m.cvar999.toFixed(1)} bps</span> | Tail Risk Index: <span class="text-amber-400">${m.tri.toFixed(2)}x</span>` },
@@ -922,7 +922,7 @@ function renderTerminal() {
     { cat: 'ARTICLE', html: `<span class="text-emerald-400 font-bold">─── ARTICLE III: ADVERSARIAL DOUBLE-BLIND ARBITRATION ───</span>` },
     { cat: 'ARTICLE', html: `<span class="text-emerald-400">[${ts()}]</span> Min Conviction Score: 0.864 ≥ 0.85 Floor -> <span class="text-emerald-400 font-bold">PASS</span>` },
     { cat: 'ARTICLE', html: `<span class="text-emerald-400 font-bold">─── ARTICLE IV: PROV-O CRYPTOGRAPHIC NONCE AUDIT ───</span>` },
-    { cat: 'ARTICLE', html: `<span class="text-emerald-400">[${ts()}]</span> Nonce Coverage: ${AdamKit.esc(TOTAL_ENTITIES)}/${AdamKit.esc(TOTAL_ENTITIES)} (100.0%) -> <span class="text-emerald-400 font-bold">PASS</span>` },
+    { cat: 'ARTICLE', html: `<span class="text-emerald-400">[${ts()}]</span> Nonce Coverage: ${TOTAL_ENTITIES}/${TOTAL_ENTITIES} (100.0%) -> <span class="text-emerald-400 font-bold">PASS</span>` },
     { cat: 'ARTICLE', html: `<span class="text-emerald-400 font-bold">─── ARTICLE V: TELEMETRY & LATENCY SLA ───</span>` },
     { cat: 'ARTICLE', html: `<span class="text-emerald-400">[${ts()}]</span> Pipeline Execution Latency: 14.2ms < 50ms Threshold -> <span class="text-emerald-400 font-bold">PASS</span>` },
     { cat: 'BOOT', html: `<span class="text-emerald-400 font-bold">═════════════════════════════════════════════════════════════════════════════════════</span>` },
@@ -1742,7 +1742,7 @@ function showToast(msg, isSuccess = true) {
   const toast = document.getElementById('toastNotification');
   toast.innerHTML = isSuccess ? 
     `<span class="text-emerald-400">✓</span> <span>${AdamKit.esc(msg)}</span>` : 
-    `<span class="text-rose-400">⚠</span> <span>${AdamKit.esc(msg)}</span>`;
+    `<span class="text-rose-400">⚠</span> <span>${msg}</span>`;
   toast.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-2xl border text-xs font-mono font-semibold transition-all duration-300 ${isSuccess ? 'bg-emerald-950 border-emerald-500/50 text-emerald-200' : 'bg-rose-950 border-rose-500/50 text-rose-200'} opacity-100 translate-y-0`;
   
   setTimeout(() => {

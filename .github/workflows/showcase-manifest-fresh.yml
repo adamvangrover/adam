@@ -19,8 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install generator dependencies
-        run: python -m pip install "pyyaml>=6,<7"
+      - name: Install script dependencies
+        run: python -m pip install pyyaml
       - name: Regenerate showcase manifests and kit wiring
         run: |
           python scripts/build_dashboard_manifest.py

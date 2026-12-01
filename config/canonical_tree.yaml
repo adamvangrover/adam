@@ -1,0 +1,150 @@
+# Canonical tree + legacy root map — single source for scripts/build_machine_index.py.
+# Edit this file, then run `python3 scripts/build_machine_index.py` (never hand-edit llms.txt / machine_index.json).
+# tag        = current owner tag (code wins: reflects today's imports; drives tests/unit/test_architecture_boundaries.py)
+# target     = canonical destination for the Sprint 1 harvest
+# disposition: canonical | harvest (migrate in Sprint 1) | retain (stays at root) | shim (compat package for a moved asset) | moved (relocated; root absent)
+version: v30.next-sprint0
+boot_chain: [LLM_README.md, AGENTS.md, CONSTITUTION.md, AGENT_CATALOG.md]
+knowledge: [docs/AGENTS_KNOWLEDGE_BASE.md, docs/DEPRECATIONS.md, docs/ADAM_V30_NEXT_GENESIS_CAPSULE.md]
+generated: [llms.txt, machine_index.json]
+lockfiles:
+  uv.lock: {manifest: pyproject.toml, tool: uv}
+  rust/Cargo.lock: {manifest: rust/Cargo.toml, tool: cargo}
+  pnpm-lock.yaml: {manifest: pnpm-workspace.yaml, tool: pnpm}
+links:
+  - [docs/adr/README.md, Architecture decision records (ADR-001..004)]
+  - [docs/how-to/ai_coding_agents_integration.md, AI coding agent integration guide]
+  - [llms-full.txt, Full LLM context]
+  - [docs/legacy/llms_v30.1.txt, Previous curated llms.txt (v30.1)]
+  - [REPO_MAP.md, Legacy repository map]
+  - [docs/ARCHITECTURE.md, Legacy architecture]
+  - [docs/PROVENANCE.md, Provenance contract]
+
+canonical:
+  src/adam/core: {tag: PATH_A, role: "Kernel: ports, adapters, CLI, Nexus, harness, provenance"}
+  src/adam/domains: {tag: PATH_A, role: "Pluggable domain packs (credit, macro, market_mayhem)"}
+  rust/adam_core: {tag: PATH_A, role: "PDIL Rust kernel (PyO3/Maturin, module rust_ext)"}
+  apps/studio: {tag: UI, role: "6-Dimension Review Console (pnpm, presentation only)"}
+  lab: {tag: PATH_B, role: "Research, simulation, calibration, shadow testing"}
+  deploy: {tag: TOOLING, role: "Compose profiles core/infra/swarm/ui/lab + entrypoint guard"}
+  config: {tag: PATH_A, role: "YAML policy and adapter bindings"}
+  schemas: {tag: PATH_A, role: "JSON Schemas (provenance, epistemic grounding, guardrails, telemetry)"}
+  docs: {tag: DOCS, role: "ADRs, deprecations, knowledge base"}
+  skills: {tag: PATH_A, role: "Agent skills"}
+  scripts: {tag: TOOLING, role: "Boot/security checks, generators, tooling"}
+  tests: {tag: TOOLING, role: "Unit, regression, integration suites"}
+  reports: {tag: DATA_EXPORTS, role: "Sealed acceptance kits and generated reports"}
+
+# Backticked tokens in boot docs that look like `x/...` but are not repository paths
+# (repo slugs, branch names, URL routes, prose like try/except).
+reference_ignore: [adamvangrover, release, try, if, wasGeneratedBy, admin, devin]
+
+# Top-level roots that hold canonical subtrees; listed so the root itself is tagged.
+canonical_roots:
+  src: PATH_A
+  rust: PATH_A
+  apps: UI
+  lab: PATH_B
+  deploy: TOOLING
+  .cargo: TOOLING
+
+legacy_roots:
+  ".Jules": {tag: TOOLING, target: ".", disposition: retain}
+  ".claude": {tag: TOOLING, target: ".", disposition: retain}
+  ".devcontainer": {tag: TOOLING, target: deploy, disposition: harvest}
+  ".github": {tag: TOOLING, target: ".", disposition: retain}
+  ".jules": {tag: TOOLING, target: ".", disposition: retain}
+  ".meta": {tag: TOOLING, target: ".", disposition: retain}
+  ".openai": {tag: TOOLING, target: ".", disposition: retain}
+  adam: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  adam-core: {tag: DEPRECATED_ARCHIVE, target: rust/adam_core, disposition: harvest}
+  adam-memory: {tag: PATH_B, target: schemas, disposition: harvest}
+  adam-os: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  adam_finance: {tag: PATH_A, target: src/adam/domains, disposition: harvest}
+  adam_governance: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  adam_graph: {tag: PATH_A, target: src/adam/domains, disposition: harvest}
+  adam_interfaces: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  adam_os: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  adam_project.egg-info: {tag: DEPRECATED_ARCHIVE, target: ".", disposition: retain}
+  adam_swarm: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  adam_v3: {tag: DEPRECATED_ARCHIVE, target: src/adam/core, disposition: harvest}
+  afos: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  afos_v3: {tag: DEPRECATED_ARCHIVE, target: ".", disposition: moved, note: "now archive/snapshots/afos_v3/"}
+  agents: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  applications: {tag: UI, target: apps/studio, disposition: harvest}
+  architect_output: {tag: DATA_EXPORTS, target: lab, disposition: harvest}
+  architecture: {tag: DOCS, target: docs, disposition: harvest}
+  archive: {tag: DEPRECATED_ARCHIVE, target: ".", disposition: retain}
+  artifacts: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  assets: {tag: PATH_A, target: config, disposition: harvest}
+  backend: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  benchmarks: {tag: TOOLING, target: lab, disposition: harvest}
+  briefings: {tag: DATA_EXPORTS, target: docs, disposition: harvest}
+  chatbot: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  core: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  core_engine: {tag: DEPRECATED_ARCHIVE, target: src/adam/core, disposition: harvest}
+  core_kernel: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  daily_ritual: {tag: PATH_B, target: src/adam/domains, disposition: harvest}
+  data: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  data_pipelines: {tag: PATH_B, target: src/adam/domains, disposition: harvest}
+  docker: {tag: TOOLING, target: deploy, disposition: harvest}
+  domains: {tag: PATH_B, target: src/adam/domains, disposition: harvest}
+  downloads: {tag: DATA_EXPORTS, target: lab, disposition: harvest}
+  enterprise_bundle: {tag: TOOLING, target: ".", disposition: retain}
+  evals: {tag: TOOLING, target: lab, disposition: harvest}
+  eve: {tag: PATH_B, target: src/adam/domains, disposition: harvest}
+  examples: {tag: PATH_B, target: lab, disposition: harvest}
+  execution_layers: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  experimental: {tag: PATH_B, target: lab, disposition: moved, note: "now archive/snapshots/"}
+  exports: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  extensions: {tag: PATH_B, target: src/adam/domains, disposition: harvest}
+  financial_digital_twin: {tag: PATH_A, target: src/adam/domains, disposition: harvest}
+  frontend: {tag: UI, target: apps/studio, disposition: harvest}
+  human_gates: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  images: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  kernel: {tag: DEPRECATED_ARCHIVE, target: src/adam/core, disposition: harvest}
+  knowledge_base: {tag: DATA_EXPORTS, target: docs, disposition: harvest}
+  kubernetes: {tag: TOOLING, target: deploy, disposition: harvest}
+  libraries: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  logs: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  market-mayhem: {tag: UI, target: apps/studio, disposition: harvest}
+  mcp: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  memory_bus: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  mocks: {tag: TOOLING, target: lab, disposition: harvest}
+  newsletters: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  notebooks: {tag: PATH_B, target: lab, disposition: harvest}
+  ops: {tag: TOOLING, target: deploy, disposition: harvest}
+  packages: {tag: DEPRECATED_ARCHIVE, target: rust/adam_core, disposition: harvest}
+  plugins: {tag: TOOLING, target: skills, disposition: harvest}
+  policies: {tag: PATH_A, target: rust/adam_core, disposition: harvest}
+  portal: {tag: UI, target: apps/studio, disposition: harvest}
+  prompt_library: {tag: DATA_EXPORTS, target: skills, disposition: harvest}
+  prompts: {tag: DATA_EXPORTS, target: skills, disposition: harvest}
+  prototype: {tag: PATH_B, target: lab, disposition: harvest}
+  public: {tag: UI, target: apps/studio, disposition: harvest}
+  reasoning_frameworks: {tag: PATH_B, target: src/adam/domains, disposition: harvest}
+  requirements: {tag: TOOLING, target: ".", disposition: retain}
+  research: {tag: PATH_B, target: lab, disposition: harvest}
+  root: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  rules: {tag: PATH_A, target: skills, disposition: harvest}
+  runs: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  rust_ext: {tag: PATH_A, target: rust/adam_core, disposition: shim, note: "crate moved to rust/adam_core; rust_ext/__init__.py is the maturin Python package shim"}
+  server: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  servers: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  services: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  shared: {tag: PATH_B, target: src/adam/core, disposition: harvest}
+  showcase: {tag: UI, target: apps/studio, disposition: harvest}
+  simulation_environment: {tag: PATH_B, target: lab, disposition: harvest}
+  specs: {tag: DOCS, target: docs, disposition: harvest}
+  technical_specification: {tag: DOCS, target: docs, disposition: harvest}
+  telemetry_history: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  terminals: {tag: UI, target: apps/studio, disposition: harvest}
+  tinker_lab: {tag: PATH_B, target: lab, disposition: moved, note: "now archive/snapshots/"}
+  ufos_showcase: {tag: UI, target: apps/studio, disposition: harvest}
+  ui_nexus: {tag: UI, target: apps/studio, disposition: harvest}
+  utils: {tag: PATH_A, target: src/adam/core, disposition: harvest}
+  verification: {tag: TOOLING, target: tests, disposition: harvest}
+  verification_images: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  verification_screenshots: {tag: DATA_EXPORTS, target: reports, disposition: harvest}
+  verticals: {tag: PATH_B, target: src/adam/domains, disposition: harvest}
+  webapp: {tag: UI, target: apps/studio, disposition: harvest}

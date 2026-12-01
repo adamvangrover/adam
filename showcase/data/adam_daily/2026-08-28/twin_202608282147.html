@@ -1104,7 +1104,7 @@ function renderOverview() {
     { l: 'Avg Forward PD', v: ap.toFixed(1) + ' bps', d: ap > 200 ? '↑ Elevated' : '→ Stable', c: ap > 200 ? 'delta-down' : 'delta-up' },
     { l: 'Covenant Breaches', v: br.toLocaleString(), d: `${(br/N*100).toFixed(1)}%`, c: br > 500 ? 'delta-down' : 'delta-neutral' },
     { l: 'Downgrade Watch', v: dg.toLocaleString(), d: `${(dg/N*100).toFixed(1)}%`, c: 'delta-down' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div><div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div><div class="metric-delta ${k.c}">${k.d}</div></div>`).join('');
 
   const cur = RATINGS.map(r => entities.filter(e => e.rating === r).length);
   const fwd = RATINGS.map(r => entities.filter(e => e.fwdRating === r).length);
@@ -1193,7 +1193,7 @@ function renderSP500Swarm() {
     { l: 'Liquidity Buffers', v: '$' + totalLiq.toFixed(1) + 'B', c: 'var(--accent-cyan)' },
     { l: 'Optimal / Stable', v: optimalCount.toLocaleString(), c: 'var(--accent-emerald)' },
     { l: 'Stressed / Constrained', v: stressedCount.toLocaleString(), c: stressedCount > 100 ? 'var(--accent-rose)' : 'var(--accent-amber)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const stateCounts = { OPTIMAL: 0, STRESSED: 0, CONSTRAINED: 0, DISTRESSED: 0 };
   spEntities.forEach(e => { if (stateCounts[e.agentState] !== undefined) stateCounts[e.agentState]++; });
@@ -1319,7 +1319,7 @@ async function runQuantumSimulation() {
     { l: 'Tail Risk Index', v: qRes.tailRiskIndex.toFixed(2) + 'x', c: qRes.tailRiskIndex > 3 ? 'var(--accent-rose)' : 'var(--accent-amber)' },
     { l: 'Parallel Speedup', v: `${(Math.sqrt(shots)*1.1).toFixed(0)}x (${qRes.workersActive} Workers)`, c: 'var(--accent-cyan)' },
     { l: 'Ising Magnetization &lang;&sigma;&rang;', v: (magnetization >= 0 ? '+' : '') + magnetization.toFixed(3), c: magnetization < 0 ? 'var(--accent-rose)' : 'var(--accent-emerald)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const errSteps = [500, 1000, 2500, 5000, 10000, 20000, 50000];
   const classicalErr = errSteps.map(n => +(1.0 / Math.sqrt(n) * 100).toFixed(2));
@@ -1511,7 +1511,7 @@ function updateContagionKPIs(hops, destroyed, velocity, vuln, debtrank) {
     { l: 'Contagion Velocity', v: velocity.toFixed(1) + ' hops/s', c: 'var(--accent-cyan)' },
     { l: 'Vulnerability Index', v: (vuln * 100).toFixed(1) + '%', c: vuln > 0.3 ? 'var(--accent-rose)' : 'var(--accent-emerald)' },
     { l: 'DebtRank Loss Ratio', v: (debtrank * 100).toFixed(2) + '%', c: debtrank > 0.15 ? 'var(--accent-rose)' : 'var(--text-primary)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 }
 
 function triggerContagionShock() {
@@ -1659,7 +1659,7 @@ function executeRatingCalculator() {
     { l: 'Forward PD', v: pdBps.toFixed(1) + ' bps', c: pdBps > 100 ? 'var(--accent-rose)' : 'var(--accent-emerald)' },
     { l: 'Leverage Headroom', v: (levHeadroomPct * 100).toFixed(1) + '%', c: levHeadroomPct < 0 ? 'var(--accent-rose)' : 'var(--accent-emerald)' },
     { l: 'Covenant Status', v: status, c: status === 'BREACH' ? 'var(--accent-rose)' : (status === 'WATCH' ? 'var(--accent-amber)' : 'var(--accent-emerald)') }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const nonce = '0x' + Math.floor(rng.next() * 16777215).toString(16).padStart(6, '0') + Math.floor(rng.next() * 16777215).toString(16).padStart(6, '0');
   document.getElementById('calcMemo').innerHTML = `
@@ -1741,7 +1741,7 @@ function runAdversarialEpoch() {
     { l: 'Max Divergence Entity', v: maxNode ? (maxNode.length > 18 ? maxNode.substring(0, 18) + '…' : maxNode) : '---', c: 'var(--text-primary)' },
     { l: 'Execution Latency', v: latency + ' ms', c: 'var(--accent-emerald)' },
     { l: 'PROV-O Audit Proof', v: 'VERIFIED', c: 'var(--accent-cyan)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   drawAdvScatter();
 
@@ -1912,7 +1912,7 @@ function renderMacro(sc = 'base') {
     { l: 'Policy Benchmark Rate', v: s.rate.toFixed(2) + '%', c: 'var(--text-primary)' },
     { l: 'HY Spread (OAS)', v: s.shy.toFixed(0) + ' bps', c: s.shy > 600 ? 'var(--accent-rose)' : 'var(--accent-amber)' },
     { l: 'Systemic Default Rate', v: s.dr.toFixed(1) + '%', c: s.dr > 5.0 ? 'var(--accent-rose)' : 'var(--accent-emerald)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const rc = ['#3b82f6','#f59e0b','#10b981','#f43f5e'];
   const dummyGDP = {
@@ -1968,7 +1968,7 @@ function renderCovenants() {
     { l: 'Covenant Watch', v: wa.length.toLocaleString(), c: 'var(--accent-amber)' },
     { l: 'Fully Compliant', v: sa.length.toLocaleString(), c: 'var(--accent-emerald)' },
     { l: 'Breach Ratio', v: (br.length / N * 100).toFixed(1) + '%', c: br.length > 500 ? 'var(--accent-rose)' : 'var(--accent-emerald)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const cE = [...br, ...wa].slice(0, 50);
   document.querySelector('#covenantTable tbody').innerHTML = cE.map(e => `
@@ -2011,7 +2011,7 @@ function runConstitutionalAudit() {
     { l: 'Disparate Impact Ratio (DIR)', v: dir.toString(), c: 'var(--accent-cyan)' },
     { l: 'Zero-Hallucination Math', v: '100% jsonLogic', c: 'var(--accent-emerald)' },
     { l: 'PROV-O Nonce Coverage', v: '10,000 / 10k', c: 'var(--accent-emerald)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const auditRules = [
     { rule: 'Article I: Deterministic Math Proof', thresh: '100% via jsonLogic v2.0', obs: '100.0% Verified Deterministic', status: 'PASS', nonce: '0x9a8f21bc44e1' },
@@ -2038,7 +2038,7 @@ function renderTelemetry() {
     { l: 'Worker Pool Latency', v: '14.2 ms' },
     { l: 'Throughput', v: '1,240 ops/s' },
     { l: 'PROV-O Retention', v: '100%' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
 
   mc('chartThroughput', {
     type: 'line',

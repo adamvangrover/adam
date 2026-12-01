@@ -724,7 +724,7 @@
             chatLog.insertAdjacentHTML('beforeend', `
                 <div class="flex gap-3 justify-end">
                     <div class="bg-cyan/20 p-3 rounded-lg rounded-tr-none border border-cyan/30 text-white max-w-[85%] shadow-lg">
-                        <p class="m-0">${AdamKit.esc(val)}</p>
+                        <p class="m-0">${val}</p>
                     </div>
                 </div>
             `);
@@ -734,7 +734,7 @@
             // Render Loading
             const typingId = 'typing-' + Date.now();
             chatLog.insertAdjacentHTML('beforeend', `
-                <div class="flex gap-3" id="${AdamKit.esc(typingId)}">
+                <div class="flex gap-3" id="${typingId}">
                     <div class="w-6 h-6 rounded border border-cyan/50 bg-cyan/10 flex items-center justify-center shrink-0 mt-1">
                         <span class="text-[9px] font-display font-bold text-cyan">A</span>
                     </div>
@@ -803,7 +803,7 @@
                     if (document.getElementById(typingId)) {
                         document.getElementById(typingId).remove();
                     }
-                    appendAIResponse(`<p class="m-0 text-red font-mono text-xs">CRITICAL FAULT: CONNECTION SEVERED.</p><p class="text-[10px] mt-1">${AdamKit.esc(error.message)}</p>`);
+                    appendAIResponse(`<p class="m-0 text-red font-mono text-xs">CRITICAL FAULT: CONNECTION SEVERED.</p><p class="text-[10px] mt-1">${error.message}</p>`);
                 }
             }
         }

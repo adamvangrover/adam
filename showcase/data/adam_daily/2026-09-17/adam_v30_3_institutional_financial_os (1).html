@@ -2304,13 +2304,13 @@ window.launchSwarmDeliberation = function() {
 
   const debate = [
     `<span class="t-bold">[NEXUS ORCHESTRATOR] Initializing Investment Committee deliberation session for ${ent.id} (${ent.name})</span>`,
-    `<span class="t-cyan">[SURVEILLANCE HAWK] Ingested quote streams: Current CDS Spread is ${AdamKit.esc(ent.cdsSpread)}bps against HY OAS benchmark (276bps). Sector: ${AdamKit.esc(ent.sector)}. State: ${AdamKit.esc(ent.agentState)}.</span>`,
-    `<span class="t-blue">[UNDERWRITER ALPHA] Audited balance sheet: Total Debt $${ent.totalDebt.toLocaleString()}M against EBITDA $${ent.ebitda.toLocaleString()}M. Net Leverage: ${AdamKit.esc(ent.leverage)}x. Discovered $12M in non-recurring EBITDA adjustments.</span>`,
-    `<span class="t-red">[RISK ENGINE] Recalculating Merton default probability using 10Y Benchmark (5.01%): 1Y PD is calibrated at ${AdamKit.esc(ent.alphaPD)}%.</span>`,
+    `<span class="t-cyan">[SURVEILLANCE HAWK] Ingested quote streams: Current CDS Spread is ${ent.cdsSpread}bps against HY OAS benchmark (276bps). Sector: ${ent.sector}. State: ${ent.agentState}.</span>`,
+    `<span class="t-blue">[UNDERWRITER ALPHA] Audited balance sheet: Total Debt $${ent.totalDebt.toLocaleString()}M against EBITDA $${ent.ebitda.toLocaleString()}M. Net Leverage: ${ent.leverage}x. Discovered $12M in non-recurring EBITDA adjustments.</span>`,
+    `<span class="t-red">[RISK ENGINE] Recalculating Merton default probability using 10Y Benchmark (5.01%): 1Y PD is calibrated at ${ent.alphaPD}%.</span>`,
     `<span class="t-purple">[CONTAGION MODELER] Counterparty network check: Entity has direct supplier ties with cyclical capital goods producers. Betweenness centrality = 0.076.</span>`,
-    `<span class="t-amber">[COVENANT CHECKER] Analyzing Credit Agreement: Leverage covenant ceiling is ${AdamKit.esc(ent.covenants.maxLeverage)}. Headroom status: ${AdamKit.esc(ent.covenants.status)}.</span>`,
+    `<span class="t-amber">[COVENANT CHECKER] Analyzing Credit Agreement: Leverage covenant ceiling is ${ent.covenants.maxLeverage}. Headroom status: ${ent.covenants.status}.</span>`,
     `<span class="t-green">[CONSTITUTIONAL AUDITOR] Disparate impact verification passed. Nonce: ${Math.random().toString(16).substr(2, 8).toUpperCase()}. Recommending Conditional Approval with 125bps margin adjustment.</span>`,
-    `<span class="t-bold">[CONSENSUS REACHED] Verdict: CONDITIONAL COMMIT // Implied Rating: ${AdamKit.esc(ent.rating)} // PROV-O Signature Recorded.</span>`
+    `<span class="t-bold">[CONSENSUS REACHED] Verdict: CONDITIONAL COMMIT // Implied Rating: ${ent.rating} // PROV-O Signature Recorded.</span>`
   ];
 
   let i = 0;

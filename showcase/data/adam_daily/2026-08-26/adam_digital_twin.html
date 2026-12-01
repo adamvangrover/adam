@@ -1413,7 +1413,7 @@ function renderCovenants() {
     { l: 'Watch List', v: wa.length.toLocaleString(), c: 'var(--accent-amber)' },
     { l: 'Compliant', v: sa.length.toLocaleString(), c: 'var(--accent-emerald)' },
     { l: 'Breach Rate', v: (br.length / N * 100).toFixed(1) + '%', c: br.length / N > 0.1 ? 'var(--accent-rose)' : 'var(--accent-amber)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
 
   const cE = [...br, ...wa].sort((a, b) => Math.min(a.cov.lh, a.cov.ih) - Math.min(b.cov.lh, b.cov.ih)).slice(0, 100);
   
@@ -1576,7 +1576,7 @@ function renderTelemetry() {
     { l: 'Avg Latency', v: (12 + rng.next() * 8).toFixed(1) + ' ms' },
     { l: 'Throughput', v: Math.round(800 + rng.next() * 400) + ' ops/s' },
     { l: 'PROV-O Compliance', v: '100%' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
 
   const tp = [];
   for (let m = 0; m < 12; m++) tp.push(Math.round(800 + rng.g(0, 100)));

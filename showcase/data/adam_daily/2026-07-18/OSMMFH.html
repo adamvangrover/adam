@@ -335,7 +335,7 @@ Despite the tightening fiat liquidity, the AI infrastructure supercycle remains 
 
             return html.replace(uuidRegex, (match, uuid) => {
                 const node = dictionary[uuid];
-                if (!node) return `<span class="text-red-500 font-mono text-sm border-b border-red-500 border-dashed">[ERR: ${AdamKit.esc(uuid)}]</span>`;
+                if (!node) return `<span class="text-red-500 font-mono text-sm border-b border-red-500 border-dashed">[ERR: ${uuid}]</span>`;
 
                 const confidenceColor = node.confidence > 0.9 ? 'text-[#22c55e]' : 'text-[#eab308]';
                 // Use Intl.NumberFormat for nice formatting
@@ -343,7 +343,7 @@ Despite the tightening fiat liquidity, the AI infrastructure supercycle remains 
 
                 return `
                     <span class="tooltip-container relative inline-block cursor-help font-mono text-[15px] font-bold text-[#c5a059] border-b border-dashed border-[#c5a059] hover:bg-[#c5a059]/10 rounded px-1 transition-colors">
-                        ${AdamKit.esc(node.name)}
+                        ${node.name}
                         
                         <span class="tooltip-content absolute bottom-full left-1/2 mb-2 w-56 p-4 bg-[#262320] border border-[#33302c] text-white text-xs rounded-lg shadow-2xl opacity-0 invisible z-50 pointer-events-none font-sans font-normal">
                             <span class="block font-bold text-stone-200 border-b border-[#33302c] pb-2 mb-2 truncate">
@@ -351,11 +351,11 @@ Despite the tightening fiat liquidity, the AI infrastructure supercycle remains 
                             </span>
                             <span class="flex justify-between items-center mb-2">
                                 <span class="text-[#8c867d]">Spot Data:</span>
-                                <span class="font-mono font-bold text-[#c5a059]">${AdamKit.esc(formattedValue)} ${AdamKit.esc(node.unit)}</span>
+                                <span class="font-mono font-bold text-[#c5a059]">${formattedValue} ${node.unit}</span>
                             </span>
                             <span class="flex justify-between items-center">
                                 <span class="text-[#8c867d]">OS Confidence:</span>
-                                <span class="${AdamKit.esc(confidenceColor)} font-mono font-bold">${(node.confidence * 100).toFixed(0)}%</span>
+                                <span class="${confidenceColor} font-mono font-bold">${(node.confidence * 100).toFixed(0)}%</span>
                             </span>
                             <svg class="absolute text-[#262320] h-2 w-full left-0 top-full drop-shadow-md" x="0px" y="0px" viewBox="0 0 255 255" xml:space="preserve"><polygon class="fill-current" points="0,0 127.5,127.5 255,0"/></svg>
                         </span>

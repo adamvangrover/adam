@@ -176,7 +176,7 @@
             appState.modules.forEach(m => {
                 if (m.group !== currentGroup) {
                     currentGroup = m.group;
-                    nav.insertAdjacentHTML('beforeend', `<div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-4 mb-1 px-3">${AdamKit.esc(currentGroup)}</div>`);
+                    nav.insertAdjacentHTML('beforeend', `<div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-4 mb-1 px-3">${currentGroup}</div>`);
                 }
                 const navItem = document.createElement('div');
                 navItem.className = 'nav-item p-2 rounded hover:bg-white/5 cursor-pointer text-xs font-sans text-slate-300 border-l-2 border-transparent hover:border-primary flex flex-col gap-1';

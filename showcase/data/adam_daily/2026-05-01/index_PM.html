@@ -1257,7 +1257,7 @@
             chatLog.insertAdjacentHTML('beforeend', `
                 <div class="flex gap-3 justify-end">
                     <div class="bg-[#00e5ff]/10 p-3 rounded-lg rounded-tr-none border border-[#00e5ff]/30 text-white max-w-[85%]">
-                        <p class="m-0 text-xs">${AdamKit.esc(val)}</p>
+                        <p class="m-0 text-xs">${val}</p>
                     </div>
                 </div>
             `);
@@ -1265,7 +1265,7 @@
 
             const typingId = 'typing-' + Date.now();
             chatLog.insertAdjacentHTML('beforeend', `
-                <div class="flex gap-3" id="${AdamKit.esc(typingId)}">
+                <div class="flex gap-3" id="${typingId}">
                     <div class="w-7 h-7 rounded border border-[#00e5ff] bg-[rgba(0,229,255,0.1)] flex items-center justify-center shrink-0 shadow-[0_0_8px_rgba(0,229,255,0.3)]">
                         <span class="text-[10px] font-display font-bold text-[#00e5ff]">A</span>
                     </div>
@@ -1326,7 +1326,7 @@
                 `);
             } catch (err) {
                 document.getElementById(typingId).remove();
-                chatLog.insertAdjacentHTML('beforeend', `<div class="text-[#ff1e38] text-xs font-mono p-3">CONNECTION ERROR: ${AdamKit.esc(err.message)}</div>`);
+                chatLog.insertAdjacentHTML('beforeend', `<div class="text-[#ff1e38] text-xs font-mono p-3">CONNECTION ERROR: ${err.message}</div>`);
             } finally {
                 chatLog.scrollTo({top: chatLog.scrollHeight, behavior: 'smooth'});
                 input.disabled = false; submitBtn.disabled = false; submitBtn.innerHTML = 'EXEC';

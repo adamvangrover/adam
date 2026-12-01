@@ -2598,12 +2598,12 @@ root@adam-node:~# _</div>
 
         function getEventSummary(item) {
             if (item.event_type === 'ANOMALY_DETECTED') {
-                return `<span class="text-[#ff1e38] font-bold">[${AdamKit.esc(item.details.severity)}]</span> ${AdamKit.esc(item.details.description)}`;
+                return `<span class="text-[#ff1e38] font-bold">[${item.details.severity}]</span> ${item.details.description}`;
             } else if (item.event_type === 'TASK_COMPLETE') {
                 const recClass = item.details.output?.recommendation?.includes('SELL') ? 'text-[#ff1e38]' : (item.details.output?.recommendation?.includes('BUY') ? 'text-[#00fa9a]' : 'text-theme');
                 return `Action: <span class="font-bold ${recClass}">${item.details.output?.recommendation || 'COMPLETED'}</span>`;
             } else if (item.event_type === 'KNOWLEDGE_GRAPH_UPDATE') {
-                return `<span class="text-os-muted">${AdamKit.esc(item.details.action)}</span> node: <span class="text-os-text font-bold">${AdamKit.esc(item.details.node)}</span>`;
+                return `<span class="text-os-muted">${item.details.action}</span> node: <span class="text-os-text font-bold">${item.details.node}</span>`;
             } else if (item.event_type === 'INTER_AGENT_COMM') {
                 return `To <span class="text-theme font-bold">${item.details.receiver_id}</span>: ${item.details.payload_summary}`;
             } else if (item.event_type === 'THOUGHT_TRACE') {
@@ -2733,9 +2733,9 @@ root@adam-node:~# _</div>
 
                 return `
                     <div class="flex px-2 py-1 cursor-pointer transition-colors duration-200">
-                        <div class="flex-1 font-bold ${AdamKit.esc(color)}">${AdamKit.esc(price)}</div>
-                        <div class="flex-1 text-right text-os-text font-bold">${AdamKit.esc(size)}</div>
-                        <div class="flex-1 text-right text-os-muted">${AdamKit.esc(total)}</div>
+                        <div class="flex-1 font-bold ${color}">${price}</div>
+                        <div class="flex-1 text-right text-os-text font-bold">${size}</div>
+                        <div class="flex-1 text-right text-os-muted">${total}</div>
                     </div>
                 `;
             }
@@ -2948,7 +2948,7 @@ root@adam-node:~# _</div>
                 chatLog.insertAdjacentHTML('beforeend', `
                     <div class="flex gap-3 justify-end">
                         <div class="bg-theme-glow p-3 rounded-lg rounded-tr-none border border-theme text-os-text font-bold max-w-[85%] text-xs shadow-theme transition-colors">
-                            ${AdamKit.esc(val)}
+                            ${val}
                         </div>
                         <div class="w-7 h-7 rounded bg-os-window flex items-center justify-center shrink-0 border border-os-border">
                             <span class="text-xs font-display font-bold text-os-muted">U</span>
@@ -2959,7 +2959,7 @@ root@adam-node:~# _</div>
 
                 const typingId = 'typing-' + Date.now();
                 chatLog.insertAdjacentHTML('beforeend', `
-                    <div class="flex gap-3" id="${AdamKit.esc(typingId)}">
+                    <div class="flex gap-3" id="${typingId}">
                         <div class="w-7 h-7 rounded border border-theme bg-theme-glow flex items-center justify-center shrink-0 shadow-theme transition-colors">
                             <span class="text-[10px] font-display font-bold text-theme transition-colors" style="filter: invert(var(--os-invert))">A</span>
                         </div>

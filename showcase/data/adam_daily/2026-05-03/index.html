@@ -1414,9 +1414,9 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
                 
                 return `
                     <div class="flex px-2 py-1 cursor-pointer transition-colors duration-200">
-                        <div class="flex-1 font-bold ${AdamKit.esc(color)}">${AdamKit.esc(price)}</div>
-                        <div class="flex-1 text-right text-white">${AdamKit.esc(size)}</div>
-                        <div class="flex-1 text-right text-[#64748b]">${AdamKit.esc(total)}</div>
+                        <div class="flex-1 font-bold ${color}">${price}</div>
+                        <div class="flex-1 text-right text-white">${size}</div>
+                        <div class="flex-1 text-right text-[#64748b]">${total}</div>
                     </div>
                 `;
             }
@@ -1473,7 +1473,7 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
                 chatLog.insertAdjacentHTML('beforeend', `
                     <div class="flex gap-3 justify-end">
                         <div class="bg-theme-glow p-3 rounded-lg rounded-tr-none border border-theme text-white max-w-[85%] text-xs shadow-theme">
-                            ${AdamKit.esc(val)}
+                            ${val}
                         </div>
                     </div>
                 `);
@@ -1481,7 +1481,7 @@ The passage of the "One Big Beautiful Bill Act" (OBBBA) mandates the largest str
 
                 const typingId = 'typing-' + Date.now();
                 chatLog.insertAdjacentHTML('beforeend', `
-                    <div class="flex gap-3" id="${AdamKit.esc(typingId)}">
+                    <div class="flex gap-3" id="${typingId}">
                         <div class="w-7 h-7 rounded border border-theme bg-theme-glow flex items-center justify-center shrink-0 shadow-theme">
                             <span class="text-[10px] font-display font-bold text-theme">A</span>
                         </div>

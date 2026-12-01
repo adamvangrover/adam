@@ -756,9 +756,9 @@
             const textClass = is100 ? 'text-emerald-400 font-bold' : 'text-slate-300';
             return `
                 <div class="flex items-center justify-center w-full">
-                    <span class="mr-2 text-xs mono ${AdamKit.esc(textClass)} w-12 text-right">${score.toFixed(1)}%</span>
+                    <span class="mr-2 text-xs mono ${textClass} w-12 text-right">${score.toFixed(1)}%</span>
                     <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                        <div class="h-full bg-${AdamKit.esc(barColor)}-500 rounded-full transition-all duration-500" style="width: ${Math.min(score, 100)}%"></div>
+                        <div class="h-full bg-${barColor}-500 rounded-full transition-all duration-500" style="width: ${Math.min(score, 100)}%"></div>
                     </div>
                 </div>
             `;
@@ -772,7 +772,7 @@
                 'Low': 'bg-slate-500/10 text-slate-400 border-slate-500/20'
             };
             const classes = colors[level] || colors['Low'];
-            return `<span class="px-2 py-1 text-[10px] uppercase tracking-wider rounded border ${AdamKit.esc(classes)}">${AdamKit.esc(level)}</span>`;
+            return `<span class="px-2 py-1 text-[10px] uppercase tracking-wider rounded border ${classes}">${level}</span>`;
         }
 
         function renderProvenanceTable() {

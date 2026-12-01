@@ -2434,7 +2434,7 @@
                     .replace(/class="[^"]*bg-black\/60[^"]*"/g, `style="background-color: #000000;"`)
                     .replace(/class="[^"]*border-core-border\/50[^"]*"/g, `style="border-bottom: 1px solid #1e293b;"`)
                     .replace(/<h1(.*?)>(.*?)<\/h1>/g, `<h2 style="color: #ffffff; text-transform: uppercase; border-bottom: 1px solid #1e293b; padding-bottom: 5px; margin-top: 25px;">$2</h2>`)
-                    .replace(/<h2(.*?)>(.*?)<\/h2>/g, `<h3 style="color: ${AdamKit.esc(cPrimaryHex)}; margin-top: 20px;">$2</h3>`)
+                    .replace(/<h2(.*?)>(.*?)<\/h2>/g, `<h3 style="color: ${cPrimaryHex}; margin-top: 20px;">$2</h3>`)
                     .replace(/<h3(.*?)>(.*?)<\/h3>/g, `<h4 style="color: #ffffff; margin-top: 15px; margin-bottom: 5px;">$2</h4>`)
                     .replace(/<p(.*?)>(.*?)<\/p>/g, `<p style="color: #cbd5e1; line-height: 1.6; font-size: 14px; margin-top: 0;">$2</p>`)
                     .replace(/<div class="grid(.*?)>(.*?)<\/div><\/div>/gs, `<div>$2</div>`)
@@ -2552,7 +2552,7 @@
             chatLog.insertAdjacentHTML('beforeend', `
                 <div class="flex justify-end gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
                     <div class="bg-primary/10 border border-primary/30 text-white p-3 rounded-lg rounded-tr-none max-w-[85%] text-sm font-mono shadow-[0_0_10px_rgba(var(--color-primary),0.1)]">
-                        ${AdamKit.esc(query)}
+                        ${query}
                     </div>
                 </div>
             `);
@@ -2561,7 +2561,7 @@
 
             const typingId = 'typing-' + Date.now();
             chatLog.insertAdjacentHTML('beforeend', `
-                <div id="${AdamKit.esc(typingId)}" class="flex gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
+                <div id="${typingId}" class="flex gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
                     <div class="w-7 h-7 rounded border border-primary/50 bg-primary/10 flex items-center justify-center shrink-0">
                         <span class="text-[10px] font-display font-bold text-primary">A</span>
                     </div>
@@ -2588,7 +2588,7 @@
                             <span class="text-[10px] font-display font-bold text-primary">A</span>
                         </div>
                         <div class="bg-panel p-4 rounded-lg rounded-tl-none border-l-2 border-l-primary text-slate-300 max-w-[90%] shadow-lg">
-                            <p class="leading-relaxed m-0">${AdamKit.esc(response)}</p>
+                            <p class="leading-relaxed m-0">${response}</p>
                         </div>
                     </div>
                 `);
