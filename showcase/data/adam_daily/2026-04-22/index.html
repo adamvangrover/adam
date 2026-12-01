@@ -484,11 +484,11 @@
                 let colorVar = getColor(score, d.inverseRisk);
                 let blinkCss = (score >= 90 && !d.inverseRisk) ? 'animate-pulse glow-red' : '';
                 
-                let predictionsHtml = d.scenarios[currentScenario].map(p => `<li class="mb-1.5 flex gap-2"><span class="text-term-muted mt-0.5">›</span> <span>${p}</span></li>`).join('');
+                let predictionsHtml = d.scenarios[currentScenario].map(p => `<li class="mb-1.5 flex gap-2"><span class="text-term-muted mt-0.5">›</span> <span>${AdamKit.esc(p)}</span></li>`).join('');
                 let capStackHtml = d.capitalStack.map(tr => `
                     <div class="flex justify-between items-center py-1.5 border-b border-dashed border-white/10 text-xs">
-                        <span class="text-slate-300">${tr.tranche}</span>
-                        <div class="text-right"><span class="text-term-muted mr-3">${tr.price}</span><span class="text-term-cyan font-bold">${tr.val}</span></div>
+                        <span class="text-slate-300">${AdamKit.esc(tr.tranche)}</span>
+                        <div class="text-right"><span class="text-term-muted mr-3">${AdamKit.esc(tr.price)}</span><span class="text-term-cyan font-bold">${AdamKit.esc(tr.val)}</span></div>
                     </div>
                 `).join('');
 

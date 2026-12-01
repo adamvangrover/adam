@@ -694,9 +694,9 @@ function renderLogs() {
   if (!container) return;
   container.innerHTML = tLog.slice(-200).reverse().map(e => 
     `<div class="log-entry">
-      <span class="log-ts">${e.ts}</span>
-      <span class="log-tag ${e.lv}">[${e.tag}]</span>
-      <span class="log-msg">${e.msg}</span>
+      <span class="log-ts">${AdamKit.esc(e.ts)}</span>
+      <span class="log-tag ${AdamKit.esc(e.lv)}">[${AdamKit.esc(e.tag)}]</span>
+      <span class="log-msg">${AdamKit.esc(e.msg)}</span>
     </div>`
   ).join('');
 }
@@ -913,9 +913,9 @@ function renderKPIs() {
 
   document.getElementById('kpiStrip').innerHTML = kpis.map(k => 
     `<div class="metric-card">
-      <div class="metric-label">${k.l}</div>
-      <div class="metric-value">${k.v}</div>
-      <div class="metric-delta ${k.c}">${k.d}</div>
+      <div class="metric-label">${AdamKit.esc(k.l)}</div>
+      <div class="metric-value">${AdamKit.esc(k.v)}</div>
+      <div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div>
     </div>`
   ).join('');
 }
@@ -995,16 +995,16 @@ function renderSpreadF() {
 function renderWatchlist() {
   const top = [...entities].sort((a, b) => b.pd - a.pd).slice(0, 20);
   document.querySelector('#watchlistTable tbody').innerHTML = top.map(e => 
-    `<tr style="cursor:pointer" onclick="showDetail(${e.id})">
-      <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-      <td><span class="sector-tag">${e.sector}</span></td>
+    `<tr style="cursor:pointer" onclick="showDetail(${AdamKit.esc(e.id)})">
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+      <td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td>
       <td>${R_SHORT[REGIONS.indexOf(e.region)]}</td>
-      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : (e.ratingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${e.rating}</span></td>
-      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : (e.fwdRatingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${e.fwdRating}</span></td>
+      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : (e.ratingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${AdamKit.esc(e.rating)}</span></td>
+      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : (e.fwdRatingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span></td>
       <td style="color:var(--accent-rose);font-weight:700">${e.pd.toLocaleString(undefined, {maximumFractionDigits:0})}</td>
-      <td>${e.leverage}x</td>
-      <td>${e.icr}x</td>
-      <td><span class="status-dot status-${e.cov.status === 'breach' ? 'red' : (e.cov.status === 'watch' ? 'amber' : 'green')}"></span> ${e.cov.status}</td>
+      <td>${AdamKit.esc(e.leverage)}x</td>
+      <td>${AdamKit.esc(e.icr)}x</td>
+      <td><span class="status-dot status-${e.cov.status === 'breach' ? 'red' : (e.cov.status === 'watch' ? 'amber' : 'green')}"></span> ${AdamKit.esc(e.cov.status)}</td>
     </tr>`
   ).join('');
 }
@@ -1022,9 +1022,9 @@ function renderMacro() {
   
   document.getElementById('macroKPIs').innerHTML = macroStats.map(k => 
     `<div class="metric-card">
-      <div class="metric-label">${k.l}</div>
-      <div class="metric-value">${k.v}</div>
-      <div class="metric-delta ${k.c}">${k.d}</div>
+      <div class="metric-label">${AdamKit.esc(k.l)}</div>
+      <div class="metric-value">${AdamKit.esc(k.v)}</div>
+      <div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div>
     </div>`
   ).join('');
 
@@ -1093,7 +1093,7 @@ function renderCredit() {
   ];
   
   document.getElementById('creditKPIs').innerHTML = stats.map(k => 
-    `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`
+    `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`
   ).join('');
 
   mc('chartMigrationFlow', {
@@ -1413,7 +1413,7 @@ function renderCovenants() {
     { l: 'Watch List', v: wa.length.toLocaleString(), c: 'var(--accent-amber)' },
     { l: 'Compliant', v: sa.length.toLocaleString(), c: 'var(--accent-emerald)' },
     { l: 'Breach Rate', v: (br.length / N * 100).toFixed(1) + '%', c: br.length / N > 0.1 ? 'var(--accent-rose)' : 'var(--accent-amber)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   const cE = [...br, ...wa].sort((a, b) => Math.min(a.cov.lh, a.cov.ih) - Math.min(b.cov.lh, b.cov.ih)).slice(0, 100);
   
@@ -1576,7 +1576,7 @@ function renderTelemetry() {
     { l: 'Avg Latency', v: (12 + rng.next() * 8).toFixed(1) + ' ms' },
     { l: 'Throughput', v: Math.round(800 + rng.next() * 400) + ' ops/s' },
     { l: 'PROV-O Compliance', v: '100%' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   const tp = [];
   for (let m = 0; m < 12; m++) tp.push(Math.round(800 + rng.g(0, 100)));

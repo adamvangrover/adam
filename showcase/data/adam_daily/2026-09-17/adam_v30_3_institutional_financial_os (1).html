@@ -1272,11 +1272,11 @@ function populateCommandFeed() {
   tbody.innerHTML = events.map(e => `
     <tr>
       <td>${new Date().toLocaleTimeString()}</td>
-      <td style="color:var(--cyan);font-weight:600;">${e.agent}</td>
-      <td>${e.act}</td>
-      <td><span class="mono" style="color:var(--text);cursor:pointer;" onclick="openDossier('${e.ent}')">${e.ent}</span></td>
+      <td style="color:var(--cyan);font-weight:600;">${AdamKit.esc(e.agent)}</td>
+      <td>${AdamKit.esc(e.act)}</td>
+      <td><span class="mono" style="color:var(--text);cursor:pointer;" onclick="openDossier('${AdamKit.esc(e.ent)}')">${AdamKit.esc(e.ent)}</span></td>
       <td class="mono" style="font-size:0.65rem;color:var(--text-dim);">${Math.random().toString(16).substr(2, 8).toUpperCase()}</td>
-      <td><span class="badge ${e.badge}">${e.status}</span></td>
+      <td><span class="badge ${e.badge}">${AdamKit.esc(e.status)}</span></td>
     </tr>
   `).join('');
 }
@@ -2255,29 +2255,29 @@ function initAgentGallery() {
 window.renderAgentCards = function(agentList) {
   const container = document.getElementById('agent-cards-container');
   container.innerHTML = agentList.map(a => `
-    <div class="card" style="border-top:3px solid var(${a.color});">
+    <div class="card" style="border-top:3px solid var(${AdamKit.esc(a.color)});">
       <div class="card-body">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
           <div style="font-size:1.5rem;">${a.icon}</div>
-          <span class="badge ${a.status === 'ACTIVE' ? 'badge-live' : 'badge-warn'}">${a.status}</span>
+          <span class="badge ${a.status === 'ACTIVE' ? 'badge-live' : 'badge-warn'}">${AdamKit.esc(a.status)}</span>
         </div>
-        <h4 style="font-size:0.88rem;font-weight:700;color:var(${a.color});margin-bottom:2px;">${a.name}</h4>
-        <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:8px;">${a.role} • <span style="color:var(--text);">${a.domain}</span></div>
-        <p style="font-size:0.72rem;color:var(--text-secondary);margin-bottom:10px;min-height:36px;">${a.summary}</p>
+        <h4 style="font-size:0.88rem;font-weight:700;color:var(${AdamKit.esc(a.color)});margin-bottom:2px;">${AdamKit.esc(a.name)}</h4>
+        <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:8px;">${AdamKit.esc(a.role)} • <span style="color:var(--text);">${AdamKit.esc(a.domain)}</span></div>
+        <p style="font-size:0.72rem;color:var(--text-secondary);margin-bottom:10px;min-height:36px;">${AdamKit.esc(a.summary)}</p>
         
         <div style="margin-bottom:10px;">
           <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px;">
             <span>Confidence Index</span>
-            <span style="color:var(${a.color});font-weight:700;">${(a.confidence * 100).toFixed(0)}%</span>
+            <span style="color:var(${AdamKit.esc(a.color)});font-weight:700;">${(a.confidence * 100).toFixed(0)}%</span>
           </div>
           <div style="background:var(--border);border-radius:4px;height:5px;overflow:hidden;">
-            <div style="width:${a.confidence * 100}%;height:100%;background:var(${a.color});border-radius:4px;"></div>
+            <div style="width:${a.confidence * 100}%;height:100%;background:var(${AdamKit.esc(a.color)});border-radius:4px;"></div>
           </div>
         </div>
 
         <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;">Approved Tools</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;">
-          ${a.tools.map(t => `<span class="badge badge-info" style="font-size:0.56rem;padding:2px 5px;">${t}</span>`).join('')}
+          ${a.tools.map(t => `<span class="badge badge-info" style="font-size:0.56rem;padding:2px 5px;">${AdamKit.esc(t)}</span>`).join('')}
         </div>
       </div>
     </div>
@@ -3008,10 +3008,10 @@ function renderCmdResults(q) {
   }
 
   list.innerHTML = matches.map((m, idx) => `
-    <div class="cmd-item" id="cmd-opt-${idx}">
+    <div class="cmd-item" id="cmd-opt-${AdamKit.esc(idx)}">
       <div style="display:flex;align-items:center;gap:8px;">
         <span>${m.icon}</span>
-        <span>${m.label}</span>
+        <span>${AdamKit.esc(m.label)}</span>
       </div>
       <span style="font-size:0.65rem;color:var(--text-dim);">ENTER ↵</span>
     </div>

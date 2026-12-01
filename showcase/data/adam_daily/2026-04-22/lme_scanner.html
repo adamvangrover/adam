@@ -559,12 +559,12 @@
                 let blinkCss = score >= 90 ? 'animation: blink 1s infinite;' : '';
                 
                 // Generate inner HTML fragments
-                let predictionsHtml = d.scenarios[currentScenario].map(p => `<li>${p}</li>`).join('');
+                let predictionsHtml = d.scenarios[currentScenario].map(p => `<li>${AdamKit.esc(p)}</li>`).join('');
                 let capStackHtml = d.capitalStack.map(tr => `
                     <tr>
-                        <td>${tr.tranche}</td>
-                        <td>${tr.price}</td>
-                        <td style="color: var(--neon-blue);">${tr.val}</td>
+                        <td>${AdamKit.esc(tr.tranche)}</td>
+                        <td>${AdamKit.esc(tr.price)}</td>
+                        <td style="color: var(--neon-blue);">${AdamKit.esc(tr.val)}</td>
                     </tr>
                 `).join('');
                 

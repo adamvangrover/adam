@@ -187,7 +187,7 @@
 
             // Ticker
             const ticker = document.getElementById('tickerText');
-            ticker.innerHTML = appState.ticker_items.map(t => `<span class="text-white">${t.asset}</span> ${t.price} <span class="${t.dir === 'up' ? 'text-core-green' : 'text-accent'}">${t.dir === 'up' ? '▲' : '▼'}</span>`).join(' &nbsp;&nbsp;&nbsp; ');
+            ticker.innerHTML = appState.ticker_items.map(t => `<span class="text-white">${AdamKit.esc(t.asset)}</span> ${AdamKit.esc(t.price)} <span class="${t.dir === 'up' ? 'text-core-green' : 'text-accent'}">${t.dir === 'up' ? '▲' : '▼'}</span>`).join(' &nbsp;&nbsp;&nbsp; ');
         }
 
         // 3. Render a specific module

@@ -345,9 +345,9 @@
     function renderCascade() {
         const list = document.getElementById('cascade-steps');
         list.innerHTML = cascadeSteps.map((step, idx) => `
-            <button onclick="setStep(${idx})" class="step-pill flex items-center gap-3 p-4 rounded-xl border border-slate-200 text-left transition-all ${appState.currentStep === idx ? 'active shadow-md' : 'bg-white hover:bg-slate-50'}">
+            <button onclick="setStep(${AdamKit.esc(idx)})" class="step-pill flex items-center gap-3 p-4 rounded-xl border border-slate-200 text-left transition-all ${appState.currentStep === idx ? 'active shadow-md' : 'bg-white hover:bg-slate-50'}">
                 <span class="text-lg">${step.icon}</span>
-                <span class="text-xs font-bold uppercase tracking-tight">${step.title}</span>
+                <span class="text-xs font-bold uppercase tracking-tight">${AdamKit.esc(step.title)}</span>
             </button>
         `).join('');
 
@@ -503,11 +503,11 @@
         container.innerHTML = riskComponents.map(comp => `
             <div>
                 <div class="flex justify-between mb-2">
-                    <span class="text-[10px] font-bold uppercase text-slate-400">${comp.label}</span>
-                    <span class="text-[10px] font-mono text-amber-500">${comp.score}/100</span>
+                    <span class="text-[10px] font-bold uppercase text-slate-400">${AdamKit.esc(comp.label)}</span>
+                    <span class="text-[10px] font-mono text-amber-500">${AdamKit.esc(comp.score)}/100</span>
                 </div>
                 <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div class="risk-bar h-full bg-amber-500" style="width: 0%;" data-val="${comp.score}"></div>
+                    <div class="risk-bar h-full bg-amber-500" style="width: 0%;" data-val="${AdamKit.esc(comp.score)}"></div>
                 </div>
             </div>
         `).join('');

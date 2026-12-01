@@ -1251,7 +1251,7 @@ function logT(tag,msg,lv='info'){tLog.push({ts:new Date().toISOString().substr(1
 function renderLogs(){
   const c=document.getElementById('telemetryLog');
   if(!c)return;
-  c.innerHTML=tLog.slice(-200).reverse().map(e=>`<div class="log-entry"><span class="log-ts">${e.ts}</span><span class="log-tag ${e.lv}">[${e.tag}]</span><span class="log-msg">${e.msg}</span></div>`).join('');
+  c.innerHTML=tLog.slice(-200).reverse().map(e=>`<div class="log-entry"><span class="log-ts">${AdamKit.esc(e.ts)}</span><span class="log-tag ${AdamKit.esc(e.lv)}">[${AdamKit.esc(e.tag)}]</span><span class="log-msg">${AdamKit.esc(e.msg)}</span></div>`).join('');
 }
 
 function clearLogs(){tLog.length=0;renderLogs()}
@@ -1555,7 +1555,7 @@ function renderKPIs(){
     {l:'Avg Forward PD',v:ap.toFixed(1)+' bps',d:ap>200?'↑ Elevated':'→ Normal',c:ap>200?'delta-down':'delta-up'},
     {l:'Covenant Breaches',v:br.toLocaleString(),d:`${(br/N*100).toFixed(1)}%`,c:br>500?'delta-down':'delta-neutral'},
     {l:'Downgrade Watch',v:dg.toLocaleString(),d:`${(dg/N*100).toFixed(1)}%`,c:'delta-down'}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div><div class="metric-delta ${k.c}">${k.d}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div><div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div></div>`).join('');
 }
 
 function renderRatingDist(){
@@ -1591,15 +1591,15 @@ function renderSpreadF(){
 
 function renderWatchlist(){
   const top=[...entities].sort((a,b)=>b.pd-a.pd).slice(0,20);
-  document.querySelector('#watchlistTable tbody').innerHTML=top.map(e=>`<tr style="cursor:pointer" onclick="showDetail(${e.id})">
-    <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-    <td><span class="sector-tag">${e.sector}</span></td>
+  document.querySelector('#watchlistTable tbody').innerHTML=top.map(e=>`<tr style="cursor:pointer" onclick="showDetail(${AdamKit.esc(e.id)})">
+    <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+    <td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td>
     <td>${R_SHORT[REGIONS.indexOf(e.region)]}</td>
-    <td><span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${e.rating}</span></td>
-    <td><span class="rating-badge ${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${e.fwdRating}</span></td>
+    <td><span class="rating-badge ${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.rating)}</span></td>
+    <td><span class="rating-badge ${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span></td>
     <td style="color:var(--accent-rose);font-weight:700">${e.pd.toFixed(0)}</td>
-    <td>${e.leverage}x</td><td>${e.icr}x</td>
-    <td><span class="status-dot status-${e.cov.status==='breach'?'red':(e.cov.status==='watch'?'amber':'green')}"></span> ${e.cov.status}</td>
+    <td>${AdamKit.esc(e.leverage)}x</td><td>${AdamKit.esc(e.icr)}x</td>
+    <td><span class="status-dot status-${e.cov.status==='breach'?'red':(e.cov.status==='watch'?'amber':'green')}"></span> ${AdamKit.esc(e.cov.status)}</td>
   </tr>`).join('');
 }
 
@@ -1610,7 +1610,7 @@ function renderMacro(){
     {l:'Fed Rate (12M)',v:fwd.rate.toFixed(2)+'%',d:'',c:'delta-neutral'},
     {l:'US CPI (12M)',v:fwd.inflation.toFixed(1)+'%',d:fwd.inflation>3?'↑ Hot':'→ Target',c:fwd.inflation>3?'delta-down':'delta-up'},
     {l:'VIX',v:'18.5',d:'Calm',c:'delta-up'}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div><div class="metric-delta ${k.c}">${k.d}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div><div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div></div>`).join('');
 
   const rc=['#3b82f6','#f59e0b','#10b981','#f43f5e'];
   mc('chartGDP',{type:'line',data:{labels:MONTHS,datasets:Object.entries(macroF).map(([r,d],i)=>({label:r,data:d.map(x=>x.gdp),borderColor:rc[i],tension:0.4,pointRadius:2,fill:false,borderWidth:2}))},options:{scales:{x:{},y:{title:{display:true,text:'GDP %',color:'#64748b'}}}}});
@@ -1635,7 +1635,7 @@ function renderCredit(){
   const ap=mean(entities.map(e=>e.pd)),al=mean(entities.map(e=>e.leverage)),ai=mean(entities.map(e=>e.icr)),ae=mean(entities.map(e=>e.el)),dg=entities.filter(e=>e.migDir==='downgrade').length;
   document.getElementById('creditKPIs').innerHTML=[
     {l:'Avg PD (bps)',v:ap.toFixed(1)},{l:'Avg Leverage',v:al.toFixed(2)+'x'},{l:'Avg ICR',v:ai.toFixed(2)+'x'},{l:'Avg EL',v:(ae*10000).toFixed(1)+' bps'},{l:'Net Downgrades',v:dg.toLocaleString()}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   mc('chartMigrationFlow',{type:'bar',data:{labels:RATINGS,datasets:[
     {label:'Upgrade',data:RATINGS.map(r=>entities.filter(e=>e.rating===r&&e.migDir==='upgrade').length),backgroundColor:'rgba(16,185,129,0.7)',borderRadius:2},
@@ -1797,7 +1797,7 @@ function renderCovenants(){
     {l:'Watch List',v:wa.length.toLocaleString(),c:'var(--accent-amber)'},
     {l:'Compliant',v:sa.length.toLocaleString(),c:'var(--accent-emerald)'},
     {l:'Breach Rate',v:(br.length/N*100).toFixed(1)+'%',c:br.length/N>0.1?'var(--accent-rose)':'var(--accent-amber)'}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   const cE=[...br,...wa].sort((a,b)=>Math.min(a.cov.lh,a.cov.ih)-Math.min(b.cov.lh,b.cov.ih)).slice(0,100);
   document.querySelector('#covenantTable tbody').innerHTML=cE.map(e=>{
@@ -1862,7 +1862,7 @@ function runSim(){
 function renderTelemetry(){
   document.getElementById('telemetryKPIs').innerHTML=[
     {l:'Entities Processed',v:N.toLocaleString()},{l:'Avg Latency',v:(12+rng.next()*8).toFixed(1)+' ms'},{l:'Throughput',v:Math.round(800+rng.next()*400)+' ops/s'},{l:'PROV-O Compliance',v:'100%'}
-  ].map(k=>`<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
+  ].map(k=>`<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   const tp=[];for(let m=0;m<12;m++)tp.push(Math.round(800+rng.g(0,100)));
   mc('chartThroughput',{type:'line',data:{labels:MONTHS,datasets:[{label:'Ops/sec',data:tp,borderColor:'#06b6d4',backgroundColor:'rgba(6,182,212,0.1)',fill:true,tension:0.4,pointRadius:3}]},options:{scales:{x:{},y:{beginAtZero:true}}}});
@@ -2032,7 +2032,7 @@ function runAdversarialEpoch() {
     { l: 'Max Divergence Node', v: maxNode ? (maxNode.length > 18 ? maxNode.substring(0, 18) + '…' : maxNode) : '---', c: 'var(--text-primary)' },
     { l: 'Worker Latency', v: latency + 'ms', c: 'var(--accent-emerald)' },
     { l: 'PROV-O Sync', v: 'VERIFIED', c: 'var(--accent-cyan)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c};font-size:18px">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)};font-size:18px">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   drawAdvScatter();
 
@@ -2040,7 +2040,7 @@ function runAdversarialEpoch() {
   const sorted = [...advScatterData].sort((a, b) => b.spread - a.spread).slice(0, 50);
   const qc = document.getElementById('advQueue');
   qc.innerHTML = sorted.map(d => `
-    <div class="adv-queue-item" onclick="selectAdvNode(${d.id})">
+    <div class="adv-queue-item" onclick="selectAdvNode(${AdamKit.esc(d.id)})">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:11px;font-weight:600;color:var(--text-primary)">${d.name.length > 22 ? d.name.substring(0, 22) + '…' : d.name}</span>
         <span class="adv-delta-badge">Δ ${(d.spread * 100).toFixed(1)}%</span>
@@ -2048,7 +2048,7 @@ function runAdversarialEpoch() {
       <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:3px;font-family:'JetBrains Mono',monospace">
         <span>α: ${(d.pdA * 100).toFixed(1)}%</span>
         <span>β: ${(d.pdB * 100).toFixed(1)}%</span>
-        <span>${d.sector}</span>
+        <span>${AdamKit.esc(d.sector)}</span>
       </div>
     </div>
   `).join('');
@@ -2187,7 +2187,7 @@ function renderCapStruct() {
     { l: 'Avg Stressed Leverage', v: avgStressLev.toFixed(2) + 'x' },
     { l: 'High Stress (>7x)', v: highStress.toLocaleString() },
     { l: 'Avg Lev Δ (Stress)', v: '+' + avgDelta.toFixed(2) + 'x' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   // Capital stack by sector
   const sectorStack = SECTORS.map(s => {
@@ -2248,7 +2248,7 @@ function renderDCF() {
     { l: 'Avg EV', v: '$' + avgEV.toLocaleString(undefined, { maximumFractionDigits: 0 }) + 'M' },
     { l: 'Avg EV/EBITDA', v: avgMultiple.toFixed(1) + 'x' },
     { l: 'Implied Avg FCF', v: '$' + avgFCF.toLocaleString(undefined, { maximumFractionDigits: 0 }) + 'M' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   // FCF Waterfall
   const waterfall = [
@@ -2313,7 +2313,7 @@ function renderSP500Swarm() {
     { l: 'Liquidity Buffers', v: '$' + totalLiq.toFixed(1) + 'B', c: 'var(--accent-cyan)' },
     { l: 'Optimal / Stable', v: optimalCount.toLocaleString(), c: 'var(--accent-emerald)' },
     { l: 'Stressed / Constrained', v: stressedCount.toLocaleString(), c: stressedCount > 100 ? 'var(--accent-rose)' : 'var(--accent-amber)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   // States Chart
   const stateCounts = { OPTIMAL: 0, STRESSED: 0, CONSTRAINED: 0, DISTRESSED: 0 };
@@ -2370,19 +2370,19 @@ function filterSP500() {
   if (!tbody) return;
 
   tbody.innerHTML = filteredSP500.slice(0, 100).map(e => `
-    <tr style="cursor:pointer" onclick="showDetail(${e.id})">
+    <tr style="cursor:pointer" onclick="showDetail(${AdamKit.esc(e.id)})">
       <td><span class="ticker-badge">${e.ticker || '---'}</span></td>
-      <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-      <td><span class="sector-tag">${e.sector}</span></td>
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+      <td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td>
       <td style="font-family:'JetBrains Mono',monospace">$${e.marketCap ? e.marketCap + 'B' : '---'}</td>
-      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${e.rating}</span></td>
-      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${e.fwdRating}</span></td>
+      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${AdamKit.esc(e.rating)}</span></td>
+      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${AdamKit.esc(e.fwdRating)}</span></td>
       <td style="color:${e.pd > 200 ? 'var(--accent-rose)' : 'var(--accent-emerald)'};font-weight:700">${e.pd.toFixed(0)}</td>
-      <td>${e.leverage}x</td>
+      <td>${AdamKit.esc(e.leverage)}x</td>
       <td style="color:var(--accent-cyan)">$${e.liquidityBuffer.toLocaleString()}M</td>
-      <td style="font-size:11px;color:var(--accent-violet)">${e.agentPolicy}</td>
-      <td><span class="agent-state-pill state-${e.agentState.toLowerCase()}">${e.agentState}</span></td>
-      <td style="font-size:10px;color:var(--accent-amber)">${e.activeAction}</td>
+      <td style="font-size:11px;color:var(--accent-violet)">${AdamKit.esc(e.agentPolicy)}</td>
+      <td><span class="agent-state-pill state-${e.agentState.toLowerCase()}">${AdamKit.esc(e.agentState)}</span></td>
+      <td style="font-size:10px;color:var(--accent-amber)">${AdamKit.esc(e.activeAction)}</td>
     </tr>
   `).join('');
 }
@@ -2475,7 +2475,7 @@ function runQuantumSimulation() {
       { l: 'Tail Risk Index (TRI)', v: tri.toFixed(2) + 'x', c: tri > 3 ? 'var(--accent-rose)' : 'var(--accent-amber)' },
       { l: 'QAE Speedup Ratio', v: (Math.sqrt(shots) * 1.2).toFixed(1) + 'x', c: 'var(--accent-cyan)' },
       { l: 'Ising Magnetization (⟨σ⟩)', v: magnetization.toFixed(3), c: magnetization < 0 ? 'var(--accent-rose)' : 'var(--accent-emerald)' }
-    ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+    ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
 
     // Convergence Chart (QAE vs Classical)
     const errSteps = [100, 250, 500, 1000, 2500, 5000, 10000];
@@ -2726,7 +2726,7 @@ function updateContagionKPIs(hops, destroyed, velocity, vuln, debtrank) {
     { l: 'Contagion Velocity', v: velocity.toFixed(1) + ' hops/s', c: 'var(--accent-cyan)' },
     { l: 'Vulnerability Index', v: (vuln * 100).toFixed(1) + '%', c: vuln > 0.3 ? 'var(--accent-rose)' : 'var(--accent-emerald)' },
     { l: 'DebtRank Loss Impact', v: (debtrank * 100).toFixed(2) + '%', c: debtrank > 0.15 ? 'var(--accent-rose)' : 'var(--text-primary)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
 }
 
 function triggerContagionShock() {
@@ -2815,10 +2815,10 @@ function triggerContagionShock() {
       const impacted = [...networkNodes].filter(n => n.state !== 'SAFE').sort((a, b) => b.writeDown - a.writeDown).slice(0, 10);
       document.getElementById('topImpactedBody').innerHTML = impacted.map(n => `
         <tr>
-          <td style="color:var(--text-primary);font-weight:600">${n.ticker ? '<span class="ticker-badge">' + n.ticker + '</span> ' : ''}${n.name}</td>
-          <td>Tier ${n.tier}</td>
+          <td style="color:var(--text-primary);font-weight:600">${n.ticker ? '<span class="ticker-badge">' + n.ticker + '</span> ' : ''}${AdamKit.esc(n.name)}</td>
+          <td>Tier ${AdamKit.esc(n.tier)}</td>
           <td style="color:var(--accent-rose);font-weight:700">$${n.writeDown.toLocaleString()}M</td>
-          <td><span class="agent-state-pill state-${n.state.toLowerCase()}">${n.state}</span></td>
+          <td><span class="agent-state-pill state-${n.state.toLowerCase()}">${AdamKit.esc(n.state)}</span></td>
         </tr>
       `).join('');
 
@@ -2866,7 +2866,7 @@ function runConstitutionalAudit() {
     { l: 'Disparate Impact Ratio', v: dirNormalized.toString(), c: dirNormalized >= 0.8 && dirNormalized <= 1.25 ? 'var(--accent-emerald)' : 'var(--accent-rose)' },
     { l: 'Zero-Hallucination Proof', v: '100% PASS', c: 'var(--accent-cyan)' },
     { l: 'PROV-O Nonce Ledger', v: '10,000 / 10k', c: 'var(--accent-emerald)' }
-  ].map(k => `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value" style="color:${k.c}">${k.v}</div></div>`).join('');
+  ].map(k => `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value" style="color:${AdamKit.esc(k.c)}">${AdamKit.esc(k.v)}</div></div>`).join('');
 
   const auditRules = [
     { rule: 'Article I: Deterministic Math Execution', thresh: '100% via jsonLogic v2.0', obs: '100.0% Verified Deterministic', status: 'PASS', nonce: '0x9a8f21bc' },
@@ -2879,11 +2879,11 @@ function runConstitutionalAudit() {
 
   document.getElementById('constAuditTableBody').innerHTML = auditRules.map(r => `
     <tr>
-      <td style="color:var(--text-primary);font-weight:600">${r.rule}</td>
-      <td style="font-family:'JetBrains Mono',monospace">${r.thresh}</td>
-      <td style="color:var(--accent-cyan);font-weight:700;font-family:'JetBrains Mono',monospace">${r.obs}</td>
-      <td style="color:var(--accent-emerald);font-weight:800">✓ ${r.status}</td>
-      <td style="font-family:'JetBrains Mono',monospace;color:var(--text-muted)">${r.nonce}</td>
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(r.rule)}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${AdamKit.esc(r.thresh)}</td>
+      <td style="color:var(--accent-cyan);font-weight:700;font-family:'JetBrains Mono',monospace">${AdamKit.esc(r.obs)}</td>
+      <td style="color:var(--accent-emerald);font-weight:800">✓ ${AdamKit.esc(r.status)}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--text-muted)">${AdamKit.esc(r.nonce)}</td>
     </tr>
   `).join('');
 

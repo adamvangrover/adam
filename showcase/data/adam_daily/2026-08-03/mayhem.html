@@ -752,9 +752,9 @@ The structural distance-to-default across sub-investment grade corporate credit 
         function renderNewsletterList() {
             const container = document.getElementById('newsletterList');
             container.innerHTML = newsletterDatabase.map(edition => `
-                <button onclick="renderMarkdown('${edition.id}')" class="w-full text-left p-2.5 rounded-lg border transition ${edition.id === currentEditionId ? 'bg-term-cyan/15 border-term-cyan text-white shadow-md' : 'bg-term-card/50 border-term-border text-slate-400 hover:bg-term-border hover:text-slate-200'}">
-                    <div class="text-[9px] font-mono text-term-cyan mb-0.5">${edition.tag}</div>
-                    <div class="font-bold text-xs truncate">${edition.title}</div>
+                <button onclick="renderMarkdown('${AdamKit.esc(edition.id)}')" class="w-full text-left p-2.5 rounded-lg border transition ${edition.id === currentEditionId ? 'bg-term-cyan/15 border-term-cyan text-white shadow-md' : 'bg-term-card/50 border-term-border text-slate-400 hover:bg-term-border hover:text-slate-200'}">
+                    <div class="text-[9px] font-mono text-term-cyan mb-0.5">${AdamKit.esc(edition.tag)}</div>
+                    <div class="font-bold text-xs truncate">${AdamKit.esc(edition.title)}</div>
                 </button>
             `).join('');
             document.getElementById('editionCount').innerText = `${newsletterDatabase.length} Editions`;

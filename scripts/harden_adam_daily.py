@@ -28,7 +28,7 @@ _MARKED_RE = re.compile(r"marked\.parse\(AdamKit\.esc\(([^()]*(?:\([^()]*\))?[^(
 _MARKUP_ASSIGN_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*\+?=\s*(?:[^;`'\"]*\?\s*)?[`'\"]\s*<")
 _RENDERED_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*=\s*(?:(?:AdamKit\.markdown|marked\.parse|DOMPurify\.sanitize)\(|[\w$.]*\.(?:innerHTML|outerHTML|content)\b)")
 _MAP_ASSIGN_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*=\s*[^;\n]*?\.map\(")
-_HTML_LIT_RE = re.compile(r"(?:[=(,:?]|\+=|\breturn)\s*`(?=\s*<)")
+_HTML_LIT_RE = re.compile(r"(?:[=(,:?]|\+=|=>|\breturn)\s*`(?=\s*<)")
 _RESPONSE_RE = re.compile(r"\.innerHTML\s*=\s*response\s*;")
 
 

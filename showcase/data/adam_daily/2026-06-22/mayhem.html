@@ -258,13 +258,13 @@
         function renderActionPlan() {
             const container = document.getElementById('action-checklist');
             container.innerHTML = actionItems.map(item => `
-                <div class="flex items-start space-x-4 p-3 hover:bg-slate-800 rounded transition-colors group cursor-pointer" onclick="toggleItem(${item.id})">
-                    <div id="check-${item.id}" class="mt-1 w-5 h-5 border-2 border-slate-600 rounded flex items-center justify-center group-hover:border-slate-400">
+                <div class="flex items-start space-x-4 p-3 hover:bg-slate-800 rounded transition-colors group cursor-pointer" onclick="toggleItem(${AdamKit.esc(item.id)})">
+                    <div id="check-${AdamKit.esc(item.id)}" class="mt-1 w-5 h-5 border-2 border-slate-600 rounded flex items-center justify-center group-hover:border-slate-400">
                         <div class="hidden w-2.5 h-2.5 bg-amber-500 rounded-sm"></div>
                     </div>
                     <div class="flex-1">
-                        <span class="text-xs font-bold text-slate-500 uppercase mono">${item.category}</span>
-                        <p class="text-sm text-slate-200">${item.text}</p>
+                        <span class="text-xs font-bold text-slate-500 uppercase mono">${AdamKit.esc(item.category)}</span>
+                        <p class="text-sm text-slate-200">${AdamKit.esc(item.text)}</p>
                     </div>
                 </div>
             `).join('');

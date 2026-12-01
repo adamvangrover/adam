@@ -554,33 +554,33 @@
         const generateDCFModule = (config) => `
             <div class="flex items-center justify-between mb-8 border-b border-white/10 pb-4 flex-wrap gap-4">
                 <div>
-                    <h1 class="m-0 border-none pb-0 text-3xl">${config.ticker} DISCOUNTED CASH FLOW</h1>
-                    <p class="text-sm text-slate-400 mt-2 m-0">${config.subtitle}</p>
+                    <h1 class="m-0 border-none pb-0 text-3xl">${AdamKit.esc(config.ticker)} DISCOUNTED CASH FLOW</h1>
+                    <p class="text-sm text-slate-400 mt-2 m-0">${AdamKit.esc(config.subtitle)}</p>
                 </div>
                 <div class="text-right">
-                    <span class="bg-primary/20 text-primary px-2 py-1 rounded text-[10px] font-mono border border-primary/50">WACC: ${config.wacc} | TVG: ${config.tvg}</span>
+                    <span class="bg-primary/20 text-primary px-2 py-1 rounded text-[10px] font-mono border border-primary/50">WACC: ${AdamKit.esc(config.wacc)} | TVG: ${AdamKit.esc(config.tvg)}</span>
                 </div>
             </div>
             ${config.introText ? `<p class="text-base text-slate-300 mb-8 leading-relaxed">${AdamKit.esc(config.introText)}</p>` : ''}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div class="bg-panel p-4 rounded border-t-2 border-primary text-center">
                     <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-1">Implied Share Price</p>
-                    <p class="text-3xl font-bold text-white mt-1 traceable" data-trace-type="DCF_CALC">${config.price}</p>
-                    <p class="text-xs ${config.priceDeltaClass || 'text-core-green'} font-mono mt-2">${config.priceDelta}</p>
+                    <p class="text-3xl font-bold text-white mt-1 traceable" data-trace-type="DCF_CALC">${AdamKit.esc(config.price)}</p>
+                    <p class="text-xs ${config.priceDeltaClass || 'text-core-green'} font-mono mt-2">${AdamKit.esc(config.priceDelta)}</p>
                 </div>
                 <div class="bg-panel p-4 rounded border-t-2 border-primary text-center">
                     <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-1">Implied Enterprise Value</p>
-                    <p class="text-3xl font-bold text-primary mt-1 traceable" data-trace-type="EV_MODEL">${config.ev}</p>
+                    <p class="text-3xl font-bold text-primary mt-1 traceable" data-trace-type="EV_MODEL">${AdamKit.esc(config.ev)}</p>
                 </div>
                 <div class="bg-panel p-4 rounded border-t-2 ${config.yieldBoxClass || 'border-primary'} text-center ${config.yieldBoxGlow || ''}">
                     <p class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-1">FY26 FCF Yield</p>
-                    <p class="text-3xl font-bold ${config.yieldTextClass || 'text-white'} mt-1">${config.yield}</p>
+                    <p class="text-3xl font-bold ${config.yieldTextClass || 'text-white'} mt-1">${AdamKit.esc(config.yield)}</p>
                 </div>
             </div>
             
             <h3 class="font-display text-white text-lg m-0 mb-4 uppercase border-b border-white/10 pb-2">Free Cash Flow Waterfall ($B)</h3>
             <div class="glass-panel p-6 rounded mb-8 overflow-x-auto">
-                <div class="dcf-bar-container" id="${config.chartId}"></div>
+                <div class="dcf-bar-container" id="${AdamKit.esc(config.chartId)}"></div>
                 <div class="flex gap-4 text-[10px] font-mono justify-center mt-4 text-slate-400">
                     <div class="flex items-center gap-2"><span class="w-3 h-3 bg-primary"></span> Positive FCF</div>
                     <div class="flex items-center gap-2"><span class="w-3 h-3 bg-accent"></span> CapEx Drain</div>
@@ -600,14 +600,14 @@
                         </tr>
                     </thead>
                     <tbody class="text-slate-200">
-                        <tr class="border-b border-white/5"><td class="py-3 px-4">Revenue</td>${config.revData.map(d=>`<td class="py-3 px-4 text-right">${d}</td>`).join('')}</tr>
-                        <tr class="border-b border-white/5"><td class="py-3 px-4">EBIT Margin</td>${config.marginData.map(d=>`<td class="py-3 px-4 text-right">${d}</td>`).join('')}</tr>
-                        <tr class="border-b border-white/5"><td class="py-3 px-4">EBIT</td>${config.ebitData.map(d=>`<td class="py-3 px-4 text-right">${d}</td>`).join('')}</tr>
-                        <tr class="border-b border-white/5"><td class="py-3 px-4 text-slate-400">Taxes</td>${config.taxData.map(d=>`<td class="py-3 px-4 text-right text-slate-400">${d}</td>`).join('')}</tr>
-                        <tr class="border-b border-white/5"><td class="py-3 px-4">NOPAT</td>${config.nopatData.map(d=>`<td class="py-3 px-4 text-right">${d}</td>`).join('')}</tr>
-                        <tr class="border-b border-white/5"><td class="py-3 px-4 text-slate-400">D&A</td>${config.daData.map(d=>`<td class="py-3 px-4 text-right text-slate-400">${d}</td>`).join('')}</tr>
-                        <tr class="border-b border-white/5"><td class="py-3 px-4 text-accent">CapEx</td>${config.capexData.map(d=>`<td class="py-3 px-4 text-right text-accent">${d}</td>`).join('')}</tr>
-                        <tr class="bg-primary/10 font-bold"><td class="py-3 px-4 text-primary">Unlevered FCF</td>${config.fcfData.map(d=>`<td class="py-3 px-4 text-right ${d.includes('-') ? 'text-accent' : 'text-primary'}">${d}</td>`).join('')}</tr>
+                        <tr class="border-b border-white/5"><td class="py-3 px-4">Revenue</td>${config.revData.map(d=>`<td class="py-3 px-4 text-right">${AdamKit.esc(d)}</td>`).join('')}</tr>
+                        <tr class="border-b border-white/5"><td class="py-3 px-4">EBIT Margin</td>${config.marginData.map(d=>`<td class="py-3 px-4 text-right">${AdamKit.esc(d)}</td>`).join('')}</tr>
+                        <tr class="border-b border-white/5"><td class="py-3 px-4">EBIT</td>${config.ebitData.map(d=>`<td class="py-3 px-4 text-right">${AdamKit.esc(d)}</td>`).join('')}</tr>
+                        <tr class="border-b border-white/5"><td class="py-3 px-4 text-slate-400">Taxes</td>${config.taxData.map(d=>`<td class="py-3 px-4 text-right text-slate-400">${AdamKit.esc(d)}</td>`).join('')}</tr>
+                        <tr class="border-b border-white/5"><td class="py-3 px-4">NOPAT</td>${config.nopatData.map(d=>`<td class="py-3 px-4 text-right">${AdamKit.esc(d)}</td>`).join('')}</tr>
+                        <tr class="border-b border-white/5"><td class="py-3 px-4 text-slate-400">D&A</td>${config.daData.map(d=>`<td class="py-3 px-4 text-right text-slate-400">${AdamKit.esc(d)}</td>`).join('')}</tr>
+                        <tr class="border-b border-white/5"><td class="py-3 px-4 text-accent">CapEx</td>${config.capexData.map(d=>`<td class="py-3 px-4 text-right text-accent">${AdamKit.esc(d)}</td>`).join('')}</tr>
+                        <tr class="bg-primary/10 font-bold"><td class="py-3 px-4 text-primary">Unlevered FCF</td>${config.fcfData.map(d=>`<td class="py-3 px-4 text-right ${d.includes('-') ? 'text-accent' : 'text-primary'}">${AdamKit.esc(d)}</td>`).join('')}</tr>
                     </tbody>
                 </table>
             </div>`;
