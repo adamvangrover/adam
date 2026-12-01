@@ -61,7 +61,9 @@ def test_layer1_weights_and_multiplicative_gate():
 
 @pytest.mark.parametrize("missing", sorted(CLEAN_L0))
 def test_missing_layer0_variable_fails_closed(missing):
-    data = {k: v for k, v in CLEAN_L0.items() if k != missing}
+    # human_approval_valid is only read (short-circuit) for Tier 2 publications
+    base = {**CLEAN_L0, "is_tier2_publication": missing == "human_approval_valid"}
+    data = {k: v for k, v in base.items() if k != missing}
     with pytest.raises(KeyError, match=missing):
         K.evaluate(PDIL, "layer0_gate_status", data)
     with pytest.raises(KeyError, match=missing):
@@ -79,6 +81,10 @@ def test_var_with_default_is_not_required():
     ({"!!": [{"var": [""]}]}, {"k": 1}, True),
     ({"some": [{"var": "xs"}, {">": [{"var": ""}, 4]}]}, {"xs": [4, 5]}, True),
     ({"reduce": [{"var": "xs"}, {"+": [{"var": "current"}, {"var": "accumulator"}]}, 0]}, {"xs": [1, 2]}, 3),
+    ({"reduce": [{"var": "xs"}, {"+": [{"var": "current.v"}, {"var": "accumulator"}]}, 1]},
+     {"xs": [{"v": 1}, {"v": 2}]}, 4),
+    ({"map": [{"var": "xs"}, {"var": "-1"}]}, {"xs": [[1, 2], [3]]}, [2, 3]),
+    ({"reduce": [{"var": "xs"}, {"var": "accumulator"}, {"var": "absent_but_unused"}]}, {"xs": [1]}, {"var": "absent_but_unused"}),
 ])
 def test_dotted_whole_data_and_scoped_vars_resolve(expr, data, expected):
     assert K.evaluate({"jsonLogic_version": "t", "rules": {"r": expr}}, "r", data) == expected
@@ -87,7 +93,7 @@ def test_dotted_whole_data_and_scoped_vars_resolve(expr, data, expected):
 @pytest.mark.parametrize("items", [[{"ok": True}, {}], [{"ok": True}, {"ok": None}]])
 def test_missing_field_inside_scoped_rule_fails_closed(items):
     rule = {"some": [{"var": "items"}, {"==": [{"var": "ok"}, False]}]}
-    with pytest.raises(KeyError, match=r"some\[1\]\.ok"):
+    with pytest.raises(KeyError, match="'ok'"):
         K.evaluate({"jsonLogic_version": "t", "rules": {"r": rule}}, "r", {"items": items})
 
 
@@ -135,3 +141,8 @@ def test_rust_gate_rejects_non_finite(field, value):
 def test_rust_gate_rejects_malformed_json():
     with pytest.raises(ValueError, match="JCS_REJECT"):
         rust_ext.RustPDILGatekeeper().evaluate_gate(b"{not json", 0.9, 0.5, 1.5, False, 4.0)
+
+
+def test_strict_vars_only_inside_kernel():
+    from json_logic import jsonLogic
+    assert jsonLogic({"var": "absent"}, {}) is None

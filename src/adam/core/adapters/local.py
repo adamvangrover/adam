@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import json
 import math
 import os
@@ -9,6 +10,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
+import json_logic
 import yaml
 from json_logic import jsonLogic
 
@@ -24,61 +26,38 @@ class JsonLogicKernel:
         rules = ruleset.get("rules") or {}
         if rule not in rules:
             raise KeyError(f"rule not in ruleset {ruleset['jsonLogic_version']}: {rule}")
-        missing = sorted(_missing_vars(rules[rule], data))
-        if missing:
-            raise KeyError(f"{rule}: missing input variable(s) {missing}")
+        token = _STRICT_VARS.set(True)
         try:
             result = jsonLogic(rules[rule], dict(data))
+        except _MissingVar as exc:
+            raise KeyError(f"{rule}: missing input variable {exc.args[0]!r}") from None
         except (ArithmeticError, TypeError) as exc:
             raise ValueError(f"{rule}: {type(exc).__name__}: {exc}") from exc
+        finally:
+            _STRICT_VARS.reset(token)
         if isinstance(result, float) and not math.isfinite(result):
             raise ValueError(f"{rule}: non-finite result {result}")
         return result
 
 
-_SCOPED_OPS = {"map", "filter", "reduce", "all", "some", "none"}
+_STRICT_VARS: contextvars.ContextVar[bool] = contextvars.ContextVar("pdil_strict_vars", default=False)
+_ENGINE_VAR = json_logic._data_operations["var"]
 
 
-def _missing_vars(expr: Any, data: Any) -> set[str]:
-    """``var`` names a rule reads without a default that are absent or null (fail closed).
-
-    Scoped array operators check their inner logic against every item (``reduce``: ``current``/``accumulator``)."""
-    if isinstance(expr, list):
-        return set().union(*(_missing_vars(e, data) for e in expr)) if expr else set()
-    if not isinstance(expr, dict):
-        return set()
-    missing: set[str] = set()
-    for op, args in expr.items():
-        if op == "var":
-            ref = args[0] if isinstance(args, list) and len(args) == 1 else args
-            if isinstance(ref, str) and ref and _resolve(data, ref) is None:
-                missing.add(ref)
-        elif op in _SCOPED_OPS and isinstance(args, list) and len(args) >= 2:
-            missing |= _missing_vars(args[0], data)
-            try:
-                items = jsonLogic(args[0], dict(data) if isinstance(data, Mapping) else data)
-            except Exception:  # noqa: BLE001 - evaluation errors surface from the main jsonLogic call
-                items = None
-            for i, item in enumerate(items if isinstance(items, list) else []):
-                scope = {"current": item, "accumulator": 0} if op == "reduce" else item
-                missing |= {f"{op}[{i}].{name}" for name in _missing_vars(args[1], scope) if name != "accumulator"}
-            missing |= _missing_vars(args[2:], data)
-        else:
-            missing |= _missing_vars(args, data)
-    return missing
+class _MissingVar(LookupError):
+    pass
 
 
-def _resolve(data: Any, name: str) -> Any:
-    """Dotted-path lookup matching JSONLogic ``var`` (``a.b``, ``items.0``)."""
-    value: Any = data
-    for part in name.split("."):
-        if isinstance(value, Mapping):
-            value = value.get(part)
-        elif isinstance(value, Sequence) and not isinstance(value, str) and part.isdigit() and int(part) < len(value):
-            value = value[int(part)]
-        else:
-            return None
+def _strict_var(data: Any, var_name: Any = None, default: Any = None) -> Any:
+    """JSONLogic ``var`` that fails closed inside ``JsonLogicKernel``: a read without a default that resolves to
+    absent/null raises (scoped ``map``/``reduce``/``some`` reads included). Other callers see engine behaviour."""
+    value = _ENGINE_VAR(data, var_name, default)
+    if value is None and default is None and var_name not in (None, "") and _STRICT_VARS.get():
+        raise _MissingVar(str(var_name))
     return value
+
+
+json_logic._data_operations["var"] = _strict_var
 
 
 class InMemoryMessageBus:
