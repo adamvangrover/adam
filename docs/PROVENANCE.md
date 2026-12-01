@@ -61,6 +61,27 @@ for S&P 500, Nasdaq 100, UST 2Y/10Y, VIX, HY OAS, Brent, gold, DXY and Bitcoin. 
   `core/engine/valuation_utils.py` from the illustrative inputs in `config/valuation/coverage_2026.yaml`
   (also `_estimated: true`) with the path's 10Y as the risk-free rate.
 
+### 2b. Observed market path (default publication source)
+
+`data/observed/2026H2_observed.json` holds **published daily closes** for the same ten series, on the S&P 500
+trading days 2025-12-01 → latest print. It has the same shape as the synthetic path and `_estimated: false`.
+
+- Built by `scripts/publications/build_observed_path.py` from `config/observed/2026H2_observed.yaml`: FRED
+  (`SP500`, `DGS10`, `DGS2`, `VIXCLS`, `BAMLH0A0HYM2` x100 → bp, `DCOILBRENTEU`, `CBBTCUSD`) and Yahoo
+  Finance chart closes (`^NDX`, `GC=F`, `DX-Y.NYB`). Each series records its source URL, last observation
+  date and `filled` (calendar days carried forward from the previous print); the provenance header records
+  the fetch time and a SHA-256 of `dates` + `series`. Rerunning refetches, so the file is committed and
+  tests never call the network.
+- `config/publications.yaml` → `default_source: observed` selects it; `backfill_editions.py --source
+  synthetic` rebuilds from §2a instead. With the observed source, snapshot levels drop `_estimated` and cite
+  the file; calls, scenarios, risks and price targets are rule/assumption outputs and keep `_estimated: true`,
+  so every edition still shows the illustrative label.
+- Agents read it through `core/market_data/observed_path.py`: a ticker maps to a series via `symbols`
+  (same instrument) or `proxies` (e.g. SPY → S&P 500 index). `MarketRegimeAgent` falls back to it when
+  `yfinance` is missing or returns nothing. Its result carries `data_source`, `provenance` (source URL,
+  fetch time, hash, `as_of` = last analyzed row, `latest_provider_observation`, `proxy`) and
+  `close_only: true`; a proxy result is `_estimated: true` (`allow_proxy: false` returns an error instead).
+
 ## 3. Ledgers
 
 - Immutable decision events: `core/governance/` (hash-chained ledger).

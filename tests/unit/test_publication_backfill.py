@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from core.publication.backfill import EditionBuilder, ScenarioPath, load_config
+from core.publication.backfill import EditionBuilder, ScenarioPath, load_config, load_source
 from core.schemas.publication import ESTIMATED_LABEL, Edition
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,7 +52,9 @@ def test_index_points_at_existing_files():
 def test_backfill_is_deterministic():
     from core.publication.review import review_edition
 
-    builder, prior = EditionBuilder(ScenarioPath.load(), load_config()), None
+    cfg = load_config()
+    path, source = load_source(cfg, json.loads((PUB / "index.json").read_text())["source"])
+    builder, prior = EditionBuilder(path, cfg, source=source), None
     for f in sorted((PUB / "house_view").glob("*.json")):
         stored = json.loads(f.read_text())
         draft = builder.build("house_view", date.fromisoformat(stored["date"]))
@@ -91,3 +93,48 @@ def test_coverage_reuses_credit_memo_tickers():
     cov = yaml.safe_load((ROOT / "config/valuation/coverage_2026.yaml").read_text())
     for ticker, spec in cov["coverage"].items():
         assert (ROOT / spec["memo"]).exists() and ticker in spec["memo"]
+
+
+def test_observed_path_is_hashed_sourced_and_not_estimated():
+    bop = _load_script("build_observed_path")
+    committed = json.loads((ROOT / "data/observed/2026H2_observed.json").read_text())
+    cfg = yaml.safe_load((ROOT / "config/observed/2026H2_observed.yaml").read_text())
+    body = {"dates": committed["dates"], "series": committed["series"]}
+    trace = committed["provenance_trace"][0]
+    assert committed["_estimated"] is False and trace["generator"] == bop.GENERATOR
+    assert trace["content_hash"] == bop.hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+    assert set(committed["series"]) == set(cfg["series"]) == set(load_config()["snapshot_series"])
+    for name, s in committed["series"].items():
+        assert len(s["values"]) == len(committed["dates"]) and s["source"]["id"] == cfg["series"][name]["id"]
+        assert s["source"]["url"].startswith("https://")
+
+
+def test_observed_parsers_and_carry_forward():
+    bop = _load_script("build_observed_path")
+    fred = bop.parse_fred_csv("observation_date,X\n2026-04-01,4.30\n2026-04-02,.\n2026-04-03,4.40\n")
+    assert fred == {date(2026, 4, 1): 4.30, date(2026, 4, 3): 4.40}
+    # 2026-04-01 00:00 New York (EDT) is 04:00 UTC; the exchange calendar date must win over UTC offsets.
+    chart = {"chart": {"result": [{"meta": {"exchangeTimezoneName": "America/New_York"},
+                                   "timestamp": [1775016000, 1775102400],
+                                   "indicators": {"quote": [{"close": [100.0, None]}]}}]}}
+    assert bop.parse_yahoo_chart(chart) == {date(2026, 4, 1): 100.0}
+    cfg = {"fetch": {"start": "2026-04-01", "end": "2026-04-03"}, "calendar": "a",
+           "providers": {"fred": {"url": "https://x/{id}?{start}&{end}"}},
+           "series": {"a": {"provider": "fred", "id": "A", "label": "A", "unit": "", "decimals": 2},
+                      "b": {"provider": "fred", "id": "B", "label": "B", "unit": "bp", "decimals": 0, "scale": 100}}}
+    out = bop.build(cfg, "cfg.yaml", {"a": {date(2026, 4, 1): 1.0, date(2026, 4, 3): 2.0},
+                                       "b": {date(2026, 3, 31): 3.0, date(2026, 4, 3): 3.5}}, "2026-04-04T00:00:00Z")
+    assert out["dates"] == ["2026-04-01", "2026-04-03"] and out["_estimated"] is False
+    assert out["series"]["b"]["values"] == [300.0, 350.0] and out["series"]["b"]["filled"] == 1
+    with pytest.raises(ValueError):
+        bop.align(cfg, {"a": {date(2026, 4, 1): 1.0}, "b": {date(2026, 4, 2): 1.0}})
+
+
+def test_source_selects_labels_and_snapshot_flags():
+    cfg = load_config()
+    for name, spec in cfg["sources"].items():
+        path, source = load_source(cfg, name)
+        edition = EditionBuilder(path, cfg, source=source).build("daily_briefing", date(2026, 11, 2))
+        assert edition.sources[0].ref == spec["path"] and spec["disclaimer"] in edition.to_record()["sections"][-1]["body"]
+        assert all(i.estimated is spec["estimated"] for i in edition.market_snapshot)
+        assert edition.estimated and all(c.estimated for c in edition.calls)

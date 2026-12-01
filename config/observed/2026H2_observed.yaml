@@ -1,0 +1,19 @@
+# Observed market series for the publication backfill (consumed by scripts/publications/build_observed_path.py).
+# Each series is a published daily close from a public source; nothing is modelled. The calendar series
+# defines the trading days; other series are carried forward from their last print (counted in `filled`).
+fetch: {start: "2025-12-01", end: "2026-11-27"}
+calendar: spx
+providers:
+  fred: {url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}&coed={end}"}
+  yahoo: {url: "https://query1.finance.yahoo.com/v8/finance/chart/{id}?period1={p1}&period2={p2}&interval=1d"}
+series:
+  spx:    {provider: fred,  id: SP500,        label: "S&P 500",    unit: "pts",    decimals: 2, symbols: ["^GSPC", "SPX"], proxies: ["SPY"]}
+  ndx:    {provider: yahoo, id: "^NDX",       label: "Nasdaq 100", unit: "pts",    decimals: 2, symbols: ["^NDX", "NDX"], proxies: ["QQQ"]}
+  ust10y: {provider: fred,  id: DGS10,        label: "UST 10Y",    unit: "%",      decimals: 3}
+  ust2y:  {provider: fred,  id: DGS2,         label: "UST 2Y",     unit: "%",      decimals: 3}
+  vix:    {provider: fred,  id: VIXCLS,       label: "VIX",        unit: "",       decimals: 2, symbols: ["^VIX", "VIX"]}
+  hy_oas: {provider: fred,  id: BAMLH0A0HYM2, label: "HY OAS",     unit: "bp",     decimals: 0, scale: 100}
+  brent:  {provider: fred,  id: DCOILBRENTEU, label: "Brent",      unit: "$/bbl",  decimals: 2, symbols: ["BRENT"], proxies: ["BZ=F"]}
+  gold:   {provider: yahoo, id: "GC=F",       label: "Gold",       unit: "$/oz",   decimals: 1, symbols: ["GC=F"], proxies: ["GLD"]}
+  dxy:    {provider: yahoo, id: "DX-Y.NYB",   label: "DXY",        unit: "",       decimals: 2, symbols: ["DX-Y.NYB", "DXY"]}
+  btc:    {provider: fred,  id: CBBTCUSD,     label: "Bitcoin",    unit: "$",      decimals: 0, symbols: ["BTC-USD", "BTC"]}

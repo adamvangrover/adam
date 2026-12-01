@@ -1,13 +1,15 @@
 """Backfill Apr–Nov 2026 publication editions: data JSON -> MD -> HTML.
 
-Reads the committed synthetic path (data/scenarios/2026H2_path.json, build it with
-scripts/publications/build_scenario_path.py) and config/publications.yaml, then for every family and
+Reads the committed market path selected by ``--source`` (default ``default_source`` in
+config/publications.yaml): ``observed`` = data/observed/2026H2_observed.json (published closes, build it with
+scripts/publications/build_observed_path.py) or ``synthetic`` = data/scenarios/2026H2_path.json (build it with
+scripts/publications/build_scenario_path.py). Then for every family and
 edition date writes ``showcase/data/publications/<family>/<date>.{json,md}`` (source of truth) and the
 HTML rendering at the family's existing path so ``showcase/manifest.json`` picks it up. Also writes
 ``showcase/data/publications/index.json`` and ``price_targets_latest.json``. Idempotent; never
 overwrites a hand-made / earlier-generation HTML page (pages without the ``adam-edition`` meta tag).
 
-    python scripts/publications/backfill_editions.py [--families market_mayhem daily_briefing ...]
+    python scripts/publications/backfill_editions.py [--source observed|synthetic] [--families ...]
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 logging.disable(logging.INFO)
 
 from core.publication.backfill import (  # noqa: E402
-    GENERATOR, PATH_FILE, VERSION, EditionBuilder, ScenarioPath, edition_dates, load_config,
+    GENERATOR, VERSION, EditionBuilder, edition_dates, load_config, load_source,
 )
 from core.publication.render import write_edition  # noqa: E402
 from core.publication.review import load_review_config, review_edition  # noqa: E402
@@ -56,9 +58,10 @@ def main() -> int:
     cfg = load_config()
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--families", nargs="*", default=list(cfg["families"]))
+    ap.add_argument("--source", choices=list(cfg["sources"]), default=cfg["default_source"])
     args = ap.parse_args()
-    path = ScenarioPath.load()
-    builder = EditionBuilder(path, cfg, mm_narratives())
+    path, source = load_source(cfg, args.source)
+    builder = EditionBuilder(path, cfg, mm_narratives(), source)
     review_cfg = load_review_config()
     index, skipped = [], []
     for family in args.families:
@@ -80,13 +83,15 @@ def main() -> int:
                           "review_score": edition.review["score"], "review_verdict": edition.review["desk"]["verdict"],
                           "flags": [f["code"] for f in edition.review["flags"]]})
     end = max(path.dates)
-    trace = {"generator": GENERATOR, "inputs": [PATH_FILE, COVERAGE_CONFIG], "timestamp": f"{end.isoformat()}T21:00:00Z",
+    trace = {"generator": GENERATOR, "inputs": [source["path"], COVERAGE_CONFIG], "timestamp": f"{end.isoformat()}T21:00:00Z",
              "version": VERSION}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "index.json").write_text(json.dumps({"_estimated": True, "label": ESTIMATED_LABEL, "editions": index,
+    (OUT / "index.json").write_text(json.dumps({"_estimated": True, "label": ESTIMATED_LABEL, "source": source["name"],
+                                                "editions": index,
                                                 "provenance_trace": [trace]}, indent=1) + "\n")
     rfr = path.value("ust10y", end)
-    latest = {"_estimated": True, "label": ESTIMATED_LABEL, "as_of": end.isoformat(), "risk_free_rate_pct": rfr,
+    latest = {"_estimated": True, "label": ESTIMATED_LABEL, "source": source["name"], "as_of": end.isoformat(),
+              "risk_free_rate_pct": rfr,
               "targets": [t.model_dump(mode="json", by_alias=True) | {"weighted": t.weighted} for t in compute_targets(rfr)],
               "provenance_trace": [trace]}
     (OUT / "price_targets_latest.json").write_text(json.dumps(latest, indent=1) + "\n")

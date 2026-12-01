@@ -29,7 +29,8 @@ The Apr–Nov 2026 backfill is done (see `docs/CONTENT_COVERAGE.md`): schema `co
 generator `scripts/publications/backfill_editions.py`, review `core/publication/review/`, terminals
 `showcase/{editions_browser,price_target_explorer,review_panel}.html`. Pick one:
 
-> **2a. Real-data inputs.** Add an offline-ingestable dataset (e.g. a committed FRED/EDGAR extract with its
+> **2a. Real-data inputs.** *Done: `data/observed/2026H2_observed.json`, `--source observed|synthetic`,
+> `docs/PROVENANCE.md` §2b.* Add an offline-ingestable dataset (e.g. a committed FRED/EDGAR extract with its
 > source URL and retrieval date) under `data/`, a loader returning the same shape as `ScenarioPath`, and a
 > `--path` switch on `backfill_editions.py`. Values from the committed extract drop `_estimated`; everything
 > else keeps it. Add provenance for the extract to `docs/PROVENANCE.md`. Do not call live APIs in tests.
