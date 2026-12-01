@@ -48,12 +48,18 @@ class _MissingVar(LookupError):
     pass
 
 
-def _strict_var(data: Any, var_name: Any = None, default: Any = None) -> Any:
-    """JSONLogic ``var`` that fails closed inside ``JsonLogicKernel``: a read without a default that resolves to
-    absent/null raises (scoped ``map``/``reduce``/``some`` reads included). Other callers see engine behaviour."""
-    value = _ENGINE_VAR(data, var_name, default)
-    if value is None and default is None and var_name not in (None, "") and _STRICT_VARS.get():
-        raise _MissingVar(str(var_name))
+def _strict_var(data: Any, *args: Any) -> Any:
+    """JSONLogic ``var`` that fails closed inside ``JsonLogicKernel``: a read with no explicit default that resolves
+    to absent/null (or out of range) raises, scoped ``map``/``reduce``/``some`` reads included. Other callers and
+    reads with an explicit default (even ``null``) see engine behaviour."""
+    name = args[0] if args else None
+    has_default = len(args) >= 2
+    try:
+        value = _ENGINE_VAR(data, *args)
+    except IndexError:
+        value = args[1] if has_default else None
+    if value is None and not has_default and name not in (None, "") and _STRICT_VARS.get():
+        raise _MissingVar(str(name))
     return value
 
 

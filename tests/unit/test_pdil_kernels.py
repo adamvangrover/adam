@@ -97,6 +97,18 @@ def test_missing_field_inside_scoped_rule_fails_closed(items):
         K.evaluate({"jsonLogic_version": "t", "rules": {"r": rule}}, "r", {"items": items})
 
 
+def test_explicit_null_default_is_not_required():
+    rule = {"==": [{"var": ["x", None]}, None]}
+    assert K.evaluate({"jsonLogic_version": "t", "rules": {"r": rule}}, "r", {}) is True
+
+
+def test_out_of_range_index_fails_closed():
+    with pytest.raises(KeyError, match="xs.5"):
+        K.evaluate({"jsonLogic_version": "t", "rules": {"r": {"var": "xs.5"}}}, "r", {"xs": [1]})
+    rule = {"var": ["xs.5", 0]}
+    assert K.evaluate({"jsonLogic_version": "t", "rules": {"r": rule}}, "r", {"xs": [1]}) == 0
+
+
 def test_missing_dotted_var_fails_closed():
     with pytest.raises(KeyError, match="a.c"):
         K.evaluate({"jsonLogic_version": "t", "rules": {"r": {"==": [{"var": "a.c"}, False]}}}, "r", {"a": {"b": 1}})
