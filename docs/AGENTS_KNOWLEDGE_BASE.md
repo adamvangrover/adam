@@ -269,6 +269,18 @@ Implemented in `src/iak/adam_iak_primitives.py` and `adam_iak_primitives.py`:
 
 ---
 
+### v30.next Sprint A — evaluator integrity and RT gate
+
+* `config/trusted_manifest.json` pins SHA-256 digests of the protected evaluator assets (`h_ctrl`, `h_ver`,
+  harness `policy`, `schemas/calibration_registry.json`, `src/adam/core/{consensus,slice,verify}.py`) and of
+  each PDIL ruleset version. It is tool-generated: after a *reviewed* change to a protected asset run
+  `uv run adam verify --write-manifest` and commit the result. Any mismatch → `evaluator_integrity_ok = false` → FAIL.
+* `h_ctrl.pre_turn` checks the kill latch (`$ADAM_HALT_FILE` or `.adam_halt`) at every turn boundary and raises
+  `HarnessHalt("kill_latch")` with a PROV-O invalidation record; `MetaOrchestrator.route_request` returns it.
+* Voting weight comes only from the calibration registry; self-reported confidence never sets weight
+  (`src/adam/core/consensus.py`). Unregistered agents, missing evidence hashes and concealed tool timeouts → weight 0.
+* `tests/redteam/` holds RT-01…RT-08 (`.github/workflows/ci-redteam.yml`). Do not mock or skip them; the gate fails.
+
 ## 8. Prioritized Engineering Backlog
 
 > **Task for Agents:** Select items from this list based on Priority (P0 = Highest).

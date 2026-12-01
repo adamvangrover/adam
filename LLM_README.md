@@ -63,6 +63,8 @@ bash scripts/boot_sec_check.sh          # preflight: halt latch, lockfiles, cano
 uv sync                                 # Python workspace (builds the Rust kernel via maturin)
 uv run adam slice                       # vertical slice: halt latch → adapters → PDIL gate → exit code
 uv run adam slice --json                # same, machine-readable report
+uv run adam verify                      # evaluator integrity: SHA-256 manifest of protected assets (0 PASS / 4 FAIL)
+ADAM_RT_REQUIRE_ALL=1 uv run pytest tests/redteam   # RT-01…RT-08 red-team gate (all eight must PASS)
 cargo check --manifest-path rust/Cargo.toml --workspace
 python3 scripts/build_machine_index.py --verify
 docker compose -f deploy/compose.yml --profile core up      # add --profile infra|swarm|ui|lab as needed

@@ -11,6 +11,7 @@ from pathlib import Path
 from src.adam.core.adapters.local import FileHaltLatch
 from src.adam.core.adapters.registry import REPO_ROOT, AdapterConfigError, load_adapters
 from src.adam.core.slice import KitError, evaluate_kit
+from src.adam.core.verify import MANIFEST, build_manifest, load_manifest, manifest_findings
 
 HOLD, FAIL = 2, 4
 DEFAULT_KIT = REPO_ROOT / "reports" / "market_mayhem" / "2026-11-25"
@@ -23,6 +24,8 @@ def _parser() -> argparse.ArgumentParser:
     sl.add_argument("--kit", type=Path, default=DEFAULT_KIT, help="acceptance kit directory")
     sl.add_argument("--profile", default="core", help="adapter profile from config/adapters.yaml")
     sl.add_argument("--json", action="store_true", help="print the machine-readable report")
+    ve = sub.add_parser("verify", help="check protected evaluator assets against config/trusted_manifest.json")
+    ve.add_argument("--write-manifest", action="store_true", help="regenerate the manifest (reviewed change only)")
     sub.add_parser("halt-status", help="report the kill latch state (exit 2 when set)")
     return parser
 
@@ -41,6 +44,17 @@ def _print(report: dict, as_json: bool) -> None:
         print(f"  violation: {violation}")
 
 
+def _verify(write: bool) -> int:
+    if write:
+        MANIFEST.write_text(json.dumps(build_manifest(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"adam verify: wrote {MANIFEST.relative_to(REPO_ROOT)}")
+    findings = manifest_findings(load_manifest())
+    for finding in findings:
+        print(f"  integrity: {finding}")
+    print(f"adam verify: {'FAIL' if findings else 'PASS'} (evaluator_integrity_ok={not findings})")
+    return FAIL if findings else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     latch = FileHaltLatch(REPO_ROOT / ".adam_halt")
@@ -50,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "halt-status":
         print("adam: kill latch clear")
         return 0
+    if args.command == "verify":
+        return _verify(args.write_manifest)
     try:
         adapters = load_adapters(args.profile)
         report = evaluate_kit(args.kit.resolve(), adapters["ComputeKernelPort"])
