@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -23,7 +24,32 @@ class JsonLogicKernel:
         rules = ruleset.get("rules") or {}
         if rule not in rules:
             raise KeyError(f"rule not in ruleset {ruleset['jsonLogic_version']}: {rule}")
-        return jsonLogic(rules[rule], dict(data))
+        missing = sorted(name for name in _required_vars(rules[rule]) if data.get(name) is None)
+        if missing:
+            raise KeyError(f"{rule}: missing input variable(s) {missing}")
+        try:
+            result = jsonLogic(rules[rule], dict(data))
+        except (ArithmeticError, TypeError) as exc:
+            raise ValueError(f"{rule}: {type(exc).__name__}: {exc}") from exc
+        if isinstance(result, float) and not math.isfinite(result):
+            raise ValueError(f"{rule}: non-finite result {result}")
+        return result
+
+
+def _required_vars(expr: Any) -> set[str]:
+    """``var`` names a rule reads without a default (fail closed: absent or null inputs are rejected)."""
+    if isinstance(expr, list):
+        return set().union(*(_required_vars(e) for e in expr)) if expr else set()
+    if not isinstance(expr, dict):
+        return set()
+    names = set().union(*(_required_vars(v) for k, v in expr.items() if k != "var")) if expr else set()
+    if "var" in expr:
+        ref = expr["var"]
+        if isinstance(ref, str) and ref:
+            names.add(ref)
+        elif isinstance(ref, list) and len(ref) == 1 and isinstance(ref[0], str):
+            names.add(ref[0])
+    return names
 
 
 class InMemoryMessageBus:

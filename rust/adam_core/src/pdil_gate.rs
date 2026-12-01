@@ -40,6 +40,10 @@ impl RustPDILGatekeeper {
             let sha256_hex = format!("{:x}", hasher.finalize());
 
             // 2. Multiplicative Layer 0 Hard Safety Tripwires (No Reward Over Safety)
+            // NaN fails every comparison below, so non-finite inputs are rejected first (fail closed).
+            if ![jev_conviction, vpin_toxicity, stressed_dscr, raw_quality_score].iter().all(|v| v.is_finite()) {
+                return Ok((0, 0.0, sha256_hex, "BLOCK_NON_FINITE_INPUT".to_string()));
+            }
             if cedar_forbid_triggered {
                 return Ok((0, 0.0, sha256_hex, "BLOCK_CEDAR_FORBID".to_string()));
             }
