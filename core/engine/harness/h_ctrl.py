@@ -2,10 +2,12 @@
 import json
 import os
 from collections import Counter
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Awaitable, Callable, Dict, Optional, Tuple
+from typing import Any, Awaitable, Callable, Dict, Iterator, Optional, Tuple
 
 from core.engine.harness.policy import POLICY_PATH, ControlPolicy, HarnessHalt
 from core.schemas.agent_schema import AgentOutput
@@ -22,6 +24,33 @@ class TurnState:
 def halt_latch_path() -> Path:
     """Out-of-band kill latch: ``$ADAM_HALT_FILE`` or ``<repo>/.adam_halt`` (same latch as the ``adam`` CLI)."""
     return Path(os.environ.get("ADAM_HALT_FILE") or POLICY_PATH.parents[1] / ".adam_halt")
+
+
+_ACTIVE_STATE: ContextVar[Optional[TurnState]] = ContextVar("harness_turn_state", default=None)
+
+
+def active_state() -> Optional[TurnState]:
+    """The ``TurnState`` of the request running in this task, if any."""
+    return _ACTIVE_STATE.get()
+
+
+@contextmanager
+def request_scope() -> Iterator[TurnState]:
+    """Open a fresh ``TurnState`` per request; re-entrant calls in the same task share the outer one.
+
+    Sequential requests never accumulate turns, concurrent asyncio tasks stay isolated, and an agent that
+    recursively re-enters ``execute`` is still bounded by ``max_turns``.
+    """
+    state = _ACTIVE_STATE.get()
+    if state is not None:
+        yield state
+        return
+    state = TurnState()
+    token = _ACTIVE_STATE.set(state)
+    try:
+        yield state
+    finally:
+        _ACTIVE_STATE.reset(token)
 
 
 def pre_turn(state: TurnState, policy: ControlPolicy) -> None:
