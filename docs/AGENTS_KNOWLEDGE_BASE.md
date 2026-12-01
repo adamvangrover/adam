@@ -44,6 +44,8 @@
   ```python
   metadata={"next_step": "invoke_surveillance", "query": "verify_covenant_compliance"}
   ```
+  `MetaOrchestrator` dispatches a step only if it is mapped in `harness.control.handoff_routes`
+  (`config/agent_schema.yaml`); add the mapping there when a new agent emits a new step name.
 * **System $1 \rightarrow \text{System } 2$ Boundary Protocols:** Across System 1 to System 2 transitions, enforce `SwarmToGraphBoundary` (`SwarmOutput -> GraphInput` in `adam_interfaces/protocols.py`) and `FastMCPToolMapper` (`adam_swarm/orchestrator.py`).
 * **Append-Only Journals ("Flash-Memory Amnesia" Prevention):** Never use `open(f, 'w')` on logs or agent journals (`.jules/history.jsonl`, `SwarmLogger`). Always read context first and use `open(f, 'a')` or bitemporal append-only ledgers (`valid_at`, `transaction_at`, `sha256`).
 
@@ -84,6 +86,12 @@
 ## 3. Bolt's Journal: Architecture, Performance, Vectorization & Concurrency
 
 ### 3.1 Structural Traps (P1)
+* **Collection-Time `sys.modules` Stubs (ACTIVE RISK):**
+  * **Finding:** Some tests assign `sys.modules["core.engine.meta_orchestrator"] = MagicMock()` at import time, so a later `from core.engine.meta_orchestrator import MetaOrchestrator` gets a mock depending on test order (green locally, red in CI).
+  * **Directive:** In tests, bind through the package (`from core.engine import meta_orchestrator as mo`; use `mo.MetaOrchestrator`), and restore any module you stub.
+* **Per-Request Harness State:**
+  * **Finding:** `TemplateAgentV30` turn and tool-call counters live in a `ContextVar` opened by `h_ctrl.request_scope()`, not on the instance.
+  * **Directive:** Long-lived agents (e.g. `server/mcp_server.py`) never accumulate turns across requests; re-entrant `execute` calls in one request share the cap. Do not cache `TurnState` on the agent.
 * **Duplicate Knowledge Graph Classes (ACTIVE RISK):**
   * **Finding:** `core/engine/unified_knowledge_graph.py` and `core/v23_graph_engine/unified_knowledge_graph.py` are distinct but similar (`NeuroSymbolicPlanner` imports `core/engine`). Historical PoCs were moved to `archive/v23_prototypes/` (superseded by `core/engine/cyclical_reasoning_graph.py`).
   * **Directive:** Always verify imports. Prefer `core/engine/unified_knowledge_graph.py` as canonical. Do not edit one without checking the other.
