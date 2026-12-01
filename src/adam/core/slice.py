@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
+from src.adam.core.verify import MANIFEST, REPO_ROOT, load_manifest, manifest_findings, pdil_findings, prov_record
+
 EXIT_CODES = {"PASS": 0, "HOLD": 2, "FAIL": 4}
 EPISTEMIC_CLASSES = {"OBSERVED", "CALCULATED", "SYNTHETIC_CALIBRATED", "STATIC_FIXTURE", "MODEL_EST", "PENDING",
                      "REJECTED"}
@@ -54,8 +56,8 @@ def _laundering_violations(envelopes: list[Mapping[str, Any]], summary: Mapping[
     return errors
 
 
-def evaluate_kit(kit: Path, kernel: Any) -> dict[str, Any]:
-    """Return the slice report; ``report['exit_code']`` is 0/2/4."""
+def evaluate_kit(kit: Path, kernel: Any, manifest_path: Path = MANIFEST, root: Path = REPO_ROOT) -> dict[str, Any]:
+    """Return the slice report; ``report['exit_code']`` is 0/2/4. Integrity findings force FAIL (FAIL > HOLD)."""
     pdil_path = kit / "pdil_v30_next.json"
     provs = sorted(kit.glob("*.prov.json"))
     if len(provs) != 1:
@@ -64,6 +66,10 @@ def evaluate_kit(kit: Path, kernel: Any) -> dict[str, Any]:
     envelopes = prov.get("evidence_envelopes") or []
     gate = prov.get("governance_gate") or {}
     violations = _laundering_violations(envelopes, prov.get("epistemic_summary") or {})
+    manifest = load_manifest(manifest_path)
+    integrity = manifest_findings(manifest, root) + pdil_findings(manifest, pdil_path)
+    if not _integrity_ok(kit, pdil_path):
+        integrity.append("kit SHA256SUMS does not match pdil_v30_next.json")
     lags = [e["lag_business_days"] for e in envelopes if isinstance(e.get("lag_business_days"), int)]
     unsealed = sum(1 for e in envelopes if not e.get("artifact_sha256"))
     unsealed += 0 if (prov.get("provenance") or {}).get("artifact_sha256") else 1
@@ -71,7 +77,7 @@ def evaluate_kit(kit: Path, kernel: Any) -> dict[str, Any]:
         "epistemic_laundering_violations": len(violations),
         "pdil_version_present": bool(pdil.get("jsonLogic_version"))
         and prov.get("pdil_ruleset_version") == pdil.get("jsonLogic_version"),
-        "evaluator_integrity_ok": _integrity_ok(kit, pdil_path),
+        "evaluator_integrity_ok": not integrity,
         "max_series_lag_days": max(lags, default=0),
         "unsealed_hash_count": unsealed,
         "is_tier2_publication": gate.get("is_tier2_publication", True) is not False,
@@ -79,21 +85,24 @@ def evaluate_kit(kit: Path, kernel: Any) -> dict[str, Any]:
         "sentinel_veto_triggered": False,
     }
     status = kernel.evaluate(pdil, "layer0_gate_status", inputs)
-    if status not in EXIT_CODES:
+    if status not in EXIT_CODES or integrity:
         status = "FAIL"
     scores = gate.get("layer1_component_scores") or {}
     layer1 = kernel.evaluate(pdil, "layer1_weighted_score", {k: float(scores.get(k, 0.0)) for k in
                                                               ("analytical_accuracy", "epistemic_governance",
                                                                "actionability_pareto")})
     effective = kernel.evaluate(pdil, "effective_autonomous_score", {"layer0_status": status, "layer1_score": layer1})
-    return {
+    report = {
         "kit": str(kit),
         "issue_id": prov.get("issue_id"),
         "jsonLogic_version": pdil.get("jsonLogic_version"),
         "inputs": inputs,
         "violations": violations,
+        "integrity_findings": integrity,
         "layer0_status": status,
         "layer1_score": layer1,
         "effective_autonomous_score": effective,
         "exit_code": EXIT_CODES[status],
     }
+    report["prov"] = prov_record(report)
+    return report
