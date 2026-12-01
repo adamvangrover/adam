@@ -31,4 +31,5 @@ jobs:
       - name: Committed artifacts must be fresh
         run: |
           python scripts/publications/coverage_report.py
+          git add --intent-to-add -- showcase docs/CONTENT_COVERAGE.md
           git diff --exit-code -- showcase docs/CONTENT_COVERAGE.md

@@ -429,6 +429,13 @@ def test_adam_daily_pages_are_hardened(harden_mod):
             assert "<!-- adam-kit -->" in text, page
 
 
+def test_harden_escapes_arrow_function_templates(harden_mod):
+    src = "<head></head><script>t.innerHTML = xs.map(t => `<span>${t.asset}</span>`).join('');</script>"
+    out = harden_mod.harden(src, "../kit")
+    assert "${AdamKit.esc(t.asset)}" in out
+    assert harden_mod.unescaped_interpolations(out) == []
+
+
 def test_harden_escapes_user_input(harden_mod):
     src = (
         "<head></head><script>"
