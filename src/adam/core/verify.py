@@ -52,8 +52,12 @@ def build_manifest(root: Path = REPO_ROOT, approval: dict[str, Any] | None = Non
 def approval_status(manifest: dict[str, Any] | None) -> str:
     """Informational only: sign-off is a manual reviewer step; CODEOWNERS enforces review on GitHub."""
     approval = (manifest or {}).get("approval") or {}
+    if not isinstance(approval, dict):
+        return "MALFORMED (approval must be an object)"
     if not approval.get("approved_by"):
         return "UNSIGNED (reviewer sign-off pending)"
+    if not approval.get("base_ref"):
+        return f"INCOMPLETE (signed by {approval['approved_by']} without base_ref)"
     return f"signed by {approval['approved_by']} at {approval.get('approved_at')} against {approval.get('base_ref')}"
 
 

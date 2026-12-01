@@ -47,6 +47,9 @@ def _print(report: dict, as_json: bool) -> None:
 
 
 def _verify(write: bool, approved_by: str | None = None, base_ref: str | None = None) -> int:
+    if approved_by and not base_ref:
+        print("adam verify: --approved-by requires --base-ref (the revision you diffed against)")
+        return FAIL
     if write:
         approval = {"approved_by": approved_by, "base_ref": base_ref,
                     "approved_at": datetime.now(timezone.utc).isoformat()} if approved_by else None

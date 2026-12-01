@@ -72,3 +72,10 @@ def test_manifest_approval_block_and_status():
     signed = build_manifest(approval={"approved_by": "reviewer", "approved_at": "t", "base_ref": "origin/x@1"})
     assert approval_status(signed) == "signed by reviewer at t against origin/x@1"
     assert manifest_findings(signed) == []
+    assert approval_status({**signed, "approval": "ok"}).startswith("MALFORMED")
+    assert approval_status({**signed, "approval": {"approved_by": "r"}}).startswith("INCOMPLETE")
+
+
+def test_approved_by_requires_base_ref():
+    from src.adam.core.cli import main
+    assert main(["verify", "--write-manifest", "--approved-by", "r"]) == 4
