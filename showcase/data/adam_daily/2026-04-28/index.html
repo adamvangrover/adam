@@ -1339,7 +1339,7 @@
                         grid.innerHTML = Array(16).fill('').map((_, i) => {
                             const intensities = ['bg-slate-800', 'bg-primary/30', 'bg-primary/60', 'bg-primary', 'bg-accent', 'bg-secondary'];
                             const bg = intensities[Math.floor(Math.random() * intensities.length)];
-                            return `<div class="aspect-square ${bg} rounded-sm border border-black/50 transition-all duration-300 hover:scale-110 cursor-crosshair hover:border-white shadow-sm" title="Layer ${Math.floor(i/4)}, Head ${i%4}"></div>`;
+                            return `<div class="aspect-square ${AdamKit.esc(bg)} rounded-sm border border-black/50 transition-all duration-300 hover:scale-110 cursor-crosshair hover:border-white shadow-sm" title="Layer ${Math.floor(i/4)}, Head ${i%4}"></div>`;
                         }).join('');
                     }
                 }
@@ -2121,15 +2121,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MARKET MAYHEM // DAILY DISPATCH</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: ${cBg}; color: #cbd5e1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${cBg};">
+<body style="margin: 0; padding: 0; background-color: ${AdamKit.esc(cBg)}; color: #cbd5e1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${AdamKit.esc(cBg)};">
         <tr>
             <td align="center" style="padding: 20px 10px;">
-                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${cPanel}; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${AdamKit.esc(cPanel)}; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden;">
                     <tr>
-                        <td align="center" style="padding: 30px 20px; border-bottom: 2px solid ${cPrimaryHex}; background-color: #000000;">
+                        <td align="center" style="padding: 30px 20px; border-bottom: 2px solid ${AdamKit.esc(cPrimaryHex)}; background-color: #000000;">
                             <h1 style="color: #ffffff; margin: 0; font-size: 24px; letter-spacing: 2px; text-transform: uppercase;">MARKET MAYHEM</h1>
-                            <p style="color: ${cPrimaryHex}; margin: 5px 0 0 0; font-size: 12px; font-family: monospace; letter-spacing: 1px;">ADAM V50.0 // 2026.04.29</p>
+                            <p style="color: ${AdamKit.esc(cPrimaryHex)}; margin: 5px 0 0 0; font-size: 12px; font-family: monospace; letter-spacing: 1px;">ADAM V50.0 // 2026.04.29</p>
                         </td>
                     </tr>
                     <tr>
@@ -2163,7 +2163,7 @@
                     .replace(/class="[^"]*bg-black\/60[^"]*"/g, `style="background-color: #000000;"`)
                     .replace(/class="[^"]*border-core-border\/50[^"]*"/g, `style="border-bottom: 1px solid #1e293b;"`)
                     .replace(/<h1(.*?)>(.*?)<\/h1>/g, `<h2 style="color: #ffffff; text-transform: uppercase; border-bottom: 1px solid #1e293b; padding-bottom: 5px; margin-top: 25px;">$2</h2>`)
-                    .replace(/<h2(.*?)>(.*?)<\/h2>/g, `<h3 style="color: ${cPrimaryHex}; margin-top: 20px;">$2</h3>`)
+                    .replace(/<h2(.*?)>(.*?)<\/h2>/g, `<h3 style="color: ${AdamKit.esc(cPrimaryHex)}; margin-top: 20px;">$2</h3>`)
                     .replace(/<h3(.*?)>(.*?)<\/h3>/g, `<h4 style="color: #ffffff; margin-top: 15px; margin-bottom: 5px;">$2</h4>`)
                     .replace(/<p(.*?)>(.*?)<\/p>/g, `<p style="color: #cbd5e1; line-height: 1.6; font-size: 14px; margin-top: 0;">$2</p>`)
                     .replace(/<div class="grid(.*?)>(.*?)<\/div><\/div>/gs, `<div>$2</div>`)
@@ -2276,7 +2276,7 @@
             chatLog.insertAdjacentHTML('beforeend', `
                 <div class="flex justify-end gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
                     <div class="bg-primary/10 border border-primary/30 text-white p-3 rounded-lg rounded-tr-none max-w-[85%] text-sm font-mono shadow-[0_0_10px_rgba(var(--color-primary),0.1)]">
-                        ${query}
+                        ${AdamKit.esc(query)}
                     </div>
                 </div>
             `);
@@ -2285,7 +2285,7 @@
 
             const typingId = 'typing-' + Date.now();
             chatLog.insertAdjacentHTML('beforeend', `
-                <div id="${typingId}" class="flex gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
+                <div id="${AdamKit.esc(typingId)}" class="flex gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
                     <div class="w-7 h-7 rounded border border-primary/50 bg-primary/10 flex items-center justify-center shrink-0">
                         <span class="text-[10px] font-display font-bold text-primary">A</span>
                     </div>
@@ -2312,7 +2312,7 @@
                             <span class="text-[10px] font-display font-bold text-primary">A</span>
                         </div>
                         <div class="bg-panel p-4 rounded-lg rounded-tl-none border-l-2 border-l-primary text-slate-300 max-w-[90%] shadow-lg">
-                            <p class="leading-relaxed m-0">${response}</p>
+                            <p class="leading-relaxed m-0">${AdamKit.esc(response)}</p>
                         </div>
                     </div>
                 `);

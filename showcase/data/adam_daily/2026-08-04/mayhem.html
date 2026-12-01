@@ -1141,7 +1141,7 @@ Maintain 65% Fortress capital stack in zero-duration floaters and tariff-protect
                     <div class="text-[10px] text-slate-500 font-bold mb-1 flex items-center justify-end gap-1">
                         USER QUERY <i class="fa-solid fa-user text-slate-400"></i>
                     </div>
-                    <p class="font-sans text-right">${prompt}</p>
+                    <p class="font-sans text-right">${AdamKit.esc(prompt)}</p>
                 </div>
             `;
             chatLog.insertAdjacentHTML('beforeend', userMsgHtml);
@@ -1151,7 +1151,7 @@ Maintain 65% Fortress capital stack in zero-duration floaters and tariff-protect
             // Loading Indicator
             const loadingId = 'loading-' + Date.now();
             const loadingHtml = `
-                <div id="${loadingId}" class="bg-term-card p-3 rounded-lg border-l-2 border-term-cyan text-term-cyan animate-pulse shadow-md mr-6">
+                <div id="${AdamKit.esc(loadingId)}" class="bg-term-card p-3 rounded-lg border-l-2 border-term-cyan text-term-cyan animate-pulse shadow-md mr-6">
                     <i class="fa-solid fa-spinner fa-spin mr-2"></i> Adam v26.0 computing neuro-symbolic simulation...
                 </div>
             `;
@@ -1219,7 +1219,7 @@ Maintain 65% Fortress capital stack in zero-duration floaters and tariff-protect
                 }
             } catch (err) {
                 document.getElementById(loadingId)?.remove();
-                const errHtml = `<div class="text-term-red bg-term-card/50 p-2 rounded-lg font-mono text-xs border border-term-red/30 mr-6 shadow-md"><i class="fa-solid fa-circle-xmark mr-1"></i> Execution error: ${err.message}</div>`;
+                const errHtml = `<div class="text-term-red bg-term-card/50 p-2 rounded-lg font-mono text-xs border border-term-red/30 mr-6 shadow-md"><i class="fa-solid fa-circle-xmark mr-1"></i> Execution error: ${AdamKit.esc(err.message)}</div>`;
                 chatLog.insertAdjacentHTML('beforeend', errHtml);
             }
             

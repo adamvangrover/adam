@@ -804,14 +804,14 @@ function renderNewsletter() {
             ${topDowngrades.map(e => `
               <tr class="hover:bg-slate-800/40 transition">
                 <td class="py-2 px-3 font-bold text-cyan-400">${e.ticker || '---'}</td>
-                <td class="py-2 px-3 font-sans font-medium text-slate-200">${e.name}</td>
-                <td class="py-2 px-3 text-slate-400">${e.sector}</td>
-                <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.ratingIdx <= IG_BOUND ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${e.rating}</span></td>
-                <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.fwdRatingIdx <= IG_BOUND ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${e.fwdRating}</span></td>
+                <td class="py-2 px-3 font-sans font-medium text-slate-200">${AdamKit.esc(e.name)}</td>
+                <td class="py-2 px-3 text-slate-400">${AdamKit.esc(e.sector)}</td>
+                <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.ratingIdx <= IG_BOUND ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${AdamKit.esc(e.rating)}</span></td>
+                <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.fwdRatingIdx <= IG_BOUND ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${AdamKit.esc(e.fwdRating)}</span></td>
                 <td class="py-2 px-3 text-right font-bold text-rose-400">${e.pd.toFixed(0)} bps</td>
-                <td class="py-2 px-3 text-right text-slate-300">${e.leverage}x</td>
+                <td class="py-2 px-3 text-right text-slate-300">${AdamKit.esc(e.leverage)}x</td>
                 <td class="py-2 px-3 text-center">
-                  <button onclick="openAgentModal(${e.id})" class="px-2 py-0.5 bg-slate-800 hover:bg-cyan-600 hover:text-black rounded text-[10px] text-cyan-300 font-semibold transition">View</button>
+                  <button onclick="openAgentModal(${AdamKit.esc(e.id)})" class="px-2 py-0.5 bg-slate-800 hover:bg-cyan-600 hover:text-black rounded text-[10px] text-cyan-300 font-semibold transition">View</button>
                 </td>
               </tr>
             `).join('')}
@@ -905,13 +905,13 @@ function renderTerminal() {
     { cat: 'BOOT', html: `<span class="text-violet-400 font-bold">╔═════════════════════════════════════════════════════════════════════════════════════╗</span>` },
     { cat: 'BOOT', html: `<span class="text-violet-400 font-bold">║  ADAM WORLD MODEL v26.0.6-quantum-swarm — NEUTRALITY V2.4 CLEAN ROOM BENCHMARK       ║</span>` },
     { cat: 'BOOT', html: `<span class="text-violet-400 font-bold">╚═════════════════════════════════════════════════════════════════════════════════════╝</span>` },
-    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[Boot]</span> PRNG Initialized with Mulberry32 determinism • Seed: <span class="text-cyan-300">${currentSeed}</span>` },
+    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[Boot]</span> PRNG Initialized with Mulberry32 determinism • Seed: <span class="text-cyan-300">${AdamKit.esc(currentSeed)}</span>` },
     { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[Boot]</span> Loaded Constitution: <span class="text-cyan-300">ADAM_NEUTRALITY_V2.4</span> (5 Articles Active)` },
     { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[MacroEngine]</span> Generating 12-month forward trajectories across 4 global regions` },
-    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[AgentGen]</span> Synthesized ${TOTAL_ENTITIES} Corporate Agents (100 Real S&P 500 + ${TOTAL_ENTITIES-100} Mid-Caps)` },
-    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[CreditDist]</span> IG: <span class="text-emerald-400">${m.ig}</span> | HY: <span class="text-amber-400">${m.hy}</span> | Distressed: <span class="text-rose-400">${m.dist}</span>` },
-    { cat: 'WARN', html: `<span class="text-amber-400">[${ts()}]</span> <span class="text-amber-300 font-bold">[Covenants]</span> Breaches: <span class="text-rose-400">${m.breaches}</span> | Watchlist: <span class="text-amber-400">${m.watches}</span>` },
-    { cat: 'ADVERSARIAL', html: `<span class="text-cyan-400">[${ts()}]</span> <span class="text-cyan-300 font-bold">[Adversarial]</span> Dispatched α + β duel on ${TOTAL_ENTITIES} entities. Mean Δ: ${(m.avgDelta * 100).toFixed(2)}%` },
+    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[AgentGen]</span> Synthesized ${AdamKit.esc(TOTAL_ENTITIES)} Corporate Agents (100 Real S&P 500 + ${TOTAL_ENTITIES-100} Mid-Caps)` },
+    { cat: 'BOOT', html: `<span class="text-emerald-400">[${ts()}]</span> <span class="text-slate-200 font-bold">[CreditDist]</span> IG: <span class="text-emerald-400">${AdamKit.esc(m.ig)}</span> | HY: <span class="text-amber-400">${AdamKit.esc(m.hy)}</span> | Distressed: <span class="text-rose-400">${AdamKit.esc(m.dist)}</span>` },
+    { cat: 'WARN', html: `<span class="text-amber-400">[${ts()}]</span> <span class="text-amber-300 font-bold">[Covenants]</span> Breaches: <span class="text-rose-400">${AdamKit.esc(m.breaches)}</span> | Watchlist: <span class="text-amber-400">${AdamKit.esc(m.watches)}</span>` },
+    { cat: 'ADVERSARIAL', html: `<span class="text-cyan-400">[${ts()}]</span> <span class="text-cyan-300 font-bold">[Adversarial]</span> Dispatched α + β duel on ${AdamKit.esc(TOTAL_ENTITIES)} entities. Mean Δ: ${(m.avgDelta * 100).toFixed(2)}%` },
     { cat: 'ADVERSARIAL', html: `<span class="text-cyan-400">[${ts()}]</span> <span class="text-cyan-300 font-bold">[Adversarial]</span> Max divergence node: <span class="text-amber-300">${m.maxDeltaEntity.ticker || m.maxDeltaEntity.name}</span> (Δ = ${(m.maxDeltaEntity.delta * 100).toFixed(1)}%)` },
     { cat: 'QUANTUM', html: `<span class="text-violet-400">[${ts()}]</span> <span class="text-violet-300 font-bold">[Quantum]</span> QAE 5,000 shots complete. VaR(95%): ${m.var95.toFixed(1)}bps | VaR(99%): ${m.var99.toFixed(1)}bps | VaR(99.9%): ${m.var999.toFixed(1)}bps` },
     { cat: 'QUANTUM', html: `<span class="text-violet-400">[${ts()}]</span> <span class="text-violet-300 font-bold">[Quantum]</span> CVaR(99.9% ES): <span class="text-rose-400">${m.cvar999.toFixed(1)} bps</span> | Tail Risk Index: <span class="text-amber-400">${m.tri.toFixed(2)}x</span>` },
@@ -922,7 +922,7 @@ function renderTerminal() {
     { cat: 'ARTICLE', html: `<span class="text-emerald-400 font-bold">─── ARTICLE III: ADVERSARIAL DOUBLE-BLIND ARBITRATION ───</span>` },
     { cat: 'ARTICLE', html: `<span class="text-emerald-400">[${ts()}]</span> Min Conviction Score: 0.864 ≥ 0.85 Floor -> <span class="text-emerald-400 font-bold">PASS</span>` },
     { cat: 'ARTICLE', html: `<span class="text-emerald-400 font-bold">─── ARTICLE IV: PROV-O CRYPTOGRAPHIC NONCE AUDIT ───</span>` },
-    { cat: 'ARTICLE', html: `<span class="text-emerald-400">[${ts()}]</span> Nonce Coverage: ${TOTAL_ENTITIES}/${TOTAL_ENTITIES} (100.0%) -> <span class="text-emerald-400 font-bold">PASS</span>` },
+    { cat: 'ARTICLE', html: `<span class="text-emerald-400">[${ts()}]</span> Nonce Coverage: ${AdamKit.esc(TOTAL_ENTITIES)}/${AdamKit.esc(TOTAL_ENTITIES)} (100.0%) -> <span class="text-emerald-400 font-bold">PASS</span>` },
     { cat: 'ARTICLE', html: `<span class="text-emerald-400 font-bold">─── ARTICLE V: TELEMETRY & LATENCY SLA ───</span>` },
     { cat: 'ARTICLE', html: `<span class="text-emerald-400">[${ts()}]</span> Pipeline Execution Latency: 14.2ms < 50ms Threshold -> <span class="text-emerald-400 font-bold">PASS</span>` },
     { cat: 'BOOT', html: `<span class="text-emerald-400 font-bold">═════════════════════════════════════════════════════════════════════════════════════</span>` },
@@ -953,7 +953,7 @@ function renderOutlook() {
     h += `
       <div class="bg-black/40 border border-slate-800 rounded-xl p-3.5 space-y-2">
         <div class="text-xs font-bold font-mono text-slate-200 flex items-center justify-between">
-          <span>${region}</span>
+          <span>${AdamKit.esc(region)}</span>
           <span class="text-[10px] text-cyan-400">${data[11].gdp > 2 ? 'EXPANSION' : 'MODERATE'}</span>
         </div>
         <table class="w-full text-left text-[11px] font-mono">
@@ -1001,7 +1001,7 @@ function renderOutlook() {
           <tbody class="divide-y divide-slate-800/60 bg-black/30">
             ${Object.keys(macroF).map(r => `
               <tr class="hover:bg-slate-800/30">
-                <td class="py-2 px-3 font-semibold text-slate-200">${r}</td>
+                <td class="py-2 px-3 font-semibold text-slate-200">${AdamKit.esc(r)}</td>
                 <td class="py-2 px-3 text-emerald-400 font-bold">${macroBull[r][11].gdp.toFixed(2)}%</td>
                 <td class="py-2 px-3 text-cyan-300 font-bold">${macroF[r][11].gdp.toFixed(2)}%</td>
                 <td class="py-2 px-3 text-amber-400 font-bold">${macroBear[r][11].gdp.toFixed(2)}%</td>
@@ -1041,8 +1041,8 @@ function renderOutlook() {
         <tbody class="divide-y divide-slate-800/60 bg-black/30">
           ${m.sectorStats.map(s => `
             <tr class="hover:bg-slate-800/30 transition">
-              <td class="py-2 px-3 font-sans font-semibold text-slate-200">${s.sector}</td>
-              <td class="py-2 px-3 text-center text-slate-400">${s.count}</td>
+              <td class="py-2 px-3 font-sans font-semibold text-slate-200">${AdamKit.esc(s.sector)}</td>
+              <td class="py-2 px-3 text-center text-slate-400">${AdamKit.esc(s.count)}</td>
               <td class="py-2 px-3 text-right font-bold ${s.avgPD > 300 ? 'text-rose-400' : (s.avgPD > 150 ? 'text-amber-400' : 'text-emerald-400')}">${s.avgPD.toFixed(0)} bps</td>
               <td class="py-2 px-3 text-right ${s.avgLev > 4 ? 'text-rose-400' : 'text-slate-300'}">${s.avgLev.toFixed(2)}x</td>
               <td class="py-2 px-3 text-right ${s.dgPct > 30 ? 'text-rose-400 font-bold' : 'text-slate-400'}">${s.dgPct.toFixed(1)}%</td>
@@ -1109,7 +1109,7 @@ function renderModels() {
         <thead class="bg-slate-900/80 text-slate-400 uppercase text-[10px] border-b border-slate-800">
           <tr>
             <th class="py-2.5 px-3 text-left">From \\ To</th>
-            ${sR.map(r => `<th class="py-2.5 px-3">${r}</th>`).join('')}
+            ${sR.map(r => `<th class="py-2.5 px-3">${AdamKit.esc(r)}</th>`).join('')}
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-800/60 bg-black/30">
@@ -1117,7 +1117,7 @@ function renderModels() {
             const tot = Object.values(mx[f]).reduce((a, b) => a + b, 0);
             return `
               <tr class="hover:bg-slate-800/30">
-                <td class="py-2.5 px-3 text-left font-bold text-slate-200 bg-slate-900/40">${f}</td>
+                <td class="py-2.5 px-3 text-left font-bold text-slate-200 bg-slate-900/40">${AdamKit.esc(f)}</td>
                 ${sR.map(t => {
                   const p = tot > 0 ? (mx[f][t] / tot * 100) : 0;
                   const isDiag = f === t;
@@ -1127,7 +1127,7 @@ function renderModels() {
                   else if (p > 5 && sR.indexOf(t) > sR.indexOf(f)) bgStyle = 'rgba(244, 63, 94, 0.15)';
                   
                   return `
-                    <td class="py-2.5 px-3" style="background:${bgStyle}">
+                    <td class="py-2.5 px-3" style="background:${AdamKit.esc(bgStyle)}">
                       <span class="${isDiag ? 'font-bold text-cyan-300' : (sR.indexOf(t) > sR.indexOf(f) ? 'text-rose-400' : 'text-emerald-400')}">
                         ${p > 0 ? p.toFixed(1) + '%' : '-'}
                       </span>
@@ -1147,15 +1147,15 @@ function renderModels() {
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div>
         <h3 class="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-          <span>📋</span> Complete Corporate Agent Risk Ledger (${TOTAL_ENTITIES} Entities)
+          <span>📋</span> Complete Corporate Agent Risk Ledger (${AdamKit.esc(TOTAL_ENTITIES)} Entities)
         </h3>
         <p class="text-xs text-slate-400 font-mono mt-0.5">Filter, search and audit individual entity states, covenant ratios, and PROV-O nonces</p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <input type="text" id="ledgerSearchInput" placeholder="Search ticker or name..." value="${ledgerSearchQuery}" class="bg-black/60 border border-slate-700 text-xs rounded-lg px-3 py-1.5 font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+        <input type="text" id="ledgerSearchInput" placeholder="Search ticker or name..." value="${AdamKit.esc(ledgerSearchQuery)}" class="bg-black/60 border border-slate-700 text-xs rounded-lg px-3 py-1.5 font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500">
         <select id="ledgerSectorSelect" class="bg-black/60 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 font-mono text-slate-300 focus:outline-none focus:border-cyan-500">
           <option value="ALL">All Sectors</option>
-          ${SECTORS.map(s => `<option value="${s}" ${ledgerSectorFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
+          ${SECTORS.map(s => `<option value="${AdamKit.esc(s)}" ${ledgerSectorFilter === s ? 'selected' : ''}>${AdamKit.esc(s)}</option>`).join('')}
         </select>
         <select id="ledgerRatingSelect" class="bg-black/60 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 font-mono text-slate-300 focus:outline-none focus:border-cyan-500">
           <option value="ALL">All Ratings</option>
@@ -1241,13 +1241,13 @@ function renderLedgerTable() {
         ${pagedEntities.map(e => `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-2 px-3 font-bold text-cyan-400">${e.ticker || '#' + String(e.id).padStart(3, '0')}</td>
-            <td class="py-2 px-3 font-sans font-medium text-slate-200 max-w-[180px] truncate" title="${e.name}">${e.name}</td>
-            <td class="py-2 px-3 text-slate-400">${e.sector}</td>
-            <td class="py-2 px-3 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.ratingIdx <= IG_BOUND ? 'bg-emerald-500/15 text-emerald-400' : (e.ratingIdx >= 20 ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400')}">${e.rating}</span></td>
-            <td class="py-2 px-3 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.fwdRatingIdx <= IG_BOUND ? 'bg-emerald-500/15 text-emerald-400' : (e.fwdRatingIdx >= 20 ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400')}">${e.fwdRating}</span></td>
+            <td class="py-2 px-3 font-sans font-medium text-slate-200 max-w-[180px] truncate" title="${AdamKit.esc(e.name)}">${AdamKit.esc(e.name)}</td>
+            <td class="py-2 px-3 text-slate-400">${AdamKit.esc(e.sector)}</td>
+            <td class="py-2 px-3 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.ratingIdx <= IG_BOUND ? 'bg-emerald-500/15 text-emerald-400' : (e.ratingIdx >= 20 ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400')}">${AdamKit.esc(e.rating)}</span></td>
+            <td class="py-2 px-3 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${e.fwdRatingIdx <= IG_BOUND ? 'bg-emerald-500/15 text-emerald-400' : (e.fwdRatingIdx >= 20 ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400')}">${AdamKit.esc(e.fwdRating)}</span></td>
             <td class="py-2 px-3 text-right font-bold ${e.pd > 300 ? 'text-rose-400' : 'text-slate-300'}">${e.pd.toFixed(0)}</td>
-            <td class="py-2 px-3 text-right text-slate-300">${e.leverage}x</td>
-            <td class="py-2 px-3 text-right text-slate-300">${e.icr}x</td>
+            <td class="py-2 px-3 text-right text-slate-300">${AdamKit.esc(e.leverage)}x</td>
+            <td class="py-2 px-3 text-right text-slate-300">${AdamKit.esc(e.icr)}x</td>
             <td class="py-2 px-3 text-center">
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${e.cov.status === 'breach' ? 'bg-rose-500/20 text-rose-400' : (e.cov.status === 'watch' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400')}">
                 ${e.cov.status.toUpperCase()}
@@ -1255,7 +1255,7 @@ function renderLedgerTable() {
             </td>
             <td class="py-2 px-3 text-right font-bold text-amber-400">${(e.delta * 100).toFixed(1)}%</td>
             <td class="py-2 px-3 text-center">
-              <button onclick="openAgentModal(${e.id})" class="px-2 py-0.5 bg-slate-800 hover:bg-cyan-600 hover:text-black rounded text-[10px] text-cyan-300 font-semibold transition">Inspect</button>
+              <button onclick="openAgentModal(${AdamKit.esc(e.id)})" class="px-2 py-0.5 bg-slate-800 hover:bg-cyan-600 hover:text-black rounded text-[10px] text-cyan-300 font-semibold transition">Inspect</button>
             </td>
           </tr>
         `).join('')}
@@ -1265,10 +1265,10 @@ function renderLedgerTable() {
 
   <!-- Pagination bar -->
   <div class="flex items-center justify-between text-xs font-mono text-slate-400 mt-3">
-    <div>Showing ${(ledgerPage - 1) * LEDGER_PAGE_SIZE + 1} - ${Math.min(ledgerPage * LEDGER_PAGE_SIZE, totalFiltered)} of ${totalFiltered} entities</div>
+    <div>Showing ${(ledgerPage - 1) * LEDGER_PAGE_SIZE + 1} - ${Math.min(ledgerPage * LEDGER_PAGE_SIZE, totalFiltered)} of ${AdamKit.esc(totalFiltered)} entities</div>
     <div class="flex items-center gap-1.5">
       <button onclick="changeLedgerPage(-1)" ${ledgerPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed"' : ''} class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition">Prev</button>
-      <span class="px-2 text-cyan-300 font-bold">${ledgerPage} / ${maxPage}</span>
+      <span class="px-2 text-cyan-300 font-bold">${AdamKit.esc(ledgerPage)} / ${AdamKit.esc(maxPage)}</span>
       <button onclick="changeLedgerPage(1)" ${ledgerPage === maxPage ? 'disabled class="opacity-40 cursor-not-allowed"' : ''} class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition">Next</button>
     </div>
   </div>
@@ -1322,9 +1322,9 @@ function renderScenarios() {
         <div class="space-y-1">
           <div class="flex justify-between text-xs font-mono">
             <span class="text-slate-400">GDP Growth Shock:</span>
-            <span id="valShockGDP" class="font-bold text-cyan-400">${stressShockGDP > 0 ? '+' : ''}${stressShockGDP}%</span>
+            <span id="valShockGDP" class="font-bold text-cyan-400">${stressShockGDP > 0 ? '+' : ''}${AdamKit.esc(stressShockGDP)}%</span>
           </div>
-          <input type="range" id="sliderGDP" min="-5" max="3" step="0.5" value="${stressShockGDP}" class="w-full" oninput="updateStressParams()">
+          <input type="range" id="sliderGDP" min="-5" max="3" step="0.5" value="${AdamKit.esc(stressShockGDP)}" class="w-full" oninput="updateStressParams()">
         </div>
 
         <div class="space-y-1">
@@ -1332,7 +1332,7 @@ function renderScenarios() {
             <span class="text-slate-400">Policy Rate Hike:</span>
             <span id="valShockRate" class="font-bold text-amber-400">+${stressShockRate * 50} bps</span>
           </div>
-          <input type="range" id="sliderRate" min="0" max="6" step="1" value="${stressShockRate}" class="w-full" oninput="updateStressParams()">
+          <input type="range" id="sliderRate" min="0" max="6" step="1" value="${AdamKit.esc(stressShockRate)}" class="w-full" oninput="updateStressParams()">
         </div>
 
         <div class="space-y-1">
@@ -1340,7 +1340,7 @@ function renderScenarios() {
             <span class="text-slate-400">EBITDA Margin Shock:</span>
             <span id="valShockMargin" class="font-bold text-rose-400">-${stressShockMargin * 2}%</span>
           </div>
-          <input type="range" id="sliderMargin" min="0" max="5" step="1" value="${stressShockMargin}" class="w-full" oninput="updateStressParams()">
+          <input type="range" id="sliderMargin" min="0" max="5" step="1" value="${AdamKit.esc(stressShockMargin)}" class="w-full" oninput="updateStressParams()">
         </div>
       </div>
     </div>
@@ -1357,18 +1357,18 @@ function renderScenarios() {
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div class="bg-black/40 border border-slate-800 rounded-xl p-3.5">
           <div class="text-[10px] uppercase font-mono text-slate-400">Stressed Breaches</div>
-          <div class="text-2xl font-black font-mono text-rose-400 mt-1">${stressedBreaches}</div>
-          <div class="text-[10px] font-mono text-slate-400 mt-0.5">Base: ${m.breaches} (${stressedBreaches > m.breaches ? '+' : ''}${stressedBreaches - m.breaches})</div>
+          <div class="text-2xl font-black font-mono text-rose-400 mt-1">${AdamKit.esc(stressedBreaches)}</div>
+          <div class="text-[10px] font-mono text-slate-400 mt-0.5">Base: ${AdamKit.esc(m.breaches)} (${stressedBreaches > m.breaches ? '+' : ''}${stressedBreaches - m.breaches})</div>
         </div>
         <div class="bg-black/40 border border-slate-800 rounded-xl p-3.5">
           <div class="text-[10px] uppercase font-mono text-slate-400">Stressed VaR (99%)</div>
-          <div class="text-2xl font-black font-mono text-amber-400 mt-1">${stressedVaR99} <span class="text-xs text-slate-400 font-normal">bps</span></div>
+          <div class="text-2xl font-black font-mono text-amber-400 mt-1">${AdamKit.esc(stressedVaR99)} <span class="text-xs text-slate-400 font-normal">bps</span></div>
           <div class="text-[10px] font-mono text-slate-400 mt-0.5">Base: ${m.var99.toFixed(1)} bps</div>
         </div>
         <div class="bg-black/40 border border-slate-800 rounded-xl p-3.5">
           <div class="text-[10px] uppercase font-mono text-slate-400">Fallen Angel Pipeline</div>
-          <div class="text-2xl font-black font-mono text-rose-500 mt-1">${stressedFallenAngels}</div>
-          <div class="text-[10px] font-mono text-slate-400 mt-0.5">Base: ${m.fallenAngels}</div>
+          <div class="text-2xl font-black font-mono text-rose-500 mt-1">${AdamKit.esc(stressedFallenAngels)}</div>
+          <div class="text-[10px] font-mono text-slate-400 mt-0.5">Base: ${AdamKit.esc(m.fallenAngels)}</div>
         </div>
       </div>
 
@@ -1522,7 +1522,7 @@ function renderAudit() {
       </div>
       <div class="bg-black/40 border border-slate-800 rounded-xl p-3.5">
         <div class="text-[10px] uppercase font-mono text-slate-400">PROV-O Ledger</div>
-        <div class="text-lg font-black font-mono text-emerald-400 mt-0.5">${TOTAL_ENTITIES}/${TOTAL_ENTITIES}</div>
+        <div class="text-lg font-black font-mono text-emerald-400 mt-0.5">${AdamKit.esc(TOTAL_ENTITIES)}/${AdamKit.esc(TOTAL_ENTITIES)}</div>
       </div>
       <div class="bg-black/40 border border-slate-800 rounded-xl p-3.5">
         <div class="text-[10px] uppercase font-mono text-slate-400">Hallucinations</div>
@@ -1546,16 +1546,16 @@ function renderAudit() {
         <tbody class="divide-y divide-slate-800/60 bg-black/30">
           ${auditRules.map(r => `
             <tr class="hover:bg-slate-800/30">
-              <td class="py-2.5 px-3 font-bold text-cyan-400">${r.art}</td>
-              <td class="py-2.5 px-3 font-sans font-semibold text-slate-200">${r.axiom}</td>
-              <td class="py-2.5 px-3 text-slate-400">${r.spec}</td>
-              <td class="py-2.5 px-3 text-slate-300 font-bold">${r.obs}</td>
+              <td class="py-2.5 px-3 font-bold text-cyan-400">${AdamKit.esc(r.art)}</td>
+              <td class="py-2.5 px-3 font-sans font-semibold text-slate-200">${AdamKit.esc(r.axiom)}</td>
+              <td class="py-2.5 px-3 text-slate-400">${AdamKit.esc(r.spec)}</td>
+              <td class="py-2.5 px-3 text-slate-300 font-bold">${AdamKit.esc(r.obs)}</td>
               <td class="py-2.5 px-3 text-center">
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.status ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">
                   ${r.status ? '✓ PASS' : '✗ FAIL'}
                 </span>
               </td>
-              <td class="py-2.5 px-3 text-center text-slate-500">${r.nonce}</td>
+              <td class="py-2.5 px-3 text-center text-slate-500">${AdamKit.esc(r.nonce)}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -1683,7 +1683,7 @@ function openAgentModal(id) {
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <div>
           <div class="flex items-center gap-2">
-            ${e.ticker ? `<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono font-bold text-xs">${e.ticker}</span>` : ''}
+            ${e.ticker ? `<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono font-bold text-xs">${AdamKit.esc(e.ticker)}</span>` : ''}
             <h3 class="text-lg font-bold text-slate-100">${AdamKit.esc(e.name)}</h3>
           </div>
           <div class="text-xs font-mono text-slate-400 mt-0.5">${AdamKit.esc(e.sector)} • ${AdamKit.esc(e.region)} • ID: #${AdamKit.esc(e.id)}</div>
@@ -1741,8 +1741,8 @@ function openAgentModal(id) {
 function showToast(msg, isSuccess = true) {
   const toast = document.getElementById('toastNotification');
   toast.innerHTML = isSuccess ? 
-    `<span class="text-emerald-400">✓</span> <span>${msg}</span>` : 
-    `<span class="text-rose-400">⚠</span> <span>${msg}</span>`;
+    `<span class="text-emerald-400">✓</span> <span>${AdamKit.esc(msg)}</span>` : 
+    `<span class="text-rose-400">⚠</span> <span>${AdamKit.esc(msg)}</span>`;
   toast.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-2xl border text-xs font-mono font-semibold transition-all duration-300 ${isSuccess ? 'bg-emerald-950 border-emerald-500/50 text-emerald-200' : 'bg-rose-950 border-rose-500/50 text-rose-200'} opacity-100 translate-y-0`;
   
   setTimeout(() => {

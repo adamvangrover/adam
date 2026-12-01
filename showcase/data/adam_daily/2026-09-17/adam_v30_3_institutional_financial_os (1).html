@@ -1440,7 +1440,7 @@ function initMarketMayhem() {
               <label class="mono" style="font-size:0.7rem;color:var(--text-muted);">Quick-Load Real Corporate Balance Sheet:</label>
               <select class="input" id="mm-preset-select" style="width:100%;margin-top:4px;" onchange="mmLoadRealPreset()">
                 <option value="CUSTOM">-- Custom Parameters --</option>
-                ${REAL_ISSUERS.map(ri => `<option value="${ri.ticker}">${ri.ticker} — ${ri.name} (${ri.rating})</option>`).join('')}
+                ${REAL_ISSUERS.map(ri => `<option value="${AdamKit.esc(ri.ticker)}">${AdamKit.esc(ri.ticker)} — ${AdamKit.esc(ri.name)} (${AdamKit.esc(ri.rating)})</option>`).join('')}
               </select>
             </div>
 
@@ -1834,11 +1834,11 @@ window.mmRunWaterfall = function() {
     const status = t.recovery >= 99.9 ? 'FULL PAR' : t.recovery > 0 ? 'PARTIAL IMPAIRMENT' : 'WIPED OUT';
     const badgeClass = t.recovery >= 99.9 ? 'badge-pass' : t.recovery > 0 ? 'badge-warn' : 'badge-fail';
     html += `<tr>
-      <td style="font-weight:600;">${t.name}</td>
-      <td>$${t.claim}M</td>
-      <td style="color:${color};font-weight:700;">$${t.alloc.toFixed(1)}M</td>
-      <td style="color:${color};font-weight:700;">${t.recovery.toFixed(1)}%</td>
-      <td><span class="badge ${badgeClass}">${status}</span></td>
+      <td style="font-weight:600;">${AdamKit.esc(t.name)}</td>
+      <td>$${AdamKit.esc(t.claim)}M</td>
+      <td style="color:${AdamKit.esc(color)};font-weight:700;">$${t.alloc.toFixed(1)}M</td>
+      <td style="color:${AdamKit.esc(color)};font-weight:700;">${t.recovery.toFixed(1)}%</td>
+      <td><span class="badge ${badgeClass}">${AdamKit.esc(status)}</span></td>
     </tr>`;
   });
   html += `</tbody></table>`;
@@ -2063,7 +2063,7 @@ function initDigitalTwin() {
           <input type="text" class="input" id="twin-search" placeholder="Filter by Ticker, Name, Sector..." style="width:240px;" oninput="twinFilter()">
           <select class="input" id="twin-sector-filter" onchange="twinFilter()">
             <option value="ALL">All Sectors</option>
-            ${SECTORS.map(s => `<option value="${s}">${s}</option>`).join('')}
+            ${SECTORS.map(s => `<option value="${AdamKit.esc(s)}">${AdamKit.esc(s)}</option>`).join('')}
           </select>
         </div>
       </div>
@@ -2154,16 +2154,16 @@ window.twinRenderTable = function() {
     const divColor = e.divergence > 3 ? 'var(--rose)' : e.divergence > 1.2 ? 'var(--amber)' : 'var(--emerald)';
     const stateBadge = e.agentState === 'OPTIMAL' ? 'badge-pass' : e.agentState === 'STRESSED' ? 'badge-warn' : e.agentState === 'CONSTRAINED' ? 'badge-info' : 'badge-fail';
     return `
-      <tr onclick="openDossier('${e.id}')">
-        <td class="mono" style="color:var(--cyan);font-weight:700;">${e.id}</td>
-        <td style="font-weight:600;color:var(--text);">${e.name}</td>
-        <td>${e.sector}</td>
-        <td><span class="badge ${e.isIG ? 'badge-ig' : 'badge-hy'}">${e.rating}</span></td>
-        <td>${e.alphaPD}%</td>
-        <td>${e.betaPD}%</td>
-        <td style="color:${divColor};font-weight:700;">${e.divergence}%</td>
-        <td>${e.leverage}x</td>
-        <td><span class="badge ${stateBadge}">${e.agentState}</span></td>
+      <tr onclick="openDossier('${AdamKit.esc(e.id)}')">
+        <td class="mono" style="color:var(--cyan);font-weight:700;">${AdamKit.esc(e.id)}</td>
+        <td style="font-weight:600;color:var(--text);">${AdamKit.esc(e.name)}</td>
+        <td>${AdamKit.esc(e.sector)}</td>
+        <td><span class="badge ${e.isIG ? 'badge-ig' : 'badge-hy'}">${AdamKit.esc(e.rating)}</span></td>
+        <td>${AdamKit.esc(e.alphaPD)}%</td>
+        <td>${AdamKit.esc(e.betaPD)}%</td>
+        <td style="color:${AdamKit.esc(divColor)};font-weight:700;">${AdamKit.esc(e.divergence)}%</td>
+        <td>${AdamKit.esc(e.leverage)}x</td>
+        <td><span class="badge ${stateBadge}">${AdamKit.esc(e.agentState)}</span></td>
       </tr>
     `;
   }).join('');
@@ -2226,7 +2226,7 @@ function initAgentGallery() {
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
           <label class="mono" style="font-size:0.75rem;color:var(--text-muted);">Select Target Issuer:</label>
           <select class="input" id="delib-entity" style="width:280px;">
-            ${REAL_ISSUERS.map(ri => `<option value="${ri.ticker}">${ri.ticker} — ${ri.name} (${ri.rating})</option>`).join('')}
+            ${REAL_ISSUERS.map(ri => `<option value="${AdamKit.esc(ri.ticker)}">${AdamKit.esc(ri.ticker)} — ${AdamKit.esc(ri.name)} (${AdamKit.esc(ri.rating)})</option>`).join('')}
           </select>
           <button class="btn btn-primary" onclick="launchSwarmDeliberation()">⚡ Initiate Swarm Deliberation</button>
         </div>
@@ -2304,13 +2304,13 @@ window.launchSwarmDeliberation = function() {
 
   const debate = [
     `<span class="t-bold">[NEXUS ORCHESTRATOR] Initializing Investment Committee deliberation session for ${ent.id} (${ent.name})</span>`,
-    `<span class="t-cyan">[SURVEILLANCE HAWK] Ingested quote streams: Current CDS Spread is ${ent.cdsSpread}bps against HY OAS benchmark (276bps). Sector: ${ent.sector}. State: ${ent.agentState}.</span>`,
-    `<span class="t-blue">[UNDERWRITER ALPHA] Audited balance sheet: Total Debt $${ent.totalDebt.toLocaleString()}M against EBITDA $${ent.ebitda.toLocaleString()}M. Net Leverage: ${ent.leverage}x. Discovered $12M in non-recurring EBITDA adjustments.</span>`,
-    `<span class="t-red">[RISK ENGINE] Recalculating Merton default probability using 10Y Benchmark (5.01%): 1Y PD is calibrated at ${ent.alphaPD}%.</span>`,
+    `<span class="t-cyan">[SURVEILLANCE HAWK] Ingested quote streams: Current CDS Spread is ${AdamKit.esc(ent.cdsSpread)}bps against HY OAS benchmark (276bps). Sector: ${AdamKit.esc(ent.sector)}. State: ${AdamKit.esc(ent.agentState)}.</span>`,
+    `<span class="t-blue">[UNDERWRITER ALPHA] Audited balance sheet: Total Debt $${ent.totalDebt.toLocaleString()}M against EBITDA $${ent.ebitda.toLocaleString()}M. Net Leverage: ${AdamKit.esc(ent.leverage)}x. Discovered $12M in non-recurring EBITDA adjustments.</span>`,
+    `<span class="t-red">[RISK ENGINE] Recalculating Merton default probability using 10Y Benchmark (5.01%): 1Y PD is calibrated at ${AdamKit.esc(ent.alphaPD)}%.</span>`,
     `<span class="t-purple">[CONTAGION MODELER] Counterparty network check: Entity has direct supplier ties with cyclical capital goods producers. Betweenness centrality = 0.076.</span>`,
-    `<span class="t-amber">[COVENANT CHECKER] Analyzing Credit Agreement: Leverage covenant ceiling is ${ent.covenants.maxLeverage}. Headroom status: ${ent.covenants.status}.</span>`,
+    `<span class="t-amber">[COVENANT CHECKER] Analyzing Credit Agreement: Leverage covenant ceiling is ${AdamKit.esc(ent.covenants.maxLeverage)}. Headroom status: ${AdamKit.esc(ent.covenants.status)}.</span>`,
     `<span class="t-green">[CONSTITUTIONAL AUDITOR] Disparate impact verification passed. Nonce: ${Math.random().toString(16).substr(2, 8).toUpperCase()}. Recommending Conditional Approval with 125bps margin adjustment.</span>`,
-    `<span class="t-bold">[CONSENSUS REACHED] Verdict: CONDITIONAL COMMIT // Implied Rating: ${ent.rating} // PROV-O Signature Recorded.</span>`
+    `<span class="t-bold">[CONSENSUS REACHED] Verdict: CONDITIONAL COMMIT // Implied Rating: ${AdamKit.esc(ent.rating)} // PROV-O Signature Recorded.</span>`
   ];
 
   let i = 0;
@@ -2342,7 +2342,7 @@ function initCreditArchitect() {
             <label class="mono" style="font-size:0.68rem;color:var(--text-muted);">Quick-Select Verified Issuer:</label>
             <select class="input" id="ca-preset-select" style="width:100%;margin-top:4px;" onchange="caLoadPreset()">
               <option value="CUSTOM">-- Custom Underwriting Entry --</option>
-              ${REAL_ISSUERS.map(ri => `<option value="${ri.ticker}">${ri.ticker} — ${ri.name} (${ri.sector}, ${ri.rating})</option>`).join('')}
+              ${REAL_ISSUERS.map(ri => `<option value="${AdamKit.esc(ri.ticker)}">${AdamKit.esc(ri.ticker)} — ${AdamKit.esc(ri.name)} (${AdamKit.esc(ri.sector)}, ${AdamKit.esc(ri.rating)})</option>`).join('')}
             </select>
           </div>
           <div style="margin-bottom:10px;">
@@ -2527,7 +2527,7 @@ window.caCalc = function() {
 
   document.getElementById('ca-metrics').innerHTML = metrics.map(m => {
     const badge = (m[3] === 'STRONG' || m[3] === 'COMPLIANT' || m[3] === 'POSITIVE' || m[3] === 'LOW RISK') ? 'badge-pass' : 'badge-fail';
-    return `<tr><td>${m[0]}</td><td class="mono" style="font-weight:700;">${m[1]}</td><td>${m[2]}</td><td><span class="badge ${badge}">${m[3]}</span></td></tr>`;
+    return `<tr><td>${AdamKit.esc(m[0])}</td><td class="mono" style="font-weight:700;">${AdamKit.esc(m[1])}</td><td>${AdamKit.esc(m[2])}</td><td><span class="badge ${badge}">${AdamKit.esc(m[3])}</span></td></tr>`;
   }).join('');
 
   renderSensitivityHeatmap(fcf, g, netDebt);
@@ -2586,7 +2586,7 @@ function renderSensitivityHeatmap(baseFcf, growth, netDebt) {
 
       const val = Math.round(simEv);
       const bg = val > 3400 ? 'rgba(16,185,129,0.25)' : val > 2700 ? 'rgba(6,182,212,0.18)' : 'rgba(244,63,94,0.2)';
-      html += `<td class="sens-cell" style="background:${bg};">$${val.toLocaleString()}M</td>`;
+      html += `<td class="sens-cell" style="background:${AdamKit.esc(bg)};">$${val.toLocaleString()}M</td>`;
     });
     html += `</tr>`;
   });
@@ -2629,7 +2629,7 @@ function initIntelHub() {
 
     <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;" id="intel-filter-container">
       <button class="btn active" onclick="intelFilter('all', this)">All Documents (${AdamKit.esc(INTEL_REPORTS.length)})</button>
-      ${types.map(t => `<button class="btn" onclick="intelFilter('${t}', this)">${t}</button>`).join('')}
+      ${types.map(t => `<button class="btn" onclick="intelFilter('${AdamKit.esc(t)}', this)">${AdamKit.esc(t)}</button>`).join('')}
     </div>
 
     <div id="intel-list"></div>
@@ -2649,21 +2649,21 @@ window.intelRender = function(reports) {
   document.getElementById('intel-list').innerHTML = reports.map(r => {
     const c = typeColors[r.type] || '--cyan';
     return `
-      <div class="card" style="margin-bottom:12px;border-left:3px solid var(${c});">
+      <div class="card" style="margin-bottom:12px;border-left:3px solid var(${AdamKit.esc(c)});">
         <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div style="flex:1;min-width:300px;">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
-              <span class="badge" style="background:rgba(255,255,255,0.06);color:var(${c});border:1px solid var(${c});">${r.type}</span>
-              <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">${r.date}</span>
-              <span style="font-size:0.7rem;color:var(--text-dim);">By: ${r.author}</span>
+              <span class="badge" style="background:rgba(255,255,255,0.06);color:var(${AdamKit.esc(c)});border:1px solid var(${AdamKit.esc(c)});">${AdamKit.esc(r.type)}</span>
+              <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">${AdamKit.esc(r.date)}</span>
+              <span style="font-size:0.7rem;color:var(--text-dim);">By: ${AdamKit.esc(r.author)}</span>
             </div>
-            <h4 style="font-size:0.92rem;font-weight:700;margin-bottom:5px;">${r.title}</h4>
-            <p style="font-size:0.76rem;color:var(--text-secondary);line-height:1.45;margin-bottom:8px;">${r.summary}</p>
+            <h4 style="font-size:0.92rem;font-weight:700;margin-bottom:5px;">${AdamKit.esc(r.title)}</h4>
+            <p style="font-size:0.76rem;color:var(--text-secondary);line-height:1.45;margin-bottom:8px;">${AdamKit.esc(r.summary)}</p>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              ${r.tags.map(t => `<span class="badge" style="font-size:0.56rem;background:var(--bg-glass);color:var(--text-muted);border:1px solid var(--border);">#${t}</span>`).join('')}
+              ${r.tags.map(t => `<span class="badge" style="font-size:0.56rem;background:var(--bg-glass);color:var(--text-muted);border:1px solid var(--border);">#${AdamKit.esc(t)}</span>`).join('')}
             </div>
           </div>
-          <button class="btn btn-primary" onclick="openReportModal('${r.id}')" style="font-size:0.72rem;">Read Dossier →</button>
+          <button class="btn btn-primary" onclick="openReportModal('${AdamKit.esc(r.id)}')" style="font-size:0.72rem;">Read Dossier →</button>
         </div>
       </div>
     `;
@@ -2706,10 +2706,10 @@ function initBenchmark() {
           <tbody id="bm-table-body">
             ${b.sections.map(s => `
               <tr>
-                <td style="font-weight:600;">${s.name}</td>
-                <td class="mono" style="font-weight:700;color:${s.score >= 95 ? 'var(--emerald)' : s.score >= 90 ? 'var(--amber)' : 'var(--rose)'};">${s.score}%</td>
-                <td><span class="badge ${s.status === 'PASS' ? 'badge-pass' : 'badge-warn'}">${s.status}</span></td>
-                <td style="font-size:0.72rem;color:var(--text-secondary);">${s.detail}</td>
+                <td style="font-weight:600;">${AdamKit.esc(s.name)}</td>
+                <td class="mono" style="font-weight:700;color:${s.score >= 95 ? 'var(--emerald)' : s.score >= 90 ? 'var(--amber)' : 'var(--rose)'};">${AdamKit.esc(s.score)}%</td>
+                <td><span class="badge ${s.status === 'PASS' ? 'badge-pass' : 'badge-warn'}">${AdamKit.esc(s.status)}</span></td>
+                <td style="font-size:0.72rem;color:var(--text-secondary);">${AdamKit.esc(s.detail)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -2938,7 +2938,7 @@ ${AdamKit.esc(rep.body)}
 
     <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:12px;">
       <div style="display:flex;gap:4px;">
-        ${rep.tags.map(t => `<span class="badge" style="font-size:0.6rem;background:var(--bg-secondary);border:1px solid var(--border);">#${t}</span>`).join('')}
+        ${rep.tags.map(t => `<span class="badge" style="font-size:0.6rem;background:var(--bg-secondary);border:1px solid var(--border);">#${AdamKit.esc(t)}</span>`).join('')}
       </div>
       <button class="btn btn-primary" onclick="closeReportModal()">Done Reading</button>
     </div>

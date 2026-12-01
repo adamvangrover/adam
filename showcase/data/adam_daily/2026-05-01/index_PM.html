@@ -1011,8 +1011,8 @@
                 kpiHtml += `
                     <div class="glass-panel p-3 border-b-2 border-[#30363d]">
                         <div class="text-[9px] text-[#8b949e] mb-1 font-mono uppercase">${key.replace('_', ' ')}</div>
-                        <div class="text-lg font-bold text-white">${data.value}${data.unit||''}</div>
-                        <div class="text-[9px] ${color} mt-1 font-mono">${sign}${data.change}${data.unit||'%'}</div>
+                        <div class="text-lg font-bold text-white">${AdamKit.esc(data.value)}${data.unit||''}</div>
+                        <div class="text-[9px] ${AdamKit.esc(color)} mt-1 font-mono">${AdamKit.esc(sign)}${AdamKit.esc(data.change)}${data.unit||'%'}</div>
                     </div>`;
             }
             kpiContainer.innerHTML = kpiHtml;
@@ -1039,7 +1039,7 @@
             const list = document.getElementById('dcf-ticker-list');
             let html = '';
             payload.universe.forEach((co, idx) => {
-                html += `<button id="tick-btn-${co.ticker}" class="text-left px-3 py-2 rounded text-xs font-mono transition-colors ${idx===0 ? 'bg-[rgba(0,229,255,0.1)] text-[#00e5ff] border border-[#00e5ff]/30' : 'text-[#c9d1d9] hover:bg-[#21262d] border border-transparent'}" onclick="loadDCFData('${co.ticker}')">${co.ticker} - ${co.name}</button>`;
+                html += `<button id="tick-btn-${AdamKit.esc(co.ticker)}" class="text-left px-3 py-2 rounded text-xs font-mono transition-colors ${idx===0 ? 'bg-[rgba(0,229,255,0.1)] text-[#00e5ff] border border-[#00e5ff]/30' : 'text-[#c9d1d9] hover:bg-[#21262d] border border-transparent'}" onclick="loadDCFData('${AdamKit.esc(co.ticker)}')">${AdamKit.esc(co.ticker)} - ${AdamKit.esc(co.name)}</button>`;
             });
             list.innerHTML = html;
             
@@ -1171,12 +1171,12 @@
                 let correctTableHtml = '';
                 metrics.forEach(m => {
                     correctTableHtml += `<tr class="${m.isFcf ? 'bg-[#00e5ff]/5' : ''}">`;
-                    correctTableHtml += `<td class="font-bold ${m.color || 'text-white'}">${m.name}</td>`;
+                    correctTableHtml += `<td class="font-bold ${m.color || 'text-white'}">${AdamKit.esc(m.name)}</td>`;
                     scenData.projections.forEach((p, idx) => {
                         let val = p[m.key];
                         if (m.isFcf) val = fcfArray[idx];
                         if (m.name === 'CapEx') val = -val;
-                        correctTableHtml += `<td class="text-right ${m.color || 'text-[#c9d1d9]'}">${val.toFixed(1)}${m.format}</td>`;
+                        correctTableHtml += `<td class="text-right ${m.color || 'text-[#c9d1d9]'}">${val.toFixed(1)}${AdamKit.esc(m.format)}</td>`;
                     });
                     correctTableHtml += `</tr>`;
                 });
@@ -1196,7 +1196,7 @@
                 wfHtml += `
                     <div class="dcf-col">
                         <div class="dcf-val" style="top: ${isNeg ? 'auto' : `-${height+15}px`}; bottom: ${isNeg ? `-${height+20}px` : 'auto'}; color: ${isNeg ? '#ff1e38':'#fff'}">${val.toFixed(1)}</div>
-                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${height}%"></div>
+                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${AdamKit.esc(height)}%"></div>
                         <div class="dcf-label" style="bottom: ${isNeg ? `-${height+35}px` : '-20px'}">FY${26+i}</div>
                     </div>
                 `;
@@ -1233,7 +1233,7 @@
                         
                         if (w===0 && t===0) { bgColor = "bg-[rgba(0,229,255,0.2)]"; txtColor = "text-[#00e5ff]"; priceStr = "[" + priceStr + "]"; }
                     }
-                    html += `<div class="sens-cell ${bgColor} ${txtColor}">${priceStr}</div>`;
+                    html += `<div class="sens-cell ${AdamKit.esc(bgColor)} ${AdamKit.esc(txtColor)}">${AdamKit.esc(priceStr)}</div>`;
                 });
             });
             document.getElementById('sens-matrix').innerHTML = html;
@@ -1257,7 +1257,7 @@
             chatLog.insertAdjacentHTML('beforeend', `
                 <div class="flex gap-3 justify-end">
                     <div class="bg-[#00e5ff]/10 p-3 rounded-lg rounded-tr-none border border-[#00e5ff]/30 text-white max-w-[85%]">
-                        <p class="m-0 text-xs">${val}</p>
+                        <p class="m-0 text-xs">${AdamKit.esc(val)}</p>
                     </div>
                 </div>
             `);
@@ -1265,7 +1265,7 @@
 
             const typingId = 'typing-' + Date.now();
             chatLog.insertAdjacentHTML('beforeend', `
-                <div class="flex gap-3" id="${typingId}">
+                <div class="flex gap-3" id="${AdamKit.esc(typingId)}">
                     <div class="w-7 h-7 rounded border border-[#00e5ff] bg-[rgba(0,229,255,0.1)] flex items-center justify-center shrink-0 shadow-[0_0_8px_rgba(0,229,255,0.3)]">
                         <span class="text-[10px] font-display font-bold text-[#00e5ff]">A</span>
                     </div>
@@ -1326,7 +1326,7 @@
                 `);
             } catch (err) {
                 document.getElementById(typingId).remove();
-                chatLog.insertAdjacentHTML('beforeend', `<div class="text-[#ff1e38] text-xs font-mono p-3">CONNECTION ERROR: ${err.message}</div>`);
+                chatLog.insertAdjacentHTML('beforeend', `<div class="text-[#ff1e38] text-xs font-mono p-3">CONNECTION ERROR: ${AdamKit.esc(err.message)}</div>`);
             } finally {
                 chatLog.scrollTo({top: chatLog.scrollHeight, behavior: 'smooth'});
                 input.disabled = false; submitBtn.disabled = false; submitBtn.innerHTML = 'EXEC';

@@ -391,8 +391,8 @@
                 <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
                     ${data.pillars.map(p => `
                         <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:border-amber-200 transition-all group">
-                            <h4 class="text-xs font-bold text-amber-600 uppercase mb-3">${p.t}</h4>
-                            <p class="text-sm text-slate-600 leading-relaxed">${p.d}</p>
+                            <h4 class="text-xs font-bold text-amber-600 uppercase mb-3">${AdamKit.esc(p.t)}</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">${AdamKit.esc(p.d)}</p>
                         </div>
                     `).join('')}
                     <div class="bg-slate-900 rounded-2xl p-6 text-white flex flex-col justify-center">
@@ -433,7 +433,7 @@
                     </div>
                     <div class="chart-container !h-80 mb-8"><canvas id="productLineChart"></canvas></div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-slate-100">
-                        ${data.bullets.map(b => `<p class="text-xs font-medium text-slate-600">• ${b}</p>`).join('')}
+                        ${data.bullets.map(b => `<p class="text-xs font-medium text-slate-600">• ${AdamKit.esc(b)}</p>`).join('')}
                     </div>
                 </div>
                 <div class="space-y-6">

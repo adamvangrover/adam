@@ -1431,7 +1431,7 @@
             ? 'bg-sky-950/80 text-sky-300 font-bold border border-sky-500' 
             : (w - g) < 4.5 ? 'text-emerald-400' : 'text-slate-300';
 
-          rowHtml += `<td class="py-2 px-2 ${cellColor}">${displayEv}</td>`;
+          rowHtml += `<td class="py-2 px-2 ${AdamKit.esc(cellColor)}">${AdamKit.esc(displayEv)}</td>`;
         });
 
         tr.innerHTML = rowHtml;

@@ -1291,7 +1291,7 @@
                     <div class="text-[9px] text-slate-500 font-bold mb-1.5 flex items-center justify-end gap-1.5 uppercase tracking-wider">
                         USER QUERY <i class="fa-solid fa-user text-slate-400"></i>
                     </div>
-                    <p class="font-sans text-right text-sm">${prompt}</p>
+                    <p class="font-sans text-right text-sm">${AdamKit.esc(prompt)}</p>
                 </div>
             `;
             chatLog.insertAdjacentHTML('beforeend', userMsgHtml);
@@ -1301,7 +1301,7 @@
             // Loading Indicator
             const loadingId = 'loading-' + Date.now();
             const loadingHtml = `
-                <div id="${loadingId}" class="bg-term-card p-3 rounded-lg border-l-2 border-term-cyan text-term-cyan animate-pulse shadow-md mr-6 flex items-center gap-3">
+                <div id="${AdamKit.esc(loadingId)}" class="bg-term-card p-3 rounded-lg border-l-2 border-term-cyan text-term-cyan animate-pulse shadow-md mr-6 flex items-center gap-3">
                     <i class="fa-solid fa-spinner fa-spin text-lg"></i> 
                     <span class="font-mono text-xs">Adam v26.1 analyzing state telemetry...</span>
                 </div>

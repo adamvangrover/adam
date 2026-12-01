@@ -527,10 +527,10 @@
                 
                 html += `
                     <tr>
-                        <td style="font-weight:bold; color: var(--text-main);">${d.ticker} <br><span style="color:var(--neon-blue); font-size:0.85em; font-weight:normal;">${formatMoney(d.currentPrice)}</span></td>
-                        <td>${formatMoney(d.fairValue.base)} <br><span style="color:${getColor(base)}; font-size:0.8em;">${base}% PD</span></td>
-                        <td>${formatMoney(d.fairValue.stress)} <br><span style="color:${getColor(stress)}; font-size:0.8em;">${stress}% PD</span></td>
-                        <td>${formatMoney(d.fairValue.severe)} <br><span style="color:${getColor(severe)}; font-size:0.8em;">${severe}% PD</span></td>
+                        <td style="font-weight:bold; color: var(--text-main);">${AdamKit.esc(d.ticker)} <br><span style="color:var(--neon-blue); font-size:0.85em; font-weight:normal;">${formatMoney(d.currentPrice)}</span></td>
+                        <td>${formatMoney(d.fairValue.base)} <br><span style="color:${getColor(base)}; font-size:0.8em;">${AdamKit.esc(base)}% PD</span></td>
+                        <td>${formatMoney(d.fairValue.stress)} <br><span style="color:${getColor(stress)}; font-size:0.8em;">${AdamKit.esc(stress)}% PD</span></td>
+                        <td>${formatMoney(d.fairValue.severe)} <br><span style="color:${getColor(severe)}; font-size:0.8em;">${AdamKit.esc(severe)}% PD</span></td>
                     </tr>
                 `;
             });

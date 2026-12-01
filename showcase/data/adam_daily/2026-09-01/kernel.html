@@ -745,7 +745,7 @@ Ban List: Never use the phrases "soft landing", "transitory", or "pivot".`;
             } catch (error) {
                 const loadingEl = document.getElementById('ai-loading');
                 if(loadingEl) loadingEl.remove();
-                appendMessage('ai', `<span class='text-term-red'>[EXECUTION FAILED] API connection severed or key missing. Error: ${error.message}</span>`);
+                appendMessage('ai', `<span class='text-term-red'>[EXECUTION FAILED] API connection severed or key missing. Error: ${AdamKit.esc(error.message)}</span>`);
             }
         }
 

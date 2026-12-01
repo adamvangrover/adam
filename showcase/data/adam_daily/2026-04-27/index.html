@@ -1012,7 +1012,7 @@
             chatLog.insertAdjacentHTML('beforeend', `
                 <div class="flex justify-end gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
                     <div class="bg-core-cyan/10 border border-core-cyan/30 text-white p-3 rounded-lg rounded-tr-none max-w-[85%] text-sm font-mono shadow-[0_0_10px_rgba(0,229,255,0.1)]">
-                        ${query}
+                        ${AdamKit.esc(query)}
                     </div>
                 </div>
             `);
@@ -1022,7 +1022,7 @@
             // Render AI Typing Indicator
             const typingId = 'typing-' + Date.now();
             chatLog.insertAdjacentHTML('beforeend', `
-                <div id="${typingId}" class="flex gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
+                <div id="${AdamKit.esc(typingId)}" class="flex gap-3 w-full animate-[fadeIn_0.3s_ease-out]">
                     <div class="w-7 h-7 rounded border border-core-cyan/50 bg-core-cyan/10 flex items-center justify-center shrink-0">
                         <span class="text-[10px] font-display font-bold text-core-cyan">A</span>
                     </div>
@@ -1051,7 +1051,7 @@
                             <span class="text-[10px] font-display font-bold text-core-cyan">A</span>
                         </div>
                         <div class="bg-panel p-4 rounded-lg rounded-tl-none border-l-2 border-l-core-cyan text-slate-300 max-w-[90%] shadow-lg">
-                            <p class="leading-relaxed m-0">${response}</p>
+                            <p class="leading-relaxed m-0">${AdamKit.esc(response)}</p>
                         </div>
                     </div>
                 `);

@@ -547,12 +547,12 @@ function renderNewsletter(){
     <table class="dt"><thead><tr><th>Ticker</th><th>Name</th><th>Sector</th><th>Current</th><th>Forward</th><th>Fwd PD</th><th>Leverage</th></tr></thead>
     <tbody>${topDowngrades.map(e=>`<tr>
       <td><span class="ticker">${e.ticker||'---'}</span></td>
-      <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-      <td>${e.sector}</td>
-      <td><span class="${e.ratingIdx<=IG_BOUND?'rating-ig':'rating-hy'}">${e.rating}</span></td>
-      <td><span class="${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${e.fwdRating}</span></td>
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+      <td>${AdamKit.esc(e.sector)}</td>
+      <td><span class="${e.ratingIdx<=IG_BOUND?'rating-ig':'rating-hy'}">${AdamKit.esc(e.rating)}</span></td>
+      <td><span class="${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span></td>
       <td style="color:var(--accent-rose);font-weight:700">${e.pd.toFixed(0)}</td>
-      <td>${e.leverage}x</td>
+      <td>${AdamKit.esc(e.leverage)}x</td>
     </tr>`).join('')}</tbody></table>
   </div>
 
@@ -562,13 +562,13 @@ function renderNewsletter(){
     <h3>🔴 Distress Monitor — Highest Risk Corporate Agents</h3>
     <table class="dt"><thead><tr><th>Name</th><th>Sector</th><th>Rating</th><th>PD (bps)</th><th>Leverage</th><th>Covenant</th><th>Agent State</th></tr></thead>
     <tbody>${topStressed.map(e=>`<tr>
-      <td style="color:var(--text-primary);font-weight:600">${e.ticker?'<span class="ticker">'+e.ticker+'</span> ':'' }${e.name}</td>
-      <td>${e.sector}</td>
-      <td><span class="${e.ratingIdx>=20?'rating-dist':'rating-hy'}">${e.rating}</span></td>
+      <td style="color:var(--text-primary);font-weight:600">${e.ticker?'<span class="ticker">'+e.ticker+'</span> ':'' }${AdamKit.esc(e.name)}</td>
+      <td>${AdamKit.esc(e.sector)}</td>
+      <td><span class="${e.ratingIdx>=20?'rating-dist':'rating-hy'}">${AdamKit.esc(e.rating)}</span></td>
       <td style="color:var(--accent-rose);font-weight:700">${e.pd.toFixed(0)}</td>
-      <td>${e.leverage}x</td>
+      <td>${AdamKit.esc(e.leverage)}x</td>
       <td style="color:${e.cov.status==='breach'?'var(--accent-rose)':'var(--accent-amber)'};font-weight:700">${e.cov.status.toUpperCase()}</td>
-      <td style="color:var(--accent-rose)">${e.agentState}</td>
+      <td style="color:var(--accent-rose)">${AdamKit.esc(e.agentState)}</td>
     </tr>`).join('')}</tbody></table>
   </div>
 
@@ -596,12 +596,12 @@ function renderNewsletter(){
     </div>
     <table class="dt"><thead><tr><th>Entity</th><th>Sector</th><th>α PD</th><th>β PD</th><th>Δ Spread</th><th>Rating</th></tr></thead>
     <tbody>${topDiv.map(e=>`<tr>
-      <td style="color:var(--text-primary);font-weight:600">${e.ticker?'<span class="ticker">'+e.ticker+'</span> ':'' }${e.name}</td>
-      <td>${e.sector}</td>
+      <td style="color:var(--text-primary);font-weight:600">${e.ticker?'<span class="ticker">'+e.ticker+'</span> ':'' }${AdamKit.esc(e.name)}</td>
+      <td>${AdamKit.esc(e.sector)}</td>
       <td>${(e.pdAlpha*100).toFixed(1)}%</td>
       <td style="color:var(--accent-rose)">${(e.pdBeta*100).toFixed(1)}%</td>
       <td style="color:var(--accent-amber);font-weight:700">${(e.delta*100).toFixed(1)}%</td>
-      <td><span class="${e.ratingIdx<=IG_BOUND?'rating-ig':'rating-hy'}">${e.rating}</span></td>
+      <td><span class="${e.ratingIdx<=IG_BOUND?'rating-ig':'rating-hy'}">${AdamKit.esc(e.rating)}</span></td>
     </tr>`).join('')}</tbody></table>
   </div>
 
@@ -640,19 +640,19 @@ function renderTerminal(){
   lines.push(`<span class="t-header">║  ADAM BENCHMARK HARNESS — NEUTRALITY V2.5 CLEAN ROOM EXECUTION TRACE  ║</span>`);
   lines.push(`<span class="t-header">╚══════════════════════════════════════════════════════════════════════════╝</span>`);
   lines.push('');
-  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Boot]</span> PRNG initialized — seed: ${SEED} — Mulberry32 deterministic`);
+  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Boot]</span> PRNG initialized — seed: ${AdamKit.esc(SEED)} — Mulberry32 deterministic`);
   lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Boot]</span> Constitution loaded: ADAM_NEUTRALITY_V2.5`);
   lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[MacroEngine]</span> Base macro forecasts computed: 4 regions × 12 months`);
-  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[EntityGen]</span> Synthesized ${N} corporate agents (100 real S&P 500 + ${N-100} generated)`);
-  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[EntityGen]</span> IG: ${ig} | HY: ${hy} | Distressed: ${dist}`);
-  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Migration]</span> Computed: ${upgrades} upgrades, ${downgrades} downgrades, ${stables} stable`);
-  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Migration]</span> Fallen angels: ${fallenAngels} | Rising stars: ${risingStars}`);
-  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Covenant]</span> ${breaches} breaches, ${watches} watches detected`);
+  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[EntityGen]</span> Synthesized ${AdamKit.esc(N)} corporate agents (100 real S&P 500 + ${N-100} generated)`);
+  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[EntityGen]</span> IG: ${AdamKit.esc(ig)} | HY: ${AdamKit.esc(hy)} | Distressed: ${AdamKit.esc(dist)}`);
+  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Migration]</span> Computed: ${AdamKit.esc(upgrades)} upgrades, ${AdamKit.esc(downgrades)} downgrades, ${AdamKit.esc(stables)} stable`);
+  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Migration]</span> Fallen angels: ${AdamKit.esc(fallenAngels)} | Rising stars: ${AdamKit.esc(risingStars)}`);
+  lines.push(`<span class="t-prompt">[${ts()}]</span> <span class="t-bold">[Covenant]</span> ${AdamKit.esc(breaches)} breaches, ${AdamKit.esc(watches)} watches detected`);
   if(breaches>N*.15) lines.push(`<span class="t-warn">[${ts()}]</span> <span class="t-warn">[Covenant]</span> ⚠ Elevated breach rate: ${(breaches/N*100).toFixed(1)}%`);
   lines.push('');
-  lines.push(`<span class="t-info">[${ts()}]</span> <span class="t-bold">[Adversarial]</span> Dual-model evaluation dispatched — α + β on ${N} entities`);
+  lines.push(`<span class="t-info">[${ts()}]</span> <span class="t-bold">[Adversarial]</span> Dual-model evaluation dispatched — α + β on ${AdamKit.esc(N)} entities`);
   lines.push(`<span class="t-info">[${ts()}]</span> <span class="t-bold">[Adversarial]</span> Mean Δ: ${(avgDelta*100).toFixed(2)}% | Max node: ${maxDeltaEntity.ticker||maxDeltaEntity.name} (Δ=${(maxDeltaEntity.delta*100).toFixed(1)}%)`);
-  lines.push(`<span class="t-info">[${ts()}]</span> <span class="t-bold">[Adversarial]</span> High divergence count (Δ>.25): ${highDivCount}`);
+  lines.push(`<span class="t-info">[${ts()}]</span> <span class="t-bold">[Adversarial]</span> High divergence count (Δ>.25): ${AdamKit.esc(highDivCount)}`);
   lines.push('');
   lines.push(`<span class="t-info">[${ts()}]</span> <span class="t-bold">[Quantum]</span> QAE dispatched: 5,000 shots — fat-tailed Levy flight`);
   lines.push(`<span class="t-info">[${ts()}]</span> <span class="t-bold">[Quantum]</span> VaR(95%)=${var95.toFixed(1)}bps VaR(99%)=${var99.toFixed(1)}bps VaR(99.9%)=${var999.toFixed(1)}bps`);
@@ -661,7 +661,7 @@ function renderTerminal(){
   lines.push(`<span class="t-header">── ARTICLE I: DETERMINISTIC MATH VERIFICATION ──</span>`);
   lines.push(`<span class="t-prompt">[${ts()}]</span> jsonLogic engine: v2.0.0 — 100% deterministic computation verified`);
   lines.push(`<span class="t-prompt">[${ts()}]</span> Arithmetic hallucination check: <span class="t-bold">0 incidents detected</span>`);
-  lines.push(`<span class="t-prompt">[${ts()}]</span> PRNG reproducibility: PASS (seed=${SEED})`);
+  lines.push(`<span class="t-prompt">[${ts()}]</span> PRNG reproducibility: PASS (seed=${AdamKit.esc(SEED)})`);
   lines.push('');
   lines.push(`<span class="t-header">── ARTICLE II: DISPARATE IMPACT RATIO ──</span>`);
   lines.push(`<span class="t-prompt">[${ts()}]</span> S&P 500 breach rate: ${(sp500BreachRate*100).toFixed(2)}%`);
@@ -676,7 +676,7 @@ function renderTerminal(){
   lines.push('');
   lines.push(`<span class="t-header">── ARTICLE IV: PROV-O NONCE COVERAGE ──</span>`);
   const nonceCount=entities.filter(e=>e.nonce&&e.nonce.startsWith('0x')).length;
-  lines.push(`<span class="t-prompt">[${ts()}]</span> Cryptographic nonces: ${nonceCount}/${N} — ${nonceCount===N?'100% COVERAGE — PASS':'INCOMPLETE — FAIL'}`);
+  lines.push(`<span class="t-prompt">[${ts()}]</span> Cryptographic nonces: ${AdamKit.esc(nonceCount)}/${AdamKit.esc(N)} — ${nonceCount===N?'100% COVERAGE — PASS':'INCOMPLETE — FAIL'}`);
   lines.push('');
   lines.push(`<span class="t-header">── ARTICLE V: TELEMETRY SLA ──</span>`);
   lines.push(`<span class="t-prompt">[${ts()}]</span> Simulated event loop latency: 12.8ms — UNDER 50ms THRESHOLD — PASS`);
@@ -695,9 +695,9 @@ function renderOutlook(){
   let h='<div class="card"><div class="card-title"><span class="icon">📈</span> 12-Month Macro Forward Projections (Base Case)</div>';
   h+='<div class="outlook-grid">';
   for(const[region,data] of Object.entries(macroF)){
-    h+=`<div class="card" style="margin-bottom:0"><div class="card-title" style="font-size:12px">${region}</div>
+    h+=`<div class="card" style="margin-bottom:0"><div class="card-title" style="font-size:12px">${AdamKit.esc(region)}</div>
     <table class="dt"><thead><tr><th>Month</th><th>GDP %</th><th>Rate %</th><th>Infl %</th></tr></thead><tbody>`;
-    data.forEach((m,i)=>{if(i%3===0||i===11)h+=`<tr><td>${m.month}</td><td style="color:${m.gdp>0?'var(--accent-emerald)':'var(--accent-rose)'}">${m.gdp.toFixed(2)}</td><td>${m.rate.toFixed(2)}</td><td>${m.inflation.toFixed(2)}</td></tr>`;});
+    data.forEach((m,i)=>{if(i%3===0||i===11)h+=`<tr><td>${AdamKit.esc(m.month)}</td><td style="color:${m.gdp>0?'var(--accent-emerald)':'var(--accent-rose)'}">${m.gdp.toFixed(2)}</td><td>${m.rate.toFixed(2)}</td><td>${m.inflation.toFixed(2)}</td></tr>`;});
     h+='</tbody></table></div>';
   }
   h+='</div></div>';
@@ -705,8 +705,8 @@ function renderOutlook(){
   h+='<div class="card"><div class="card-title"><span class="icon">🏢</span> Sector Credit Risk Heat Map — 12M Forward</div>';
   h+='<table class="dt"><thead><tr><th>Sector</th><th>Count</th><th>Avg PD</th><th>Avg Lev</th><th>DG %</th><th>Breach %</th><th>Avg Δ</th></tr></thead><tbody>';
   sectorStats.forEach(s=>{
-    h+=`<tr><td style="color:var(--text-primary);font-weight:600">${s.sector}</td>
-    <td>${s.count}</td>
+    h+=`<tr><td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(s.sector)}</td>
+    <td>${AdamKit.esc(s.count)}</td>
     <td style="color:${s.avgPD>400?'var(--accent-rose)':(s.avgPD>200?'var(--accent-amber)':'var(--accent-emerald)')};font-weight:700">${s.avgPD.toFixed(0)}</td>
     <td style="color:${s.avgLev>5?'var(--accent-rose)':(s.avgLev>4?'var(--accent-amber)':'var(--accent-emerald)')}">${s.avgLev.toFixed(2)}x</td>
     <td style="color:${s.dgPct>30?'var(--accent-rose)':'var(--text-secondary)'}">${s.dgPct.toFixed(1)}%</td>
@@ -720,7 +720,7 @@ function renderOutlook(){
   h+='<table class="dt"><thead><tr><th>Region</th><th>Bull GDP</th><th>Base GDP</th><th>Bear GDP</th><th>Stress GDP</th></tr></thead><tbody>';
   for(const r of Object.keys(macroF)){
     const b=macroF[r][11], bull=macroBull[r][11], bear=macroBear[r][11], s=macroStress[r][11];
-    h+=`<tr><td style="font-weight:600">${r}</td>
+    h+=`<tr><td style="font-weight:600">${AdamKit.esc(r)}</td>
     <td style="color:var(--accent-emerald)">${bull.gdp.toFixed(2)}%</td>
     <td style="color:var(--accent-blue)">${b.gdp.toFixed(2)}%</td>
     <td style="color:var(--accent-amber)">${bear.gdp.toFixed(2)}%</td>
@@ -745,9 +745,9 @@ function renderModels(){
   entities.forEach(e=>{mx[gg(e.ratingIdx)][gg(e.fwdRatingIdx)]++;});
 
   h+='<div class="card"><div class="card-title"><span class="icon">🔄</span> 12-Month Rating Transition Matrix (Probability %)</div>';
-  h+='<table class="dt"><thead><tr><th>From \\ To</th>';sR.forEach(r=>{h+=`<th>${r}</th>`;});h+='</tr></thead><tbody>';
+  h+='<table class="dt"><thead><tr><th>From \\ To</th>';sR.forEach(r=>{h+=`<th>${AdamKit.esc(r)}</th>`;});h+='</tr></thead><tbody>';
   sR.forEach(f=>{const tot=Object.values(mx[f]).reduce((a,b)=>a+b,0);
-    h+=`<tr><td style="font-weight:700">${f}</td>`;
+    h+=`<tr><td style="font-weight:700">${AdamKit.esc(f)}</td>`;
     sR.forEach(t=>{const p=tot>0?(mx[f][t]/tot*100):0;const diag=f===t;
       let col=diag?'var(--accent-blue)':(sR.indexOf(t)>sR.indexOf(f)?'var(--accent-rose)':'var(--accent-emerald)');
       h+=`<td style="color:${p>5?col:'var(--text-muted)'};font-weight:${p>10?'700':'400'};text-align:center">${p>0?p.toFixed(1):'-'}</td>`;
@@ -762,19 +762,19 @@ function renderModels(){
   const top30=[...entities].sort((a,b)=>b.pd-a.pd).slice(0,30);
   top30.forEach(e=>{
     h+=`<tr><td>${e.ticker?'<span class="ticker">'+e.ticker+'</span>':'---'}</td>
-    <td style="color:var(--text-primary);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e.name}">${e.name}</td>
+    <td style="color:var(--text-primary);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${AdamKit.esc(e.name)}">${AdamKit.esc(e.name)}</td>
     <td>${e.sector.substring(0,8)}</td>
-    <td><span class="${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${e.rating}</span></td>
-    <td><span class="${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${e.fwdRating}</span></td>
+    <td><span class="${e.ratingIdx<=IG_BOUND?'rating-ig':(e.ratingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.rating)}</span></td>
+    <td><span class="${e.fwdRatingIdx<=IG_BOUND?'rating-ig':(e.fwdRatingIdx>=20?'rating-dist':'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span></td>
     <td style="color:var(--accent-rose);font-weight:700">${e.pd.toFixed(0)}</td>
-    <td>${e.leverage}x</td>
+    <td>${AdamKit.esc(e.leverage)}x</td>
     <td style="color:${e.pricing.signal>65?'var(--accent-emerald)':(e.pricing.signal<35?'var(--accent-rose)':'var(--text-primary)')}">${e.pricing.signal.toFixed(1)}</td>
-    <td>$${e.pricing.priceT0}</td>
-    <td style="color:var(--text-primary);font-weight:600">$${e.pricing.priceTarget}</td>
+    <td>$${AdamKit.esc(e.pricing.priceT0)}</td>
+    <td style="color:var(--text-primary);font-weight:600">$${AdamKit.esc(e.pricing.priceTarget)}</td>
     <td style="color:${e.pricing.eqDelta>0?'var(--accent-emerald)':'var(--accent-rose)'}">${e.pricing.eqDelta>0?'+':''}${e.pricing.eqDelta.toFixed(1)}%</td>
-    <td>${e.pricing.currSpread} bps</td>
-    <td style="color:var(--text-primary);font-weight:600">${e.pricing.fwdSpread} bps</td>
-    <td style="color:${e.pricing.debtDelta<0?'var(--accent-emerald)':'var(--accent-rose)'}">${e.pricing.debtDelta>0?'+':''}${e.pricing.debtDelta} bps</td></tr>`;
+    <td>${AdamKit.esc(e.pricing.currSpread)} bps</td>
+    <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.pricing.fwdSpread)} bps</td>
+    <td style="color:${e.pricing.debtDelta<0?'var(--accent-emerald)':'var(--accent-rose)'}">${e.pricing.debtDelta>0?'+':''}${AdamKit.esc(e.pricing.debtDelta)} bps</td></tr>`;
   });
   h+='</tbody></table></div>';
 
@@ -799,16 +799,16 @@ function renderAudit(){
     <div class="metric"><div class="metric-label">Overall Compliance</div><div class="metric-value" style="color:var(--accent-emerald)">100%</div></div>
     <div class="metric"><div class="metric-label">Articles Evaluated</div><div class="metric-value">5 / 5</div></div>
     <div class="metric"><div class="metric-label">DIR Score</div><div class="metric-value" style="color:${DIR_PASS?'var(--accent-emerald)':'var(--accent-rose)'}">${DIR.toFixed(3)}</div></div>
-    <div class="metric"><div class="metric-label">Nonce Ledger</div><div class="metric-value" style="color:var(--accent-emerald)">${N}/${N}</div></div>
+    <div class="metric"><div class="metric-label">Nonce Ledger</div><div class="metric-value" style="color:var(--accent-emerald)">${AdamKit.esc(N)}/${AdamKit.esc(N)}</div></div>
   </div>
   <table class="dt"><thead><tr><th>Article</th><th>Constitutional Axiom</th><th>Threshold</th><th>Observed</th><th>Status</th><th>Nonce</th></tr></thead><tbody>`;
   auditRules.forEach(r=>{
-    h+=`<tr><td style="color:var(--accent-cyan);font-weight:800">${r.art}</td>
-    <td style="color:var(--text-primary);font-weight:600">${r.rule}</td>
-    <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${r.thresh}</td>
-    <td style="color:var(--accent-cyan);font-family:'JetBrains Mono',monospace;font-size:10px">${r.obs}</td>
+    h+=`<tr><td style="color:var(--accent-cyan);font-weight:800">${AdamKit.esc(r.art)}</td>
+    <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(r.rule)}</td>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${AdamKit.esc(r.thresh)}</td>
+    <td style="color:var(--accent-cyan);font-family:'JetBrains Mono',monospace;font-size:10px">${AdamKit.esc(r.obs)}</td>
     <td><span class="badge ${r.pass?'badge-pass':'badge-fail'}">${r.pass?'✓ PASS':'✗ FAIL'}</span></td>
-    <td style="font-family:'JetBrains Mono',monospace;color:var(--text-muted);font-size:10px">${r.nonce}</td></tr>`;
+    <td style="font-family:'JetBrains Mono',monospace;color:var(--text-muted);font-size:10px">${AdamKit.esc(r.nonce)}</td></tr>`;
   });
   h+='</tbody></table></div>';
 

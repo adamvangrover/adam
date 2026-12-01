@@ -763,7 +763,7 @@
             let tbody = '';
             conf.data.forEach((row, idx) => {
                 let rClass = idx === 2 ? 'text-cyber-red' : (idx===1?'text-os-muted':'');
-                tbody += `<tr class="border-b border-white/5"><td class="py-3 px-4">${row[0]}</td><td class="py-3 px-4 text-right ${rClass}">${row[1]}</td><td class="py-3 px-4 text-right ${rClass}">${row[2]}</td><td class="py-3 px-4 text-right ${rClass}">${row[3]}</td><td class="py-3 px-4 text-right ${rClass}">${row[4]}</td><td class="py-3 px-4 text-right ${rClass}">${row[5]}</td></tr>`;
+                tbody += `<tr class="border-b border-white/5"><td class="py-3 px-4">${AdamKit.esc(row[0])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[1])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[2])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[3])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[4])}</td><td class="py-3 px-4 text-right ${AdamKit.esc(rClass)}">${AdamKit.esc(row[5])}</td></tr>`;
             });
             document.getElementById('dcf-table').innerHTML = tbody;
             updateLiveDCF();
@@ -802,7 +802,7 @@
                 wfHtml += `
                     <div class="dcf-col">
                         <div class="dcf-val" style="top: ${isNeg ? 'auto' : `-${height+20}px`}; bottom: ${isNeg ? `-${height+25}px` : 'auto'}; color: ${isNeg ? '#ff1e38':'#fff'}">${val.toFixed(1)}</div>
-                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${height}%"></div>
+                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${AdamKit.esc(height)}%"></div>
                         <div class="dcf-label" style="bottom: ${isNeg ? `-${height+40}px` : '-22px'}">Y${i+1}</div>
                     </div>
                 `;
@@ -1019,7 +1019,7 @@
             chatLog.insertAdjacentHTML('beforeend', `
                 <div class="flex gap-3 justify-end">
                     <div class="bg-cyber-cyan/10 p-3 rounded-lg rounded-tr-none border border-cyber-cyan/30 text-white max-w-[85%]">
-                        <p class="m-0 text-xs">${val}</p>
+                        <p class="m-0 text-xs">${AdamKit.esc(val)}</p>
                     </div>
                     <div class="w-8 h-8 rounded bg-os-window flex items-center justify-center shrink-0 border border-os-border">
                         <span class="text-xs font-display font-bold text-os-muted">U</span>
@@ -1031,7 +1031,7 @@
             // Loading Indicator
             const typingId = 'typing-' + Date.now();
             chatLog.insertAdjacentHTML('beforeend', `
-                <div class="flex gap-3" id="${typingId}">
+                <div class="flex gap-3" id="${AdamKit.esc(typingId)}">
                     <div class="w-8 h-8 rounded border border-cyber-cyan/50 bg-cyber-cyan/10 flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(0,229,255,0.2)]">
                         <span class="text-xs font-display font-bold text-cyber-cyan">A</span>
                     </div>
@@ -1073,7 +1073,7 @@ Current Telemetry: ${JSON.stringify(window.systemTelemetry)}`;
                         </div>
                         <div class="glass-panel p-3 rounded-lg rounded-tl-none border-cyber-red/50 text-cyber-red">
                             <p class="text-[9px] font-mono mb-1 uppercase tracking-widest font-bold">SYS_ERROR</p>
-                            <p class="font-mono text-[10px]">NEURAL LINK SEVERED.<br><br>[EXCEPTION: ${error.message}]</p>
+                            <p class="font-mono text-[10px]">NEURAL LINK SEVERED.<br><br>[EXCEPTION: ${AdamKit.esc(error.message)}]</p>
                         </div>
                     </div>
                 `);

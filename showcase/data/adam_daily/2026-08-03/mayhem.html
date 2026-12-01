@@ -959,7 +959,7 @@ The structural distance-to-default across sub-investment grade corporate credit 
             const userMsgHtml = `
                 <div class="bg-term-surface p-3 rounded-lg border border-term-border text-slate-200">
                     <div class="text-[10px] text-slate-500 font-bold mb-1">USER QUERY</div>
-                    <p class="font-sans">${prompt}</p>
+                    <p class="font-sans">${AdamKit.esc(prompt)}</p>
                 </div>
             `;
             chatLog.insertAdjacentHTML('beforeend', userMsgHtml);
@@ -969,7 +969,7 @@ The structural distance-to-default across sub-investment grade corporate credit 
             // Loading Indicator
             const loadingId = 'loading-' + Date.now();
             const loadingHtml = `
-                <div id="${loadingId}" class="bg-term-card p-3 rounded-lg border-l-2 border-term-cyan text-term-cyan animate-pulse">
+                <div id="${AdamKit.esc(loadingId)}" class="bg-term-card p-3 rounded-lg border-l-2 border-term-cyan text-term-cyan animate-pulse">
                     <i class="fa-solid fa-spinner fa-spin mr-2"></i> Adam v26.0 computing neuro-symbolic simulation...
                 </div>
             `;
@@ -1028,7 +1028,7 @@ The structural distance-to-default across sub-investment grade corporate credit 
                 }
             } catch (err) {
                 document.getElementById(loadingId)?.remove();
-                const errHtml = `<div class="text-term-red p-2 font-mono">Execution error: ${err.message}</div>`;
+                const errHtml = `<div class="text-term-red p-2 font-mono">Execution error: ${AdamKit.esc(err.message)}</div>`;
                 chatLog.insertAdjacentHTML('beforeend', errHtml);
             }
             chatLog.scrollTop = chatLog.scrollHeight;

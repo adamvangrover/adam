@@ -2,8 +2,8 @@
 
 Idempotent rewrite, re-run after adding a page:
 * inserts the shared kit (``<!-- adam-kit -->`` block) so pages can call ``AdamKit.esc``;
-* wraps simple ``${name}`` / ``${obj.field}`` interpolations inside ``.innerHTML = `...` `` /
-  ``+= `...` `` template literals with ``AdamKit.esc(...)`` (names that carry pre-built markup, e.g.
+* wraps simple ``${name}`` / ``${obj.field}`` interpolations inside ``.innerHTML = `...` `` literals and
+  HTML-building template literals (``x += `<...>` ``, ``return `<...>` ``, nested ones included) with ``AdamKit.esc(...)`` (names that carry pre-built markup, e.g.
   ``rowsHtml``, or variables holding an HTML literal, rendered Markdown or a ``.map`` of HTML, are left alone);
 * renders Markdown through ``AdamKit.markdown(...)`` (raw HTML escaped, fences kept) and writes raw LLM
   ``response`` strings as text.
@@ -26,13 +26,14 @@ _SIMPLE_RE = re.compile(r"^\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[\d+\])*\s*
 _MARKUP_RE = re.compile(r"html|svg|icon|badge|rows?$|cells|markup|tpl|template|spark|bars?$", re.IGNORECASE)
 _MARKED_RE = re.compile(r"marked\.parse\(AdamKit\.esc\(([^()]*(?:\([^()]*\))?[^()]*)\)\)|marked\.parse\(")
 _MARKUP_ASSIGN_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*\+?=\s*(?:[^;`'\"]*\?\s*)?[`'\"]\s*<")
-_RENDERED_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*=\s*(?:AdamKit\.markdown|marked\.parse|DOMPurify\.sanitize)\(")
+_RENDERED_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*=\s*(?:(?:AdamKit\.markdown|marked\.parse|DOMPurify\.sanitize)\(|[\w$.]*\.(?:innerHTML|outerHTML|content)\b)")
 _MAP_ASSIGN_RE = re.compile(r"\b([A-Za-z_$][\w$]*)\s*=\s*[^;\n]*?\.map\(")
+_HTML_LIT_RE = re.compile(r"(?:[=(,:?]|\+=|\breturn)\s*`(?=\s*<)")
 _RESPONSE_RE = re.compile(r"\.innerHTML\s*=\s*response\s*;")
 
 
 def _literal_end(text: str, start: int) -> tuple[int, list[tuple[int, int]]]:
-    """Index of the closing backtick of the literal opened at ``start`` and its top-level ``${}`` spans."""
+    """Closing backtick of the literal opened at ``start`` and its ``${}`` spans, nested literals included."""
     i, spans = start + 1, []
     while i < len(text):
         c = text[i]
@@ -40,12 +41,13 @@ def _literal_end(text: str, start: int) -> tuple[int, list[tuple[int, int]]]:
             i += 2
             continue
         if c == "`":
-            return i, spans
+            return i, sorted(spans)
         if text.startswith("${", i):
             depth, j = 1, i + 2
             while j < len(text) and depth:
                 if text[j] == "`":
-                    j = _literal_end(text, j)[0]
+                    j, inner = _literal_end(text, j)
+                    spans += inner
                 elif text[j] == "{":
                     depth += 1
                 elif text[j] == "}":
@@ -55,7 +57,17 @@ def _literal_end(text: str, start: int) -> tuple[int, list[tuple[int, int]]]:
             i = j
             continue
         i += 1
-    return len(text), spans
+    return len(text), sorted(spans)
+
+
+def _html_literals(text: str):
+    """(start, end, spans) for every innerHTML literal and every template literal that builds HTML."""
+    last = -1
+    for m in sorted([*_SINK_RE.finditer(text), *_HTML_LIT_RE.finditer(text)], key=lambda m: m.end()):
+        if m.end() - 1 > last:
+            end, spans = _literal_end(text, m.end() - 1)
+            yield m.end() - 1, end, spans
+            last = end
 
 
 def _markup_vars(text: str) -> set[str]:
@@ -75,8 +87,7 @@ def _is_data(expr: str, markup: set[str]) -> bool:
 def unescaped_interpolations(text: str) -> list[str]:
     """Simple interpolations inside innerHTML literals that are not wrapped in AdamKit.esc."""
     out, markup = [], _markup_vars(text)
-    for m in _SINK_RE.finditer(text):
-        _, spans = _literal_end(text, m.end() - 1)
+    for _, _, spans in _html_literals(text):
         out += [text[a:b].strip() for a, b in spans if _is_data(text[a:b], markup)]
     return out
 
@@ -86,10 +97,7 @@ def harden(text: str, kit_href: str) -> str:
     for name in markup:
         text = text.replace("${AdamKit.esc(" + name + ")}", "${" + name + "}")
     pieces, last = [], 0
-    for m in _SINK_RE.finditer(text):
-        if m.start() < last:
-            continue
-        end, spans = _literal_end(text, m.end() - 1)
+    for _, end, spans in list(_html_literals(text)):
         for a, b in spans:
             expr = text[a:b]
             if _is_data(expr, markup):

@@ -729,10 +729,10 @@
                 html += `
                     <div class="${isLast ? 'bg-gray-50 border-gray-200 shadow-inner' : 'bg-brand-bg border-brand-border'} p-4 rounded border flex justify-between items-center transition-all duration-300">
                         <div>
-                            <div class="text-xs ${isLast ? 'text-brand-text' : 'text-gray-500'} uppercase font-bold mb-1">${m.label}</div>
-                            <div class="text-xs ${isLast ? 'text-gray-500' : 'text-gray-400'}">${m.sub}</div>
+                            <div class="text-xs ${isLast ? 'text-brand-text' : 'text-gray-500'} uppercase font-bold mb-1">${AdamKit.esc(m.label)}</div>
+                            <div class="text-xs ${isLast ? 'text-gray-500' : 'text-gray-400'}">${AdamKit.esc(m.sub)}</div>
                         </div>
-                        <div class="text-2xl font-mono text-${m.color} font-bold">${m.val}</div>
+                        <div class="text-2xl font-mono text-${AdamKit.esc(m.color)} font-bold">${AdamKit.esc(m.val)}</div>
                     </div>
                 `;
             });

@@ -463,11 +463,11 @@
                 
                 return `
                     <tr class="matrix-row border-b border-white/5 transition-colors">
-                        <td class="py-3"><strong class="text-white text-sm">${d.ticker}</strong><br><span class="text-[10px] text-term-muted">${d.name}</span></td>
+                        <td class="py-3"><strong class="text-white text-sm">${AdamKit.esc(d.ticker)}</strong><br><span class="text-[10px] text-term-muted">${AdamKit.esc(d.name)}</span></td>
                         <td class="py-3"><span class="text-term-cyan font-bold">${formatMoney(d.currentPrice)}</span></td>
-                        <td class="py-3">${formatMoney(d.fairValue.base)} <br><span style="color:${getColor(sBase, d.inverseRisk)}; font-size:10px;">${sBase}% PD</span></td>
-                        <td class="py-3">${formatMoney(d.fairValue.stress)} <br><span style="color:${getColor(sStress, d.inverseRisk)}; font-size:10px;">${sStress}% PD</span></td>
-                        <td class="py-3">${formatMoney(d.fairValue.severe)} <br><span style="color:${getColor(sSevere, d.inverseRisk)}; font-size:10px;">${sSevere}% PD</span></td>
+                        <td class="py-3">${formatMoney(d.fairValue.base)} <br><span style="color:${getColor(sBase, d.inverseRisk)}; font-size:10px;">${AdamKit.esc(sBase)}% PD</span></td>
+                        <td class="py-3">${formatMoney(d.fairValue.stress)} <br><span style="color:${getColor(sStress, d.inverseRisk)}; font-size:10px;">${AdamKit.esc(sStress)}% PD</span></td>
+                        <td class="py-3">${formatMoney(d.fairValue.severe)} <br><span style="color:${getColor(sSevere, d.inverseRisk)}; font-size:10px;">${AdamKit.esc(sSevere)}% PD</span></td>
                     </tr>
                 `;
             }).join('');
@@ -493,27 +493,27 @@
                 `).join('');
 
                 return `
-                    <div class="glass-panel rounded-lg p-5 relative overflow-hidden group border-l-4" style="border-left-color: ${colorVar}">
-                        <div class="absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 transition-all group-hover:opacity-40" style="background-color: ${colorVar}"></div>
+                    <div class="glass-panel rounded-lg p-5 relative overflow-hidden group border-l-4" style="border-left-color: ${AdamKit.esc(colorVar)}">
+                        <div class="absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-20 transition-all group-hover:opacity-40" style="background-color: ${AdamKit.esc(colorVar)}"></div>
                         <div class="flex justify-between items-start mb-4 relative z-10">
                             <div>
-                                <h2 class="font-display text-2xl font-bold text-white tracking-wide flex items-center gap-2 m-0">${d.ticker} ${d.inverseRisk ? '<span class="text-[9px] bg-term-cyan/20 text-term-cyan px-1.5 py-0.5 rounded font-mono border border-term-cyan/30">HEDGE</span>' : ''}</h2>
-                                <div class="text-term-muted font-mono text-xs mt-1">${d.name}</div>
+                                <h2 class="font-display text-2xl font-bold text-white tracking-wide flex items-center gap-2 m-0">${AdamKit.esc(d.ticker)} ${d.inverseRisk ? '<span class="text-[9px] bg-term-cyan/20 text-term-cyan px-1.5 py-0.5 rounded font-mono border border-term-cyan/30">HEDGE</span>' : ''}</h2>
+                                <div class="text-term-muted font-mono text-xs mt-1">${AdamKit.esc(d.name)}</div>
                             </div>
                             <div class="text-right">
                                 <div class="text-[9px] font-mono text-term-muted uppercase tracking-widest mb-1">PD Score</div>
-                                <div class="text-3xl font-display font-bold ${blinkCss}" style="color: ${colorVar};">${score}%</div>
+                                <div class="text-3xl font-display font-bold ${AdamKit.esc(blinkCss)}" style="color: ${AdamKit.esc(colorVar)};">${AdamKit.esc(score)}%</div>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3 mb-5 font-mono text-[10px] bg-black/40 p-3 rounded border border-white/5 relative z-10">
-                            <div><span class="text-term-muted block mb-0.5">STATUS</span><span class="text-slate-200">${d.filing}</span></div>
-                            <div><span class="text-term-muted block mb-0.5">LIQUIDITY</span><span class="text-slate-200">${d.cash}</span></div>
-                            <div class="col-span-2 mt-1 border-t border-white/5 pt-2"><span class="text-term-muted block mb-0.5">PRIMARY CATALYST</span><span class="text-term-amber font-bold">${d.catalyst}</span></div>
+                            <div><span class="text-term-muted block mb-0.5">STATUS</span><span class="text-slate-200">${AdamKit.esc(d.filing)}</span></div>
+                            <div><span class="text-term-muted block mb-0.5">LIQUIDITY</span><span class="text-slate-200">${AdamKit.esc(d.cash)}</span></div>
+                            <div class="col-span-2 mt-1 border-t border-white/5 pt-2"><span class="text-term-muted block mb-0.5">PRIMARY CATALYST</span><span class="text-term-amber font-bold">${AdamKit.esc(d.catalyst)}</span></div>
                         </div>
                         <div class="flex justify-between items-center bg-black/60 border border-white/10 rounded p-3 mb-5 relative z-10">
                             <div class="flex flex-col items-start"><span class="text-[9px] font-mono text-term-muted uppercase mb-1">Trading Lvl</span><span class="text-lg font-bold text-white">${formatMoney(d.currentPrice)}</span></div>
-                            <div class="flex flex-col items-center border-x border-white/10 px-4"><span class="text-[9px] font-mono text-term-muted uppercase mb-1">Exp. Value</span><span class="text-lg font-bold" style="color: ${colorVar};">${formatMoney(fv)}</span></div>
-                            <div class="flex flex-col items-end"><span class="text-[9px] font-mono text-term-muted uppercase mb-1">Dislocation</span><span class="text-xs font-mono font-bold px-2 py-1 rounded border ${disClass}">${dislocation > 0 ? '+' : ''}${dislocation.toFixed(1)}%</span></div>
+                            <div class="flex flex-col items-center border-x border-white/10 px-4"><span class="text-[9px] font-mono text-term-muted uppercase mb-1">Exp. Value</span><span class="text-lg font-bold" style="color: ${AdamKit.esc(colorVar)};">${formatMoney(fv)}</span></div>
+                            <div class="flex flex-col items-end"><span class="text-[9px] font-mono text-term-muted uppercase mb-1">Dislocation</span><span class="text-xs font-mono font-bold px-2 py-1 rounded border ${AdamKit.esc(disClass)}">${dislocation > 0 ? '+' : ''}${dislocation.toFixed(1)}%</span></div>
                         </div>
                         <div class="relative z-10">
                             <h3 class="font-mono text-[11px] font-bold text-term-muted uppercase tracking-widest mb-2 border-b border-white/10 pb-1 mt-0">Capital Stack Resolution</h3>
@@ -538,7 +538,7 @@
                 return `
                     <div class="bg-[#05080c] border border-term-border rounded overflow-hidden group shadow-lg">
                         <div class="flex justify-between items-center bg-black/50 px-3 py-2 border-b border-term-border">
-                            <span class="font-mono text-[10px] font-bold text-term-cyan">${d.ticker}_JSON</span>
+                            <span class="font-mono text-[10px] font-bold text-term-cyan">${AdamKit.esc(d.ticker)}_JSON</span>
                             <button class="text-[9px] font-mono border border-term-cyan/30 text-term-cyan px-2 py-0.5 rounded hover:bg-term-cyan hover:text-black transition-colors" onclick="copyText(this)">COPY</button>
                         </div>
                         <pre class="p-3 text-[10px] font-mono text-term-amber overflow-x-auto m-0 leading-relaxed">${JSON.stringify(mlObj, null, 2)}</pre>
@@ -680,7 +680,7 @@
             const query = input.value.trim();
             if(!query) return;
 
-            chatLog.insertAdjacentHTML('beforeend', `<div class="flex gap-3 justify-end mt-4"><div class="bg-term-card p-3 rounded-lg rounded-tr-none border border-white/5 text-slate-300 max-w-[85%] shadow-md"><p class="font-mono text-sm m-0">${query}</p></div></div>`);
+            chatLog.insertAdjacentHTML('beforeend', `<div class="flex gap-3 justify-end mt-4"><div class="bg-term-card p-3 rounded-lg rounded-tr-none border border-white/5 text-slate-300 max-w-[85%] shadow-md"><p class="font-mono text-sm m-0">${AdamKit.esc(query)}</p></div></div>`);
             input.value = '';
             chatLog.scrollTop = chatLog.scrollHeight;
 
@@ -689,7 +689,7 @@
             for (const key in aiBrain) { if (lowerQuery.includes(key)) { responseText = aiBrain[key]; break; } }
 
             setTimeout(() => {
-                chatLog.insertAdjacentHTML('beforeend', `<div class="flex gap-3 mt-2"><div class="w-6 h-6 rounded bg-term-surface border border-term-cyan/50 flex items-center justify-center shrink-0 mt-1 text-black bg-term-cyan shadow-[0_0_8px_rgba(0,243,255,0.3)]"><span class="text-[10px] font-mono font-bold">A</span></div><div class="bg-term-surface p-4 rounded-lg rounded-tl-none border-l-2 border-term-cyan text-slate-300 max-w-[90%] shadow-lg"><p class="mb-0 leading-relaxed">${responseText}</p></div></div>`);
+                chatLog.insertAdjacentHTML('beforeend', `<div class="flex gap-3 mt-2"><div class="w-6 h-6 rounded bg-term-surface border border-term-cyan/50 flex items-center justify-center shrink-0 mt-1 text-black bg-term-cyan shadow-[0_0_8px_rgba(0,243,255,0.3)]"><span class="text-[10px] font-mono font-bold">A</span></div><div class="bg-term-surface p-4 rounded-lg rounded-tl-none border-l-2 border-term-cyan text-slate-300 max-w-[90%] shadow-lg"><p class="mb-0 leading-relaxed">${AdamKit.esc(responseText)}</p></div></div>`);
                 chatLog.scrollTop = chatLog.scrollHeight;
             }, 800);
         }

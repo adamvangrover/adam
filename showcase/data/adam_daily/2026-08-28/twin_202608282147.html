@@ -1847,14 +1847,14 @@ function showDetail(id) {
   document.getElementById('entityModalContent').innerHTML = `
     <button class="modal-close" onclick="document.getElementById('entityModal').classList.remove('show')">✕</button>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-      ${e.ticker ? `<span class="ticker-badge" style="font-size:12px;padding:3px 8px">${e.ticker}</span>` : ''}
+      ${e.ticker ? `<span class="ticker-badge" style="font-size:12px;padding:3px 8px">${AdamKit.esc(e.ticker)}</span>` : ''}
       <h2 style="font-size:18px;font-weight:800">${AdamKit.esc(e.name)}</h2>
       <span class="agent-state-pill state-${e.agentState.toLowerCase()}">${AdamKit.esc(e.agentState)}</span>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
       <span class="sector-tag">${AdamKit.esc(e.sector)}</span>
       <span style="font-size:11px;color:var(--text-muted)">${AdamKit.esc(e.region)}</span>
-      ${e.marketCap ? `<span style="font-size:11px;color:var(--accent-cyan);font-weight:700">Mkt Cap: $${e.marketCap}B</span>` : ''}
+      ${e.marketCap ? `<span style="font-size:11px;color:var(--accent-cyan);font-weight:700">Mkt Cap: $${AdamKit.esc(e.marketCap)}B</span>` : ''}
       <span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${AdamKit.esc(e.rating)}</span>
       <span style="font-size:11px;color:var(--text-muted)">→ 12M Forward:</span>
       <span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${AdamKit.esc(e.fwdRating)}</span>
