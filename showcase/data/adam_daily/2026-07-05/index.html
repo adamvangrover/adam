@@ -609,9 +609,9 @@
             const metricsDiv = document.getElementById('detail-metrics');
             metricsDiv.innerHTML = data.metrics.map(m => `
                 <div class="bg-term-card border border-term-border p-4 rounded">
-                    <div class="text-[10px] font-bold text-term-muted uppercase tracking-widest mb-1">${m.label}</div>
-                    <div class="text-xl text-white font-medium mb-2 font-display">${m.val}</div>
-                    <p class="text-xs text-term-muted">${m.text}</p>
+                    <div class="text-[10px] font-bold text-term-muted uppercase tracking-widest mb-1">${AdamKit.esc(m.label)}</div>
+                    <div class="text-xl text-white font-medium mb-2 font-display">${AdamKit.esc(m.val)}</div>
+                    <p class="text-xs text-term-muted">${AdamKit.esc(m.text)}</p>
                 </div>
             `).join('');
 

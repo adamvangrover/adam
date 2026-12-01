@@ -379,18 +379,18 @@ Despite the tightening fiat liquidity, the AI infrastructure supercycle remains 
 
                 html += `
                     <tr class="hover:bg-[#262320]/50 transition-colors group">
-                        <td class="py-4 px-4 font-bold text-white">${row.asset}</td>
+                        <td class="py-4 px-4 font-bold text-white">${AdamKit.esc(row.asset)}</td>
                         <td class="py-4 px-4">
-                            <span class="px-2 py-1 border rounded text-[10px] font-bold tracking-widest ${badgeClass}">${row.rating}</span>
+                            <span class="px-2 py-1 border rounded text-[10px] font-bold tracking-widest ${badgeClass}">${AdamKit.esc(row.rating)}</span>
                         </td>
-                        <td class="py-4 px-4 font-mono text-right text-[#8c867d]">${row.spot}</td>
-                        <td class="py-4 px-4 font-mono text-right font-bold text-[#c5a059]">${row.target}</td>
+                        <td class="py-4 px-4 font-mono text-right text-[#8c867d]">${AdamKit.esc(row.spot)}</td>
+                        <td class="py-4 px-4 font-mono text-right font-bold text-[#c5a059]">${AdamKit.esc(row.target)}</td>
                         <td class="py-4 px-4">
                             <div class="w-full bg-[#33302c] rounded-full h-1.5 mt-1">
-                                <div class="bg-[#c5a059] h-1.5 rounded-full" style="width: ${row.conviction}%"></div>
+                                <div class="bg-[#c5a059] h-1.5 rounded-full" style="width: ${AdamKit.esc(row.conviction)}%"></div>
                             </div>
                         </td>
-                        <td class="py-4 px-4 text-xs text-[#8c867d] group-hover:text-white transition-colors">${row.rationale}</td>
+                        <td class="py-4 px-4 text-xs text-[#8c867d] group-hover:text-white transition-colors">${AdamKit.esc(row.rationale)}</td>
                     </tr>
                 `;
             });

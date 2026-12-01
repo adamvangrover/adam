@@ -5,7 +5,7 @@
 #      + requirements/base.txt, as the test-unit CI job installs it
 #   2. ruff check .
 #   3. pytest tests/ --strict-markers           (same selection as test-unit CI; tests/quarantine.txt = non-strict xfail)
-#   4. cargo test core/experimental/adamos_kernel (as ci-rust.yml) + cargo check rust_ext (PyO3 extension;
+#   4. cargo test core/experimental/adamos_kernel (as ci-rust.yml) + cargo check rust/adam_core (PyO3 extension;
 #      its test binary can't link libpython with the extension-module feature)
 #   5. scripts/golden_path_smoke.py              (System 1, System 2, Nexus, JSONLogic governance + PROV-O)
 #
@@ -62,7 +62,7 @@ else
   # PyO3 builds against the project interpreter (abi3-py311 needs >= 3.11).
   PYO3_PYTHON=$(${RUN[@]+"${RUN[@]}"} python -c 'import sys; print(sys.executable)'); export PYO3_PYTHON
   step "cargo test core/experimental/adamos_kernel" cargo test --quiet --manifest-path core/experimental/adamos_kernel/Cargo.toml
-  step "cargo check rust_ext" cargo check --quiet --manifest-path rust_ext/Cargo.toml
+  step "cargo check rust workspace" cargo check --quiet --workspace --manifest-path rust/Cargo.toml
 fi
 
 step "golden-path smoke (S1, S2, Nexus, governance, PROV-O)" ${RUN[@]+"${RUN[@]}"} python scripts/golden_path_smoke.py

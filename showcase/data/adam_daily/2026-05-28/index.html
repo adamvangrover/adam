@@ -1146,9 +1146,9 @@
             const alignClass = isUser ? 'self-end bg-black/30' : 'self-start bg-term-bg/60 shadow-[0_0_15px_rgba(245,158,11,0.05)]';
             
             const html = `
-                <div id="${msgId}" class="p-4 rounded-xl w-[90%] border-l-2 ${borderClass} mb-4 ${alignClass}">
-                    <p class="text-[9px] font-mono ${isUser ? 'text-slate-500' : 'text-term-amber'} mb-2 uppercase tracking-wider">${sender}</p>
-                    <div class="prose prose-invert prose-sm text-xs font-sans markdown-output ${textClass}">${text}</div>
+                <div id="${AdamKit.esc(msgId)}" class="p-4 rounded-xl w-[90%] border-l-2 ${AdamKit.esc(borderClass)} mb-4 ${AdamKit.esc(alignClass)}">
+                    <p class="text-[9px] font-mono ${isUser ? 'text-slate-500' : 'text-term-amber'} mb-2 uppercase tracking-wider">${AdamKit.esc(sender)}</p>
+                    <div class="prose prose-invert prose-sm text-xs font-sans markdown-output ${AdamKit.esc(textClass)}">${AdamKit.esc(text)}</div>
                 </div>
             `;
             chatLog.insertAdjacentHTML('beforeend', html);

@@ -68,7 +68,7 @@ CLUSTER_MAP = {
         "title": "Runtime Infrastructure & Orchestration",
         "color": "#8338ec",
         "desc": "Docker orchestration, Python packaging, scripts, configuration matrices, and build pipelines.",
-        "dirs": ["docker", "config", "ops", "scripts", "rust_ext", "packages", "applications", "apps", "webapp", "public"],
+        "dirs": ["docker", "config", "ops", "scripts", "rust", "packages", "applications", "apps", "webapp", "public"],
     },
     "experimental_lab": {
         "title": "Tinker Lab & Experimental Prototypes",

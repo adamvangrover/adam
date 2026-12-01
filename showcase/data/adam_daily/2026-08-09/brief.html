@@ -383,14 +383,14 @@
             const body = document.getElementById('matrix-body');
             body.innerHTML = universe.map(e => `
                 <tr class="hover:bg-stone-50 transition-colors">
-                    <td class="px-6 py-4 font-bold text-stone-900">${e.name} <span class="text-stone-400 font-normal text-xs ml-1">${e.ticker}</span></td>
-                    <td class="px-6 py-4 text-stone-500">${e.sector}</td>
+                    <td class="px-6 py-4 font-bold text-stone-900">${AdamKit.esc(e.name)} <span class="text-stone-400 font-normal text-xs ml-1">${AdamKit.esc(e.ticker)}</span></td>
+                    <td class="px-6 py-4 text-stone-500">${AdamKit.esc(e.sector)}</td>
                     <td class="px-6 py-4 mono">${e.lev.toFixed(2)}x</td>
                     <td class="px-6 py-4 mono">${e.icr.toFixed(1)}x</td>
                     <td class="px-6 py-4 text-stone-900">${(e.pd * 100).toFixed(2)}%</td>
                     <td class="px-6 py-4">
                         <span class="px-2 py-1 rounded text-[10px] font-bold uppercase ${getRatingClass(e.rating)}">
-                            ${e.rating}
+                            ${AdamKit.esc(e.rating)}
                         </span>
                     </td>
                     <td class="px-6 py-4 text-stone-900">$${(e.eqVal / 1000).toFixed(1)}B</td>
@@ -410,12 +410,12 @@
         function populateExplorer() {
             const grid = document.getElementById('ticker-grid');
             grid.innerHTML = universe.map(e => `
-                <button onclick="inspectEntity('${e.ticker}')" class="p-4 bg-white border border-stone-200 rounded-lg text-left hover:border-amber-600 transition-all card-shadow">
+                <button onclick="inspectEntity('${AdamKit.esc(e.ticker)}')" class="p-4 bg-white border border-stone-200 rounded-lg text-left hover:border-amber-600 transition-all card-shadow">
                     <div class="flex justify-between items-center">
-                        <span class="font-bold text-stone-900">${e.ticker}</span>
-                        <span class="text-[10px] mono text-stone-400">${e.rating}</span>
+                        <span class="font-bold text-stone-900">${AdamKit.esc(e.ticker)}</span>
+                        <span class="text-[10px] mono text-stone-400">${AdamKit.esc(e.rating)}</span>
                     </div>
-                    <div class="text-[10px] text-stone-500 truncate mt-1">${e.sector}</div>
+                    <div class="text-[10px] text-stone-500 truncate mt-1">${AdamKit.esc(e.sector)}</div>
                 </button>
             `).join('');
         }

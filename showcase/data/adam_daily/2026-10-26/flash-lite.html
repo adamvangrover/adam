@@ -465,13 +465,13 @@
             if(!tbody) return;
             tbody.innerHTML = s1Data.map(row => `
                 <tr class="hover:bg-slate-800/40">
-                    <td class="p-3 font-semibold text-white">${row.item}</td>
-                    <td class="p-3 text-right">${row.fy24}</td>
-                    <td class="p-3 text-right">${row.fy25}</td>
-                    <td class="p-3 text-right text-amber-400">${row.h1_26}</td>
-                    <td class="p-3 text-right">${row.q3_26}</td>
-                    <td class="p-3 text-right font-bold text-emerald-400">${row.fy26e}</td>
-                    <td class="p-3"><span class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded text-[10px]">${row.tag}</span></td>
+                    <td class="p-3 font-semibold text-white">${AdamKit.esc(row.item)}</td>
+                    <td class="p-3 text-right">${AdamKit.esc(row.fy24)}</td>
+                    <td class="p-3 text-right">${AdamKit.esc(row.fy25)}</td>
+                    <td class="p-3 text-right text-amber-400">${AdamKit.esc(row.h1_26)}</td>
+                    <td class="p-3 text-right">${AdamKit.esc(row.q3_26)}</td>
+                    <td class="p-3 text-right font-bold text-emerald-400">${AdamKit.esc(row.fy26e)}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 bg-slate-800 text-slate-300 rounded text-[10px]">${AdamKit.esc(row.tag)}</span></td>
                 </tr>
             `).join('');
         }
@@ -517,7 +517,7 @@
             if(tbody) {
                 tbody.innerHTML = years.map((yr, i) => `
                     <tr class="hover:bg-slate-800/40">
-                        <td class="p-2.5 font-bold text-amber-400">${yr}</td>
+                        <td class="p-2.5 font-bold text-amber-400">${AdamKit.esc(yr)}</td>
                         <td class="p-2.5 text-right">$${(110 - i*11).toFixed(1)}B</td>
                         <td class="p-2.5 text-right">$${service[i].toLocaleString()}M</td>
                         <td class="p-2.5 text-right font-bold ${dscr[i] < 1.0 ? 'text-rose-400' : 'text-emerald-400'}">${dscr[i].toFixed(3)}x</td>

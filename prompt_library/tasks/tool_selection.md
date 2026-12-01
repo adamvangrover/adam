@@ -1,6 +1,6 @@
 
 ---
-# INHERITS: prompt_library/system/agent_core.md
+# INHERITS: prompt_library/core_system.md
 # TASK_TYPE: Tool Selection & Routing
 
 ## MISSION

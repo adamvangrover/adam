@@ -339,13 +339,13 @@
             
             APP_DATA.modules.forEach(m => {
                 if(m.group !== currentGroup) {
-                    html += `<div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-4 mb-2 px-2">${m.group}</div>`;
+                    html += `<div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-4 mb-2 px-2">${AdamKit.esc(m.group)}</div>`;
                     currentGroup = m.group;
                 }
                 html += `
-                    <div id="nav-${m.id}" onclick="loadModule('${m.id}')" class="nav-item p-2 rounded cursor-pointer text-xs font-sans text-slate-300 transition-colors border-l-2 border-transparent hover:border-cyan hover:bg-white/5 flex items-center gap-3">
+                    <div id="nav-${AdamKit.esc(m.id)}" onclick="loadModule('${AdamKit.esc(m.id)}')" class="nav-item p-2 rounded cursor-pointer text-xs font-sans text-slate-300 transition-colors border-l-2 border-transparent hover:border-cyan hover:bg-white/5 flex items-center gap-3">
                         <span class="text-base">${m.icon}</span>
-                        <span class="font-bold text-white tracking-wide">${m.title}</span>
+                        <span class="font-bold text-white tracking-wide">${AdamKit.esc(m.title)}</span>
                     </div>
                 `;
             });
@@ -519,7 +519,7 @@
             let tickerButtons = '';
             Object.keys(APP_DATA.dcfModels).forEach(ticker => {
                 const activeClass = ticker === currentDcfTicker ? 'bg-cyan/20 text-cyan border-cyan/50' : 'bg-transparent text-slate-400 border-transparent hover:bg-white/5';
-                tickerButtons += `<button onclick="switchDCF('${ticker}')" id="btn-${ticker}" class="dcf-btn px-4 py-2 font-display text-sm font-bold border rounded transition-all cursor-pointer ${activeClass}">${ticker}</button>`;
+                tickerButtons += `<button onclick="switchDCF('${AdamKit.esc(ticker)}')" id="btn-${AdamKit.esc(ticker)}" class="dcf-btn px-4 py-2 font-display text-sm font-bold border rounded transition-all cursor-pointer ${AdamKit.esc(activeClass)}">${AdamKit.esc(ticker)}</button>`;
             });
 
             container.innerHTML = `

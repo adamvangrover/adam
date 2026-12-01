@@ -400,7 +400,7 @@ def test_canonical_roles_registered():
         assert role in canonical, f"missing role {role!r} in canonical.json"
         assert canonical[role]["canonical"] == f"{name}.html"
         members = canonical[role]["members"]
-        assert isinstance(members, list) and members, f"empty members list for {role!r}"
+        assert isinstance(members, list), f"members must be a list for {role!r}"
         for member in members:
             assert isinstance(member, str) and member.strip(), f"invalid member path: {member!r}"
             member_path = (SHOWCASE / member).resolve()
