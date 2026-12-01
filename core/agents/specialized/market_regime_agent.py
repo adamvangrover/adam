@@ -25,6 +25,7 @@ class MarketRegimeAgent(AgentBase):
         self.symbol = config.get("symbol", "SPY")
         self.lookback_period = config.get("lookback_period", 100)
         self.adx_period = config.get("adx_period", 14)
+        self.allow_proxy = config.get("allow_proxy", True)
 
         # Thresholds
         self.hurst_threshold = config.get("hurst_threshold", 0.5) # > 0.5 Trending, < 0.5 Mean Reverting
@@ -71,6 +72,7 @@ class MarketRegimeAgent(AgentBase):
             "status": "success",
             "data_source": provenance["source_data_object"],
             "provenance": provenance,
+            "_estimated": bool(provenance.get("proxy")),
             "timestamp": pd.Timestamp.now().isoformat()
         }
 
@@ -95,8 +97,9 @@ class MarketRegimeAgent(AgentBase):
             return None
 
     def _fetch_observed(self, symbol: str) -> Tuple[Optional[pd.DataFrame], Dict[str, Any]]:
-        """Close-only frame from the committed observed path; ADX then uses close-to-close ranges."""
-        series = observed_path.load_series(symbol)
+        """Close-only frame from the committed observed path; ADX then uses close-to-close ranges.
+        A proxy instrument (``proxies`` in the config) makes the result ``_estimated``."""
+        series = observed_path.load_series(symbol, allow_proxy=self.allow_proxy)
         if series is None:
             return None, {}
         closes = pd.Series(series.closes, index=pd.to_datetime(series.dates)).tail(250)
