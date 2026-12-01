@@ -58,3 +58,9 @@ def test_stale_pdil_pin_fails_standalone_verify():
     manifest = load_manifest()
     next(iter(manifest["pdil_rulesets"].values()))["sha256"] = "00" * 32
     assert manifest_findings(manifest) == [f"pinned PDIL ruleset digest mismatch: {PDIL_RULESETS[0]}"]
+
+
+def test_miskeyed_pdil_pin_fails_standalone_verify():
+    manifest = load_manifest()
+    manifest["pdil_rulesets"] = {"wrong.version": next(iter(manifest["pdil_rulesets"].values()))}
+    assert manifest_findings(manifest) == ["PDIL ruleset version not pinned: 'pdil_v30.next.2026-11-25'"]

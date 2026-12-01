@@ -68,13 +68,9 @@ def manifest_findings(manifest: dict[str, Any] | None, root: Path = REPO_ROOT) -
             findings.append(f"protected asset missing: {rel}")
         elif sha256_file(path) != assets[rel]:
             findings.append(f"protected asset digest mismatch: {rel}")
-    pins = manifest.get("pdil_rulesets") or {}
     for rel in PDIL_RULESETS:
-        pinned = [pin for pin in pins.values() if isinstance(pin, dict) and pin.get("path") == rel]
-        if not pinned:
-            findings.append(f"PDIL ruleset not pinned: {rel}")
-        elif not (root / rel).is_file() or pinned[0].get("sha256") != sha256_file(root / rel):
-            findings.append(f"pinned PDIL ruleset digest mismatch: {rel}")
+        found = pdil_findings(manifest, root / rel)
+        findings += found if not found or "not pinned" in found[0] else [f"pinned PDIL ruleset digest mismatch: {rel}"]
     return findings
 
 
