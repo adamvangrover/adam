@@ -856,7 +856,7 @@
           
           if (selectEl) {
             selectEl.innerHTML = TARGET_BSL_LOANS.map(loan => 
-              `<option value="${loan.cusip}">${loan.borrower} (${loan.cusip}) - ${loan.sector}</option>`
+              `<option value="${AdamKit.esc(loan.cusip)}">${AdamKit.esc(loan.borrower)} (${AdamKit.esc(loan.cusip)}) - ${AdamKit.esc(loan.sector)}</option>`
             ).join("");
           }
 
@@ -874,15 +874,15 @@
           if (!tableBody) return;
 
           tableBody.innerHTML = loans.map(loan => `
-            <tr id="row-${loan.cusip}" onclick="loadTargetLoan('${loan.cusip}')" class="hover:bg-term-surface/80 transition cursor-pointer">
-              <td class="p-3"><strong class="text-white">${loan.borrower}</strong><br><small class="text-slate-500 font-mono">${loan.cusip}</small></td>
-              <td class="p-3 text-slate-300">${loan.sector}</td>
-              <td class="p-3 text-white font-bold">$${loan.facilitySize}M</td>
-              <td class="p-3 text-slate-300">${loan.leverage}x</td>
-              <td class="p-3 text-slate-300">${loan.icr}x</td>
-              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getRatingBadgeClass(loan.rating)}">${loan.rating}</span></td>
-              <td class="p-3 text-slate-400 text-[10px]">${loan.covenants}</td>
-              <td class="p-3 font-semibold ${getExamStatusClass(loan.examStatus)}">${loan.examStatus}</td>
+            <tr id="row-${AdamKit.esc(loan.cusip)}" onclick="loadTargetLoan('${AdamKit.esc(loan.cusip)}')" class="hover:bg-term-surface/80 transition cursor-pointer">
+              <td class="p-3"><strong class="text-white">${AdamKit.esc(loan.borrower)}</strong><br><small class="text-slate-500 font-mono">${AdamKit.esc(loan.cusip)}</small></td>
+              <td class="p-3 text-slate-300">${AdamKit.esc(loan.sector)}</td>
+              <td class="p-3 text-white font-bold">$${AdamKit.esc(loan.facilitySize)}M</td>
+              <td class="p-3 text-slate-300">${AdamKit.esc(loan.leverage)}x</td>
+              <td class="p-3 text-slate-300">${AdamKit.esc(loan.icr)}x</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${getRatingBadgeClass(loan.rating)}">${AdamKit.esc(loan.rating)}</span></td>
+              <td class="p-3 text-slate-400 text-[10px]">${AdamKit.esc(loan.covenants)}</td>
+              <td class="p-3 font-semibold ${getExamStatusClass(loan.examStatus)}">${AdamKit.esc(loan.examStatus)}</td>
             </tr>
           `).join("");
         }
@@ -1152,11 +1152,11 @@ The credit exhibits metrics requiring secondary committee review. Assigned regul
 
                 tableHTML += `
                     <tr class="hover:bg-term-surface/50 transition">
-                        <td class="p-3 text-white font-bold">${tranche.name}</td>
+                        <td class="p-3 text-white font-bold">${AdamKit.esc(tranche.name)}</td>
                         <td class="p-3 text-slate-300">$${tranche.claim.toFixed(1)}M</td>
                         <td class="p-3 text-term-cyan">$${allocation.toFixed(1)}M</td>
-                        <td class="p-3 ${statusClass}">${recovery.toFixed(1)}%</td>
-                        <td class="p-3 ${statusClass} font-bold">${statusText}</td>
+                        <td class="p-3 ${AdamKit.esc(statusClass)}">${recovery.toFixed(1)}%</td>
+                        <td class="p-3 ${AdamKit.esc(statusClass)} font-bold">${AdamKit.esc(statusText)}</td>
                     </tr>
                 `;
             });
@@ -1167,9 +1167,9 @@ The credit exhibits metrics requiring secondary committee review. Assigned regul
                 <tr class="bg-black/40">
                     <td class="p-3 text-slate-400 font-bold">Equity Holders</td>
                     <td class="p-3 text-slate-400">N/A</td>
-                    <td class="p-3 ${eqClass}">$${remainingValue.toFixed(1)}M</td>
+                    <td class="p-3 ${AdamKit.esc(eqClass)}">$${remainingValue.toFixed(1)}M</td>
                     <td class="p-3 text-slate-500">N/A</td>
-                    <td class="p-3 ${eqClass} font-bold">${remainingValue > 0 ? 'In the Money' : 'Wiped Out'}</td>
+                    <td class="p-3 ${AdamKit.esc(eqClass)} font-bold">${remainingValue > 0 ? 'In the Money' : 'Wiped Out'}</td>
                 </tr>
             `;
 
@@ -1348,7 +1348,7 @@ The credit exhibits metrics requiring secondary committee review. Assigned regul
 
             const loadId = 'loading-' + Date.now();
             const loadingHtml = `
-                <div id="${loadId}" class="bg-term-card p-3 rounded-lg border-l-2 border-term-cyan text-term-cyan animate-pulse shadow-md mr-6">
+                <div id="${AdamKit.esc(loadId)}" class="bg-term-card p-3 rounded-lg border-l-2 border-term-cyan text-term-cyan animate-pulse shadow-md mr-6">
                     <i class="fa-solid fa-spinner fa-spin mr-2"></i> Interrogating Quant & Policy Vectors across 14 BSL Loans...
                 </div>
             `;

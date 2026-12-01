@@ -1339,7 +1339,7 @@
                         grid.innerHTML = Array(16).fill('').map((_, i) => {
                             const intensities = ['bg-slate-800', 'bg-primary/30', 'bg-primary/60', 'bg-primary', 'bg-accent', 'bg-secondary'];
                             const bg = intensities[Math.floor(Math.random() * intensities.length)];
-                            return `<div class="aspect-square ${bg} rounded-sm border border-black/50 transition-all duration-300 hover:scale-110 cursor-crosshair hover:border-white shadow-sm" title="Layer ${Math.floor(i/4)}, Head ${i%4}"></div>`;
+                            return `<div class="aspect-square ${AdamKit.esc(bg)} rounded-sm border border-black/50 transition-all duration-300 hover:scale-110 cursor-crosshair hover:border-white shadow-sm" title="Layer ${Math.floor(i/4)}, Head ${i%4}"></div>`;
                         }).join('');
                     }
                 }
@@ -2121,15 +2121,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MARKET MAYHEM // DAILY DISPATCH</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: ${cBg}; color: #cbd5e1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${cBg};">
+<body style="margin: 0; padding: 0; background-color: ${AdamKit.esc(cBg)}; color: #cbd5e1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${AdamKit.esc(cBg)};">
         <tr>
             <td align="center" style="padding: 20px 10px;">
-                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${cPanel}; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: ${AdamKit.esc(cPanel)}; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden;">
                     <tr>
-                        <td align="center" style="padding: 30px 20px; border-bottom: 2px solid ${cPrimaryHex}; background-color: #000000;">
+                        <td align="center" style="padding: 30px 20px; border-bottom: 2px solid ${AdamKit.esc(cPrimaryHex)}; background-color: #000000;">
                             <h1 style="color: #ffffff; margin: 0; font-size: 24px; letter-spacing: 2px; text-transform: uppercase;">MARKET MAYHEM</h1>
-                            <p style="color: ${cPrimaryHex}; margin: 5px 0 0 0; font-size: 12px; font-family: monospace; letter-spacing: 1px;">ADAM V50.0 // 2026.04.29</p>
+                            <p style="color: ${AdamKit.esc(cPrimaryHex)}; margin: 5px 0 0 0; font-size: 12px; font-family: monospace; letter-spacing: 1px;">ADAM V50.0 // 2026.04.29</p>
                         </td>
                     </tr>
                     <tr>

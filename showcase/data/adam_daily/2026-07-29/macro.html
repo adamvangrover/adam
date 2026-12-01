@@ -345,9 +345,9 @@
     function renderCascade() {
         const list = document.getElementById('cascade-steps');
         list.innerHTML = cascadeSteps.map((step, idx) => `
-            <button onclick="setStep(${idx})" class="step-pill flex items-center gap-3 p-4 rounded-xl border border-slate-200 text-left transition-all ${appState.currentStep === idx ? 'active shadow-md' : 'bg-white hover:bg-slate-50'}">
+            <button onclick="setStep(${AdamKit.esc(idx)})" class="step-pill flex items-center gap-3 p-4 rounded-xl border border-slate-200 text-left transition-all ${appState.currentStep === idx ? 'active shadow-md' : 'bg-white hover:bg-slate-50'}">
                 <span class="text-lg">${step.icon}</span>
-                <span class="text-xs font-bold uppercase tracking-tight">${step.title}</span>
+                <span class="text-xs font-bold uppercase tracking-tight">${AdamKit.esc(step.title)}</span>
             </button>
         `).join('');
 
@@ -391,8 +391,8 @@
                 <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
                     ${data.pillars.map(p => `
                         <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:border-amber-200 transition-all group">
-                            <h4 class="text-xs font-bold text-amber-600 uppercase mb-3">${p.t}</h4>
-                            <p class="text-sm text-slate-600 leading-relaxed">${p.d}</p>
+                            <h4 class="text-xs font-bold text-amber-600 uppercase mb-3">${AdamKit.esc(p.t)}</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">${AdamKit.esc(p.d)}</p>
                         </div>
                     `).join('')}
                     <div class="bg-slate-900 rounded-2xl p-6 text-white flex flex-col justify-center">
@@ -433,7 +433,7 @@
                     </div>
                     <div class="chart-container !h-80 mb-8"><canvas id="productLineChart"></canvas></div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-slate-100">
-                        ${data.bullets.map(b => `<p class="text-xs font-medium text-slate-600">• ${b}</p>`).join('')}
+                        ${data.bullets.map(b => `<p class="text-xs font-medium text-slate-600">• ${AdamKit.esc(b)}</p>`).join('')}
                     </div>
                 </div>
                 <div class="space-y-6">
@@ -503,11 +503,11 @@
         container.innerHTML = riskComponents.map(comp => `
             <div>
                 <div class="flex justify-between mb-2">
-                    <span class="text-[10px] font-bold uppercase text-slate-400">${comp.label}</span>
-                    <span class="text-[10px] font-mono text-amber-500">${comp.score}/100</span>
+                    <span class="text-[10px] font-bold uppercase text-slate-400">${AdamKit.esc(comp.label)}</span>
+                    <span class="text-[10px] font-mono text-amber-500">${AdamKit.esc(comp.score)}/100</span>
                 </div>
                 <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div class="risk-bar h-full bg-amber-500" style="width: 0%;" data-val="${comp.score}"></div>
+                    <div class="risk-bar h-full bg-amber-500" style="width: 0%;" data-val="${AdamKit.esc(comp.score)}"></div>
                 </div>
             </div>
         `).join('');

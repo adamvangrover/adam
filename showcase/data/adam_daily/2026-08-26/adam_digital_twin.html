@@ -694,9 +694,9 @@ function renderLogs() {
   if (!container) return;
   container.innerHTML = tLog.slice(-200).reverse().map(e => 
     `<div class="log-entry">
-      <span class="log-ts">${e.ts}</span>
-      <span class="log-tag ${e.lv}">[${e.tag}]</span>
-      <span class="log-msg">${e.msg}</span>
+      <span class="log-ts">${AdamKit.esc(e.ts)}</span>
+      <span class="log-tag ${AdamKit.esc(e.lv)}">[${AdamKit.esc(e.tag)}]</span>
+      <span class="log-msg">${AdamKit.esc(e.msg)}</span>
     </div>`
   ).join('');
 }
@@ -913,9 +913,9 @@ function renderKPIs() {
 
   document.getElementById('kpiStrip').innerHTML = kpis.map(k => 
     `<div class="metric-card">
-      <div class="metric-label">${k.l}</div>
-      <div class="metric-value">${k.v}</div>
-      <div class="metric-delta ${k.c}">${k.d}</div>
+      <div class="metric-label">${AdamKit.esc(k.l)}</div>
+      <div class="metric-value">${AdamKit.esc(k.v)}</div>
+      <div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div>
     </div>`
   ).join('');
 }
@@ -995,16 +995,16 @@ function renderSpreadF() {
 function renderWatchlist() {
   const top = [...entities].sort((a, b) => b.pd - a.pd).slice(0, 20);
   document.querySelector('#watchlistTable tbody').innerHTML = top.map(e => 
-    `<tr style="cursor:pointer" onclick="showDetail(${e.id})">
-      <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-      <td><span class="sector-tag">${e.sector}</span></td>
+    `<tr style="cursor:pointer" onclick="showDetail(${AdamKit.esc(e.id)})">
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+      <td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td>
       <td>${R_SHORT[REGIONS.indexOf(e.region)]}</td>
-      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : (e.ratingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${e.rating}</span></td>
-      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : (e.fwdRatingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${e.fwdRating}</span></td>
+      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : (e.ratingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${AdamKit.esc(e.rating)}</span></td>
+      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : (e.fwdRatingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span></td>
       <td style="color:var(--accent-rose);font-weight:700">${e.pd.toLocaleString(undefined, {maximumFractionDigits:0})}</td>
-      <td>${e.leverage}x</td>
-      <td>${e.icr}x</td>
-      <td><span class="status-dot status-${e.cov.status === 'breach' ? 'red' : (e.cov.status === 'watch' ? 'amber' : 'green')}"></span> ${e.cov.status}</td>
+      <td>${AdamKit.esc(e.leverage)}x</td>
+      <td>${AdamKit.esc(e.icr)}x</td>
+      <td><span class="status-dot status-${e.cov.status === 'breach' ? 'red' : (e.cov.status === 'watch' ? 'amber' : 'green')}"></span> ${AdamKit.esc(e.cov.status)}</td>
     </tr>`
   ).join('');
 }
@@ -1022,9 +1022,9 @@ function renderMacro() {
   
   document.getElementById('macroKPIs').innerHTML = macroStats.map(k => 
     `<div class="metric-card">
-      <div class="metric-label">${k.l}</div>
-      <div class="metric-value">${k.v}</div>
-      <div class="metric-delta ${k.c}">${k.d}</div>
+      <div class="metric-label">${AdamKit.esc(k.l)}</div>
+      <div class="metric-value">${AdamKit.esc(k.v)}</div>
+      <div class="metric-delta ${AdamKit.esc(k.c)}">${AdamKit.esc(k.d)}</div>
     </div>`
   ).join('');
 
@@ -1093,7 +1093,7 @@ function renderCredit() {
   ];
   
   document.getElementById('creditKPIs').innerHTML = stats.map(k => 
-    `<div class="metric-card"><div class="metric-label">${k.l}</div><div class="metric-value">${k.v}</div></div>`
+    `<div class="metric-card"><div class="metric-label">${AdamKit.esc(k.l)}</div><div class="metric-value">${AdamKit.esc(k.v)}</div></div>`
   ).join('');
 
   mc('chartMigrationFlow', {
@@ -1144,7 +1144,7 @@ function renderCredit() {
           const br_s = se.filter(e => e.cov.status === 'breach').length / se.length * 100;
           
           return `<tr>
-            <td><span class="sector-tag" style="border-left:3px solid ${S_COLORS[i]}">${s}</span></td>
+            <td><span class="sector-tag" style="border-left:3px solid ${S_COLORS[i]}">${AdamKit.esc(s)}</span></td>
             <td style="color:${ap_s > 400 ? 'var(--accent-rose)' : (ap_s > 200 ? 'var(--accent-amber)' : 'var(--accent-emerald)')};font-weight:700">${ap_s.toFixed(0)}</td>
             <td style="color:${al_s > 5 ? 'var(--accent-rose)' : (al_s > 4 ? 'var(--accent-amber)' : 'var(--accent-emerald)')};font-weight:700">${al_s.toFixed(2)}x</td>
             <td style="color:${dg_s > 30 ? 'var(--accent-rose)' : (dg_s > 20 ? 'var(--accent-amber)' : 'var(--accent-emerald)')};font-weight:700">${dg_s.toFixed(1)}%</td>
@@ -1222,17 +1222,17 @@ function renderEntTable() {
     const mi = e.migDir === 'upgrade' ? '↑' : (e.migDir === 'downgrade' ? '↓' : '→');
     const mcColor = e.migDir === 'upgrade' ? 'var(--accent-emerald)' : (e.migDir === 'downgrade' ? 'var(--accent-rose)' : 'var(--text-muted)');
     
-    return `<tr style="cursor:pointer" onclick="showDetail(${e.id})">
-      <td style="color:var(--text-primary);font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.name}</td>
-      <td><span class="sector-tag">${e.sector}</span></td>
+    return `<tr style="cursor:pointer" onclick="showDetail(${AdamKit.esc(e.id)})">
+      <td style="color:var(--text-primary);font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${AdamKit.esc(e.name)}</td>
+      <td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td>
       <td>${R_SHORT[REGIONS.indexOf(e.region)]}</td>
-      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : (e.ratingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${e.rating}</span></td>
-      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : (e.fwdRatingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${e.fwdRating}</span></td>
+      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : (e.ratingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${AdamKit.esc(e.rating)}</span></td>
+      <td><span class="rating-badge ${e.fwdRatingIdx <= IG_BOUND ? 'rating-ig' : (e.fwdRatingIdx >= 20 ? 'rating-dist' : 'rating-hy')}">${AdamKit.esc(e.fwdRating)}</span></td>
       <td>${e.pd.toLocaleString(undefined, {maximumFractionDigits:0})}</td>
-      <td>${e.leverage}x</td>
-      <td>${e.icr}x</td>
+      <td>${AdamKit.esc(e.leverage)}x</td>
+      <td>${AdamKit.esc(e.icr)}x</td>
       <td>$${e.ebitda.toLocaleString()}</td>
-      <td style="color:${mcColor};font-weight:700">${mi} ${Math.abs(e.migN)}n</td>
+      <td style="color:${AdamKit.esc(mcColor)};font-weight:700">${AdamKit.esc(mi)} ${Math.abs(e.migN)}n</td>
       <td><span class="status-dot status-${e.cov.status === 'breach' ? 'red' : (e.cov.status === 'watch' ? 'amber' : 'green')}"></span></td>
     </tr>`;
   }).join('');
@@ -1334,12 +1334,12 @@ function renderMigration() {
   entities.forEach(e => { mx[gg(e.ratingIdx)][gg(e.fwdRatingIdx)]++; });
 
   let h = '<thead><tr><th>From\\To</th>';
-  sR.forEach(r => { h += `<th>${r}</th>`; });
+  sR.forEach(r => { h += `<th>${AdamKit.esc(r)}</th>`; });
   h += '</tr></thead><tbody>';
   
   sR.forEach(f => {
     const tot = Object.values(mx[f]).reduce((a, b) => a + b, 0);
-    h += `<tr><td style="font-weight:700;color:var(--text-primary)">${f}</td>`;
+    h += `<tr><td style="font-weight:700;color:var(--text-primary)">${AdamKit.esc(f)}</td>`;
     
     sR.forEach(t => {
       const p = tot > 0 ? (mx[f][t] / tot * 100) : 0;
@@ -1358,7 +1358,7 @@ function renderMigration() {
         cl = p > 5 ? '#34d399' : 'var(--text-muted)';
       }
       
-      h += `<td style="background:${bg};color:${cl};text-align:center;font-weight:${p > 10 ? '700' : '400'}">${p > 0 ? p.toFixed(1) : '-'}</td>`;
+      h += `<td style="background:${AdamKit.esc(bg)};color:${AdamKit.esc(cl)};text-align:center;font-weight:${p > 10 ? '700' : '400'}">${p > 0 ? p.toFixed(1) : '-'}</td>`;
     });
     h += '</tr>';
   });
@@ -1423,13 +1423,13 @@ function renderCovenants() {
     const cur = wm === 'Leverage' ? e.leverage : e.icr;
     const hr = wm === 'Leverage' ? e.cov.lh : e.cov.ih;
     
-    return `<tr onclick="showDetail(${e.id})" style="cursor:pointer">
-      <td style="color:var(--text-primary);font-weight:600">${e.name}</td>
-      <td><span class="sector-tag">${e.sector}</span></td>
-      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${e.rating}</span></td>
-      <td>${wm}</td>
-      <td>${lim}x</td>
-      <td style="font-weight:700;color:${e.cov.status === 'breach' ? 'var(--accent-rose)' : 'var(--accent-amber)'}">${cur}x</td>
+    return `<tr onclick="showDetail(${AdamKit.esc(e.id)})" style="cursor:pointer">
+      <td style="color:var(--text-primary);font-weight:600">${AdamKit.esc(e.name)}</td>
+      <td><span class="sector-tag">${AdamKit.esc(e.sector)}</span></td>
+      <td><span class="rating-badge ${e.ratingIdx <= IG_BOUND ? 'rating-ig' : 'rating-hy'}">${AdamKit.esc(e.rating)}</span></td>
+      <td>${AdamKit.esc(wm)}</td>
+      <td>${AdamKit.esc(lim)}x</td>
+      <td style="font-weight:700;color:${e.cov.status === 'breach' ? 'var(--accent-rose)' : 'var(--accent-amber)'}">${AdamKit.esc(cur)}x</td>
       <td style="color:${hr < 0 ? 'var(--accent-rose)' : 'var(--accent-amber)'}">${(hr * 100).toFixed(1)}%</td>
       <td><span class="status-dot status-${e.cov.status === 'breach' ? 'red' : 'amber'}"></span> ${e.cov.status.toUpperCase()}</td>
     </tr>`;

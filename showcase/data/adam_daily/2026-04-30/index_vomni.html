@@ -805,11 +805,11 @@
             let tbody = '';
             conf.data.forEach((row, idx) => {
                 let rClass = row[0] === 'CapEx' ? 'text-os-red' : (row[0] === 'Unlevered FCF' ? 'font-bold text-os-accent bg-os-accent/10' : '');
-                tbody += `<tr class="border-b border-white/5 ${rClass}"><td class="py-3 px-4">${row[0]}</td>`;
+                tbody += `<tr class="border-b border-white/5 ${AdamKit.esc(rClass)}"><td class="py-3 px-4">${AdamKit.esc(row[0])}</td>`;
                 for(let i=1; i<6; i++) {
                     const isNeg = row[i].includes('-') || row[i].includes('(');
                     const tdColor = (row[0] === 'Unlevered FCF' && isNeg) ? 'text-os-red' : '';
-                    tbody += `<td class="py-3 px-4 text-right ${tdColor}">${row[i]}</td>`;
+                    tbody += `<td class="py-3 px-4 text-right ${AdamKit.esc(tdColor)}">${row[i]}</td>`;
                 }
                 tbody += `</tr>`;
             });
@@ -840,7 +840,7 @@
                 wfHtml += `
                     <div class="dcf-col">
                         <div class="dcf-val" style="top: ${isNeg ? 'auto' : `-${height+20}px`}; bottom: ${isNeg ? `-${height+25}px` : 'auto'}; color: ${isNeg ? '#ff1e38':'#fff'}">${val.toFixed(1)}</div>
-                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${height}%"></div>
+                        <div class="${isNeg ? 'dcf-bar-neg' : 'dcf-bar-pos'}" style="height: ${AdamKit.esc(height)}%"></div>
                         <div class="dcf-label" style="bottom: ${isNeg ? `-${height+40}px` : '-25px'}">Y${i+1}</div>
                     </div>
                 `;

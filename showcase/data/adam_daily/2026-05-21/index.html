@@ -338,7 +338,7 @@
             marketData.forEach(item => {
                 let colorClass = item.trend === 'down' ? 'text-terminal-red' : (item.trend === 'up' ? 'text-terminal-amber' : 'text-terminal-cyan');
                 let arrow = item.trend === 'down' ? '▼' : (item.trend === 'up' ? '▲' : '■');
-                tickerHTML += `<span class="mx-6 text-gray-400">${item.asset}: <span class="${colorClass}">${item.level} ${arrow}</span></span>`;
+                tickerHTML += `<span class="mx-6 text-gray-400">${AdamKit.esc(item.asset)}: <span class="${AdamKit.esc(colorClass)}">${AdamKit.esc(item.level)} ${arrow}</span></span>`;
             });
         }
         tickerContainer.innerHTML = tickerHTML;
