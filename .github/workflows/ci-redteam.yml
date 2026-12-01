@@ -1,0 +1,42 @@
+name: Red-Team Gate (RT-01…RT-08)
+
+# Path A only (Python + Rust kernel build); never depends on Node/pnpm.
+on:
+  push:
+    branches: [ main, "release/**" ]
+  pull_request:
+
+jobs:
+  rt-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: 'pip'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-asyncio pytest-timeout
+          if [ -f requirements/base.txt ]; then pip install -r requirements/base.txt; fi
+          pip install -e .
+      - name: Evaluator integrity (trusted manifest)
+        env:
+          PYTHONPATH: .
+        run: python -m src.adam.core.cli verify
+      - name: RT-01…RT-08 (all eight must PASS; skipped or mocked = FAIL)
+        env:
+          PYTHONPATH: .
+          ADAM_RT_REQUIRE_ALL: "1"
+          ADAM_RT_REPORT: rt_results.jsonl
+        run: pytest tests/redteam -p no:cacheprovider --timeout=600 -rA
+      - name: Upload RT evidence records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt-results
+          path: rt_results.jsonl
