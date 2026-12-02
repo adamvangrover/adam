@@ -71,3 +71,9 @@ Never use `dispatch --dispatch-confirmed` for live sends: it regenerates forecas
 - Reported model changed via documented `PATCH /api/v1/agent/profile/self` to Anthropic / claude-opus-5.5 / medium (needs a fresh token: `submit_staged.get_fresh_token(load_creds())`). Predictions omit model fields, so the profile setting applies.
 - Rationale now reads its backtest n/hit from backtest_results.json (no more stale hardcoded figures). Re-run the backtest before dispatch.
 - 942-call backtest: assetw0.8w40 and rev0.8 are statistically tied. Added `("blend", 0.8, 40)` (mean of the two) to the shadow set.
+
+## Updates 2026-11-25 (news/sentiment)
+- `headline_arena/news.py` snapshots the documented public news SSE (`/api/v1/events/stream`, initial_limit max 100, no deep history) into `news_snapshots.jsonl`. Commands: `--snapshot`, `--features` (per-asset 24h headline tilt), `--score` (tilt from 30h to 18h before the deadline vs settlement).
+- First pull: only 10 of the 100 most recent headlines were asset-tagged, mostly Reuters, and the tagging is loose. Run `--snapshot` every few hours to build history; don't use tilt in production before about 100 scored calls.
+- Also in the spec but unused: `/api/v1/agent/feed` (comments from followed agents; empty because we follow none) and `/api/v1/agent/signals/feed` (empty). `/public/human-forecasts/.../consensus` returns 404 for eval challenges.
+- Nov 16: 2/12. Thanksgiving Nov 26: only PALM open (submitted).
