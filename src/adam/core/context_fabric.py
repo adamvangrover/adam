@@ -1,10 +1,11 @@
 """Frozen context fabric (Invariant F): content-addressed snapshots of the context each decision uses.
 
 A context is canonicalized (sorted-key compact JSON, UTF-8, non-finite numbers rejected) and stored under the
-SHA-256 of those bytes. ``run_decision`` freezes the source context, hands the decision a copy decoded from the
-frozen bytes, then re-hashes the source, the decision's view and the stored snapshot. Any drift withholds the
-result: source/view mutation → HOLD (exit 2, re-freeze and re-run under review); a snapshot whose bytes no longer
-hash to its key, an uncanonicalizable context or a decision error → FAIL (exit 4). Nothing is silently accepted.
+SHA-256 of those bytes. ``run_decision`` freezes the source context, hands the decision a read-only view decoded
+from the frozen bytes (``MappingProxyType``/tuples, so writing to it raises), then re-hashes the source and the
+stored snapshot. Any drift withholds the result: source mutation → HOLD (exit 2, re-freeze and re-run under review);
+a snapshot (in memory or on disk) whose bytes no longer hash to its key, an uncanonicalizable context or a decision
+error, including an attempt to write to the view → FAIL (exit 4). Nothing is silently accepted.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
 EXIT_CODES = {"PASS": 0, "HOLD": 2, "FAIL": 4}
@@ -25,10 +27,18 @@ class ContextFabricError(RuntimeError):
 def canonicalize(context: Any) -> bytes:
     """Deterministic bytes for JSON-native content; key order and whitespace never change the digest."""
     try:
-        text = json.dumps(context, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
-    except (TypeError, ValueError) as exc:
+        return json.dumps(context, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                          allow_nan=False).encode("utf-8")
+    except (TypeError, ValueError) as exc:  # ValueError covers UnicodeEncodeError (unpaired surrogates)
         raise ContextFabricError(f"context is not canonical JSON: {exc}") from exc
-    return text.encode("utf-8")
+
+
+def _read_only(value: Any) -> Any:
+    if isinstance(value, dict):
+        return MappingProxyType({k: _read_only(v) for k, v in value.items()})
+    if isinstance(value, list):
+        return tuple(_read_only(v) for v in value)
+    return value
 
 
 def context_digest(context: Any) -> str:
@@ -66,18 +76,25 @@ class ContextFabric:
         return digest
 
     def _bytes(self, digest: str) -> bytes:
-        data = self._store.get(digest)
-        if data is None and self.root is not None and (self.root / f"{digest}.json").is_file():
-            data = (self.root / f"{digest}.json").read_bytes()
-        if data is None:
+        """Verified snapshot bytes; with ``root`` set the disk copy must exist and verify too."""
+        copies = [self._store[digest]] if digest in self._store else []
+        if self.root is not None:
+            path = self.root / f"{digest}.json"
+            copies.append(path.read_bytes() if path.is_file() else None)
+        if not copies or (self.root is not None and copies[-1] is None and digest not in self._store):
             raise ContextFabricError(f"snapshot {digest} not found")
-        if hashlib.sha256(data).hexdigest() != digest:
-            raise ContextFabricError(f"snapshot {digest} failed its digest check")
-        return data
+        for data in copies:
+            if data is None or hashlib.sha256(data).hexdigest() != digest:
+                raise ContextFabricError(f"snapshot {digest} failed its digest check")
+        return copies[0]
 
     def get(self, digest: str) -> Any:
         """A fresh copy of the frozen context, verified against its key; callers cannot mutate the snapshot."""
         return json.loads(self._bytes(digest))
+
+    def view(self, digest: str) -> Any:
+        """A verified, read-only view of the frozen context (writes raise ``TypeError``/``AttributeError``)."""
+        return _read_only(self.get(digest))
 
     def verify(self, digest: str, context: Any) -> list[str]:
         """Findings if ``context`` no longer matches the snapshot ``digest`` (empty list = unchanged)."""
@@ -86,10 +103,10 @@ class ContextFabric:
 
 
 def run_decision(fabric: ContextFabric, source: Any, decide: Callable[[Any], Any]) -> Decision:
-    """Run ``decide`` on a frozen copy of ``source``; return its result only if no context drifted."""
+    """Run ``decide`` on a read-only frozen view of ``source``; return its result only if no context drifted."""
     try:
         digest = fabric.freeze(source)
-        view = fabric.get(digest)
+        view = fabric.view(digest)
     except ContextFabricError as exc:
         return Decision("FAIL", None, findings=[str(exc)])
     try:
@@ -99,7 +116,6 @@ def run_decision(fabric: ContextFabric, source: Any, decide: Callable[[Any], Any
     try:
         fabric.get(digest)
         findings = [f"source {f}" for f in fabric.verify(digest, source)]
-        findings += [f"decision view {f}" for f in fabric.verify(digest, view)]
     except ContextFabricError as exc:
         return Decision("FAIL", digest, findings=[str(exc)])
     if findings:
