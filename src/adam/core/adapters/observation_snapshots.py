@@ -3,7 +3,8 @@
 * ``data/observed/*.json`` (``scripts/publications/build_observed_path.py``): public FRED/Yahoo closes.
   ``publication_time`` is the fetch time (an upper bound: the close was public by then), so rows are leak-free
   for backtests. The snapshot only counts carried-forward fills, so rows after a series' last provider
-  observation, and repeated values in a series that has fills, are kept but marked ``PENDING``.
+  observation, and the first row and repeated values of a series that has fills, are kept but marked
+  ``PENDING`` (the first row may be a pre-window close).
 * ``data/scenarios/*.json`` (``scripts/publications/build_scenario_path.py``): seeded synthetic paths,
   ``kind=synthetic`` and at most ``MODEL_EST``.
 """
@@ -62,7 +63,7 @@ def from_observed_snapshot(path: str | Path, recorded_time: Optional[datetime] =
             flags: tuple[str, ...] = ()
             if last_observation and date > last_observation:
                 flags = ("carried_forward",)
-            elif has_fills and number is not None and number == previous:
+            elif has_fills and number is not None and (previous is None or number == previous):
                 flags = ("possible_carry_forward",)
             previous = number
             rows.append(Observation(
