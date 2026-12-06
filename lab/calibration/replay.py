@@ -24,6 +24,7 @@ import json
 import math
 import os
 import sys
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -189,9 +190,16 @@ def write_registry(report: Mapping[str, Any], registry: Mapping[str, Any], path:
         "split_as_of": report["split_as_of"],
         "out_of_sample_cases": report["out_of_sample_cases"],
     }}
-    tmp = path.with_name(f".{path.name}.tmp")
-    tmp.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(tmp, path)  # atomic: a failed write never leaves a truncated registry
+    # Unique O_EXCL temp file (never follows a planted symlink, never shared by concurrent writers), then an
+    # atomic replace: a failed write never leaves a truncated registry.
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(updated, indent=2, ensure_ascii=False) + "\n")
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
     return updated
 
 
