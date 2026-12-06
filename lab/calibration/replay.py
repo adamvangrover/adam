@@ -23,6 +23,7 @@ import hashlib
 import json
 import math
 import os
+import stat
 import sys
 import tempfile
 from collections import defaultdict
@@ -194,6 +195,7 @@ def write_registry(report: Mapping[str, Any], registry: Mapping[str, Any], path:
     # atomic replace: a failed write never leaves a truncated registry.
     fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
     try:
+        os.fchmod(fd, stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o644)  # keep shared read access
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(json.dumps(updated, indent=2, ensure_ascii=False) + "\n")
         os.replace(tmp, path)

@@ -206,3 +206,10 @@ def test_registry_write_ignores_planted_staging_symlink(tmp_path):
     assert main(["--cases", str(_freeze(tmp_path, _demo())), "--registry", str(reg), "--write"]) == 0
     assert victim.read_text() == "keep" and not reg.is_symlink()
     assert json.loads(reg.read_text())["agents"]
+
+
+def test_registry_write_keeps_file_mode(tmp_path):
+    reg = _registry(tmp_path, allowed=("STATIC_FIXTURE",))
+    reg.chmod(0o644)
+    assert main(["--cases", str(_freeze(tmp_path, _demo())), "--registry", str(reg), "--write"]) == 0
+    assert reg.stat().st_mode & 0o777 == 0o644
