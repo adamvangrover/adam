@@ -206,7 +206,10 @@ class Observation(BaseModel):
     def _quantiles(cls, value: Any) -> Any:
         if value is None:
             return None
-        pairs = sorted(((Decimal(str(k)), Decimal(str(v))) for k, v in dict(value).items()), key=lambda kv: kv[0])
+        try:
+            pairs = sorted(((Decimal(str(k)), Decimal(str(v))) for k, v in dict(value).items()), key=lambda kv: kv[0])
+        except (ArithmeticError, TypeError, ValueError) as exc:
+            raise ValueError("quantile levels and values must be numbers") from exc
         if not pairs:
             raise ValueError("quantiles must not be empty")
         for level, number in pairs:

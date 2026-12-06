@@ -71,6 +71,13 @@ def test_forecast_id_includes_issue_time_and_canonical_quantiles():
         _obs(kind="forecast", source={"source_id": "adam:fc"})
 
 
+@pytest.mark.parametrize("quantiles", [{"0.5": "N/A"}, {"median": "4"}, {"0.5": "4", "0.50": "5"}])
+def test_malformed_quantiles_are_validation_errors(quantiles):
+    with pytest.raises(ValidationError):
+        _obs(kind="forecast", value=None, quantiles=quantiles, source={"source_id": "adam:fc"},
+             times=TimeAxes(valid_time=T0, recorded_time=T0, issued_time=T0, horizon="1d"))
+
+
 @pytest.mark.parametrize("bad", ["NaN", "Infinity", "-Infinity"])
 def test_non_finite_values_are_rejected(bad):
     with pytest.raises(ValidationError, match="finite"):
