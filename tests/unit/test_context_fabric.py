@@ -77,14 +77,23 @@ def test_decision_never_sees_mid_flight_mutation():
     assert seen["ebitda"] == 120.5  # the decision computed on the frozen snapshot, not the live dict
 
 
-def test_decision_mutating_its_view_holds():
-    def decide(ctx):
-        ctx["covenants"]["max_leverage_x"] = 9.9
+@pytest.mark.parametrize("write", [
+    lambda ctx: ctx["covenants"].__setitem__("max_leverage_x", 9.9),
+    lambda ctx: ctx["debt"].append(1),
+    lambda ctx: ctx.pop("obligor"),
+])
+def test_decision_cannot_write_its_view(write):
+    def decide(ctx):  # a write-then-restore would hide the change from a post-hoc digest; the view refuses writes
+        write(ctx)
         return "approve"
 
     decision = run_decision(ContextFabric(), _source(), decide)
-    assert decision.status == "HOLD" and decision.result is None
-    assert any(f.startswith("decision view") for f in decision.findings)
+    assert decision.status == "FAIL" and decision.result is None
+
+
+def test_unpaired_surrogate_fails_not_raises():
+    decision = run_decision(ContextFabric(), {"name": "\ud800"}, lambda ctx: "approve")
+    assert decision.status == "FAIL" and decision.result is None
 
 
 def test_tampered_snapshot_fails():
@@ -114,3 +123,15 @@ def test_disk_snapshot_tamper_detected(tmp_path):
         ContextFabric(tmp_path).get(digest)
     with pytest.raises(ContextFabricError, match="not found"):
         ContextFabric().get("0" * 64)
+
+
+def test_disk_tamper_detected_even_with_memory_copy(tmp_path):
+    fabric, source = ContextFabric(tmp_path), _source()
+
+    def decide(ctx):
+        path = tmp_path / f"{context_digest(CONTEXT)}.json"
+        path.write_bytes(path.read_bytes().replace(b"ACME", b"EVIL"))
+        return "approve"
+
+    decision = run_decision(fabric, source, decide)
+    assert decision.status == "FAIL" and "digest check" in decision.findings[0]
