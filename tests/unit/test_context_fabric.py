@@ -135,3 +135,16 @@ def test_disk_tamper_detected_even_with_memory_copy(tmp_path):
 
     decision = run_decision(fabric, source, decide)
     assert decision.status == "FAIL" and "digest check" in decision.findings[0]
+
+
+def test_unreadable_disk_snapshot_fails_not_raises(tmp_path):
+    fabric = ContextFabric(tmp_path)
+
+    def decide(ctx):
+        path = tmp_path / f"{context_digest(CONTEXT)}.json"
+        path.unlink()
+        path.mkdir()  # read_bytes() now raises IsADirectoryError (OSError)
+        return "approve"
+
+    decision = run_decision(fabric, _source(), decide)
+    assert decision.status == "FAIL" and decision.result is None
