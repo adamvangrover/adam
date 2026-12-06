@@ -3,7 +3,9 @@
 `replay.py` replays a frozen case set of historical forecasts with realized outcomes and derives
 out-of-sample calibration skill per agent: Brier skill vs. the in-sample base rate for binary cases, ensemble CRPS
 skill vs. the in-sample climatological ensemble (per `target`) for continuous cases. Cases dated on/before
-`split_as_of` only build the reference. Weight = case-weighted mean skill clipped to `[0, max_weight]`.
+`split_as_of` (and resolved by it: `resolved_as_of`, default `as_of`) only build the reference. Skill is per rule and
+continuous target (units never mix); weight = case-weighted mean skill clipped to `[0, max_weight]`. Duplicate
+case ids or per-case agent forecasts FAIL; the registry write is atomic.
 Self-reported confidence is never an input; confidence fields are ignored and recorded as faults.
 
 ```bash

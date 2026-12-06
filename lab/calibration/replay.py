@@ -4,8 +4,10 @@ outcomes and derives out-of-sample calibration skill per agent:
 * binary cases   — Brier score vs. the in-sample climatological base rate (Brier skill score, BSS);
 * continuous     — ensemble CRPS vs. the in-sample climatological ensemble of the same ``target`` (CRPSS).
 
-Cases dated on/before ``split_as_of`` only build the reference; agents are scored on later cases. Weight is the
-case-weighted mean skill clipped to ``[0, max_weight]``. Self-reported confidence is never read: a forecast is a
+Cases dated after ``split_as_of`` are scored; the reference uses only earlier cases whose outcome had resolved by
+the split (``resolved_as_of``, defaulting to ``as_of``). Skill is computed per scoring rule and continuous target, so
+units never mix; weight is the case-weighted mean skill clipped to ``[0, max_weight]``. Duplicate case ids or
+duplicate agent forecasts within a case fail the replay. Self-reported confidence is never read: a forecast is a
 probability ``p`` or an ``ensemble``; any confidence field is ignored and recorded as a fault.
 
 ``schemas/calibration_registry.json`` is a protected asset. ``--write`` replaces its ``agents`` map and
@@ -20,6 +22,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -75,10 +78,10 @@ def _finite(value: Any, what: str) -> float:
 
 
 def _references(cases: Sequence[Mapping[str, Any]], split: str) -> tuple[float, dict[str, list[float]]]:
-    """In-sample climatology: binary base rate (0.5 when unseen) and per-target outcome ensembles."""
+    """Climatology known at the split: binary base rate (0.5 when unseen) and per-target outcome ensembles."""
     binary, ensembles = [], defaultdict(list)
     for case in cases:
-        if str(case["as_of"]) > split:
+        if str(case.get("resolved_as_of", case["as_of"])) > split:
             continue
         outcome = _finite(case.get("outcome"), f"{case.get('case_id')}.outcome")
         if case.get("kind") == "binary":
@@ -94,17 +97,22 @@ def _score_case(case: Mapping[str, Any], base_rate: float, ensembles: Mapping[st
     outcome = _finite(case.get("outcome"), f"{cid}.outcome")
     if kind == "binary" and outcome not in (0.0, 1.0):
         raise ReplayError(f"{cid}: binary outcome must be 0 or 1")
+    target = str(case.get("target"))
     if kind == "binary":
-        reference, rule = brier(base_rate, outcome), "brier"
-    elif kind == "continuous" and ensembles.get(str(case.get("target"))):
-        reference, rule = crps_ensemble(ensembles[str(case.get("target"))], outcome), "crps"
+        reference, rule, key = brier(base_rate, outcome), "brier", "brier"
+    elif kind == "continuous" and ensembles.get(target):
+        reference, rule, key = crps_ensemble(ensembles[target], outcome), "crps", f"crps:{target}"
     elif kind == "continuous":
         faults.append({"case_id": cid, "fault": "no_in_sample_reference"})
         return
     else:
         raise ReplayError(f"{cid}: unknown kind {kind!r}")
+    seen: set[str] = set()
     for forecast in case.get("forecasts") or []:
         agent = str(forecast.get("agent_id"))
+        if agent in seen:
+            raise ReplayError(f"{cid}: duplicate forecast for agent {agent!r}")
+        seen.add(agent)
         if any(key in forecast for key in CONFIDENCE_KEYS):
             faults.append({"case_id": cid, "agent_id": agent, "fault": "self_reported_confidence_ignored"})
         if rule == "brier" and "p" in forecast:
@@ -117,7 +125,7 @@ def _score_case(case: Mapping[str, Any], base_rate: float, ensembles: Mapping[st
         else:
             faults.append({"case_id": cid, "agent_id": agent, "fault": f"no_{rule}_forecast"})
             continue
-        t = totals[agent][rule]
+        t = totals[agent][key]
         t[0], t[1], t[2] = t[0] + score, t[1] + reference, t[2] + 1
 
 
@@ -127,8 +135,11 @@ def replay(case_set: Mapping[str, Any], digest: str, policy: Mapping[str, Any]) 
     cases = sorted(case_set["cases"], key=lambda c: (str(c.get("as_of")), str(c.get("case_id"))))
     if any("as_of" not in c for c in cases):
         raise ReplayError("every case needs an as_of date")
+    ids = [c.get("case_id") for c in cases]
+    if len(set(ids)) != len(ids):
+        raise ReplayError("duplicate case_id in case set")
     base_rate, ensembles = _references(cases, split)
-    totals: dict = defaultdict(lambda: {"brier": [0.0, 0.0, 0], "crps": [0.0, 0.0, 0]})
+    totals: dict = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0]))
     faults: list = []
     for case in cases:
         if str(case["as_of"]) > split:
@@ -136,12 +147,12 @@ def replay(case_set: Mapping[str, Any], digest: str, policy: Mapping[str, Any]) 
     min_cases, max_weight = int(policy["min_oos_cases"]), float(policy["max_weight"])
     agents, scores = {}, {}
     for agent in sorted(totals):
-        skills = {rule: (1.0 - s / r if r > 0 else 0.0, n) for rule, (s, r, n) in totals[agent].items() if n}
+        skills = {key: (1.0 - s / r if r > 0 else 0.0, n) for key, (s, r, n) in sorted(totals[agent].items())}
         n_oos = sum(n for _, n in skills.values())
         skill = sum(k * n for k, n in skills.values()) / n_oos
         weight = round(min(max_weight, max(0.0, skill)), 6)
         entry = {"oos_cases": n_oos, "skill": round(skill, 6),
-                 **{f"{rule}_skill": round(k, 6) for rule, (k, _) in skills.items()}}
+                 "skills": {key: round(k, 6) for key, (k, _) in skills.items()}}
         scores[agent] = {**entry, "weight": weight, "eligible": n_oos >= min_cases}
         if n_oos >= min_cases and weight > 0:
             agents[agent] = {"weight": weight, "calibration": {**entry, "case_set_sha256": digest}}
@@ -178,7 +189,9 @@ def write_registry(report: Mapping[str, Any], registry: Mapping[str, Any], path:
         "split_as_of": report["split_as_of"],
         "out_of_sample_cases": report["out_of_sample_cases"],
     }}
-    path.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)  # atomic: a failed write never leaves a truncated registry
     return updated
 
 

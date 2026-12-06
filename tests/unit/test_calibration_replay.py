@@ -134,3 +134,64 @@ def test_kill_latch_holds(tmp_path, monkeypatch):
     before = reg.read_bytes()
     assert main(["--cases", str(shutil.copy(DEMO, tmp_path / "x.json")), "--registry", str(reg), "--write"]) == HOLD
     assert reg.read_bytes() == before
+
+
+def test_reference_excludes_outcomes_unresolved_at_split():
+    case_set, digest = load_frozen_cases(DEMO)
+    base = replay(case_set, digest, POLICY)
+    late = copy.deepcopy(case_set)
+    late["cases"][1]["resolved_as_of"] = "2026-04-30"  # in-sample default-02 (outcome 1) resolves after the split
+    out = replay(late, digest, POLICY)
+    assert out["scores"] != base["scores"]
+    leaked = copy.deepcopy(late)
+    leaked["cases"][1]["outcome"] = 0  # an outcome not yet known at the split cannot move the reference
+    assert replay(leaked, digest, POLICY)["scores"] == out["scores"]
+
+
+def test_duplicates_fail():
+    case_set, digest = load_frozen_cases(DEMO)
+    dup_forecast = copy.deepcopy(case_set)
+    dup_forecast["cases"][-1]["forecasts"].append(dict(dup_forecast["cases"][-1]["forecasts"][0]))
+    with pytest.raises(ReplayError, match="duplicate forecast"):
+        replay(dup_forecast, digest, POLICY)
+    dup_case = copy.deepcopy(case_set)
+    dup_case["cases"].append(copy.deepcopy(dup_case["cases"][-1]))
+    with pytest.raises(ReplayError, match="duplicate case_id"):
+        replay(dup_case, digest, POLICY)
+
+
+def test_unit_change_on_one_target_does_not_move_weights():
+    case_set, digest = load_frozen_cases(DEMO)
+    for case in list(case_set["cases"]):  # add a second continuous target to pool with net_leverage_x
+        if case["kind"] == "continuous":
+            twin = copy.deepcopy(case)
+            twin.update(case_id=case["case_id"] + "-cov", target="interest_cover_x", outcome=case["outcome"] * 0.7)
+            for f in twin["forecasts"]:
+                f["ensemble"] = [x * 0.6 for x in f["ensemble"]]
+            case_set["cases"].append(twin)
+    base = replay(case_set, digest, POLICY)
+    scaled = copy.deepcopy(case_set)
+    for case in scaled["cases"]:
+        if case["target"] == "interest_cover_x":  # x → bps-like units
+            case["outcome"] *= 100
+            for f in case["forecasts"]:
+                f["ensemble"] = [x * 100 for x in f["ensemble"]]
+    out = replay(scaled, digest, POLICY)
+    assert {a: s["skill"] for a, s in out["scores"].items()} == pytest.approx(
+        {a: s["skill"] for a, s in base["scores"].items()})
+    assert set(base["scores"]["credit_specialist"]["skills"]) == {"brier", "crps:net_leverage_x",
+                                                                  "crps:interest_cover_x"}
+
+
+def test_registry_write_is_atomic(tmp_path, monkeypatch):
+    reg = _registry(tmp_path, allowed=("STATIC_FIXTURE",))
+    cases, before = _freeze(tmp_path, _demo()), reg.read_bytes()
+
+    def disk_full(self, *args, **kwargs):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(Path, "write_text", disk_full)
+    with pytest.raises(OSError):
+        main(["--cases", str(cases), "--registry", str(reg), "--write"])
+    monkeypatch.undo()
+    assert reg.read_bytes() == before
