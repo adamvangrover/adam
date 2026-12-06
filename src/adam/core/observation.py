@@ -294,7 +294,7 @@ class Observation(BaseModel):
             "valid_time": _utc(t.valid_time),
             "publication_time": _utc(t.publication_time),
             "retrieval_time": _utc(t.retrieval_time),
-            "lag_business_days": None if as_of is None else business_days_between(t.valid_time.date(), as_of),
+            "lag_business_days": None if as_of is None else business_days_between(t.valid_time.astimezone(timezone.utc).date(), as_of),
             "payload": payload,
             "artifact_sha256": s.artifact_sha256,
             "supersedes": self.supersedes,

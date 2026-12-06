@@ -157,6 +157,8 @@ def test_envelope_carries_currency_and_lag():
     env = _obs(currency="USD").to_envelope()
     assert env["payload"]["currency"] == "USD" and env["lag_business_days"] is None
     assert _obs().to_envelope(as_of=datetime(2026, 12, 1).date())["lag_business_days"] == 4  # Wed -> next Tue
+    shifted = _obs(times=_times(valid_time=T0.astimezone(timezone(timedelta(hours=-5)))))
+    assert shifted.to_envelope(as_of=datetime(2026, 12, 1).date())["lag_business_days"] == 4
 
 
 def test_legacy_labels_never_promote():
