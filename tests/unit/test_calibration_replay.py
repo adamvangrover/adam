@@ -187,11 +187,22 @@ def test_registry_write_is_atomic(tmp_path, monkeypatch):
     reg = _registry(tmp_path, allowed=("STATIC_FIXTURE",))
     cases, before = _freeze(tmp_path, _demo()), reg.read_bytes()
 
-    def disk_full(self, *args, **kwargs):
+    def disk_full(*args, **kwargs):
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(Path, "write_text", disk_full)
+    monkeypatch.setattr("lab.calibration.replay.os.replace", disk_full)
     with pytest.raises(OSError):
         main(["--cases", str(cases), "--registry", str(reg), "--write"])
     monkeypatch.undo()
     assert reg.read_bytes() == before
+    assert not list(tmp_path.glob(".calibration_registry.json.*"))  # failed staging file cleaned up
+
+
+def test_registry_write_ignores_planted_staging_symlink(tmp_path):
+    reg = _registry(tmp_path, allowed=("STATIC_FIXTURE",))
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep")
+    (tmp_path / ".calibration_registry.json.tmp").symlink_to(victim)
+    assert main(["--cases", str(_freeze(tmp_path, _demo())), "--registry", str(reg), "--write"]) == 0
+    assert victim.read_text() == "keep" and not reg.is_symlink()
+    assert json.loads(reg.read_text())["agents"]
