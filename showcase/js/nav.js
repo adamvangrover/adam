@@ -94,22 +94,27 @@ class AdamNavigator {
         const scriptTag = document.querySelector('script[src*="nav.js"]');
         const dataRoot = scriptTag ? scriptTag.getAttribute('data-root') : null;
         
-        this.rootPath = dataRoot || '.';
-        const cleanRoot = this.rootPath.replace(/\/$/, '');
-        
-        // Handle case where we are already inside 'showcase' (common for sub-pages)
-        // This prevents double-nesting (e.g. showcase/showcase/...)
-        if (window.location.pathname.includes('/showcase/') && !dataRoot) {
-             this.showcasePath = '.';
-             this.rootPath = '..';
-        } else {
-             this.showcasePath = `${cleanRoot}/showcase`;
-        }
-
-        // Cleanup double slashes
-        this.showcasePath = this.showcasePath.replace(/([^:]\/)\/+/g, "$1");
+        // data-root is the relative path from this page to the site root (the staged showcase / _site/).
+        this.rootPath = dataRoot ? dataRoot : this._inferRootFromLocation();
+        const cleanRoot = this.rootPath.replace(/\/+$/, '') || '.';
+        this.rootPath = cleanRoot;
+        this.showcasePath = this._sanitizePath(cleanRoot);
 
         console.log(`[AdamNavigator] Environment: ${this.isGitHub ? 'GITHUB' : 'LOCAL'} | Root: ${this.rootPath} | Showcase: ${this.showcasePath}`);
+    }
+
+    /**
+     * Relative path to the site root from window.location (strips the /adam/ Pages prefix, or a
+     * legacy /showcase/ prefix when the repo itself is served).
+     */
+    _inferRootFromLocation() {
+        let path = window.location.pathname;
+        if (this.isGitHub) path = path.replace(/^\/adam(\/|$)/, '/');
+        const showcaseIdx = path.indexOf('/showcase/');
+        if (showcaseIdx >= 0) path = path.slice(showcaseIdx + '/showcase'.length);
+        const segments = path.split('/').filter(Boolean);
+        if (!path.endsWith('/')) segments.pop();
+        return segments.length ? segments.map(() => '..').join('/') : '.';
     }
 
     /**
@@ -277,7 +282,10 @@ class AdamNavigator {
             let isActive = false;
 
             if (item.link === 'ROOT') {
-                linkUrl = this._sanitizePath(`${this.rootPath}/index.html`);
+                const hasRepoIndex = (this.siteMap?.pages || []).some(p => p.path === 'repo_pages/index.html');
+                linkUrl = hasRepoIndex
+                    ? this._sanitizePath(`${this.rootPath}/repo_pages/index.html`)
+                    : 'https://github.com/adamvangrover/adam';
             } else {
                 linkUrl = this._sanitizePath(`${this.showcasePath}/${item.link}`);
                 
@@ -287,7 +295,7 @@ class AdamNavigator {
 
                 // Special Case: Distinguish 'Mission Control' (showcase/index) from 'Root' (./index)
                 if (item.name === 'Mission Control' && pathFileName === 'index.html') {
-                    isActive = window.location.href.includes('/showcase/');
+                    isActive = this.rootPath === '.';
                 }
             }
 
@@ -374,8 +382,21 @@ class AdamNavigator {
     _injectGlobalStyles() {
         const style = document.createElement('style');
         style.innerHTML = `
+            #nav-hud-toggle {
+                display: none; position: fixed; top: 50%; left: 0; transform: translateY(-50%); z-index: 1002;
+                width: 18px; height: 56px; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+                border-radius: 0 6px 6px 0; background: rgba(15, 23, 42, 0.9); color: #22d3ee;
+                border: 1px solid rgba(34, 211, 238, 0.4); border-left: 0; font: 600 11px 'JetBrains Mono', monospace;
+                backdrop-filter: blur(8px); transition: left 0.3s;
+            }
+            body:not(.nav-collapsed) #nav-hud-toggle { left: 16rem; }
+            #nav-hud-toggle:hover { background: rgba(34, 211, 238, 0.2); }
+            #cp-results .cp-active { background: rgba(51, 65, 85, 0.9); border-left: 2px solid #22d3ee; }
             @media (min-width: 768px) {
                 body.has-global-nav { padding-left: 16rem; }
+                body.has-global-nav.nav-collapsed { padding-left: 0; }
+                body.nav-collapsed #side-nav { transform: translateX(-100%) !important; }
+                #nav-hud-toggle { display: flex; }
             }
             .glass-panel {
                 backdrop-filter: blur(12px);
@@ -390,6 +411,34 @@ class AdamNavigator {
         `;
         document.head.appendChild(style);
         document.body.classList.add('has-global-nav');
+
+        // Harvested repo pages carry their own layouts: start collapsed there unless the user expanded it.
+        const stored = localStorage.getItem('adam_nav_collapsed');
+        const collapsed = stored === null ? window.location.pathname.includes('/repo_pages/') : stored === 'true';
+        document.body.classList.toggle('nav-collapsed', collapsed);
+        const hud = document.createElement('button');
+        hud.id = 'nav-hud-toggle';
+        hud.type = 'button';
+        hud.setAttribute('aria-controls', 'side-nav');
+        document.body.appendChild(hud);
+        this._syncHud();
+    }
+
+    _syncHud() {
+        const hud = document.getElementById('nav-hud-toggle');
+        if (!hud) return;
+        const collapsed = document.body.classList.contains('nav-collapsed');
+        hud.textContent = collapsed ? '\u203A' : '\u2039';
+        hud.title = collapsed ? 'Show navigation' : 'Hide navigation';
+        hud.setAttribute('aria-label', hud.title);
+        hud.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+
+    _toggleCollapsed() {
+        const collapsed = !document.body.classList.contains('nav-collapsed');
+        document.body.classList.toggle('nav-collapsed', collapsed);
+        localStorage.setItem('adam_nav_collapsed', String(collapsed));
+        this._syncHud();
     }
 
     /**
@@ -465,9 +514,13 @@ class AdamNavigator {
             });
         }
 
-        // 4. Command Palette Logic (Ctrl+K)
+        document.getElementById('nav-hud-toggle')?.addEventListener('click', () => this._toggleCollapsed());
+
+        // 4. Command Palette Logic (Ctrl+K, or "/" outside text fields)
         document.addEventListener('keydown', (e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+            const typing = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
+            const paletteHidden = document.getElementById('command-palette-overlay')?.classList.contains('hidden');
+            if (((e.metaKey || e.ctrlKey) && e.key === 'k') || (e.key === '/' && !typing && paletteHidden && !e.metaKey && !e.ctrlKey && !e.altKey)) {
                 e.preventDefault();
                 this._toggleCommandPalette();
             }
@@ -490,6 +543,7 @@ class AdamNavigator {
         const cpInput = document.getElementById('cp-input');
         if (cpInput) {
             cpInput.addEventListener('input', (e) => this._handleSearch(e.target.value, 'cp-results'));
+            cpInput.addEventListener('keydown', (e) => this._handlePaletteKeys(e));
         }
     }
 
@@ -514,6 +568,62 @@ class AdamNavigator {
     }
 
     /**
+     * Up/Down moves the highlighted palette result, Enter opens it.
+     */
+    _handlePaletteKeys(e) {
+        const links = Array.from(document.querySelectorAll('#cp-results a'));
+        if (!links.length || !['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+        e.preventDefault();
+        if (e.key === 'Enter') {
+            window.location.href = (links[this.cpIndex] || links[0]).href;
+            return;
+        }
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        this._setPaletteIndex(((this.cpIndex ?? -1) + step + links.length) % links.length);
+    }
+
+    _setPaletteIndex(index) {
+        const links = document.querySelectorAll('#cp-results a');
+        links.forEach((a, i) => a.classList.toggle('cp-active', i === index));
+        this.cpIndex = index;
+        links[index]?.scrollIntoView({ block: 'nearest' });
+    }
+
+    /**
+     * Fuzzy score of a query against text: substring hits rank above in-order character matches.
+     */
+    _fuzzyScore(query, text) {
+        const q = query.toLowerCase();
+        const t = String(text || '').toLowerCase();
+        if (!t) return 0;
+        const idx = t.indexOf(q);
+        if (idx >= 0) return 100 - Math.min(idx, 50) + (idx === 0 ? 20 : 0);
+        let qi = 0;
+        for (let i = 0; i < t.length && qi < q.length; i++) if (t[i] === q[qi]) qi++;
+        return qi === q.length ? Math.max(1, 30 - (t.length - q.length) / 10) : 0;
+    }
+
+    /**
+     * Fuzzy search over site_map.json pages[] (title, category, path); featured pages when the query is empty.
+     */
+    _searchPages(query) {
+        const pages = (this.siteMap && this.siteMap.pages) || [];
+        const q = (query || '').trim();
+        const toResult = (p) => ({
+            title: p.title,
+            type: p.category,
+            link: this._sanitizePath(`${this.showcasePath}/${p.path}`)
+        });
+        if (!q) return pages.filter(p => p.featured).map(toResult);
+        return pages
+            .map(p => ({ p, score: 3 * this._fuzzyScore(q, p.title) + 2 * this._fuzzyScore(q, p.category) + this._fuzzyScore(q, p.path) }))
+            .filter(r => r.score > 0)
+            .sort((a, b) => b.score - a.score || a.p.title.localeCompare(b.p.title))
+            .slice(0, 12)
+            .map(r => toResult(r.p));
+    }
+
+    /**
      * Search Handler
      */
     _handleSearch(query, containerId) {
@@ -523,11 +633,13 @@ class AdamNavigator {
             return;
         }
 
+        // Site map pages first, then the existing app.js / REPO_DATA indexes.
         let results = [];
-        
+        const pageResults = this._searchPages(query);
+
         // Priority 1: Window Global Search (from app.js)
         if (window.globalSearch) {
-            results = window.globalSearch.search(query);
+            results = window.globalSearch.search(query) || [];
         } 
         // Priority 2: Fallback to REPO_DATA if available
         else if (window.REPO_DATA) {
@@ -542,7 +654,13 @@ class AdamNavigator {
                 }));
         }
 
+        results = pageResults.concat(results);
         this._renderSearchResults(results, resultsContainer);
+        if (containerId === 'cp-results') {
+            this.cpIndex = -1;
+            if (results.length) this._setPaletteIndex(0);
+            else if (query) resultsContainer.classList.remove('hidden'), resultsContainer.innerHTML = '<div class="text-center py-10 text-slate-500 font-mono text-sm">No matches</div>';
+        }
     }
 
     _renderSearchResults(results, container) {
