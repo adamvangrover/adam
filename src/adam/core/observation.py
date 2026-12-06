@@ -215,7 +215,10 @@ class Observation(BaseModel):
         for level, number in pairs:
             if not 0 < level < 1 or not number.is_finite():
                 raise ValueError(f"quantile {level} must be in (0, 1) with a finite value")
-        return tuple((canonical_decimal(k), v) for k, v in pairs)
+        levels = [canonical_decimal(k) for k, _ in pairs]
+        if len(set(levels)) != len(levels):
+            raise ValueError("duplicate quantile levels")
+        return tuple(zip(levels, (v for _, v in pairs)))
 
     @model_validator(mode="after")
     def _consistent(self) -> Observation:
