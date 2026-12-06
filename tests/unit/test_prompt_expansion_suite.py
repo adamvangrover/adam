@@ -126,6 +126,26 @@ def test_catalog_file_completeness():
             "prompt_library/decision_envelopes/DECISION_ENVELOPE_MODEL_RISK_GOVERNANCE.md",
             ["Role & Identity", "Governance Directives & Invariants", "Automated Kill-Switch Triggers"],
         ),
+        (
+            "prompt_library/spec_kits/SPEC_KIT_TOOL_INTERFACE.md",
+            ["Role & System Identity", "Interface Invariants", "Spec-It Protocol for Tool Interfaces", "Verification Test Vectors"],
+        ),
+        (
+            "prompt_library/classifiers_labelers/CLASSIFIER_SYS1_ROUTER.md",
+            ["Role & Task Definition", "Invariants & Routing Rules", "Classification Protocol", "abstain_or_clarify"],
+        ),
+        (
+            "prompt_library/classifiers_labelers/LABELER_GOLD_SET_EPISTEMIC.md",
+            ["Role & Task Definition", "Labeling Ontology", "Invariants & Leakage Rules", "LEAKAGE_DETECTED"],
+        ),
+        (
+            "prompt_library/decision_envelopes/DECISION_ENVELOPE_L0L1_GATE.md",
+            ["Role & Identity", "Invariants & Safety Primacy", "Layer 0 Binary Gate Evaluation", "Inheritance by Domain Envelopes"],
+        ),
+        (
+            "prompt_library/AOPL-v2.0/orchestration/SWARM_ROLLUP_HIERARCHICAL_AGGREGATOR.md",
+            ["Bitemporal Conflict Ledger", "as_of_time", "known_at_time", "CONFLICT_LEDGER"],
+        ),
     ],
 )
 def test_prompt_file_structure_and_sections(filepath, required_sections):
