@@ -52,7 +52,7 @@ def test_id_is_deterministic_and_canonicalizes_numbers():
         _obs().observation_id
 
 
-@pytest.mark.parametrize("change", [{"field": "open"}, {"unit": "bp"}, {"value": Decimal("4.13")},
+@pytest.mark.parametrize("change", [{"field": "open"}, {"unit": "bp"}, {"currency": "EUR"}, {"value": Decimal("4.13")},
                                     {"kind": "quoted"}, {"adjustment_basis": "raw"}, {"instrument_id": "fred:DGS2"}])
 def test_id_separates_distinct_values(change):
     assert _obs(**change).observation_id != _obs().observation_id
@@ -64,7 +64,7 @@ def test_forecast_id_includes_issue_time_and_canonical_quantiles():
                     times=TimeAxes(valid_time=T0, recorded_time=T0, issued_time=issued, horizon="21d"))
     a = fc(T0 - timedelta(days=21), {"0.9": Decimal("4.5"), "0.1": Decimal("3.9")})
     b = fc(T0 - timedelta(days=21), {"0.10": Decimal("3.90"), "0.90": Decimal("4.50")})
-    assert a.observation_id == b.observation_id and list(a.quantiles) == ["0.1", "0.9"]
+    assert a.observation_id == b.observation_id and [k for k, _ in a.quantiles] == ["0.1", "0.9"]
     assert fc(T0 - timedelta(days=5), b.quantiles).observation_id != a.observation_id
     assert a.epistemic_class is E.MODEL_EST
     with pytest.raises(ValidationError, match="issued_time"):
@@ -146,6 +146,17 @@ def test_claims_may_only_downgrade():
 def test_observations_are_immutable():
     with pytest.raises(ValidationError):
         _obs().value = Decimal("1")  # type: ignore[misc]
+    fc = _obs(kind="forecast", value=None, quantiles={"0.5": Decimal("4")}, source={"source_id": "adam:fc"},
+              times=TimeAxes(valid_time=T0, recorded_time=T0, issued_time=T0, horizon="1d"))
+    assert isinstance(fc.quantiles, tuple)
+    with pytest.raises(TypeError):
+        fc.quantiles[0][1] = Decimal("9")  # type: ignore[index]
+
+
+def test_envelope_carries_currency_and_lag():
+    env = _obs(currency="USD").to_envelope()
+    assert env["payload"]["currency"] == "USD" and env["lag_business_days"] is None
+    assert _obs().to_envelope(as_of=datetime(2026, 12, 1).date())["lag_business_days"] == 4  # Wed -> next Tue
 
 
 def test_legacy_labels_never_promote():
@@ -169,6 +180,8 @@ def test_observed_snapshot_adapter():
     brent = [r for r in rows if r.instrument_id == "fred:DCOILBRENTEU"]
     assert brent[-1].epistemic_class is E.PENDING and "carried_forward" in brent[-1].flags
     assert {r.epistemic_class for r in rows} == {E.OBSERVED, E.PENDING}
+    firsts = {r.instrument_id: r for r in reversed(rows)}  # first row may be a carried pre-window close
+    assert firsts["fred:DGS10"].epistemic_class is E.PENDING and firsts["fred:SP500"].epistemic_class is E.OBSERVED
     assert rows == from_observed_snapshot("data/observed/2026H2_observed.json")
 
 

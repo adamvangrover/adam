@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import Enum
 from typing import Any, Optional
@@ -186,7 +186,7 @@ class Observation(BaseModel):
     times: TimeAxes
     source: SourceRef
     value: Optional[Decimal] = None
-    quantiles: Optional[dict[str, Decimal]] = None
+    quantiles: Optional[tuple[tuple[str, Decimal], ...]] = None  # sorted (level, value) pairs
     samples_ref: Optional[str] = None
     missing: bool = False
     claimed_epistemic_class: Optional[EpistemicClass] = None
@@ -201,17 +201,18 @@ class Observation(BaseModel):
             raise ValueError("value must be finite; use missing=True for absent values")
         return value
 
-    @field_validator("quantiles")
+    @field_validator("quantiles", mode="before")
     @classmethod
-    def _quantiles(cls, value: Optional[dict[str, Decimal]]) -> Optional[dict[str, Decimal]]:
+    def _quantiles(cls, value: Any) -> Any:
         if value is None:
             return None
-        if not value:
+        pairs = sorted(((Decimal(str(k)), Decimal(str(v))) for k, v in dict(value).items()), key=lambda kv: kv[0])
+        if not pairs:
             raise ValueError("quantiles must not be empty")
-        for level, number in value.items():
-            if not 0 < Decimal(level) < 1 or not number.is_finite():
-                raise ValueError(f"quantile {level!r} must be in (0, 1) with a finite value")
-        return {canonical_decimal(Decimal(k)): v for k, v in sorted(value.items(), key=lambda kv: Decimal(kv[0]))}
+        for level, number in pairs:
+            if not 0 < level < 1 or not number.is_finite():
+                raise ValueError(f"quantile {level} must be in (0, 1) with a finite value")
+        return tuple((canonical_decimal(k), v) for k, v in pairs)
 
     @model_validator(mode="after")
     def _consistent(self) -> Observation:
@@ -259,7 +260,7 @@ class Observation(BaseModel):
         if self.value is not None:
             return canonical_decimal(self.value)
         if self.quantiles is not None:
-            return {"quantiles": [[k, canonical_decimal(v)] for k, v in self.quantiles.items()]}
+            return {"quantiles": [[k, canonical_decimal(v)] for k, v in self.quantiles]}
         return {"samples_ref": self.samples_ref}
 
     @computed_field  # type: ignore[prop-decorator]
@@ -269,17 +270,18 @@ class Observation(BaseModel):
         t = self.times
         key = [self.instrument_id, self.field, _utc(t.valid_time), _utc(t.valid_to), self.kind.value,
                self.source.source_id, t.vintage, _utc(t.issued_time), t.horizon, self.canonical_value(),
-               self.unit, self.adjustment_basis.value]
+               self.unit, self.currency, self.adjustment_basis.value]
         blob = json.dumps(key, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
         return "obs-" + hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
-    def to_envelope(self) -> dict[str, Any]:
-        """EvidenceEnvelope v2 mapping (ADR-003), the shape ``adam slice`` and ``DataIngestionPort`` carry."""
+    def to_envelope(self, as_of: Optional[date] = None) -> dict[str, Any]:
+        """EvidenceEnvelope v2 mapping (ADR-003), the shape ``adam slice`` and ``DataIngestionPort`` carry.
+        With ``as_of`` (the report date), ``lag_business_days`` counts weekdays from ``valid_time`` to it."""
         t, s = self.times, self.source
         payload: dict[str, Any] = {"series": self.instrument_id, "field": self.field, "unit": self.unit,
-                                   "kind": self.kind.value, "value": None if self.value is None else float(self.value)}
+                                   "currency": self.currency, "kind": self.kind.value, "value": None if self.value is None else float(self.value)}
         if self.quantiles is not None:
-            payload["quantiles"] = {k: float(v) for k, v in self.quantiles.items()}
+            payload["quantiles"] = {k: float(v) for k, v in self.quantiles}
         if self.samples_ref is not None:
             payload["samples_ref"] = self.samples_ref
         cls = self.epistemic_class.value
@@ -292,10 +294,20 @@ class Observation(BaseModel):
             "valid_time": _utc(t.valid_time),
             "publication_time": _utc(t.publication_time),
             "retrieval_time": _utc(t.retrieval_time),
+            "lag_business_days": None if as_of is None else business_days_between(t.valid_time.date(), as_of),
             "payload": payload,
             "artifact_sha256": s.artifact_sha256,
             "supersedes": self.supersedes,
         }
+
+
+def business_days_between(start: date, end: date) -> int:
+    """Weekdays after ``start`` up to and including ``end`` (0 when ``end <= start``)."""
+    days, day = 0, start
+    while day < end:
+        day += timedelta(days=1)
+        days += day.weekday() < 5
+    return days
 
 
 def epistemic_summary(observations: list[Observation]) -> dict[str, int]:

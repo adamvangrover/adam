@@ -103,11 +103,13 @@ Every price, rate, fill, quote, estimate, forecast or synthetic value can be exp
   e.g. a Release asset) never counts as evidence. `legacy_label_class()` maps `[VERIFIED]`, `[CONTESTED]`,
   `UNVERIFIED`, ... without ever raising the computed class.
 - **`observation_id`** hashes instrument, field, valid time(s), kind, source, vintage, issue time, horizon,
-  canonical value (`100` = `100.0`; `NaN`/`Inf` rejected), unit and adjustment basis. Re-ingesting the same
+  canonical value (`100` = `100.0`; `NaN`/`Inf` rejected), unit, currency and adjustment basis. Re-ingesting the same
   value gives the same id; fetch/record times are not part of it.
-- `to_envelope()` returns the EvidenceEnvelope v2 mapping that `adam slice` gates.
+- `to_envelope(as_of=...)` returns the EvidenceEnvelope v2 mapping that `adam slice` gates; with the report
+  date it fills `lag_business_days`, which the freshness gate reads.
 - `src/adam/core/adapters/observation_snapshots.py` converts §2b (`kind=observed`, `publication_basis=
-  upper_bound`; carried-forward or possibly carried-forward rows are `PENDING` with a flag) and §2a
+  upper_bound`; carried-forward or possibly carried-forward rows, including the first row of a series with fills, are
+  `PENDING` with a flag) and §2a
   (`kind=synthetic`, `MODEL_EST`). Because the publication time of §2b rows is the fetch time, a
   point-in-time backtest only sees them from that date; real release times arrive with the FRED/ALFRED
   connector.
