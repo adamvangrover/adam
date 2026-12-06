@@ -83,6 +83,8 @@ Integrate through `src/adam/core/ports/` (`ComputeKernelPort`, `MessageBusPort`,
 `VectorContextPort`, `DataIngestionPort`, `ToolRegistryPort`, `AuditSinkPort`, `HaltLatchPort`,
 `LlmRouterPort`). Bindings live in `config/adapters.yaml`; the `core` profile is in-memory/local, the
 `full_stack` profile points at existing in-repo implementations (e.g. `mcp/server.py`, `rust/adam_core`).
+The loadable `offline` (air-gapped, no writes), `local` (JSONL audit mirror) and `live` (adapters plus the
+`full_stack` implementation each will be wired to) profiles bind all nine ports (`tests/unit/test_v30next_adapter_profiles.py`).
 
 ---
 
