@@ -82,6 +82,36 @@ trading days 2025-12-01 → latest print. It has the same shape as the synthetic
   fetch time, hash, `as_of` = last analyzed row, `latest_provider_observation`, `proxy`) and
   `close_only: true`; a proxy result is `_estimated: true` (`allow_proxy: false` returns an error instead).
 
+### 2c. `Observation` — one record per value (`src/adam/core/observation.py`)
+
+Every price, rate, fill, quote, estimate, forecast or synthetic value can be expressed as one immutable
+`Observation`: `instrument_id`, `field`, `kind` (`executed`, `quoted`, `observed`, `reported`, `scraped`,
+`derived`, `estimated`, `synthetic`, `forecast`, `proxy`), `unit`, `currency`, `adjustment_basis`, a value
+(`Decimal`, forecast `quantiles` or `samples_ref`, or `missing=True`), a `SourceRef` and `TimeAxes`.
+
+- **Time axes:** `valid_time`/`valid_to`, `event_time`, `first_tradable_time`, `publication_time` with
+  `publication_basis` (`source`, `upper_bound` = fetch time, `inferred`), `reported_time`, `retrieval_time`,
+  `recorded_time`, `committed_time`/`commit_sha`, `vintage`, `issued_time`/`horizon`, `model_cutoff`. All are
+  timezone-aware; publication ≤ retrieval ≤ recorded.
+- **Evidence class** (ADR-003, capsule Invariant 5) is computed, not claimed. `executed`/`quoted`/`observed`/
+  `reported` are `OBSERVED` only with an `https://` upstream `canonical_uri`, `artifact_sha256`, retrieval
+  time and a non-inferred publication time; otherwise `PENDING` (so own fills and manual quotes stay
+  `PENDING` until matched to a hashed broker confirm). `derived` is `CALCULATED` with a `formula` and
+  `input_refs`. Everything else is at most `MODEL_EST` until the calibration registry can certify
+  `SYNTHETIC_CALIBRATED`. A caller may claim the computed class or a lower one (`MODEL_EST`,
+  `STATIC_FIXTURE`, `PENDING`, `REJECTED`); a higher claim is a validation error. `storage_uri` (ADAM's copy,
+  e.g. a Release asset) never counts as evidence. `legacy_label_class()` maps `[VERIFIED]`, `[CONTESTED]`,
+  `UNVERIFIED`, ... without ever raising the computed class.
+- **`observation_id`** hashes instrument, field, valid time(s), kind, source, vintage, issue time, horizon,
+  canonical value (`100` = `100.0`; `NaN`/`Inf` rejected), unit and adjustment basis. Re-ingesting the same
+  value gives the same id; fetch/record times are not part of it.
+- `to_envelope()` returns the EvidenceEnvelope v2 mapping that `adam slice` gates.
+- `src/adam/core/adapters/observation_snapshots.py` converts §2b (`kind=observed`, `publication_basis=
+  upper_bound`; carried-forward or possibly carried-forward rows are `PENDING` with a flag) and §2a
+  (`kind=synthetic`, `MODEL_EST`). Because the publication time of §2b rows is the fetch time, a
+  point-in-time backtest only sees them from that date; real release times arrive with the FRED/ALFRED
+  connector.
+
 ## 3. Ledgers
 
 - Immutable decision events: `core/governance/` (hash-chained ledger).
