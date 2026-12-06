@@ -107,7 +107,7 @@ def run_decision(fabric: ContextFabric, source: Any, decide: Callable[[Any], Any
     try:
         digest = fabric.freeze(source)
         view = fabric.view(digest)
-    except ContextFabricError as exc:
+    except (ContextFabricError, OSError) as exc:  # unreadable/unwritable mirror fails closed
         return Decision("FAIL", None, findings=[str(exc)])
     try:
         result = decide(view)
@@ -116,7 +116,7 @@ def run_decision(fabric: ContextFabric, source: Any, decide: Callable[[Any], Any
     try:
         fabric.get(digest)
         findings = [f"source {f}" for f in fabric.verify(digest, source)]
-    except ContextFabricError as exc:
+    except (ContextFabricError, OSError) as exc:  # unreadable/unwritable mirror fails closed
         return Decision("FAIL", digest, findings=[str(exc)])
     if findings:
         return Decision("HOLD", digest, findings=findings)
