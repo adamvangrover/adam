@@ -371,7 +371,7 @@ Before deploying or modifying agents, consult `docs/AGENTS_KNOWLEDGE_BASE.md` �
 * **C:** State-changing operations receive a risk classification.
 * **D:** State-changing operations produce an immutable event.
 * **E:** Material decisions carry provenance (`provenance_trace`, `docs/PROVENANCE.md`).
-* **F:** Frozen analytical context may not silently mutate during a decision.
+* **F:** Frozen analytical context may not silently mutate during a decision (`src/adam/core/context_fabric.py`: SHA-256 content-addressed snapshots; drift → HOLD, tampered snapshot → FAIL).
 * **G:** Rust kernels are deterministic and independently testable (`cargo test`).
 * **H:** Generated/native build artifacts are never manually edited.
 * **I:** Policy lives in YAML/JSONLogic, not prompts or code.
