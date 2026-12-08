@@ -119,6 +119,7 @@ def _score_case(case: Mapping[str, Any], base_rate: float, ensembles: Mapping[st
                 totals: dict, faults: list) -> None:
     cid, kind = case.get("case_id"), case.get("kind")
     outcome = _outcome(case)
+    forecasts = _forecasts(case)  # validated even when the case cannot be scored
     target = str(case.get("target"))
     if kind == "binary":
         reference, rule, key = brier(base_rate, outcome), "brier", "brier"
@@ -128,7 +129,7 @@ def _score_case(case: Mapping[str, Any], base_rate: float, ensembles: Mapping[st
         faults.append({"case_id": cid, "fault": "no_in_sample_reference"})
         return
     seen: set[str] = set()
-    for forecast in _forecasts(case):
+    for forecast in forecasts:
         agent = forecast["agent_id"]
         if agent in seen:
             raise ReplayError(f"{cid}: duplicate forecast for agent {agent!r}")

@@ -188,6 +188,15 @@ def test_malformed_forecasts_fail(tmp_path, forecasts, match):
     assert main(["--cases", str(_freeze(tmp_path, case_set)), "--registry", str(_registry(tmp_path))]) == FAIL
 
 
+def test_malformed_forecasts_fail_on_unscorable_case():
+    case_set, digest = load_frozen_cases(DEMO)
+    oos = next(c for c in case_set["cases"] if c["as_of"] > case_set["split_as_of"] and c["kind"] == "continuous")
+    oos["target"] = "unseen_target"  # no in-sample reference: the case is skipped, its forecasts still validated
+    oos["forecasts"] = [{"ensemble": [1.0]}]
+    with pytest.raises(ReplayError, match="agent_id"):
+        replay(case_set, digest, POLICY)
+
+
 def test_digest_covers_the_parsed_bytes(tmp_path, monkeypatch):
     path = _freeze(tmp_path, _demo())
     original = path.read_bytes()
