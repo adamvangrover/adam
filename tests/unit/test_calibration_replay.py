@@ -148,6 +148,59 @@ def test_reference_excludes_outcomes_unresolved_at_split():
     assert replay(leaked, digest, POLICY)["scores"] == out["scores"]
 
 
+def test_post_split_case_never_feeds_the_reference():
+    case_set, digest = load_frozen_cases(DEMO)
+    oos = next(i for i, c in enumerate(case_set["cases"]) if c["as_of"] > case_set["split_as_of"])
+    early = copy.deepcopy(case_set)
+    early["cases"][oos]["resolved_as_of"] = case_set["split_as_of"]  # malformed: resolves before it is forecast
+    flipped = copy.deepcopy(early)
+    kind = flipped["cases"][oos]["kind"]
+    flipped["cases"][oos]["outcome"] = (1 - flipped["cases"][oos]["outcome"]) if kind == "binary" else 1e6
+    base = replay(case_set, digest, POLICY)
+    assert replay(early, digest, POLICY)["scores"] == base["scores"]
+    assert replay(flipped, digest, POLICY)["scores"] != base["scores"]  # it is scored, never part of its benchmark
+
+
+@pytest.mark.parametrize("mutate, match", [
+    (lambda c: c.update(outcome=0.5, kind="binary"), "binary outcome must be 0 or 1"),
+    (lambda c: c.update(kind="ordinal"), "unknown kind"),
+])
+def test_invalid_in_sample_labels_fail(mutate, match):
+    case_set, digest = load_frozen_cases(DEMO)
+    mutate(case_set["cases"][0])  # in-sample: only feeds the reference
+    with pytest.raises(ReplayError, match=match):
+        replay(case_set, digest, POLICY)
+
+
+@pytest.mark.parametrize("forecasts, match", [
+    ([{"p": 0.4}], "agent_id"),
+    ([{"agent_id": "", "p": 0.4}], "agent_id"),
+    ({"credit_specialist": {"p": 0.4}}, "list of objects"),
+    (["credit_specialist"], "list of objects"),
+])
+def test_malformed_forecasts_fail(tmp_path, forecasts, match):
+    case_set, digest = load_frozen_cases(DEMO)
+    case_set["cases"][-1]["forecasts"] = forecasts
+    with pytest.raises(ReplayError, match=match):
+        replay(case_set, digest, POLICY)
+    assert main(["--cases", str(_freeze(tmp_path, case_set)), "--registry", str(_registry(tmp_path))]) == FAIL
+
+
+def test_digest_covers_the_parsed_bytes(tmp_path, monkeypatch):
+    path = _freeze(tmp_path, _demo())
+    original = path.read_bytes()
+    real_read_text = Path.read_text
+
+    def read_text(self, *args, **kwargs):
+        if self == path:
+            pytest.fail("case file read twice: the digest must cover the parsed bytes")
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    case_set, digest = load_frozen_cases(path)
+    assert digest == hashlib.sha256(original).hexdigest() and case_set == json.loads(original)
+
+
 def test_duplicates_fail():
     case_set, digest = load_frozen_cases(DEMO)
     dup_forecast = copy.deepcopy(case_set)
