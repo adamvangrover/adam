@@ -26,6 +26,7 @@ function renderSlice(report) {
   rows($("slice-summary"), [
     ["Issue", report.issue_id], ["Kit", report.kit], ["jsonLogic_version", report.jsonLogic_version],
     ["Layer 1 score", report.layer1_score], ["Effective autonomous score", report.effective_autonomous_score],
+    ["Error", report.error],
     ["Published from", report.published_from && report.published_from.command],
   ]);
   rows($("slice-inputs"), Object.entries(report.inputs || {}).map(([k, v]) => [k, v]));
@@ -65,7 +66,7 @@ function renderEvidence(header) {
 }
 
 function render(artifact) {
-  if (artifact && "layer0_status" in artifact && "inputs" in artifact) return renderSlice(artifact), "slice report";
+  if (artifact && "layer0_status" in artifact && "exit_code" in artifact) return renderSlice(artifact), "slice report";
   if (artifact && Array.isArray(artifact.evidence_envelopes)) return renderEvidence(artifact), "EvidenceEnvelope header";
   throw new Error("unrecognised artifact (expected a slice report or an EvidenceEnvelope header)");
 }
