@@ -201,15 +201,21 @@ def main(argv: list[str] | None = None) -> int:
         return FAIL
     out = args.kit / "rendered"
     stale = [n for n, data in files.items() if not (out / n).is_file() or (out / n).read_bytes() != data]
+    extra = sorted(p for p in out.glob("*") if p.name not in files) if out.is_dir() else []
     if args.check:
         for name in stale:
             print(f"build_market_mayhem: stale or missing {_rel(out / name)}", file=sys.stderr)
+        for path in extra:
+            print(f"build_market_mayhem: obsolete {_rel(path)}", file=sys.stderr)
+        stale += [p.name for p in extra]
         print(files["BUILD_SHA256SUMS"].decode(), end="")
         print(f"build_market_mayhem: {'FAIL' if stale else 'PASS'} (--check)")
         return FAIL if stale else 0
     out.mkdir(exist_ok=True)
     for name in stale:
         (out / name).write_bytes(files[name])
+    for path in extra:
+        path.unlink()
     print(files["BUILD_SHA256SUMS"].decode(), end="")
     print(f"build_market_mayhem: wrote {len(stale)} of {len(files)} file(s) to {_rel(out)}")
     return 0
