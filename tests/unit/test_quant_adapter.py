@@ -8,6 +8,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from src.adam.core import cli
+from src.adam.core.adapters import quant
 from src.adam.core.adapters.local import JsonLogicKernel
 from src.adam.core.adapters.quant import EVALUATE_PATH, QuantServiceError, QuantServiceKernel, default_base_url
 from src.adam.core.adapters.registry import DEFAULT_CONFIG, load_adapters
@@ -129,3 +131,14 @@ def test_loading_never_contacts_or_imports_the_network(profile):
         assert name == "QuantServiceKernel" and loaded == ["src.adam.core.adapters.quant"]
     else:
         assert name == "JsonLogicKernel" and loaded == []
+
+
+def test_live_slice_with_service_down_fails_closed_with_exit_4(monkeypatch, capsys):
+    def refused(url, body, headers, timeout):
+        raise ConnectionRefusedError(111, "refused")
+
+    monkeypatch.setattr(quant, "_urllib_transport", refused)
+    monkeypatch.setattr(cli, "FileHaltLatch", lambda path: type("Clear", (), {"is_halted": lambda self: False})())
+    assert cli.main(["slice", "--profile", "live", "--json"]) == 4
+    report = json.loads(capsys.readouterr().out)
+    assert report["layer0_status"] == "FAIL" and report["error"].startswith("QuantServiceError")

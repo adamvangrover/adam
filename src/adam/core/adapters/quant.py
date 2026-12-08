@@ -19,8 +19,8 @@ Transport = Callable[[str, bytes, Mapping[str, str], float], tuple[int, bytes]]
 EVALUATE_PATH = "/v1/pdil/evaluate"
 
 
-class QuantServiceError(RuntimeError):
-    """The quant service could not produce a verifiable result (Layer 0 FAIL)."""
+class QuantServiceError(OSError):
+    """The quant service could not produce a verifiable result (Layer 0 FAIL; ``adam slice`` exits 4)."""
 
 
 def _urllib_transport(url: str, body: bytes, headers: Mapping[str, str], timeout: float) -> tuple[int, bytes]:
