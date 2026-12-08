@@ -94,6 +94,7 @@ $("file").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     $("status").className = "muted";
+    $("slice").hidden = $("evidence").hidden = true;
     $("status").textContent = `Rendered local ${render(JSON.parse(await file.text()))}: ${file.name}.`;
   } catch (error) {
     fail(error);
