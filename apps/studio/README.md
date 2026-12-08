@@ -1,7 +1,13 @@
 # apps/studio — ADAM Studio (UI, placeholder)
 
-Canonical home for presentation code (owner tag `UI`). Sprint 0 ships a dependency-free placeholder of the
-6-Dimension Decision Packet review console (ADR-004).
+Canonical home for presentation code (owner tag `UI`). A dependency-free, presentation-only dashboard for the
+6-Dimension Decision Packet review console (ADR-004). It renders published JSON artifacts listed in
+`src/artifacts/index.json` (the `adam slice --json` report and the acceptance kit's EvidenceEnvelope header) or a
+local JSON file picked in the page. It never runs or imports Path A code.
+
+* Publish/refresh artifacts (Python, no Node): `python3 scripts/publish_studio_artifacts.py` (`--check` → exit 1
+  when stale; `tests/unit/test_studio_boundary.py` runs it).
+* Without pnpm: `node apps/studio/scripts/serve.mjs` → <http://127.0.0.1:5173> (read-only GET/HEAD static server).
 
 * `pnpm install` (from the repo root) — regenerates `pnpm-lock.yaml`; never hand-edit it.
 * `pnpm studio:build` → `apps/studio/dist/`; `pnpm studio:dev` → <http://127.0.0.1:5173>.
