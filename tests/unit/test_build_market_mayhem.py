@@ -63,3 +63,11 @@ def test_kill_latch_holds(tmp_path):
     latch = tmp_path / "halt"
     latch.write_text("test latch")
     assert _run("--check", env={**os.environ, "ADAM_HALT_FILE": str(latch)}).returncode == 2
+
+
+def test_stylesheet_cannot_close_style_element(tmp_path):
+    kit = _copy_kit(tmp_path)
+    (kit / "market_mayhem_2026_11_25.css").write_text("a{}</STYLE><script>alert(1)</script>\n")
+    result = _run("--kit", str(kit))
+    assert result.returncode == 4 and "</style" in result.stderr
+
