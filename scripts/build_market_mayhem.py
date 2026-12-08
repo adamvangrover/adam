@@ -63,6 +63,9 @@ def load_kit(kit: Path) -> dict:
     css_paths = [TEMPLATES / "market_mayhem_kit.css", *sorted(kit.glob("*.css"))]
     inputs = [TEMPLATES / "market_mayhem_kit.html", *css_paths, csvs[0], provs[0], pdil_path]
     raw = {p: p.read_bytes() for p in inputs}
+    for p in css_paths:
+        if b"</style" in raw[p].lower():
+            raise BuildError(f"{_rel(p)}: stylesheet must not contain '</style'")
     return {
         "stem": csvs[0].stem,
         "prov": json.loads(raw[provs[0]]),
