@@ -71,3 +71,13 @@ def test_stylesheet_cannot_close_style_element(tmp_path):
     result = _run("--kit", str(kit))
     assert result.returncode == 4 and "</style" in result.stderr
 
+
+def test_obsolete_render_fails_check_and_is_removed(tmp_path):
+    kit = _copy_kit(tmp_path)
+    assert _run("--kit", str(kit)).returncode == 0
+    obsolete = kit / "rendered" / "old_issue.html"
+    obsolete.write_text("old")
+    result = _run("--kit", str(kit), "--check")
+    assert result.returncode == 4 and "obsolete" in result.stderr
+    assert _run("--kit", str(kit)).returncode == 0 and not obsolete.exists()
+    assert _run("--kit", str(kit), "--check").returncode == 0
