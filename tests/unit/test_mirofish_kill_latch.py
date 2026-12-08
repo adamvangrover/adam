@@ -1,5 +1,6 @@
 """MiroFish swarm honours the out-of-band kill latch at round boundaries (no change without a latch)."""
 import asyncio
+import sys
 
 from core.engine.swarm.mirofish_engine import MiroFishSwarmEngine
 
@@ -36,6 +37,8 @@ def test_no_latch_runs_unchanged(tmp_path, monkeypatch):
 
 
 def test_swarm_flow_returns_halt_instead_of_synthesis(tmp_path, monkeypatch):
+    # Other unit tests replace this module with a MagicMock in sys.modules at import time; load the real one here.
+    monkeypatch.delitem(sys.modules, "core.engine.meta_orchestrator", raising=False)
     from core.engine.meta_orchestrator import MetaOrchestrator
 
     monkeypatch.setenv("ADAM_HALT_FILE", str(tmp_path / ".adam_halt"))
