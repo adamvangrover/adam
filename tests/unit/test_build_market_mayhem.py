@@ -72,12 +72,17 @@ def test_stylesheet_cannot_close_style_element(tmp_path):
     assert result.returncode == 4 and "</style" in result.stderr
 
 
-def test_obsolete_render_fails_check_and_is_removed(tmp_path):
+def test_obsolete_render_fails_check_and_is_kept(tmp_path):
     kit = _copy_kit(tmp_path)
     assert _run("--kit", str(kit)).returncode == 0
-    obsolete = kit / "rendered" / "old_issue.html"
+    obsolete, subdir = kit / "rendered" / "old_issue.pdf", kit / "rendered" / "notes"
     obsolete.write_text("old")
+    subdir.mkdir()
     result = _run("--kit", str(kit), "--check")
     assert result.returncode == 4 and "obsolete" in result.stderr
-    assert _run("--kit", str(kit)).returncode == 0 and not obsolete.exists()
+    result = _run("--kit", str(kit))
+    assert result.returncode == 0 and "obsolete" in result.stderr
+    assert obsolete.exists() and subdir.is_dir()
+    obsolete.unlink()
+    subdir.rmdir()
     assert _run("--kit", str(kit), "--check").returncode == 0
