@@ -215,7 +215,8 @@ def main(argv: list[str] | None = None) -> int:
     for name in stale:
         (out / name).write_bytes(files[name])
     for path in extra:
-        path.unlink()
+        print(f"build_market_mayhem: obsolete {_rel(path)} (left in place; remove it before --check)",
+              file=sys.stderr)
     print(files["BUILD_SHA256SUMS"].decode(), end="")
     print(f"build_market_mayhem: wrote {len(stale)} of {len(files)} file(s) to {_rel(out)}")
     return 0
