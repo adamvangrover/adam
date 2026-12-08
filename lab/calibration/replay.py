@@ -105,7 +105,7 @@ def _outcome(case: Mapping[str, Any]) -> float:
 
 
 def _forecasts(case: Mapping[str, Any]) -> list[Mapping[str, Any]]:
-    cid, forecasts = case.get("case_id"), case.get("forecasts") or []
+    cid, forecasts = case.get("case_id"), case.get("forecasts", [])
     if not isinstance(forecasts, list) or not all(isinstance(f, dict) for f in forecasts):
         raise ReplayError(f"{cid}: forecasts must be a list of objects")
     for forecast in forecasts:

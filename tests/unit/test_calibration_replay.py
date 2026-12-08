@@ -176,6 +176,8 @@ def test_invalid_in_sample_labels_fail(mutate, match):
     ([{"p": 0.4}], "agent_id"),
     ([{"agent_id": "", "p": 0.4}], "agent_id"),
     ({"credit_specialist": {"p": 0.4}}, "list of objects"),
+    ({}, "list of objects"),
+    (None, "list of objects"),
     (["credit_specialist"], "list of objects"),
 ])
 def test_malformed_forecasts_fail(tmp_path, forecasts, match):
