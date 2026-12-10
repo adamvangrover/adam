@@ -1488,6 +1488,7 @@
         byokKey: (function () { try { return sessionStorage.getItem(SS_KEY) || ""; } catch { return ""; } })(),
         targetDossierId: "mm-v4-50",
         roles: JSON.parse(JSON.stringify(ROLES)),
+        scenario: null,
         routingLog: [
           "[22:55:01Z] Policy=Adaptive Cost-Quality | WarmCache=ON ($0.10/1M) | Target=mm-v4-50",
           "[22:55:02Z] Routed S1 Triage -> jev-rs-local; S2 Core -> gemini-4-argon; Judge -> gpt-6-luna-decisions"
@@ -1563,7 +1564,7 @@
         const escapes = links.filter(a => (a.getAttribute("href") || "").includes("../"));
         state.subpathEscapes = escapes.length;
         state.selfReport.classifiers.subpath_asset_integrity = escapes.length === 0 ? 1.0 : 0.0;
-        state.outputs.audit.summary = `Live DOM scan (${links.length} links): ${escapes.length} '../' subpath escapes above /adam/. PROV-O SHA-256 ledger sealed.`;
+        if (!state.outputs.audit.live) state.outputs.audit.summary = `Live DOM scan (${links.length} links): ${escapes.length} '../' subpath escapes above /adam/. PROV-O SHA-256 ledger sealed.`;
         return { total: links.length, escapes: escapes.length };
       }
 
@@ -1602,7 +1603,10 @@
           mem: state.memory.version,
           policy: state.policy,
           gate: state.outputs.judge.l0,
-          sim: state.sim
+          sim: state.sim,
+          outputs: state.outputs,
+          humanReview: state.humanReview,
+          scenario: state.scenario
         });
         try {
           const buf = new TextEncoder().encode(payload);
@@ -1858,6 +1862,9 @@
       /* ---------------------------------------------------------------
          MULTI-MODEL ROUTER, 7-STAGE PIPELINE & 10 CONNECTORS
       --------------------------------------------------------------- */
+      const LIVE_MODEL = "gemini-2.5-flash";
+      const SIM_SEED = Object.fromEntries(Object.entries(state.outputs).map(([k, o]) => [k, o.summary]));
+
       async function callGeminiOrSim(roleObj, userPrompt, fallbackText) {
         const t0 = performance.now();
         const memBlock = state.memory.inject
@@ -1865,7 +1872,7 @@
           : "";
         if (state.policy !== "Deterministic Offline" && state.byokProvider === "gemini_native" && state.byokKey) {
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.byokKey)}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${LIVE_MODEL}:generateContent?key=${encodeURIComponent(state.byokKey)}`;
             const res = await fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -1877,12 +1884,12 @@
             if (res.ok) {
               const j = await res.json();
               const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (txt) return { text: txt.trim(), ms: Math.round(performance.now() - t0), live: true };
+              if (txt) return { text: txt.trim(), ms: Math.round(performance.now() - t0), live: true, model: LIVE_MODEL };
             }
           } catch {}
         }
         await new Promise(r => setTimeout(r, 120 + Math.random() * 160));
-        return { text: fallbackText, ms: Math.round(performance.now() - t0), live: false };
+        return { text: fallbackText, ms: Math.round(performance.now() - t0), live: false, model: roleObj.model };
       }
 
       async function runStage(key) {
@@ -1890,12 +1897,17 @@
         const dos = DOSSIERS.find(d => d.id === state.targetDossierId) || DOSSIERS[0];
         state.outputs[key].status = "RUNNING";
         renderRouterTab();
-        const res = await callGeminiOrSim(role, `Analyze dossier "${dos.title}": ${dos.summary}`, state.outputs[key].summary);
+        const parts = [`Analyze dossier "${dos.title}": ${dos.summary}`];
+        if (state.scenario) parts.push(`Stress scenario: ${state.scenario}`);
+        if (key === "judge") parts.push(...["eval", "red_team"].map(k => `${k} result: ${state.outputs[k].summary}`));
+        const fallback = `${SIM_SEED[key]} [Simulated for "${dos.title}"${state.scenario ? "; scenario not evaluated offline" : ""}]`;
+        const res = await callGeminiOrSim(role, parts.join("\n"), fallback);
         state.outputs[key].status = "DONE";
         state.outputs[key].ms = res.ms;
         state.outputs[key].summary = res.text;
         state.outputs[key].live = res.live;
-        state.routingLog.unshift(`[${new Date().toISOString().slice(11, 19)}Z] ${role.name} -> ${role.model} (${res.ms}ms, ${res.live ? "LIVE" : "SIM"})`);
+        state.outputs[key].servedBy = res.model;
+        state.routingLog.unshift(`[${new Date().toISOString().slice(11, 19)}Z] ${role.name} -> ${role.model} (${res.ms}ms, ${res.live ? "LIVE via " + res.model : "SIM"})`);
         state.routingLog = state.routingLog.slice(0, 12);
         await computeSha256();
         if (state.activeOverlay === "router-drawer") renderRouterTab();
@@ -2038,7 +2050,7 @@
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <strong class="mono" style="font-size:12px;">${esc(r.name)}</strong>
                 <span style="display:inline-flex;gap:6px;align-items:center;">
-                  <span class="mono faint" style="font-size:10.5px;">${esc(r.model)} · ${o.ms}ms · ${o.live ? "LIVE" : "SIM"}</span>
+                  <span class="mono faint" style="font-size:10.5px;">${esc(r.model)} · ${o.ms}ms · ${o.live ? "LIVE via " + esc(o.servedBy || LIVE_MODEL) : "SIM"}</span>
                   ${statusTag(o.status)}
                 </span>
               </div>
@@ -2165,6 +2177,7 @@
             state.humanReview.verdict = document.getElementById("hr-verdict").value;
             state.humanReview.notes = document.getElementById("hr-notes").value;
             state.routingLog.unshift(`[${new Date().toISOString().slice(11, 19)}Z] Human verdict: ${state.humanReview.verdict}`);
+            computeSha256();
             toast("Verdict recorded in this tab");
           });
           on("hr-copilot", "click", () => {
@@ -2369,6 +2382,8 @@
       document.getElementById("btn-sim-to-router").addEventListener("click", () => {
         const { f, r, hy, churn } = state.sim;
         const lock = pdilMirrorState(SIM_BASE.hy_oas_bps + hy);
+        state.scenario = `Fortress/Hunt ${f}/${100 - f}, UST ${r >= 0 ? "+" : ""}${r}bp, HY OAS ${hy >= 0 ? "+" : ""}${hy}bp, churn ${churn}%, PDIL mirror ${lock.label}`;
+        computeSha256();
         state.routingLog.unshift(`[${new Date().toISOString().slice(11, 19)}Z] Scenario ${f}/${100 - f} · UST ${r >= 0 ? "+" : ""}${r}bp · HY ${hy >= 0 ? "+" : ""}${hy}bp · churn ${churn}% -> PDIL mirror ${lock.label}`);
         state.routingLog = state.routingLog.slice(0, 12);
         state.routerTab = "router";
