@@ -211,12 +211,7 @@ class MiroFishSwarmEngine:
             for cycle in range(target_cycles):
                 if not self.is_running:
                     break
-                latch = h_ctrl.halt_latch_path()
-                if latch.exists():  # out-of-band kill latch, checked at each round boundary
-                    self.halt_record = {"status": "harness_halt", "reason": "kill_latch", "latch": str(latch),
-                                        "halted_before_cycle": cycle + 1,
-                                        "prov:wasInvalidatedBy": "adam:kill_latch"}
-                    logger.warning(f"[MiroFish] Kill latch present at {latch}; halting before cycle {cycle + 1}.")
+                if self._latch_halt(halted_before_cycle=cycle + 1):  # checked at each round boundary
                     break
 
                 logger.info(f"[MiroFish] Commencing Cycle {cycle + 1}")
@@ -232,6 +227,8 @@ class MiroFishSwarmEngine:
                 if await self._check_consensus_reached(cycle):
                     logger.info(f"[MiroFish] Early consensus reached at Cycle {cycle + 1}. Winding down simulation.")
                     break
+            if self.halt_record is None:  # final boundary: after the last round or early consensus
+                self._latch_halt(halted_at="final_round_boundary")
 
         except Exception as e:
             err_msg = (
@@ -244,6 +241,16 @@ class MiroFishSwarmEngine:
 
         emergent_events = await self.board.sniff("simulation.actions.agent")
         return [event.data for event in emergent_events]
+
+    def _latch_halt(self, **where: Any) -> bool:
+        """Record a kill-latch halt if the out-of-band latch is present."""
+        latch = h_ctrl.halt_latch_path()
+        if not latch.exists():
+            return False
+        self.halt_record = {"status": "harness_halt", "reason": "kill_latch", "latch": str(latch), **where,
+                            "prov:wasInvalidatedBy": "adam:kill_latch"}
+        logger.warning(f"[MiroFish] Kill latch present at {latch}; halting ({where}).")
+        return True
 
     async def _check_consensus_reached(self, cycle: int) -> bool:
         """
