@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="$generator">
+<meta name="adam:build-id" content="$build_id">
+<meta name="adam:jsonLogic_version" content="$jsonlogic_version">
+<title>$title</title>
+<style>
+$css
+</style>
+</head>
+<body>
+<header class="mm-header">
+<h1>$title</h1>
+<p class="mm-meta">Issue <code>$issue_id</code> &middot; PDIL <code>$jsonlogic_version</code> &middot; build <code>$build_id</code></p>
+</header>
+<section class="mm-gate mm-gate-$gate_class" aria-label="Layer 0 governance gate">
+<h2>Layer 0: $layer0_status</h2>
+<p>$gate_note</p>
+<dl>
+$gate_rows
+</dl>
+</section>
+<section aria-label="Series">
+<h2>Series</h2>
+<table class="mm-series">
+<thead><tr><th>Series</th><th>Unit</th><th>Value</th><th>Epistemic class</th><th>Envelope</th><th>Sealed</th><th>Source</th></tr></thead>
+<tbody>
+$series_rows
+</tbody>
+</table>
+</section>
+<section aria-label="Epistemic summary">
+<h2>Epistemic summary</h2>
+<table class="mm-summary">
+<tbody>
+$summary_rows
+</tbody>
+</table>
+</section>
+<section aria-label="PDIL rules">
+<h2>PDIL rules</h2>
+<p>Rules are evaluated only by <code>ComputeKernelPort</code> (<code>uv run adam slice</code>); this page does not compute them.</p>
+<ul class="mm-rules">
+$rule_items
+</ul>
+</section>
+<footer class="mm-footer">
+<h2>Build inputs</h2>
+<table class="mm-inputs">
+<tbody>
+$input_rows
+</tbody>
+</table>
+<p>Rebuild: <code>python scripts/build_market_mayhem.py</code> &middot; verify: <code>python scripts/build_market_mayhem.py --check</code></p>
+</footer>
+</body>
+</html>
