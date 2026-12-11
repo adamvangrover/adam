@@ -36,6 +36,18 @@ def test_no_latch_runs_unchanged(tmp_path, monkeypatch):
     assert persona.cycles == [0, 1, 2] and engine.halt_record is None
 
 
+def test_halt_record_cleared_on_next_run_after_latch_removed(tmp_path, monkeypatch):
+    latch = tmp_path / ".adam_halt"
+    monkeypatch.setenv("ADAM_HALT_FILE", str(latch))
+    engine = MiroFishSwarmEngine(agent_count=1, max_cycles=3)
+    _run(engine, _Persona(latch), 3)
+    assert engine.halt_record is not None
+    latch.unlink()
+    persona = _Persona()
+    _run(engine, persona, 3)
+    assert persona.cycles == [0, 1, 2] and engine.halt_record is None
+
+
 def test_swarm_flow_returns_halt_instead_of_synthesis(tmp_path, monkeypatch):
     # Other unit tests replace this module with a MagicMock in sys.modules at import time; load the real one here.
     monkeypatch.delitem(sys.modules, "core.engine.meta_orchestrator", raising=False)

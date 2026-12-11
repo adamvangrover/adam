@@ -204,6 +204,7 @@ class MiroFishSwarmEngine:
         Implements Graceful Degradation: If a cycle fails, return the last known good state.
         """
         target_cycles = cycles or self.max_cycles
+        self.halt_record = None  # a halt belongs to the run that saw the latch, not to later runs
         logger.info(f"[MiroFish] Running simulation for up to {target_cycles} cycles.")
 
         try:
