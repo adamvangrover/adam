@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .routers import ingest
+from .routers import ingest, pdil
 
 app = FastAPI(
     title="Data Ingestion Engine & LLM Wrapper",
@@ -19,6 +19,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(ingest.router, prefix="/api/v1/ingest", tags=["ingestion"])
+app.include_router(pdil.router, tags=["pdil"])
 
 @app.get("/health")
 def health_check():
