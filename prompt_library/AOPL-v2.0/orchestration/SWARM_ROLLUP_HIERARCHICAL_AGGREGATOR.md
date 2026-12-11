@@ -80,3 +80,37 @@ Emit the consolidated rollup strictly as a JSON envelope:
 
 ## 6. Execution Command
 Aggregate `{{ worker_payloads }}` for batch `{{ batch_id }}` enforcing strict consensus and epistemic inheritance.
+
+## 7. Bitemporal Conflict Ledger
+Every claim entering the rollup is bitemporal. This section tightens Steps 1–2; it never relaxes them.
+
+1. **Two timestamps per claim**: Each worker claim must carry `as_of_time` (event time: when the fact was true in the world, e.g. the fiscal period end or trade print time) and `known_at_time` (ingestion time: when the system first learned it). Both are ISO-8601 UTC. A claim missing either is quarantined and recorded in `prov:invalidated`.
+2. **Point-in-time filter**: For a rollup with cutoff `T`, only claims with `known_at_time <= T` are eligible. Claims learned later are excluded and listed as look-ahead exclusions, never blended in.
+3. **Restatements**: Claims for the same metric key and `as_of_time` from the same source with a later `known_at_time` supersede the earlier one. Both versions stay in the lineage (`prov:wasRevisionOf`); nothing is overwritten.
+4. **Higher tier wins**: When conflicting claims for the same metric key and `as_of_time` have different epistemic tiers, the higher tier is used (Epistemic Inheritance Law) and the lower-tier claim is logged in `executive_friction_notes`.
+5. **Equal-tier conflicts are never averaged**: When two or more primary figures for the same metric key and `as_of_time` carry the **same** epistemic tier (e.g. both `[VERIFIED]`) and disagree beyond unit or rounding normalization, do **not** compute a mean, median or weighted blend, and do not apply the Step 2 outlier filter to them. Instead:
+   - set the metric's `value` to `null` and its `status` to `"UNRESOLVED_CONFLICT"` in `consensus_metrics`;
+   - record every conflicting claim in a `CONFLICT_LEDGER` block;
+   - route the rollup to human review (`HUMAN_ESCALATE` under `DECISION_ENVELOPE_L0L1_GATE.md`, `ENV-GATE-003`). The rollup cannot `COMMIT` while any ledger entry is open.
+
+Add this block to the rollup envelope whenever an equal-tier conflict exists:
+
+```json
+{
+  "CONFLICT_LEDGER": [
+    {
+      "conflict_id": "CONFLICT-2026-03-31-001",
+      "metric_key": "company_x.fy2025.total_debt_usd_mm",
+      "as_of_time": "2025-12-31T00:00:00Z",
+      "epistemic_tier": "[VERIFIED]",
+      "claims": [
+        {"worker_id": "Agent-09", "value": 1450.0, "source": "SEC EDGAR 10-K", "known_at_time": "2026-02-14T21:05:00Z"},
+        {"worker_id": "Agent-14", "value": 1525.0, "source": "Credit agreement compliance certificate", "known_at_time": "2026-02-20T16:30:00Z"}
+      ],
+      "resolution": "UNRESOLVED_CONFLICT",
+      "routed_to": "human_review",
+      "averaged": false
+    }
+  ]
+}
+```
