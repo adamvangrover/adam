@@ -1,5 +1,6 @@
 """Deterministic Market Mayhem build: byte-identical rebuilds, committed artifact fresh, fail-closed inputs."""
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -95,3 +96,13 @@ def test_csv_byte_order_mark_keeps_series_names(tmp_path):
     assert _run("--kit", str(kit)).returncode == 0
     html = (kit / "rendered" / "market_mayhem_2026_11_25.html").read_text(encoding="utf-8")
     assert "<td>None</td>" not in html
+
+
+def test_ruleset_without_jsonlogic_version_fails(tmp_path):
+    kit = _copy_kit(tmp_path)
+    pdil_path = kit / "pdil_v30_next.json"
+    pdil = json.loads(pdil_path.read_text(encoding="utf-8"))
+    del pdil["jsonLogic_version"]
+    pdil_path.write_text(json.dumps(pdil), encoding="utf-8")
+    result = _run("--kit", str(kit))
+    assert result.returncode == 4 and "jsonLogic_version" in result.stderr

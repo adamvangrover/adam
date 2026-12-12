@@ -66,10 +66,14 @@ def load_kit(kit: Path) -> dict:
     for p in css_paths:
         if b"</style" in raw[p].lower():
             raise BuildError(f"{_rel(p)}: stylesheet must not contain '</style'")
+    pdil = json.loads(raw[pdil_path])
+    version = pdil.get("jsonLogic_version")
+    if not isinstance(version, str) or not version.strip():
+        raise BuildError(f"{_rel(pdil_path)}: missing jsonLogic_version (Layer 0 FAIL)")
     return {
         "stem": csvs[0].stem,
         "prov": json.loads(raw[provs[0]]),
-        "pdil": json.loads(raw[pdil_path]),
+        "pdil": pdil,
         "rows": list(csv.DictReader(io.StringIO(raw[csvs[0]].decode("utf-8-sig")))),
         "template": raw[inputs[0]].decode("utf-8"),
         "css": "\n".join(raw[p].decode("utf-8").rstrip("\n") for p in css_paths),
