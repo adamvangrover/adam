@@ -108,10 +108,14 @@ def _forecasts(case: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     cid, forecasts = case.get("case_id"), case.get("forecasts", [])
     if not isinstance(forecasts, list) or not all(isinstance(f, dict) for f in forecasts):
         raise ReplayError(f"{cid}: forecasts must be a list of objects")
+    seen: set[str] = set()
     for forecast in forecasts:
         agent = forecast.get("agent_id")
         if not isinstance(agent, str) or not agent.strip():
             raise ReplayError(f"{cid}: every forecast needs a non-empty string agent_id")
+        if agent in seen:
+            raise ReplayError(f"{cid}: duplicate forecast for agent {agent!r}")
+        seen.add(agent)
     return forecasts
 
 
@@ -128,12 +132,8 @@ def _score_case(case: Mapping[str, Any], base_rate: float, ensembles: Mapping[st
     elif kind == "continuous":
         faults.append({"case_id": cid, "fault": "no_in_sample_reference"})
         return
-    seen: set[str] = set()
     for forecast in forecasts:
         agent = forecast["agent_id"]
-        if agent in seen:
-            raise ReplayError(f"{cid}: duplicate forecast for agent {agent!r}")
-        seen.add(agent)
         if any(key in forecast for key in CONFIDENCE_KEYS):
             faults.append({"case_id": cid, "agent_id": agent, "fault": "self_reported_confidence_ignored"})
         if rule == "brier" and "p" in forecast:
