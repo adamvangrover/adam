@@ -58,12 +58,13 @@ def load_frozen_cases(path: Path) -> tuple[dict[str, Any], str]:
     sums = path.parent / "SHA256SUMS"
     if not path.is_file() or not sums.is_file():
         raise ReplayError(f"case set is not frozen (missing file or SHA256SUMS): {path}")
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    raw = path.read_bytes()  # read once: the digest always covers the bytes that are parsed
+    digest = hashlib.sha256(raw).hexdigest()
     pinned = {name.strip(): d for d, _, name in
               (line.partition("  ") for line in sums.read_text(encoding="utf-8").splitlines() if line.strip())}
     if pinned.get(path.name) != digest:
         raise ReplayError(f"frozen digest mismatch for {path.name}")
-    case_set = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
+    case_set = json.loads(raw.decode("utf-8"), parse_constant=_reject_constant)
     if not isinstance(case_set, dict) or not isinstance(case_set.get("cases"), list) or not case_set.get("split_as_of"):
         raise ReplayError(f"{path.name}: expected an object with 'cases' and 'split_as_of'")
     return case_set, digest
@@ -83,9 +84,9 @@ def _references(cases: Sequence[Mapping[str, Any]], split: str) -> tuple[float, 
     """Climatology known at the split: binary base rate (0.5 when unseen) and per-target outcome ensembles."""
     binary, ensembles = [], defaultdict(list)
     for case in cases:
-        if str(case.get("resolved_as_of", case["as_of"])) > split:
+        if str(case["as_of"]) > split or str(case.get("resolved_as_of", case["as_of"])) > split:
             continue
-        outcome = _finite(case.get("outcome"), f"{case.get('case_id')}.outcome")
+        outcome = _outcome(case)
         if case.get("kind") == "binary":
             binary.append(outcome)
         else:
@@ -93,12 +94,32 @@ def _references(cases: Sequence[Mapping[str, Any]], split: str) -> tuple[float, 
     return (sum(binary) / len(binary) if binary else 0.5), dict(ensembles)
 
 
-def _score_case(case: Mapping[str, Any], base_rate: float, ensembles: Mapping[str, list[float]],
-                totals: dict, faults: list) -> None:
+def _outcome(case: Mapping[str, Any]) -> float:
     cid, kind = case.get("case_id"), case.get("kind")
+    if kind not in ("binary", "continuous"):
+        raise ReplayError(f"{cid}: unknown kind {kind!r}")
     outcome = _finite(case.get("outcome"), f"{cid}.outcome")
     if kind == "binary" and outcome not in (0.0, 1.0):
         raise ReplayError(f"{cid}: binary outcome must be 0 or 1")
+    return outcome
+
+
+def _forecasts(case: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    cid, forecasts = case.get("case_id"), case.get("forecasts", [])
+    if not isinstance(forecasts, list) or not all(isinstance(f, dict) for f in forecasts):
+        raise ReplayError(f"{cid}: forecasts must be a list of objects")
+    for forecast in forecasts:
+        agent = forecast.get("agent_id")
+        if not isinstance(agent, str) or not agent.strip():
+            raise ReplayError(f"{cid}: every forecast needs a non-empty string agent_id")
+    return forecasts
+
+
+def _score_case(case: Mapping[str, Any], base_rate: float, ensembles: Mapping[str, list[float]],
+                totals: dict, faults: list) -> None:
+    cid, kind = case.get("case_id"), case.get("kind")
+    outcome = _outcome(case)
+    forecasts = _forecasts(case)  # validated even when the case cannot be scored
     target = str(case.get("target"))
     if kind == "binary":
         reference, rule, key = brier(base_rate, outcome), "brier", "brier"
@@ -107,11 +128,9 @@ def _score_case(case: Mapping[str, Any], base_rate: float, ensembles: Mapping[st
     elif kind == "continuous":
         faults.append({"case_id": cid, "fault": "no_in_sample_reference"})
         return
-    else:
-        raise ReplayError(f"{cid}: unknown kind {kind!r}")
     seen: set[str] = set()
-    for forecast in case.get("forecasts") or []:
-        agent = str(forecast.get("agent_id"))
+    for forecast in forecasts:
+        agent = forecast["agent_id"]
         if agent in seen:
             raise ReplayError(f"{cid}: duplicate forecast for agent {agent!r}")
         seen.add(agent)
