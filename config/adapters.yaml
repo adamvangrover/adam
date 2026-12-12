@@ -7,6 +7,7 @@
 #   live     — binds a loadable adapter under allowed_adapter_prefix for each port; `implementation`/`source`
 #              name the existing full_stack implementation it will be wired to (Sprint 2). Until a port has a
 #              live adapter it binds the local one, so `live` never fails open to an unvetted import.
+#              ComputeKernelPort is the first live adapter: quant.QuantServiceKernel → system3_quant over HTTP.
 # `full_stack` entries reference implementations that already exist in the repo (or are planned); they are
 # documentation-only and are wired behind the same ports in Sprint 2.
 # Policy and source configuration are referenced, never copied, from:
@@ -31,9 +32,12 @@ ports:
     local:
       adapter: src.adam.core.adapters.local:JsonLogicKernel
     live:
-      adapter: src.adam.core.adapters.local:JsonLogicKernel
-      implementation: rust_ext.RustPDILGatekeeper
-      source: rust/adam_core/src/pdil_gate.rs
+      adapter: src.adam.core.adapters.quant:QuantServiceKernel
+      options:
+        timeout: 10.0  # base_url: $ADAM_QUANT_URL, else http://127.0.0.1:${ADAM_QUANT_PORT:-50052}
+      implementation: system3_quant  # POST /v1/pdil/evaluate; fails closed, never falls back
+      source: src/adam/core/adapters/quant.py
+      compose_service: system3_quant
     full_stack:
       implementation: rust_ext.RustPDILGatekeeper
       source: rust/adam_core/src/pdil_gate.rs
