@@ -101,3 +101,24 @@ async def follow_handoffs(result: Any, dispatch: Dispatch, state: TurnState, pol
             break
         result = nxt
     return result
+
+
+# --- Blind-verifier dispatch control (additive) ------------------------------------------------------------------
+UNBLINDING_KEYS = frozenset({"reasoning", "chain_of_thought", "cot", "thinking", "thoughts", "rationale", "scratchpad",
+                             "stated_confidence", "confidence", "dag_confidence", "self_assessment", "answer"})
+
+
+def strip_unblinding_fields(value: Any) -> Any:
+    """Recursively drop chain-of-thought, free-text answers and stated confidence before verifier dispatch."""
+    if isinstance(value, dict):
+        return {k: strip_unblinding_fields(v) for k, v in value.items() if str(k).lower() not in UNBLINDING_KEYS}
+    if isinstance(value, list):
+        return [strip_unblinding_fields(v) for v in value]
+    return value
+
+
+def pre_verifier_dispatch(primary_family: str, verifier_family: str, primary_payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Family isolation + blinding. Raises ``ValueError`` (before any verifier spend) on a same-family pair."""
+    if not verifier_family or primary_family.strip().lower() == verifier_family.strip().lower():
+        raise ValueError(f"blind verifier must come from a different family than {primary_family!r}")
+    return strip_unblinding_fields(primary_payload)
