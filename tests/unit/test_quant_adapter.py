@@ -95,7 +95,7 @@ def test_non_finite_input_rejected_before_send():
 
 def test_base_url_follows_compose_host_port(monkeypatch):
     compose = yaml.safe_load((ROOT / "deploy" / "compose.yml").read_text())
-    assert compose["services"]["system3_quant"]["ports"] == ["${ADAM_QUANT_PORT:-50052}:50051"]
+    assert compose["services"]["system3_quant"]["ports"] == ["127.0.0.1:${ADAM_QUANT_PORT:-50052}:50051"]
     monkeypatch.delenv("ADAM_QUANT_URL", raising=False)
     monkeypatch.delenv("ADAM_QUANT_PORT", raising=False)
     assert default_base_url() == "http://127.0.0.1:50052"

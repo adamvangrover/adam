@@ -1,0 +1,13 @@
+# system3_quant image (deploy/compose.yml): locked deps from uv.lock plus the async-web extra only.
+# Dockerfile.kernel's poetry install cannot resolve this pyproject (self-referencing extras), so the quant
+# service builds from the uv lockfile instead. The app is src.api.quant_app (/health, /v1/pdil/evaluate).
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_PROJECT_ENVIRONMENT=/opt/venv PATH="/opt/venv/bin:$PATH"
+WORKDIR /app
+RUN pip install --no-cache-dir "uv==0.13.9"
+COPY . .
+RUN uv sync --frozen --no-dev --no-install-workspace --extra async-web \
+    && groupadd -r appuser && useradd -r -g appuser appuser
+USER appuser
+EXPOSE 50051
+CMD ["uvicorn", "src.api.quant_app:app", "--host", "0.0.0.0", "--port", "50051"]

@@ -159,17 +159,18 @@ services:
     profiles: [swarm]
     build:
       context: ..
-      dockerfile: Dockerfile.kernel
-    command: ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "50051"]  # matches the port mapping and healthcheck
+      dockerfile: deploy/Dockerfile.quant  # uv.lock + async-web; quant_app has no redis/celery imports
+    command: ["uvicorn", "src.api.quant_app:app", "--host", "0.0.0.0", "--port", "50051"]  # matches the port mapping and healthcheck
     restart: always
     environment:
       <<: *adam-guard-env
       RUST_LOG: info
-    # Host port moved from 50051 (taken by core-engine when profiles are combined).
-    ports: ["${ADAM_QUANT_PORT:-50052}:50051"]
+    # Host port moved from 50051 (taken by core-engine when profiles are combined); loopback only.
+    ports: ["127.0.0.1:${ADAM_QUANT_PORT:-50052}:50051"]
     healthcheck:
       <<: *adam-health
-      test: ["CMD", "curl", "-f", "http://localhost:50051/health"]
+      # the slim runtime image has no curl
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:50051/health', timeout=5)"]
 
   # ---------------------------------------------------------------- ui (from docker-compose.yml)
   client:
