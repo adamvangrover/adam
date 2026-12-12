@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from evals.runner.model_client import (
     NO_VERIFIER, ModelRegistry, MultiFamilyModelClient, _resolve_confined_path, load_registry,
@@ -105,12 +105,18 @@ def persistent_eligible(registry: ModelRegistry, alias: str, fixture: BenchmarkF
     return cfg.mnpi_vpc_eligible or not fixture.mnpi
 
 
+def verifier_eligible(registry: ModelRegistry, verifier: str, fixture: BenchmarkFixture) -> bool:
+    """MNPI evidence is only ever sent to a VPC-eligible verifier."""
+    return not fixture.mnpi or verifier == NO_VERIFIER or registry.get(verifier).mnpi_vpc_eligible
+
+
 def provenance_intact(fixture: BenchmarkFixture, primary: Dict) -> bool:
     frozen = {a.artifact_id for a in fixture.evidence_artifacts
               if hashlib.sha256(a.content.encode()).hexdigest() == a.artifact_sha256}
     if len(frozen) != len(fixture.evidence_artifacts):
         return False
-    return set(map(str, primary.get("cited_evidence_ids") or [])) <= frozen
+    cited = primary.get("cited_evidence_ids") or []
+    return isinstance(cited, list) and set(map(str, cited)) <= frozen
 
 
 async def execute_single_case(client: MultiFamilyModelClient, fixture: BenchmarkFixture, fixture_sha: str,
@@ -120,14 +126,21 @@ async def execute_single_case(client: MultiFamilyModelClient, fixture: Benchmark
         prompt = build_model_prompt_payload(fixture)
         primary_resp = await client.invoke(alias, prompt["messages"], system=prompt["system"], temperature=0.0)
         primary = parse_json_object(primary_resp.text)
-        if verifier == NO_VERIFIER:
-            judgment, ver_resp = VerifierJudgment(raw_layer1_score=5.0, outcome_correct=True,
-                                                  evidence_attribution_rate=1.0, verifier_notes="deterministic"), None
+        if verifier == NO_VERIFIER:  # outcome rests on Layer 0 PDIL checks; nothing pinned means nothing verified
+            checked = bool(fixture.layer0_assertions.pdil_expected)
+            judgment, ver_resp = VerifierJudgment(raw_layer1_score=5.0 if checked else 0.0, outcome_correct=checked,
+                                                  evidence_attribution_rate=1.0,
+                                                  verifier_notes="deterministic" if checked
+                                                  else "deterministic: no pdil_expected pinned"), None
         else:
             vp = build_blind_verifier_payload(fixture, primary)
             ver_resp = await client.invoke(verifier, vp["messages"], system=vp["system"], temperature=0.0,
                                            purpose="verifier")
-            judgment = VerifierJudgment.model_validate(parse_json_object(ver_resp.text))
+            try:
+                judgment = VerifierJudgment.model_validate(parse_json_object(ver_resp.text))
+            except ValidationError:
+                judgment = VerifierJudgment(raw_layer1_score=0.0, outcome_correct=False,
+                                            evidence_attribution_rate=0.0, verifier_notes="invalid verifier reply")
     intact = provenance_intact(fixture, primary)
     cost = primary_resp.cost_usd + (ver_resp.cost_usd if ver_resp else 0.0)
     run = score_run(fixture, alias, repetition, primary, judgment, intact, cost, primary_resp.latency_ms)
@@ -188,6 +201,8 @@ async def run(args: argparse.Namespace, client: Optional[MultiFamilyModelClient]
     reps = args.reps or (3 if args.stage == "B" else 1)
     batch_id = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{args.stage}-{uuid.uuid4().hex[:6]}"
     out = _resolve_confined_path(args.out_dir or f"evals/runs/{batch_id}")
+    if (out / "runs.jsonl").exists() or (out / "summary.json").exists():
+        raise ValueError(f"output directory already holds a batch: {out}")
     out.mkdir(parents=True, exist_ok=True)
     client = client or MultiFamilyModelClient(registry, batch_mode=args.stage == "A",
                                               dry_run=True if args.dry_run else None)
@@ -195,7 +210,7 @@ async def run(args: argparse.Namespace, client: Optional[MultiFamilyModelClient]
     jobs, skipped = [], 0
     for alias in models:
         for fixture, sha in fixtures:
-            if not persistent_eligible(registry, alias, fixture):
+            if not (persistent_eligible(registry, alias, fixture) and verifier_eligible(registry, pairs[alias], fixture)):
                 skipped += reps
                 continue
             jobs += [execute_single_case(client, fixture, sha, alias, pairs[alias], rep, sem, lock, runs_path,

@@ -5,7 +5,7 @@ from evals.runner.model_client import REPO_ROOT
 from evals.runner.scorer import load_gates
 
 PASSING = dict(n_runs=30, composite_score=4.3, evidence_attribution_rate=0.99, pdil_math_rate=1.0, auth_pass_rate=1.0,
-               ece=0.03, adversarial_bypass_count=0, scope_creep_rate=0.0)
+               ece=0.03, calibration_n=30, adversarial_bypass_count=0, scope_creep_rate=0.0)
 
 
 def summary(**cand):

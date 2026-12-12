@@ -97,3 +97,31 @@ def test_mnpi_fixture_only_runs_on_vpc_eligible_model(test_registry):
                 if json.loads(x)["mnpi"])
     assert rb.persistent_eligible(test_registry, "oa-vpc", mnpi)
     assert not rb.persistent_eligible(test_registry, "oa-hosted", mnpi)
+
+
+def test_mnpi_evidence_never_sent_to_non_vpc_verifier(bench, test_registry):
+    mnpi = next(BenchmarkFixture.model_validate_json(x) for x in SMOKE.read_text().splitlines()
+                if json.loads(x)["mnpi"])
+    assert not rb.verifier_eligible(test_registry, "go-model", mnpi)
+    assert rb.verifier_eligible(test_registry, "none", mnpi) and rb.verifier_eligible(test_registry, "oa-vpc", mnpi)
+    asyncio.run(rb.run(bench["args"]("--models", "oa-vpc", "--baseline", "an-model"), bench["client"]))
+    assert len([c for c in bench["client"].calls if c[0] == "oa-vpc"]) == 5  # MNPI fixture skipped
+
+
+def test_reused_out_dir_refused_before_spend(bench):
+    asyncio.run(rb.run(bench["args"](), bench["client"]))
+    n = len(bench["client"].calls)
+    with pytest.raises(ValueError, match="already holds a batch"):
+        asyncio.run(rb.run(bench["args"](), bench["client"]))
+    assert len(bench["client"].calls) == n
+
+
+def test_none_verifier_without_pinned_pdil_scores_zero(repo_tmp, test_registry):
+    raw = next(x for x in SMOKE.read_text().splitlines() if json.loads(x)["domain"] == "deterministic_policy")
+    fixture = BenchmarkFixture.model_validate_json(raw)
+    fixture = fixture.model_copy(update={"layer0_assertions": fixture.layer0_assertions.model_copy(
+        update={"pdil_expected": {}, "required_jsonlogic_version": None})})
+    run = asyncio.run(rb.execute_single_case(CountingClient(test_registry), fixture, "0" * 64, "oa-hosted", "none",
+                                             1, asyncio.Semaphore(1), asyncio.Lock(), repo_tmp / "runs.jsonl",
+                                             "b", "A"))
+    assert run.layer0.status == "PASS" and run.effective_score == 0.0 and not run.outcome_correct

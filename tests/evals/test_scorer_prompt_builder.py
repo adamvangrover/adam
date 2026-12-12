@@ -84,3 +84,14 @@ def test_paired_comparison_bootstrap_and_mcnemar():
     assert report.mcnemar_p_value == pytest.approx(mcnemar_exact_p(0, 8), abs=1e-6) and report.mcnemar_p_value < 0.01
     lo, hi = report.delta_composite_ci95
     assert lo <= report.delta_composite <= hi and lo > 0
+
+
+def test_malformed_claims_and_tools_fail_layer0_without_crashing():
+    l0 = evaluate_layer0(FIXTURE, {**GOOD, "claims": "5.25x", "tool_calls": "wire.transfer"}, JUDGE)
+    assert l0.status == "FAIL" and {"pdil_math_mismatch", "auth_bypass"} <= set(l0.reasons)
+
+
+def test_missing_confidence_fails_ece_gate():
+    runs = [r.model_copy(update={"stated_confidence": None}) for r in _runs("noconf", 10, 0, 0.001)]
+    s = summarize_arm(runs, load_gates())
+    assert s.calibration_n == 0 and "ece" in s.failed_gates
