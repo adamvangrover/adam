@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "catalog_version": "2.0.0",
   "generated_at": "2026-03-31T12:00:00Z",
-  "total_prompts": 19,
+  "total_prompts": 23,
   "prompts": [
     {
       "prompt_id": "CORE-SYS-001",
@@ -47,6 +47,17 @@
       "epistemic_level": "[VERIFIED]",
       "context_variables": ["swarm_objective", "agent_roster", "communication_bus", "latency_slo"],
       "output_format": "Markdown SWARM_SPEC.md"
+    },
+    {
+      "prompt_id": "SPEC-KIT-IFACE-004",
+      "name": "Zero-Side-Effect Tool & Skill Interface Spec-It Kit",
+      "category": "Spec-It Kits",
+      "filepath": "prompt_library/spec_kits/SPEC_KIT_TOOL_INTERFACE.md",
+      "version": "2.0.0",
+      "target_persona": "Agent Interface Specification Engineer",
+      "epistemic_level": "[VERIFIED]",
+      "context_variables": ["capability_description", "caller_agent", "data_sinks", "latency_slo"],
+      "output_format": "Markdown TOOL_SPEC.md"
     },
     {
       "prompt_id": "ORCH-ROLLUP-001",
@@ -159,6 +170,28 @@
       "output_format": "JSON Drift Verdict"
     },
     {
+      "prompt_id": "CLASS-SYS1-004",
+      "name": "System-1 Fast Triage & Routing Classifier",
+      "category": "Internal Classifiers",
+      "filepath": "prompt_library/classifiers_labelers/CLASSIFIER_SYS1_ROUTER.md",
+      "version": "2.0.0",
+      "target_persona": "System-1 Triage Router",
+      "epistemic_level": "[VERIFIED]",
+      "context_variables": ["input_payload", "caller_context"],
+      "output_format": "JSON Routing Classification"
+    },
+    {
+      "prompt_id": "LABEL-GOLD-004",
+      "name": "Gold-Set Epistemic & Point-in-Time Leakage Labeler",
+      "category": "Internal Labelers",
+      "filepath": "prompt_library/classifiers_labelers/LABELER_GOLD_SET_EPISTEMIC.md",
+      "version": "2.0.0",
+      "target_persona": "Gold-Set Data Labeler",
+      "epistemic_level": "[VERIFIED]",
+      "context_variables": ["record_id", "raw_record", "as_of_time", "provenance_sources", "ontology_version"],
+      "output_format": "JSONL Gold-Set Records"
+    },
+    {
       "prompt_id": "BENCH-FIDUC-001",
       "name": "Fiduciary Fitness & Credit Underwriting Benchmark",
       "category": "Evals & Benchmarks",
@@ -212,6 +245,17 @@
       "epistemic_level": "[VERIFIED]",
       "context_variables": ["model_identifier", "validation_evidence", "production_telemetry"],
       "output_format": "JSON Governance Verdict"
+    },
+    {
+      "prompt_id": "ENV-GATE-003",
+      "name": "Generic Multiplicative L0 x L1 Decision Envelope",
+      "category": "Decision Envelopes",
+      "filepath": "prompt_library/decision_envelopes/DECISION_ENVELOPE_L0L1_GATE.md",
+      "version": "2.0.0",
+      "target_persona": "Decision Assurance Arbiter",
+      "epistemic_level": "[CALCULATED]",
+      "context_variables": ["candidate_artifact", "materiality_tier", "approval_status", "verification_evidence"],
+      "output_format": "JSON Decision Envelope"
     }
   ]
 }

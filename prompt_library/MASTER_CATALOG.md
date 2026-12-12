@@ -16,10 +16,12 @@ Pre-flight deterministic blueprint specifiers converting vague goals into rigid 
 - **[SPEC_KIT_ENGINEERING_CORE.md](spec_kits/SPEC_KIT_ENGINEERING_CORE.md)** (`SPEC-KIT-ENG-001`): Engineering core architecture, interface contracts, memory models, and zero-copy validation.
 - **[SPEC_KIT_FINANCIAL_CREDIT.md](spec_kits/SPEC_KIT_FINANCIAL_CREDIT.md)** (`SPEC-KIT-CRED-002`): Credit risk modeling, SR 26-2 model governance, covenant SMT solvers, and cash-flow waterfalls.
 - **[SPEC_KIT_SWARM_AGENT.md](spec_kits/SPEC_KIT_SWARM_AGENT.md)** (`SPEC-KIT-SWRM-003`): Swarm agent topology, disjointness proofs, monotonic idempotency keys, and state transition matrices.
+- **[SPEC_KIT_TOOL_INTERFACE.md](spec_kits/SPEC_KIT_TOOL_INTERFACE.md)** (`SPEC-KIT-IFACE-004`): Zero-side-effect tool/skill interface spec: trigger & skip heuristics, idempotency contract (`sha256(canonical_payload + timestamp_bucket)`), p50/p95/p99 budgets, and 4 verification test vectors.
 
 ### 2. Production & Swarm Roll-Ups Management Orchestration (`prompt_library/AOPL-v2.0/orchestration/`)
 Autonomous coordinators managing multi-agent swarms, DAG schedules, and production canary gates.
 - **[SWARM_ROLLUP_HIERARCHICAL_AGGREGATOR.md](AOPL-v2.0/orchestration/SWARM_ROLLUP_HIERARCHICAL_AGGREGATOR.md)** (`ORCH-ROLLUP-001`): Consolidates decentralized worker outputs with outlier rejection and epistemic inheritance.
+  - Includes the **Bitemporal Conflict Ledger**: every claim carries `as_of_time` vs `known_at_time`; equal-tier conflicting primary figures go to a `CONFLICT_LEDGER` block for human review and are never averaged.
 - **[PRODUCTION_DEPLOYMENT_ORCHESTRATOR.md](AOPL-v2.0/orchestration/PRODUCTION_DEPLOYMENT_ORCHESTRATOR.md)** (`ORCH-DEPLOY-002`): Zero-downtime canary deployment, latency monitoring, and automated instant rollback tripwires.
 - **[MULTI_AGENT_CONSENSUS_DISPATCHER.md](AOPL-v2.0/orchestration/MULTI_AGENT_CONSENSUS_DISPATCHER.md)** (`ORCH-DISPATCH-003`): DAG task graph dispatcher with bounded concurrency and Byzantine fault isolation.
 
@@ -38,6 +40,8 @@ High-precision semantic classifiers and legal extractors.
 - **[CLASSIFIER_EPISTEMIC_GROUNDING.md](classifiers_labelers/CLASSIFIER_EPISTEMIC_GROUNDING.md)** (`CLASS-EPIST-001`): 6-tier epistemic state classifier (`[VERIFIED]`, `[CALCULATED]`, `[MODEL_EST]`, `[PENDING]`, etc.).
 - **[LABELER_COVENANT_EXTRACTOR.md](classifiers_labelers/LABELER_COVENANT_EXTRACTOR.md)** (`LABEL-COV-002`): Debt indenture parser extracting negative covenants, dollar/grower baskets, and priming loopholes.
 - **[CLASSIFIER_ANOMALY_DRIFT_DETECTOR.md](classifiers_labelers/CLASSIFIER_ANOMALY_DRIFT_DETECTOR.md)** (`CLASS-DRIFT-003`): Microstructure noise floor filter and VPIN order flow toxicity detector.
+- **[CLASSIFIER_SYS1_ROUTER.md](classifiers_labelers/CLASSIFIER_SYS1_ROUTER.md)** (`CLASS-SYS1-004`): System-1 fast triage classifier emitting JSON-only routing (`hive_mind`, `meta_orchestrator`, `credit_sentinel`, `human_clarify`), materiality tiers, and abstain below 0.75 confidence; Tier 2 mutations require human sign-off.
+- **[LABELER_GOLD_SET_EPISTEMIC.md](classifiers_labelers/LABELER_GOLD_SET_EPISTEMIC.md)** (`LABEL-GOLD-004`): Gold-set labeler tagging atomic propositions `[VERIFIED]`/`[CALCULATED]`/`[MODEL_EST]`/`[UNSUPPORTED_HALLUCINATION]` with a point-in-time `LEAKAGE_DETECTED` check; emits JSONL for `evals/training_sets/`.
 
 ### 6. Evals, Benchmarks & Scoring Rubrics (`prompt_library/evals_rubrics/`)
 Standardized evaluation frameworks and code quality gates.
@@ -49,8 +53,24 @@ Standardized evaluation frameworks and code quality gates.
 Lexicographic boundary functions and regulatory kill-switches.
 - **[DECISION_ENVELOPE_CAPITAL_ALLOCATION.md](decision_envelopes/DECISION_ENVELOPE_CAPITAL_ALLOCATION.md)** (`ENV-CAP-001`): Lexicographic Control Barrier Function (CBF) allocator between Fortress (75%) and Convex Hunt (25%).
 - **[DECISION_ENVELOPE_MODEL_RISK_GOVERNANCE.md](decision_envelopes/DECISION_ENVELOPE_MODEL_RISK_GOVERNANCE.md)** (`ENV-GOV-002`): SR 26-2 / OCC 2026-13 model risk governance and automated kill-switch arbiter.
+- **[DECISION_ENVELOPE_L0L1_GATE.md](decision_envelopes/DECISION_ENVELOPE_L0L1_GATE.md)** (`ENV-GATE-003`): Generic multiplicative envelope: Layer 0 = product of four binary gates (Tier 2 without approval = `HARD_STOP`), Layer 1 = 0.40·Grounding + 0.35·Reasoning + 0.25·Learning, routing `COMMIT` / `HUMAN_ESCALATE` / `BLOCK_AND_LOG`. `ENV-CAP-001` and `ENV-GOV-002` are domain specializations inheriting this schema.
 
 ---
+
+## 🔗 Shared Conventions
+
+### `EXPERIENCE.md` append-only incident block
+Prompts that record lessons (run kits, maintenance kits, `ENV-GATE-003` on `BLOCK_AND_LOG`) append one block per incident to `EXPERIENCE.md`. Existing blocks are never edited or deleted.
+
+```markdown
+### Incident <Incident_ID>
+- Incident_ID: INC-YYYY-MM-DD-NNN
+- Timestamp: <ISO-8601 UTC>
+- Failure_Pattern_Signature: <short, matchable description of the failure pattern>
+- Reusable_Playbook_Rule: <rule future runs must follow>
+```
+
+One-way safety ratchet: a `Reusable_Playbook_Rule` may tighten verification or guardrails, never weaken them.
 
 ## 📜 Programmatic Access
 All prompts are indexed in `prompt_library/prompt_manifest.json` and accessible via the central prompt engine:

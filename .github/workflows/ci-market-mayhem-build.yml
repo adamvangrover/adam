@@ -1,0 +1,32 @@
+name: Market Mayhem deterministic build
+
+# Path A only: Python 3.12 stdlib, no Node/pnpm. Rebuilds the kit's HTML/PDF and fails if the committed bytes differ.
+on:
+  pull_request:
+    paths: ["reports/market_mayhem/**", "scripts/build_market_mayhem.py", "scripts/templates/market_mayhem_kit.*",
+            ".github/workflows/ci-market-mayhem-build.yml"]
+  push:
+    branches: [ main, "release/**" ]
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild-and-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild into a scratch copy of the kit
+        run: |
+          kit=reports/market_mayhem/2026-11-25
+          scratch="$RUNNER_TEMP/kit"
+          rsync -a --exclude rendered/ "$kit/" "$scratch/"
+          python scripts/build_market_mayhem.py --kit "$scratch"
+          diff -r "$kit/rendered" "$scratch/rendered"
+          (cd "$kit/rendered" && sha256sum -c BUILD_SHA256SUMS)
+      - name: Committed build must be fresh
+        run: python scripts/build_market_mayhem.py --check
