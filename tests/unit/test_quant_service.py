@@ -109,6 +109,7 @@ def test_compose_runs_quant_app_on_loopback():
     assert "uv sync --frozen" in dockerfile and "--extra async-web" in dockerfile
     assert f'"src.api.quant_app:app", "--host", "0.0.0.0", "--port", "{listen}"' in dockerfile
     assert svc["ports"] == [f"127.0.0.1:${{ADAM_QUANT_PORT:-50052}}:{listen}"]
+    assert svc["environment"]["ADAM_QUANT_MAX_BODY_BYTES"] == "${ADAM_QUANT_MAX_BODY_BYTES:-1048576}"
     assert f"localhost:{listen}/health" in " ".join(svc["healthcheck"]["test"])
     assert "curl" not in svc["healthcheck"]["test"]
 

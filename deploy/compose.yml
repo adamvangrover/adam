@@ -165,6 +165,7 @@ services:
     environment:
       <<: *adam-guard-env
       RUST_LOG: info
+      ADAM_QUANT_MAX_BODY_BYTES: ${ADAM_QUANT_MAX_BODY_BYTES:-1048576}
     # Host port moved from 50051 (taken by core-engine when profiles are combined); loopback only.
     ports: ["127.0.0.1:${ADAM_QUANT_PORT:-50052}:50051"]
     healthcheck:
