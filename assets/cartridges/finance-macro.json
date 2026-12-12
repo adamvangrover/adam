@@ -1,0 +1,471 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "finance-macro",
+  "meta": {
+    "title": "ADAM OS // v30.next",
+    "subtitle": "Institutional Macro, Credit & Sovereign Surveillance Cartridge",
+    "protocol": "adam://finance-macro/v30.next",
+    "runtimeDate": "2026-12-11",
+    "tapeWindow": "2026-12-10 to 2026-12-11",
+    "jsonLogicVersion": "pdil_v30.next.2026-12-11",
+    "epistemicPolicy": "LIVE_OBSERVED and STRESS_SIM_TAIL metrics are strictly segregated and visually badged; never blended in a single figure.",
+    "author": "ADAM v30.next Desk"
+  },
+  "ticker": [
+    { "symbol": "FOMC", "label": "Fed Funds Target", "value": "4.00-4.25%", "delta": "+25bps unanimous", "epistemic": "LIVE_OBSERVED", "source": "FOMC Statement 2026-12-10" },
+    { "symbol": "DOT27", "label": "2027 Median Dot", "value": "4.60%", "delta": "Hawkish shift", "epistemic": "LIVE_OBSERVED", "source": "FOMC SEP 2026-12-10" },
+    { "symbol": "SPX", "label": "S&P 500", "value": "7,046.57", "delta": "-0.42%", "epistemic": "LIVE_OBSERVED", "source": "NYSE/CBOE Close 2026-12-11" },
+    { "symbol": "VIX", "label": "CBOE VIX", "value": "26.23", "delta": "+3.18 pts", "epistemic": "LIVE_OBSERVED", "source": "CBOE Spot 2026-12-11" },
+    { "symbol": "UST10Y", "label": "US 10Y Treasury", "value": "4.91%", "delta": "4.88-4.93% range", "epistemic": "LIVE_OBSERVED", "source": "UST Benchmark 2026-12-11" },
+    { "symbol": "DXY", "label": "US Dollar Index", "value": "105.69", "delta": "+0.64%", "epistemic": "LIVE_OBSERVED", "source": "ICE DXY 2026-12-11" },
+    { "symbol": "BRENT", "label": "Brent Crude Front", "value": "$87.40", "delta": "<$90 cap", "epistemic": "LIVE_OBSERVED", "source": "ICE Brent 2026-12-11" },
+    { "symbol": "AVGO", "label": "Broadcom (LONG)", "value": "LONG", "delta": "Conviction 0.91", "epistemic": "LIVE_OBSERVED", "source": "Desk Book 2026-12-11" },
+    { "symbol": "CPRT", "label": "Copart (LONG)", "value": "LONG", "delta": "Conviction 0.88", "epistemic": "LIVE_OBSERVED", "source": "Desk Book 2026-12-11" },
+    { "symbol": "ADBE", "label": "Adobe (SHORT)", "value": "SHORT", "delta": "Conviction 0.86", "epistemic": "LIVE_OBSERVED", "source": "Desk Book 2026-12-11" },
+    { "symbol": "LULU", "label": "Lululemon (SHORT)", "value": "SHORT", "delta": "Conviction 0.84", "epistemic": "LIVE_OBSERVED", "source": "Desk Book 2026-12-11" },
+    { "symbol": "SIM-BRENT", "label": "Tail Stress Brent", "value": "$202.10", "delta": "Wave 8 Tail", "epistemic": "STRESS_SIM_TAIL", "source": "GammaSim Tail Scenario" },
+    { "symbol": "SIM-10Y", "label": "Tail Stress 10Y", "value": "8.20%", "delta": "+329bps shock", "epistemic": "STRESS_SIM_TAIL", "source": "GammaSim Tail Scenario" },
+    { "symbol": "SIM-VIX", "label": "Tail Stress VIX", "value": "131.40", "delta": "Wave 8 FDIC", "epistemic": "STRESS_SIM_TAIL", "source": "GammaSim Tail Scenario" },
+    { "symbol": "CDS5Y", "label": "5Y IG/HY CDS", "value": "FEED_REQ", "delta": "Requires Bloomberg/Markit", "epistemic": "FEED_REQ", "source": "External Feed Required" },
+    { "symbol": "OPRA", "label": "Live OPRA Greeks", "value": "API_HYDRATE", "delta": "BSM deterministic fallback", "epistemic": "API_HYDRATE", "source": "OPRA Stream Required" }
+  ],
+  "kpis": [
+    {
+      "id": "kpi-spx",
+      "label": "S&P 500 Index",
+      "value": "7,046.57",
+      "numericValue": 7046.57,
+      "unit": "pts",
+      "delta": "-0.42% post-FOMC",
+      "epistemic": "LIVE_OBSERVED",
+      "source": "Dec 10-11 2026 Tape",
+      "status": "normal"
+    },
+    {
+      "id": "kpi-vix",
+      "label": "CBOE VIX Spot",
+      "value": "26.23",
+      "numericValue": 26.23,
+      "unit": "vol",
+      "delta": "+3.18 pts (elevated)",
+      "epistemic": "LIVE_OBSERVED",
+      "source": "CBOE Dec 11 2026",
+      "status": "warn"
+    },
+    {
+      "id": "kpi-ust10y",
+      "label": "US 10Y Yield",
+      "value": "4.91%",
+      "numericValue": 4.91,
+      "unit": "%",
+      "delta": "4.88-4.93% intraday",
+      "epistemic": "LIVE_OBSERVED",
+      "source": "UST Benchmark",
+      "status": "warn"
+    },
+    {
+      "id": "kpi-fomc",
+      "label": "Fed Funds / 2027 Dot",
+      "value": "4.00-4.25%",
+      "numericValue": 4.125,
+      "unit": "%",
+      "delta": "+25bps | 2027 dot 4.6%",
+      "epistemic": "LIVE_OBSERVED",
+      "source": "FOMC Unanimous",
+      "status": "normal"
+    },
+    {
+      "id": "kpi-dxy-brent",
+      "label": "DXY / Brent Tape",
+      "value": "105.69 / $87.40",
+      "numericValue": 105.69,
+      "unit": "idx/$",
+      "delta": "Brent <$90 cap",
+      "epistemic": "LIVE_OBSERVED",
+      "source": "ICE Dec 11 2026",
+      "status": "normal"
+    },
+    {
+      "id": "kpi-tail-sim",
+      "label": "Wave 8 Tail Envelope",
+      "value": "VIX 131.4 | 10Y 8.20%",
+      "numericValue": 131.4,
+      "unit": "SIM",
+      "delta": "Brent $202.10 | FDIC Wave 8",
+      "epistemic": "STRESS_SIM_TAIL",
+      "source": "GammaSim Stress Kernel",
+      "status": "danger"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      { "id": "sys1-swarm", "label": "System 1 NeuralMesh", "layer": "Perception", "epistemic": "LIVE_OBSERVED", "status": "ONLINE", "latencyMs": 14 },
+      { "id": "sys2-dag", "label": "System 2 Neuro-Symbolic DAG", "layer": "Reasoning", "epistemic": "LIVE_OBSERVED", "status": "ONLINE", "latencyMs": 182 },
+      { "id": "pdil-gate", "label": "PDIL Deterministic Kernel", "layer": "Compute", "epistemic": "LIVE_OBSERVED", "status": "VERIFIED", "latencyMs": 4 },
+      { "id": "l0-sentinel", "label": "L0 Safety Gate (L0xL1)", "layer": "Governance", "epistemic": "LIVE_OBSERVED", "status": "ENFORCED", "latencyMs": 2 },
+      { "id": "gamma-sim", "label": "GammaSim Tail Engine", "layer": "Simulation", "epistemic": "STRESS_SIM_TAIL", "status": "ARMED", "latencyMs": 41 },
+      { "id": "prov-ledger", "label": "W3C PROV-O Audit Sink", "layer": "Provenance", "epistemic": "LIVE_OBSERVED", "status": "SEALED", "latencyMs": 6 },
+      { "id": "opra-cds-feed", "label": "OPRA / 5Y CDS Adapter", "layer": "External Feed", "epistemic": "FEED_REQ", "status": "AWAITING_API", "latencyMs": 0 }
+    ],
+    "edges": [
+      { "from": "sys1-swarm", "to": "sys2-dag", "label": "Telemetry Packets" },
+      { "from": "sys2-dag", "to": "pdil-gate", "label": "JSONLogic Rules" },
+      { "from": "pdil-gate", "to": "l0-sentinel", "label": "Deterministic Math" },
+      { "from": "gamma-sim", "to": "l0-sentinel", "label": "Stress Tail Shocks" },
+      { "from": "l0-sentinel", "to": "prov-ledger", "label": "SHA-256 PROV-O" },
+      { "from": "opra-cds-feed", "to": "sys1-swarm", "label": "API_HYDRATE (Optional)" }
+    ],
+    "virtualFiles": [
+      {
+        "path": "adam://policies/l0_multiplicative_gate.json",
+        "language": "json",
+        "epistemic": "LIVE_OBSERVED",
+        "content": "{\n  \"ruleId\": \"PDIL-L0-GATE-v30.next\",\n  \"formula\": \"Final = L0 * (0.45*G + 0.35*R + 0.20*L)\",\n  \"thresholds\": { \"autonomous\": 0.85, \"hitl\": 0.50, \"abort\": 0.4999 },\n  \"invariants\": [\"jsonLogic_version_required\", \"epistemic_segregation\", \"prov_o_sha256\"]\n}"
+      },
+      {
+        "path": "adam://tape/2026-12-11_fomc_regime.md",
+        "language": "markdown",
+        "epistemic": "LIVE_OBSERVED",
+        "content": "# Dec 10-11 2026 FOMC Tape\n- Unanimous +25bps hike to **4.00-4.25%**; 2027 median dot raised to **4.6%**.\n- **SPX**: 7,046.57 | **VIX**: 26.23 | **10Y**: 4.88-4.93% | **DXY**: 105.69 | **Brent**: <$90 ($87.40).\n- **High-Conviction Longs**: AVGO (AI networking cash flow), CPRT (counter-cyclical salvage fortress).\n- **High-Conviction Shorts**: ADBE (seat-compression pressure), LULU (inventory & margin deceleration)."
+      },
+      {
+        "path": "adam://stress/wave8_fdic_tail.json",
+        "language": "json",
+        "epistemic": "STRESS_SIM_TAIL",
+        "content": "{\n  \"scenario\": \"WAVE_8_FDIC_ENERGY_TAIL\",\n  \"epistemic\": \"STRESS_SIM_TAIL\",\n  \"shocks\": { \"brentUsd\": 202.10, \"ust10yPct\": 8.20, \"vix\": 131.40, \"fdicWave\": 8 },\n  \"warning\": \"SIMULATED TAIL ENVELOPE ONLY — DO NOT BLEND WITH LIVE_OBSERVED TAPE\"\n}"
+      },
+      {
+        "path": "adam://feeds/required_hydrations.yaml",
+        "language": "yaml",
+        "epistemic": "FEED_REQ",
+        "content": "external_feeds:\n  - id: cds_5y_ig_hy\n    status: FEED_REQ\n    provider: Markit / Bloomberg\n  - id: opra_live_greeks\n    status: API_HYDRATE\n    fallback: Deterministic BSM JS kernel\n  - id: consensus_12m_pt\n    status: API_HYDRATE\n    provider: FactSet / Refinitiv"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "base-fomc-hawkish",
+      "name": "01 // Dec 2026 Hawkish Hike Baseline",
+      "epistemic": "LIVE_OBSERVED",
+      "regime": "Tightening Re-Anchor",
+      "shocks": { "brentUsd": 87.4, "ust10yPct": 4.91, "vix": 26.23, "dxy": 105.69, "spxShockPct": 0.0, "creditSpreadBps": 145 },
+      "forwardCurve": {
+        "labels": ["M0", "M1", "M2", "M3", "M6", "M9", "M12"],
+        "values": [4.13, 4.25, 4.35, 4.45, 4.55, 4.60, 4.60]
+      },
+      "monteCarloParams": { "startVal": 7046.57, "driftAnnual": 0.04, "volAnnual": 0.2623, "horizonMonths": 12 },
+      "narrative": "Anchored on the Dec 10-11 2026 unanimous +25bps FOMC hike to 4.00-4.25% with 2027 median dot at 4.6%, 10Y at 4.88-4.93%, and Brent contained below $90."
+    },
+    {
+      "id": "higher-for-longer-550",
+      "name": "02 // Term Premium Breakout (10Y -> 5.75%)",
+      "epistemic": "STRESS_SIM_TAIL",
+      "regime": "Duration Sell-Off",
+      "shocks": { "brentUsd": 108.5, "ust10yPct": 5.75, "vix": 38.5, "dxy": 110.2, "spxShockPct": -12.5, "creditSpreadBps": 285 },
+      "forwardCurve": {
+        "labels": ["M0", "M1", "M2", "M3", "M6", "M9", "M12"],
+        "values": [4.13, 4.40, 4.65, 4.90, 5.10, 5.15, 5.05]
+      },
+      "monteCarloParams": { "startVal": 7046.57, "driftAnnual": -0.09, "volAnnual": 0.385, "horizonMonths": 12 },
+      "narrative": "Treasury auction tailing pushes 10Y yields through 5.75%, compressing long-duration software multiples and testing leveraged loan interest coverage."
+    },
+    {
+      "id": "wave8-fdic-tail",
+      "name": "03 // Wave 8 FDIC + Hormuz Tail ($202 Brent)",
+      "epistemic": "STRESS_SIM_TAIL",
+      "regime": "Extreme Systemic Tail",
+      "shocks": { "brentUsd": 202.1, "ust10yPct": 8.20, "vix": 131.4, "dxy": 118.4, "spxShockPct": -44.0, "creditSpreadBps": 890 },
+      "forwardCurve": {
+        "labels": ["M0", "M1", "M2", "M3", "M6", "M9", "M12"],
+        "values": [4.13, 5.25, 6.40, 7.10, 7.80, 8.20, 7.90]
+      },
+      "monteCarloParams": { "startVal": 7046.57, "driftAnnual": -0.38, "volAnnual": 0.95, "horizonMonths": 12 },
+      "narrative": "STRESS_SIM_TAIL envelope: Brent spikes to $202.10, 10Y surges to 8.20%, VIX hits 131.40, triggering Wave 8 regional bank FDIC receiverships."
+    },
+    {
+      "id": "ai-capex-credit-reprice",
+      "name": "04 // Hyperscaler Capex & Private Credit Crunch",
+      "epistemic": "STRESS_SIM_TAIL",
+      "regime": "Credit Bifurcation",
+      "shocks": { "brentUsd": 82.0, "ust10yPct": 5.25, "vix": 44.2, "dxy": 107.8, "spxShockPct": -18.0, "creditSpreadBps": 440 },
+      "forwardCurve": {
+        "labels": ["M0", "M1", "M2", "M3", "M6", "M9", "M12"],
+        "values": [4.13, 4.35, 4.50, 4.65, 4.75, 4.70, 4.55]
+      },
+      "monteCarloParams": { "startVal": 7046.57, "driftAnnual": -0.14, "volAnnual": 0.442, "horizonMonths": 12 },
+      "narrative": "Refinancing wall hits lower-tier SaaS and BDC borrowers; DSCR breaches cascade across floating-rate unitranche facilities."
+    },
+    {
+      "id": "soft-disinflation-pivot",
+      "name": "05 // Productivity Disinflation Pivot",
+      "epistemic": "STRESS_SIM_TAIL",
+      "regime": "Goldilocks Re-Rating",
+      "shocks": { "brentUsd": 74.0, "ust10yPct": 4.15, "vix": 16.8, "dxy": 101.2, "spxShockPct": 11.5, "creditSpreadBps": 105 },
+      "forwardCurve": {
+        "labels": ["M0", "M1", "M2", "M3", "M6", "M9", "M12"],
+        "values": [4.13, 4.05, 3.90, 3.75, 3.55, 3.40, 3.25]
+      },
+      "monteCarloParams": { "startVal": 7046.57, "driftAnnual": 0.12, "volAnnual": 0.168, "horizonMonths": 12 },
+      "narrative": "Core services disinflate faster than SEP projections, letting the Fed trim 2027 dot back toward 3.25% while earnings stay resilient."
+    },
+    {
+      "id": "sovereign-fx-squeeze",
+      "name": "06 // Sovereign FX & DXY 114 Liquidity Squeeze",
+      "epistemic": "STRESS_SIM_TAIL",
+      "regime": "Dollar Shortage",
+      "shocks": { "brentUsd": 96.0, "ust10yPct": 5.45, "vix": 52.0, "dxy": 114.6, "spxShockPct": -22.0, "creditSpreadBps": 510 },
+      "forwardCurve": {
+        "labels": ["M0", "M1", "M2", "M3", "M6", "M9", "M12"],
+        "values": [4.13, 4.50, 4.80, 5.00, 5.15, 5.10, 4.95]
+      },
+      "monteCarloParams": { "startVal": 7046.57, "driftAnnual": -0.18, "volAnnual": 0.52, "horizonMonths": 12 },
+      "narrative": "Cross-currency basis widens as DXY breaks 114; EM sovereign eurobonds and offshore dollar borrowers face rollover stress."
+    }
+  ],
+  "parametricModels": {
+    "dscrWaterfall": {
+      "ebitdaMm": 185.0,
+      "capexMm": 24.0,
+      "cashTaxesMm": 21.0,
+      "seniorDebtMm": 520.0,
+      "seniorAprPct": 8.75,
+      "seniorAmortPct": 5.0,
+      "mezzDebtMm": 160.0,
+      "mezzAprPct": 13.5,
+      "minDscrCovenant": 1.25,
+      "epistemic": "LIVE_OBSERVED"
+    },
+    "barbellCarry": {
+      "notionalMm": 100.0,
+      "frontYieldPct": 4.35,
+      "longYieldPct": 4.91,
+      "fundingRepoPct": 4.25,
+      "durationFrontYrs": 1.8,
+      "durationLongYrs": 8.4,
+      "allocations": [
+        { "label": "65/35 Core Barbell", "frontWeight": 0.65, "longWeight": 0.35 },
+        { "label": "75/25 Defensive Front-Load", "frontWeight": 0.75, "longWeight": 0.25 }
+      ],
+      "epistemic": "LIVE_OBSERVED"
+    },
+    "bsmOption": {
+      "spot": 7046.57,
+      "strike": 7000.0,
+      "timeYears": 0.25,
+      "riskFreeRatePct": 4.15,
+      "volatilityPct": 26.23,
+      "optionType": "put",
+      "epistemic": "API_HYDRATE",
+      "note": "Deterministic Black-Scholes-Merton fallback; live OPRA Greeks require API_HYDRATE."
+    },
+    "l0Gate": {
+      "l0Binary": 1,
+      "groundingG": 0.92,
+      "reliabilityR": 0.88,
+      "lineageL": 0.91,
+      "weights": { "G": 0.45, "R": 0.35, "L": 0.20 },
+      "autonomousMin": 0.85,
+      "hitlMin": 0.50
+    }
+  },
+  "arsenal": {
+    "prompts": [
+      {
+        "id": "AOPL-MAC-001",
+        "title": "FOMC Hawkish Re-Pricing Transmission Audit",
+        "category": "Macro",
+        "epistemic": "LIVE_OBSERVED",
+        "template": "Given FOMC unanimous +25bps to 4.00-4.25% and 2027 median dot 4.6%, trace rate-sensitivity across Leveraged Finance DSCR covenants and duration-heavy SaaS equity multiples. Segregate LIVE_OBSERVED tape from STRESS_SIM_TAIL."
+      },
+      {
+        "id": "AOPL-CRD-002",
+        "title": "Fortress & Hunt PDIL Waterfall Covenant Stress",
+        "category": "Credit",
+        "epistemic": "LIVE_OBSERVED",
+        "template": "Execute deterministic DSCR/APR waterfall under +150bps SOFR shock. Output covenant headroom, mandatory amortization coverage, and W3C PROV-O SHA-256 digest. Flag HITL if Final L0 gate < 0.85."
+      },
+      {
+        "id": "AOPL-EQT-003",
+        "title": "Long/Short Conviction Dispersion Check (AVGO/CPRT vs ADBE/LULU)",
+        "category": "Equities",
+        "epistemic": "LIVE_OBSERVED",
+        "template": "Contrast cash-flow durability and pricing power in AVGO/CPRT longs against margin/seat-compression headwinds in ADBE/LULU shorts. Mark consensus 12M PT as API_HYDRATE."
+      },
+      {
+        "id": "AOPL-SYS-004",
+        "title": "Wave 8 FDIC Sovereign & Energy Tail Containment",
+        "category": "Systemic Tail",
+        "epistemic": "STRESS_SIM_TAIL",
+        "template": "Simulate Brent $202.10, 10Y 8.20%, VIX 131.40, Wave 8 FDIC shock. Verify L0 kill-latch invariants and collateral haircut waterfalls without contaminating LIVE_OBSERVED reporting."
+      }
+    ],
+    "schemas": [
+      {
+        "id": "CartridgeConfig.v1",
+        "title": "ADAM OS CartridgeConfig Schema",
+        "required": ["schemaVersion", "id", "meta", "ticker", "kpis", "scenarios", "parametricModels"],
+        "jsonSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "title": "CartridgeConfig",
+          "type": "object",
+          "required": ["schemaVersion", "id", "meta", "ticker", "kpis", "scenarios", "parametricModels"],
+          "properties": {
+            "schemaVersion": { "type": "string" },
+            "id": { "type": "string" },
+            "meta": {
+              "type": "object",
+              "required": ["title", "protocol", "runtimeDate"]
+            },
+            "ticker": { "type": "array", "minItems": 1 },
+            "kpis": { "type": "array", "minItems": 1 },
+            "scenarios": { "type": "array", "minItems": 1 },
+            "parametricModels": { "type": "object" }
+          }
+        }
+      },
+      {
+        "id": "ProvOTrace.v1",
+        "title": "W3C PROV-O Audit Trace Schema",
+        "required": ["@context", "@type", "id", "generatedAtTime", "jsonLogicVersion", "sha256", "l0Gate"],
+        "jsonSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "title": "ProvOTrace",
+          "type": "object",
+          "required": ["@context", "@type", "id", "generatedAtTime", "jsonLogicVersion", "sha256", "l0Gate"]
+        }
+      }
+    ]
+  },
+  "timeMachine": {
+    "events": [
+      {
+        "id": "tm-1987-black-monday",
+        "date": "1987-10-19",
+        "title": "Black Monday Portfolio Insurance Cascade",
+        "epistemic": "LIVE_OBSERVED",
+        "summary": "S&P 500 single-day -20.5% liquidity air pocket driven by programmatic delta hedging.",
+        "shocks": { "brentUsd": 88.0, "ust10yPct": 5.30, "vix": 85.0, "dxy": 103.5, "spxShockPct": -20.5, "creditSpreadBps": 420 }
+      },
+      {
+        "id": "tm-2008-lehman",
+        "date": "2008-09-15",
+        "title": "Lehman Wholesale Funding Freeze",
+        "epistemic": "LIVE_OBSERVED",
+        "summary": "Interbank repo freeze, HY spreads blow past 850bps, VIX peaks above 80.",
+        "shocks": { "brentUsd": 92.0, "ust10yPct": 3.40, "vix": 80.9, "dxy": 111.0, "spxShockPct": -34.0, "creditSpreadBps": 850 }
+      },
+      {
+        "id": "tm-2020-dash-for-cash",
+        "date": "2020-03-18",
+        "title": "COVID Dash-for-Cash Treasury Basis Shock",
+        "epistemic": "LIVE_OBSERVED",
+        "summary": "Simultaneous equity liquidation and UST basis unwind pushes VIX to 82.69.",
+        "shocks": { "brentUsd": 65.0, "ust10yPct": 4.65, "vix": 82.69, "dxy": 108.5, "spxShockPct": -28.0, "creditSpreadBps": 610 }
+      },
+      {
+        "id": "tm-2026-fomc-dec10",
+        "date": "2026-12-10",
+        "title": "FOMC Unanimous +25bps Re-Tightening (Live Tape)",
+        "epistemic": "LIVE_OBSERVED",
+        "summary": "Fed raises to 4.00-4.25% with 2027 median dot at 4.6%; SPX 7,046.57, VIX 26.23, 10Y 4.88-4.93%.",
+        "shocks": { "brentUsd": 87.4, "ust10yPct": 4.91, "vix": 26.23, "dxy": 105.69, "spxShockPct": 0.0, "creditSpreadBps": 145 }
+      },
+      {
+        "id": "tm-wave8-fdic-sim",
+        "date": "2027-Q2 (SIM)",
+        "title": "Wave 8 FDIC + $202 Brent Systemic Tail",
+        "epistemic": "STRESS_SIM_TAIL",
+        "summary": "Synthetic tail envelope: Brent $202.10, 10Y 8.20%, VIX 131.40, Wave 8 regional receiverships.",
+        "shocks": { "brentUsd": 202.1, "ust10yPct": 8.20, "vix": 131.4, "dxy": 118.4, "spxShockPct": -44.0, "creditSpreadBps": 890 }
+      }
+    ]
+  },
+  "deliverables": {
+    "executiveHeadline": "FOMC Hawkish Re-Anchor (4.00-4.25%, 2027 Dot 4.6%) — Barbell Carry & Credit Discipline",
+    "bluf": "The Dec 10-11 2026 tape confirms a unanimous +25bps FOMC hike to 4.00-4.25% and a 4.6% 2027 median dot. SPX holds 7,046.57 under elevated volatility (VIX 26.23) while 10Y trades 4.88-4.93%, DXY 105.69, and Brent remains capped below $90. Portfolio positioning favors cash-fortress longs (AVGO, CPRT) over margin-compressed shorts (ADBE, LULU) alongside 65/35 and 75/25 barbell carry structures.",
+    "pythonVerifySnippet": "import hashlib, json\n\ndef verify_l0_gate(l0: int, g: float, r: float, l: float) -> dict:\n    score = round(l0 * (0.45 * g + 0.35 * r + 0.20 * l), 6)\n    tier = 'AUTONOMOUS' if score >= 0.85 else ('HITL_REQUIRED' if score >= 0.50 else 'HARD_ABORT')\n    payload = {'l0': l0, 'G': g, 'R': r, 'L': l, 'final': score, 'tier': tier}\n    digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()\n    return {**payload, 'sha256': digest}\n\nprint(verify_l0_gate(1, 0.92, 0.88, 0.91))\n"
+  },
+  "dossiers": [
+    {
+      "slug": "market-mayhem-2026-12-11",
+      "issueNumber": "VOL. XXX // ISSUE 2026.12.11",
+      "title": "Market Mayhem & Fortress Hunt: The 4.6% Dot Re-Pricing",
+      "subtitle": "Unanimous +25bps FOMC Re-Anchor, Elevated VIX (26.23), and Bifurcated Equity/Credit Dispersion",
+      "date": "2026-12-11",
+      "author": "ADAM OS // v30.next Editorial & Credit Desk",
+      "epistemic": "LIVE_OBSERVED",
+      "bluf": [
+        "FOMC delivered a unanimous +25bps hike to 4.00-4.25% on Dec 10, lifting the 2027 median dot to 4.6% and re-anchoring the front end.",
+        "Equities absorbed the hawkish surprise at SPX 7,046.57, but implied volatility repriced higher (VIX 26.23) as US 10Y yields pressed into the 4.88-4.93% zone and DXY firmed to 105.69.",
+        "Brent crude remains contained below $90 ($87.40), keeping realized headline inflation off the extreme tail — distinct from our segregated STRESS_SIM_TAIL envelope ($202.10 Brent / 8.20% 10Y / VIX 131.40 / Wave 8 FDIC).",
+        "Desk posture: Long AVGO & CPRT (free-cash-flow compounders with structural moats); Short ADBE & LULU (multiple and margin compression); Fixed income in 65/35 and 75/25 barbell carry."
+      ],
+      "macroRegime": {
+        "regimeLabel": "Hawkish Re-Anchor / High-Vol Dispersion",
+        "glitchTitle": "The 4.9% 10Y vs. 7,046 SPX Valuation Glitch",
+        "analysis": "Equity index levels near 7,046.57 imply benign earnings durability, yet VIX at 26.23 and a 4.88-4.93% 10Y yield reveal acute cross-asset tension. The 2027 median dot at 4.6% removes near-term duration relief for floating-rate leveraged borrowers, widening the wedge between self-funded cash fortresses and refinancing-dependent credits.",
+        "stressTailNote": "Segregated STRESS_SIM_TAIL envelope (Brent $202.10, 10Y 8.20%, VIX 131.40, Wave 8 FDIC) is modeled exclusively inside GammaSim stress annexes and never blended into LIVE_OBSERVED tape figures."
+      },
+      "marketPulse": [
+        { "instrument": "Fed Funds Target", "level": "4.00-4.25%", "change": "+25bps unanimous", "signal": "Hawkish Re-Anchor", "epistemic": "LIVE_OBSERVED" },
+        { "instrument": "2027 Median Dot", "level": "4.60%", "change": "Upward SEP revision", "signal": "Higher-for-Longer", "epistemic": "LIVE_OBSERVED" },
+        { "instrument": "S&P 500 (SPX)", "level": "7,046.57", "change": "-0.42%", "signal": "Top-Heavy Resilience", "epistemic": "LIVE_OBSERVED" },
+        { "instrument": "CBOE VIX", "level": "26.23", "change": "+3.18 pts", "signal": "Hedging Bid Active", "epistemic": "LIVE_OBSERVED" },
+        { "instrument": "US 10Y Yield", "level": "4.88-4.93%", "change": "+9bps", "signal": "5.00% Resistance Test", "epistemic": "LIVE_OBSERVED" },
+        { "instrument": "US Dollar Index (DXY)", "level": "105.69", "change": "+0.64%", "signal": "Global Funding Tight", "epistemic": "LIVE_OBSERVED" },
+        { "instrument": "Brent Crude", "level": "$87.40 (<$90)", "change": "-1.15%", "signal": "Contained Energy Tape", "epistemic": "LIVE_OBSERVED" },
+        { "instrument": "5Y IG / HY CDS", "level": "FEED_REQ", "change": "Awaiting Markit/BBG", "signal": "External Feed Required", "epistemic": "FEED_REQ" },
+        { "instrument": "Live OPRA Greeks", "level": "API_HYDRATE", "change": "Deterministic BSM active", "signal": "Hydrate for Live Chain", "epistemic": "API_HYDRATE" },
+        { "instrument": "Wave 8 Tail (Brent / 10Y / VIX)", "level": "$202.10 / 8.20% / 131.40", "change": "FDIC Wave 8 Sim", "signal": "Tail Stress Only", "epistemic": "STRESS_SIM_TAIL" }
+      ],
+      "longShortDeepDives": [
+        {
+          "ticker": "AVGO",
+          "company": "Broadcom Inc.",
+          "side": "LONG",
+          "conviction": 0.91,
+          "epistemic": "LIVE_OBSERVED",
+          "consensus12mPt": "API_HYDRATE",
+          "thesis": "Custom AI ASIC and Ethernet switching backlog provides multi-year gross margin visibility and fortress FCF conversion, insulating balance-sheet leverage from a 4.6% 2027 Fed Funds trajectory.",
+          "catalyst": "Hyperscaler XPU ramp and VMware recurring cash conversion."
+        },
+        {
+          "ticker": "CPRT",
+          "company": "Copart, Inc.",
+          "side": "LONG",
+          "conviction": 0.88,
+          "epistemic": "LIVE_OBSERVED",
+          "consensus12mPt": "API_HYDRATE",
+          "thesis": "Net-cash balance sheet, owned salvage land bank, and counter-cyclical total-loss frequency make Copart an institutional fortress in a 4.9% 10Y yield environment.",
+          "catalyst": "Rising repair-cost inflation driving higher insurance total-loss ratios."
+        },
+        {
+          "ticker": "ADBE",
+          "company": "Adobe Inc.",
+          "side": "SHORT",
+          "conviction": 0.86,
+          "epistemic": "LIVE_OBSERVED",
+          "consensus12mPt": "API_HYDRATE",
+          "thesis": "Generative workflow commoditization pressures net-new Creative Cloud seat expansion while higher discount rates (10Y 4.88-4.93%) compress terminal SaaS multiples.",
+          "catalyst": "Decelerating Digital Media ARR net adds and AI pricing elasticity."
+        },
+        {
+          "ticker": "LULU",
+          "company": "Lululemon Athletica Inc.",
+          "side": "SHORT",
+          "conviction": 0.84,
+          "epistemic": "LIVE_OBSERVED",
+          "consensus12mPt": "API_HYDRATE",
+          "thesis": "North American comp deceleration, rising athletic-apparel competition, and promotional markdown risk weigh on operating margins under tighter consumer credit conditions.",
+          "catalyst": "Americas comp slowdown and inventory-to-sales drift."
+        }
+      ],
+      "sovereignFxTape": [
+        { "market": "US 2Y / 10Y Curve", "metric": "4.35% / 4.91%", "regime": "Bear Steepener Bias", "epistemic": "LIVE_OBSERVED" },
+        { "market": "DXY Sovereign Basket", "metric": "105.69", "regime": "Dollar Bid Post-FOMC", "epistemic": "LIVE_OBSERVED" },
+        { "market": "Brent Energy Benchmark", "metric": "$87.40 (<$90)", "regime": "Range-Bound Physical", "epistemic": "LIVE_OBSERVED" },
+        { "market": "Barbell Carry 65/35 vs 75/25", "metric": "+29.6bps / +24.0bps net carry", "regime": "Deterministic JS Kernel", "epistemic": "LIVE_OBSERVED" }
+      ]
+    }
+  ]
+}
