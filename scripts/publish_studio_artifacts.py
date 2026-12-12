@@ -20,10 +20,20 @@ EVIDENCE = f"{KIT}/market_mayhem_2026_11_25.prov.json"
 VOLATILE = ("prov:endedAtTime",)
 
 
+def _relative(value: object) -> object:
+    if isinstance(value, str):
+        return value.replace(f"{ROOT}/", "").replace(str(ROOT), ".")
+    if isinstance(value, dict):
+        return {k: _relative(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_relative(v) for v in value]
+    return value
+
+
 def _slice_report() -> dict:
     proc = subprocess.run([sys.executable, "-m", "src.adam.core.cli", "slice", "--kit", KIT, "--json"], cwd=ROOT,
                           capture_output=True, text=True, check=False)
-    report = json.loads(proc.stdout.replace(f"{ROOT}/", "").replace(str(ROOT), "."))
+    report = _relative(json.loads(proc.stdout))  # after parsing: CLI JSON escapes non-ASCII checkout paths
     report["published_from"] = {"command": f"adam slice --kit {KIT} --json", "exit_code": proc.returncode}
     return report
 
