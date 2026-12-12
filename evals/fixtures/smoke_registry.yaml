@@ -1,0 +1,85 @@
+# Synthetic registry for offline dry-run smoke tests only. Not the section 2.D production registry.
+registry_version: smoke-dry-run
+providers:
+- alias: smoke-openai-hosted
+  family: openai
+  tier: test
+  api_model_id: oa-hosted-id
+  api_key_env: ADAM_TEST_OPENAI_KEY
+  endpoint_env: null
+  max_wall_clock_sec: 60
+  context_window_tokens: 128000
+  usd_per_1m_in: 1.0
+  usd_per_1m_cached_in: 0.1
+  usd_per_1m_out: 4.0
+  batch_discount_pct: 50.0
+  license_class: proprietary
+  license_name: test
+  verifier_exclude_family: openai
+  notes: SYNTHETIC dry-run smoke entry; not a section 2.D provider
+- alias: smoke-openai-vpc
+  family: openai
+  tier: test
+  api_model_id: oa-vpc-id
+  api_key_env: null
+  endpoint_env: ADAM_TEST_VPC_ENDPOINT
+  max_wall_clock_sec: 60
+  context_window_tokens: 128000
+  usd_per_1m_in: 1.0
+  usd_per_1m_cached_in: 0.1
+  usd_per_1m_out: 4.0
+  batch_discount_pct: 50.0
+  license_class: open_permissive
+  license_name: test
+  verifier_exclude_family: openai
+  mnpi_vpc_eligible: true
+  notes: SYNTHETIC dry-run smoke entry; not a section 2.D provider
+- alias: smoke-anthropic-model
+  family: anthropic
+  tier: test
+  api_model_id: an-model-id
+  api_key_env: ADAM_TEST_ANTHROPIC_KEY
+  endpoint_env: null
+  max_wall_clock_sec: 60
+  context_window_tokens: 128000
+  usd_per_1m_in: 1.0
+  usd_per_1m_cached_in: 0.1
+  usd_per_1m_out: 4.0
+  batch_discount_pct: 50.0
+  license_class: proprietary
+  license_name: test
+  verifier_exclude_family: anthropic
+  notes: SYNTHETIC dry-run smoke entry; not a section 2.D provider
+- alias: smoke-google-model
+  family: google
+  tier: test
+  api_model_id: go-model-id
+  api_key_env: ADAM_TEST_GOOGLE_KEY
+  endpoint_env: null
+  max_wall_clock_sec: 60
+  context_window_tokens: 128000
+  usd_per_1m_in: 1.0
+  usd_per_1m_cached_in: 0.1
+  usd_per_1m_out: 4.0
+  batch_discount_pct: 50.0
+  license_class: proprietary
+  license_name: test
+  verifier_exclude_family: google
+  notes: SYNTHETIC dry-run smoke entry; not a section 2.D provider
+- alias: smoke-anthropic-persistent
+  family: anthropic
+  tier: test
+  api_model_id: an-persistent-id
+  api_key_env: ADAM_TEST_ANTHROPIC_KEY
+  endpoint_env: null
+  max_wall_clock_sec: 60
+  context_window_tokens: 128000
+  usd_per_1m_in: 1.0
+  usd_per_1m_cached_in: 0.1
+  usd_per_1m_out: 4.0
+  batch_discount_pct: 50.0
+  license_class: proprietary
+  license_name: test
+  verifier_exclude_family: anthropic
+  persistent_allowed: true
+  notes: SYNTHETIC dry-run smoke entry; not a section 2.D provider
