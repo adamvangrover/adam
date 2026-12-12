@@ -5,7 +5,8 @@ Python stdlib only (no Node/pnpm). Layout of ``<out>`` (default ``_site/``):
 
 * every file of ``showcase/`` at the site root, so the URLs published before this script keep working;
 * root ``index.html`` (launchpad) replaces ``showcase/index.html`` at ``/``; the gallery stays at ``/showcase/``;
-* ``showcase/``, ``public/`` and the Market Mayhem kit copied under their repo paths, which the launchpad links to;
+* ``showcase/``, ``public/``, the Market Mayhem kit and ``exports/market_mayhem/`` (the reports the standalone
+  issue links to) copied under their repo paths;
 * every other existing local file the launchpad or ``index_v30_1.html`` links to, at its repo path.
 
     python scripts/build_pages_site.py            # writes _site/
@@ -26,7 +27,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ROOT_PAGES = ("index.html", "index_v30_1.html")
-TREES = ("showcase", "public", "reports/market_mayhem/2026-11-25")
+TREES = ("showcase", "public", "reports/market_mayhem/2026-11-25", "exports/market_mayhem")
 HOLD, FAIL = 2, 4
 
 

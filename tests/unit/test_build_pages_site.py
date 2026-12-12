@@ -1,6 +1,7 @@
 """scripts/build_pages_site.py: launchpad at the Pages root, legacy showcase URLs kept, links verified."""
 
 import importlib.util
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +25,7 @@ def _repo(tmp: Path, launchpad: str = LAUNCHPAD) -> Path:
         "showcase/index.html": "gallery", "showcase/old_report.html": "legacy",
         "public/app.html": "app", "docs/page.html": "doc", "src/secret.py": "x = 1",
         "reports/market_mayhem/2026-11-25/kit.prov.json": "{}",
+        "exports/market_mayhem/issue.html": "issue",
         "index.html": launchpad, "index_v30_1.html": '<a href="docs/page.html">d</a>',
     }
     for name, text in files.items():
@@ -39,7 +41,7 @@ def test_layout_keeps_legacy_urls_and_puts_launchpad_at_root(tmp_path):
     assert (out / "old_report.html").read_text(encoding="utf-8") == "legacy"
     assert (out / "showcase" / "index.html").read_text(encoding="utf-8") == "gallery"
     for path in ("index_v30_1.html", "public/app.html", "docs/page.html",
-                 "reports/market_mayhem/2026-11-25/kit.prov.json"):
+                 "reports/market_mayhem/2026-11-25/kit.prov.json", "exports/market_mayhem/issue.html"):
         assert (out / path).is_file(), path
 
 
@@ -81,3 +83,10 @@ def test_output_inside_repo_must_be_site_dir(tmp_path):
             raise AssertionError(f"build accepted {out}")
     assert (repo / "showcase" / "index.html").read_text(encoding="utf-8") == "gallery"
     assert site.build(repo, repo / "_site") == []
+
+
+def test_standalone_issue_reports_are_published():
+    page = ROOT / "public" / "market-mayhem" / "index.html"
+    files = re.findall(r'"file": "\.\./\.\./([^"]+)"', page.read_text(encoding="utf-8"))
+    assert files
+    assert [f for f in files if not ((ROOT / f).is_file() and any(f.startswith(t + "/") for t in site.TREES))] == []
