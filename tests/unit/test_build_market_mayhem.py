@@ -86,3 +86,12 @@ def test_obsolete_render_fails_check_and_is_kept(tmp_path):
     obsolete.unlink()
     subdir.rmdir()
     assert _run("--kit", str(kit), "--check").returncode == 0
+
+
+def test_csv_byte_order_mark_keeps_series_names(tmp_path):
+    kit = _copy_kit(tmp_path)
+    csv_path = kit / "market_mayhem_2026_11_25.csv"
+    csv_path.write_bytes(b"\xef\xbb\xbf" + csv_path.read_bytes())
+    assert _run("--kit", str(kit)).returncode == 0
+    html = (kit / "rendered" / "market_mayhem_2026_11_25.html").read_text(encoding="utf-8")
+    assert "<td>None</td>" not in html

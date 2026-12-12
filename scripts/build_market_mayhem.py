@@ -70,7 +70,7 @@ def load_kit(kit: Path) -> dict:
         "stem": csvs[0].stem,
         "prov": json.loads(raw[provs[0]]),
         "pdil": json.loads(raw[pdil_path]),
-        "rows": list(csv.DictReader(io.StringIO(raw[csvs[0]].decode("utf-8")))),
+        "rows": list(csv.DictReader(io.StringIO(raw[csvs[0]].decode("utf-8-sig")))),
         "template": raw[inputs[0]].decode("utf-8"),
         "css": "\n".join(raw[p].decode("utf-8").rstrip("\n") for p in css_paths),
         "inputs": [(_label(p, kit), _sha(raw[p])) for p in inputs],
