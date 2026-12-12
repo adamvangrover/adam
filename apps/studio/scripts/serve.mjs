@@ -1,8 +1,29 @@
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
+// Read-only static server for src/ (GET/HEAD only, no directory traversal).
+const root = fileURLToPath(new URL("../src/", import.meta.url));
 const port = Number(process.env.PORT ?? 5173);
-createServer((_req, res) => {
-  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-  res.end(readFileSync(new URL("../src/index.html", import.meta.url)));
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json" };
+
+createServer(async (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { allow: "GET, HEAD" }).end();
+    return;
+  }
+  const path = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+  const file = resolve(root, `.${path === "/" ? "/index.html" : path}`);
+  if (!file.startsWith(root.endsWith(sep) ? root : root + sep) || !types[extname(file)]) {
+    res.writeHead(404).end();
+    return;
+  }
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { "content-type": types[extname(file)], "x-content-type-options": "nosniff" });
+    res.end(req.method === "HEAD" ? undefined : body);
+  } catch {
+    res.writeHead(404).end();
+  }
 }).listen(port, "127.0.0.1", () => console.log(`apps/studio: http://127.0.0.1:${port}`));

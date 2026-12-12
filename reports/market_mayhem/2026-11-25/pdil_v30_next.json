@@ -24,6 +24,55 @@
         { ">=": [{ "var": "vix" }, 25] }
       ]
     },
+    "catalyst_state_transition": {
+      "if": [
+        {
+          "!!": [
+            {
+              "missing": [
+                "prior_state", "hy_oas_bps", "hy_5d_widening_bps", "dow_close_pct", "vix",
+                "human_release_approved"
+              ]
+            }
+          ]
+        },
+        "INVALID_INPUT",
+        {
+          "!": {
+            "in": [
+              { "var": "prior_state" },
+              ["NORMAL_MONITORING", "CATALYST_WATCH", "ELEVATED_STRESS", "DISTRESSED_FREEZE"]
+            ]
+          }
+        },
+        "INVALID_INPUT",
+        { ">=": [{ "var": "hy_oas_bps" }, 450] },
+        "DISTRESSED_FREEZE",
+        {
+          "and": [
+            { "==": [{ "var": "prior_state" }, "DISTRESSED_FREEZE"] },
+            { "!==": [{ "var": "human_release_approved" }, true] }
+          ]
+        },
+        "DISTRESSED_FREEZE",
+        {
+          "or": [
+            { ">=": [{ "var": "hy_oas_bps" }, 375] },
+            { ">=": [{ "var": "hy_5d_widening_bps" }, 50] }
+          ]
+        },
+        "ELEVATED_STRESS",
+        {
+          "and": [
+            { ">=": [{ "var": "hy_5d_widening_bps" }, 40] },
+            { ">": [{ "var": "dow_close_pct" }, 0] },
+            { ">=": [{ "var": "vix" }, 25] }
+          ]
+        },
+        "CATALYST_WATCH",
+        "NORMAL_MONITORING"
+      ]
+    },
     "snc_grade_from_icr": {
       "if": [
         { "<": [{ "var": "stressed_icr" }, 1.1] },

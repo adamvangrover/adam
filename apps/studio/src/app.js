@@ -1,0 +1,102 @@
+// Presentation only: fetch published JSON from this origin and render it with textContent. No imports, no math.
+const $ = (id) => document.getElementById(id);
+const show = (value) => (value === null || value === undefined ? "—" : typeof value === "object" ? JSON.stringify(value) : String(value));
+
+function cell(row, value, cls) {
+  const td = row.insertCell();
+  td.textContent = show(value);
+  if (cls) td.className = cls;
+}
+
+function rows(tbody, pairs) {
+  tbody.replaceChildren();
+  for (const [key, value, cls] of pairs) {
+    const row = tbody.insertRow();
+    const th = document.createElement("th");
+    th.textContent = key;
+    row.appendChild(th);
+    cell(row, value, cls);
+  }
+}
+
+function renderSlice(report) {
+  const status = String(report.layer0_status);
+  $("slice-verdict").textContent = `${status} (exit ${show(report.exit_code)})`;
+  $("slice-verdict").className = `verdict ${status}`;
+  rows($("slice-summary"), [
+    ["Issue", report.issue_id], ["Kit", report.kit], ["jsonLogic_version", report.jsonLogic_version],
+    ["Layer 1 score", report.layer1_score], ["Effective autonomous score", report.effective_autonomous_score],
+    ["Published from", report.published_from && report.published_from.command],
+  ]);
+  rows($("slice-inputs"), Object.entries(report.inputs || {}).map(([k, v]) => [k, v]));
+  const list = $("slice-findings");
+  list.replaceChildren();
+  const findings = [...(report.violations || []), ...(report.integrity_findings || [])];
+  for (const text of findings.length ? findings : ["none"]) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    list.appendChild(li);
+  }
+  $("slice").hidden = false;
+}
+
+function renderEvidence(header) {
+  const gate = header.governance_gate || {};
+  $("evidence-issue").textContent = `${show(header.issue_id)} · ${show(header.pdil_ruleset_version)}`;
+  rows($("evidence-gate"), [
+    ["Gate Layer 0 status", gate.layer0_status, String(gate.layer0_status)],
+    ["Tier 2 publication", gate.is_tier2_publication], ["Requires human approval", gate.requires_human_approval],
+    ["Epistemic summary", header.epistemic_summary],
+  ]);
+  const tbody = $("evidence-rows");
+  tbody.replaceChildren();
+  for (const env of header.evidence_envelopes || []) {
+    const row = tbody.insertRow();
+    const payload = env.payload || {};
+    cell(row, env.envelope_id);
+    cell(row, env.epistemic_class, String(env.epistemic_class));
+    cell(row, payload.series);
+    cell(row, payload.value === null || payload.value === undefined ? null : `${payload.value} ${payload.unit || ""}`);
+    cell(row, env.canonical_uri);
+    cell(row, env.lag_business_days);
+    cell(row, env.artifact_sha256);
+  }
+  $("evidence").hidden = false;
+}
+
+function render(artifact) {
+  if (artifact && "layer0_status" in artifact && "inputs" in artifact) return renderSlice(artifact), "slice report";
+  if (artifact && Array.isArray(artifact.evidence_envelopes)) return renderEvidence(artifact), "EvidenceEnvelope header";
+  throw new Error("unrecognised artifact (expected a slice report or an EvidenceEnvelope header)");
+}
+
+function fail(error) {
+  $("status").textContent = `Error: ${error.message}`;
+  $("status").className = "error";
+}
+
+async function loadPublished() {
+  const fetchJson = async (path) => {
+    if (!/^artifacts\/[\w.-]+\.json$/.test(path)) throw new Error(`refusing non-artifact path ${path}`);
+    const res = await fetch(path, { cache: "no-store" });
+    if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+    return res.json();
+  };
+  const index = await fetchJson("artifacts/index.json");
+  const loaded = [];
+  for (const entry of index.artifacts || []) loaded.push(`${render(await fetchJson(entry.path))} (${entry.path})`);
+  $("status").textContent = `Rendered ${loaded.length} published artifact(s): ${loaded.join(", ")}.`;
+}
+
+$("file").addEventListener("change", async (event) => {
+  const [file] = event.target.files;
+  if (!file) return;
+  try {
+    $("status").className = "muted";
+    $("status").textContent = `Rendered local ${render(JSON.parse(await file.text()))}: ${file.name}.`;
+  } catch (error) {
+    fail(error);
+  }
+});
+
+loadPublished().catch(fail);

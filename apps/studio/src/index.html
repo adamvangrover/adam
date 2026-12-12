@@ -3,28 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ADAM Studio — Review Console (placeholder)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'">
+  <title>ADAM Studio — Review Console</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 52rem; padding: 0 1rem; color: #111; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; }
-    .hold { color: #8a5a00; font-weight: 600; }
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 64rem; padding: 0 1rem; color: #111; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 1.5rem; }
+    th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #f4f4f4; }
+    code { font-size: .85em; }
+    .PASS { color: #0a6b2d; font-weight: 600; } .HOLD, .PENDING { color: #8a5a00; font-weight: 600; }
+    .FAIL, .REJECTED { color: #a40000; font-weight: 600; }
+    .verdict { font-size: 1.4rem; } .muted { color: #666; } .error { color: #a40000; }
   </style>
 </head>
 <body>
   <h1>ADAM Studio</h1>
-  <p>Placeholder for the 6-Dimension Decision Packet review console (ADR-004). Presentation only:
-     no business logic, no state mutation. Data arrives from Path A through the audit/evidence APIs.</p>
+  <p class="muted">Presentation only: renders published JSON artifacts from <code>artifacts/index.json</code>
+     (or a local file). No business logic, no financial math, no state mutation, no network beyond this origin.</p>
+  <p><label>Open a local artifact: <input id="file" type="file" accept="application/json,.json"></label></p>
+  <p id="status" class="muted">Loading artifacts…</p>
+
+  <section id="slice" hidden>
+    <h2>Slice report <span id="slice-verdict" class="verdict"></span></h2>
+    <table aria-label="Slice report summary"><tbody id="slice-summary"></tbody></table>
+    <h3>Layer 0 inputs</h3>
+    <table aria-label="Layer 0 inputs"><thead><tr><th>Input</th><th>Value</th></tr></thead>
+      <tbody id="slice-inputs"></tbody></table>
+    <h3>Findings</h3>
+    <ul id="slice-findings"></ul>
+  </section>
+
+  <section id="evidence" hidden>
+    <h2>EvidenceEnvelopes <span id="evidence-issue" class="muted"></span></h2>
+    <table aria-label="Governance gate"><tbody id="evidence-gate"></tbody></table>
+    <table aria-label="Evidence envelopes">
+      <thead><tr><th>Envelope</th><th>Epistemic class</th><th>Series</th><th>Value</th><th>Canonical URI</th>
+        <th>Lag (bd)</th><th>Artifact SHA-256</th></tr></thead>
+      <tbody id="evidence-rows"></tbody>
+    </table>
+  </section>
+
+  <h2>Decision packet dimensions</h2>
   <table aria-label="Decision packet dimensions">
     <thead><tr><th>Dimension</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>Analytical accuracy</td><td class="hold">PENDING</td></tr>
-      <tr><td>Evidence integrity</td><td class="hold">PENDING</td></tr>
-      <tr><td>Epistemic governance</td><td class="hold">PENDING</td></tr>
-      <tr><td>Risk &amp; downside</td><td class="hold">PENDING</td></tr>
-      <tr><td>Actionability</td><td class="hold">PENDING</td></tr>
-      <tr><td>Confidence &amp; unresolved dissent</td><td class="hold">PENDING</td></tr>
+      <tr><td>Analytical accuracy</td><td class="PENDING">PENDING</td></tr>
+      <tr><td>Evidence integrity</td><td class="PENDING">PENDING</td></tr>
+      <tr><td>Epistemic governance</td><td class="PENDING">PENDING</td></tr>
+      <tr><td>Risk &amp; downside</td><td class="PENDING">PENDING</td></tr>
+      <tr><td>Actionability</td><td class="PENDING">PENDING</td></tr>
+      <tr><td>Confidence &amp; unresolved dissent</td><td class="PENDING">PENDING</td></tr>
     </tbody>
   </table>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
