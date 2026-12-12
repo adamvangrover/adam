@@ -13,7 +13,13 @@ createServer(async (req, res) => {
     res.writeHead(405, { allow: "GET, HEAD" }).end();
     return;
   }
-  const path = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+  let path;
+  try {
+    path = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
   const file = resolve(root, `.${path === "/" ? "/index.html" : path}`);
   if (!file.startsWith(root.endsWith(sep) ? root : root + sep) || !types[extname(file)]) {
     res.writeHead(404).end();
