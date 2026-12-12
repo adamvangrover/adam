@@ -5,7 +5,7 @@
     "version": "31.1.0",
     "domain": "finance-macro",
     "tapeDate": "2026-12-11",
-    "generatedAt": "2026-12-11T16:00:00Z",
+    "generatedAt": "2026-12-11T21:15:00Z",
     "defaultSkin": "obsidian-quant",
     "epistemicPolicy": "Every numeric datum carries an explicit epistemicTag: LIVE_OBSERVED (tape), STRESS_SIM_TAIL (model stress), FEED_REQ (requires live feed hookup), API_HYDRATE (runtime API hydration).",
     "jsonLogicVersion": "pdil_v30.next.2026-11-25",
@@ -212,10 +212,10 @@
       }
     ],
     "edges": [
-      { "source": "sys1-mesh", "target": "sys2-graph", "relation": "emits_telemetry", "weight": 0.85 },
-      { "source": "sys2-graph", "target": "l1-pdil", "relation": "delegates_math", "weight": 1.0 },
-      { "source": "l1-pdil", "target": "l0-constitution", "relation": "verifies_invariants", "weight": 1.0 },
-      { "source": "l0-constitution", "target": "exec-prov", "relation": "seals_trace", "weight": 1.0 }
+      { "source": "sys1-mesh", "target": "sys2-graph", "relation": "emits_telemetry", "weight": 0.85, "epistemicTag": "FEED_REQ" },
+      { "source": "sys2-graph", "target": "l1-pdil", "relation": "delegates_math", "weight": 1.0, "epistemicTag": "LIVE_OBSERVED" },
+      { "source": "l1-pdil", "target": "l0-constitution", "relation": "verifies_invariants", "weight": 1.0, "epistemicTag": "LIVE_OBSERVED" },
+      { "source": "l0-constitution", "target": "exec-prov", "relation": "seals_trace", "weight": 1.0, "epistemicTag": "LIVE_OBSERVED" }
     ]
   },
   "scenarios": [
@@ -232,7 +232,7 @@
       "spx": 7248,
       "hyOas": 374,
       "dscrImpact": 1.18,
-      "epistemicTag": "LIVE_OBSERVED"
+      "epistemicTag": "API_HYDRATE"
     },
     {
       "id": "scn-reflation-oil",

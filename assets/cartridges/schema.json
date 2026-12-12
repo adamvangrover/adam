@@ -137,12 +137,13 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["source", "target", "relation", "weight"],
+            "required": ["source", "target", "relation", "weight", "epistemicTag"],
             "properties": {
               "source": { "type": "string" },
               "target": { "type": "string" },
               "relation": { "type": "string" },
-              "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+              "weight": { "type": "number", "minimum": 0, "maximum": 1 },
+              "epistemicTag": { "$ref": "#/$defs/epistemicTag" }
             },
             "additionalProperties": false
           }
