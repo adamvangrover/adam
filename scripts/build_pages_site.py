@@ -53,6 +53,9 @@ def _copy_file(src: Path, dst: Path) -> None:
 
 def build(repo: Path, out: Path) -> list[str]:
     """Write the site and return the launchpad links that do not resolve inside it."""
+    out_r, repo_r = out.resolve(), repo.resolve()
+    if out_r == repo_r or out_r in repo_r.parents or (repo_r in out_r.parents and out_r != repo_r / "_site"):
+        raise ValueError(f"refusing to replace {out}: inside the repo the output must be _site/")
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(repo / "showcase", out)
@@ -76,7 +79,11 @@ def main(argv: list[str] | None = None) -> int:
     if Path(os.environ.get("ADAM_HALT_FILE") or REPO_ROOT / ".adam_halt").exists():
         print("HOLD: kill latch set", file=sys.stderr)
         return HOLD
-    missing = build(REPO_ROOT, args.out)
+    try:
+        missing = build(REPO_ROOT, args.out)
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return FAIL
     if missing:
         print("FAIL: launchpad links missing from the site: " + ", ".join(missing), file=sys.stderr)
         return FAIL

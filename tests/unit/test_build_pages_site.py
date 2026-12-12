@@ -68,3 +68,16 @@ def test_kill_latch_holds(tmp_path, monkeypatch):
     monkeypatch.setenv("ADAM_HALT_FILE", str(latch))
     assert site.main(["--out", str(tmp_path / "site")]) == site.HOLD
     assert not (tmp_path / "site").exists()
+
+
+def test_output_inside_repo_must_be_site_dir(tmp_path):
+    repo = _repo(tmp_path / "repo")
+    for out in (repo / "showcase", repo, tmp_path):
+        try:
+            site.build(repo, out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"build accepted {out}")
+    assert (repo / "showcase" / "index.html").read_text(encoding="utf-8") == "gallery"
+    assert site.build(repo, repo / "_site") == []
