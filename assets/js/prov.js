@@ -16,7 +16,8 @@
   var CONTEXT = {
     prov: "http://www.w3.org/ns/prov#",
     xsd: "http://www.w3.org/2001/XMLSchema#",
-    adam: "https://adamvangrover.github.io/adam/ns#"
+    adam: "https://adamvangrover.github.io/adam/ns#",
+    "prov:value": { "@id": "http://www.w3.org/ns/prov#value", "@type": "@json" }
   };
   var EPISTEMIC_TAGS = ["LIVE_OBSERVED", "STRESS_SIM_TAIL", "FEED_REQ", "API_HYDRATE"];
 
