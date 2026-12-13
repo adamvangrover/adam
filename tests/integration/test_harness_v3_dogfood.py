@@ -211,7 +211,13 @@ def test_scenario_1_happy_path_adam01_credit_memo_pass_and_escalate_hitl(registr
             telemetry_header=header,
         )
     )
-    jsonschema.validate(rec.to_payload(include_hash=True), AUDIT_SCHEMA)
+    payload = rec.to_payload(include_hash=True)
+    jsonschema.validate(payload, AUDIT_SCHEMA)
+    assert payload["@id"] == f"adam:activity/{rec.record_id}"
+    assert payload["prov:endedAtTime"] == rec.timestamp
+    assert any(e["@id"] == "adam:tool/pdil_covenant_eval" for e in payload["prov:used"])
+    assert any(a["@id"] == f"adam:model/{resolved.primary_model.api_model_id}" for a in payload["prov:wasAssociatedWith"])
+    assert any(g["@id"] == "reports/acme_credit_memo.md" for g in payload["prov:generated"])
     assert rec.prev_record_sha256 is None
     assert rec.record_sha256.startswith("sha256:")
     assert ledger.verify_chain() is True

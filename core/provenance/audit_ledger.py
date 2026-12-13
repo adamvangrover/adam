@@ -73,6 +73,28 @@ class AuditRecord(BaseModel):
         scores = data.get("verification_scores")
         if isinstance(scores, dict):
             data["verification_scores"] = {k: v for k, v in scores.items() if v is not None}
+        data["@id"] = f"adam:activity/{self.record_id}"
+        data["prov:endedAtTime"] = self.timestamp
+        data["prov:used"] = [
+            {"@id": f"adam:ruleset/{self.jsonlogic_version}", "@type": "prov:Entity"},
+            *[{"@id": f"adam:tool/{tool}", "@type": "prov:Entity"} for tool in self.pdil_tools_invoked],
+        ]
+        data["prov:wasAssociatedWith"] = (
+            [
+                {
+                    "@id": f"adam:model/{m.api_model_id}",
+                    "@type": "prov:SoftwareAgent",
+                    "adam:role": m.role,
+                }
+                for m in self.models_used
+            ]
+            if self.models_used
+            else [{"@id": "adam:harness_v3", "@type": "prov:SoftwareAgent"}]
+        )
+        data["prov:generated"] = [
+            {"@id": a.uri, "@type": "prov:Entity", "adam:sha256": a.sha256}
+            for a in self.artifacts_produced
+        ]
         if not include_hash:
             data.pop("record_sha256", None)
         return data

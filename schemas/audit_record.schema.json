@@ -6,7 +6,12 @@
   "additionalProperties": false,
   "required": [
     "@context",
+    "@id",
     "@type",
+    "prov:endedAtTime",
+    "prov:used",
+    "prov:wasAssociatedWith",
+    "prov:generated",
     "record_id",
     "timestamp",
     "afos_version",
@@ -35,6 +40,50 @@
     "@type": {
       "type": "string",
       "const": "prov:Activity"
+    },
+    "@id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prov:endedAtTime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prov:used": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["@id", "@type"],
+        "properties": {
+          "@id": { "type": "string", "minLength": 1 },
+          "@type": { "type": "string", "const": "prov:Entity" }
+        }
+      }
+    },
+    "prov:wasAssociatedWith": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["@id", "@type"],
+        "properties": {
+          "@id": { "type": "string", "minLength": 1 },
+          "@type": { "type": "string", "const": "prov:SoftwareAgent" },
+          "adam:role": { "type": "string" }
+        }
+      }
+    },
+    "prov:generated": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["@id", "@type"],
+        "properties": {
+          "@id": { "type": "string", "minLength": 1 },
+          "@type": { "type": "string", "const": "prov:Entity" },
+          "adam:sha256": { "type": "string" }
+        }
+      }
     },
     "record_id": { "type": "string", "minLength": 1 },
     "timestamp": { "type": "string", "minLength": 1 },
