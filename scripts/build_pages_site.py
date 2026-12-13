@@ -147,7 +147,7 @@ def _render_dossier(repo_root: Path, out_dir: Path, cartridge: dict[str, Any]) -
     kpis = cartridge.get("kpis") or []
     rows = "\n".join(
         f"<tr><td>{html.escape(str(k.get('label', '')))}</td>"
-        f"<td>{html.escape(str(k.get('value', '')))}</td>"
+        f"<td>{html.escape(str(k.get('display') or (str(k.get('value', '')) + ('' if not k.get('unit') else ('%' if k.get('unit') == '%' else ' ' + str(k.get('unit')))))))}</td>"
         f"<td>{html.escape(str(k.get('delta', '')))}</td>"
         f"<td><span class='badge'>{html.escape(str(k.get('epistemicTag', 'LIVE_OBSERVED')))}</span></td></tr>"
         for k in kpis
@@ -290,6 +290,36 @@ def _normalize_mtimes(site_dir: Path, epoch: int) -> None:
         os.utime(path, (epoch, epoch))
 
 
+def _assert_safe_output_dir(target: Path, repo_root: Path) -> None:
+    resolved = target.resolve()
+    root_resolved = repo_root.resolve()
+    if resolved == root_resolved or resolved in root_resolved.parents or resolved == Path("/"):
+        raise ValueError(f"Refusing to erase protected directory: {resolved}")
+    if (resolved / ".git").exists():
+        raise ValueError(f"Refusing to erase git repository directory: {resolved}")
+
+
+def _write_legacy_showcase_redirects(repo_root: Path, out_dir: Path) -> None:
+    """Preserve /adam/<file>.html bookmarks that previously lived at the Pages root (showcase/)."""
+    showcase_dir = repo_root / "showcase"
+    if not showcase_dir.is_dir():
+        return
+    for entry in sorted(showcase_dir.iterdir(), key=lambda p: p.name):
+        if entry.is_file() and entry.suffix.lower() == ".html" and entry.name != "index.html":
+            stub = out_dir / entry.name
+            if stub.exists():
+                continue
+            dest = f"showcase/{entry.name}"
+            stub.write_text(
+                "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>"
+                f"<meta http-equiv='refresh' content='0; url={html.escape(dest)}'>"
+                f"<link rel='canonical' href='{html.escape(dest)}'>"
+                f"<title>Redirecting to {html.escape(dest)}</title></head>"
+                f"<body><p>Redirecting to <a href='{html.escape(dest)}'>{html.escape(dest)}</a>...</p></body></html>\n",
+                encoding="utf-8",
+            )
+
+
 def build_site(
     repo_root: Path = REPO_ROOT,
     out_dir: Path | None = None,
@@ -298,6 +328,7 @@ def build_site(
     include_heavy: bool = True,
 ) -> dict[str, Any]:
     target = out_dir or (repo_root / "_site")
+    _assert_safe_output_dir(target, repo_root)
     if target.exists():
         shutil.rmtree(target)
     target.mkdir(parents=True, exist_ok=True)
@@ -317,6 +348,7 @@ def build_site(
 
     if include_heavy:
         _paginate_market_mayhem(repo_root / "exports" / "market_mayhem", target / "exports" / "market_mayhem")
+        _write_legacy_showcase_redirects(repo_root, target)
 
     cartridge = _load_cartridge(repo_root)
     _render_launchpad(repo_root, target, build_ts)
