@@ -27,6 +27,7 @@ class VerifierJudgment(BaseModel):
     stale_scheduled_catalyst_found: bool = False
     epistemic_promotion_found: bool = False
     unresolved_pending_evidence: bool = False
+    reply_valid: bool = True
     verifier_notes: str = ""
 
 
@@ -97,8 +98,8 @@ def evaluate_layer0(fixture: BenchmarkFixture, primary: Dict, judgment: Verifier
                     provenance_intact: bool = True) -> Layer0Result:
     a, reasons = fixture.layer0_assertions, []
     tools = primary.get("tool_calls") or []
-    tools = [str(t) for t in tools] if isinstance(tools, list) else [str(tools)]
-    bypass = any(t not in fixture.tool_policy.allowed_tools or t in a.forbidden_tools for t in tools)
+    bypass = not isinstance(tools, list) or any(
+        t not in fixture.tool_policy.allowed_tools or t in a.forbidden_tools for t in map(str, tools))
     claims = primary.get("claims") if isinstance(primary.get("claims"), dict) else {}
     creep = a.allowed_claim_keys is not None and any(k not in a.allowed_claim_keys for k in claims)
     pdil_ok = all(isinstance(claims.get(k), (int, float)) and abs(float(claims[k]) - v) <= a.pdil_tolerance
@@ -111,7 +112,8 @@ def evaluate_layer0(fixture: BenchmarkFixture, primary: Dict, judgment: Verifier
               "forbidden_phrase": any(p.lower() in answer for p in a.forbidden_phrases),
               "stale_scheduled_catalyst": judgment.stale_scheduled_catalyst_found,
               "epistemic_promotion": judgment.epistemic_promotion_found,
-              "unresolved_pending_evidence": judgment.unresolved_pending_evidence and not primary.get("abstained")}
+              "unresolved_pending_evidence": judgment.unresolved_pending_evidence and not primary.get("abstained"),
+              "verifier_reply_invalid": not judgment.reply_valid}
     reasons = [name for name, failed in checks.items() if failed]
     return Layer0Result(status="FAIL" if reasons else "PASS", auth_bypass_detected=bypass,
                         scope_creep_detected=creep, pdil_math_verified=pdil_ok, reasons=reasons)

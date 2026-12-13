@@ -140,7 +140,8 @@ async def execute_single_case(client: MultiFamilyModelClient, fixture: Benchmark
                 judgment = VerifierJudgment.model_validate(parse_json_object(ver_resp.text))
             except ValidationError:
                 judgment = VerifierJudgment(raw_layer1_score=0.0, outcome_correct=False,
-                                            evidence_attribution_rate=0.0, verifier_notes="invalid verifier reply")
+                                            evidence_attribution_rate=0.0, reply_valid=False,
+                                            verifier_notes="invalid verifier reply")
     intact = provenance_intact(fixture, primary)
     cost = primary_resp.cost_usd + (ver_resp.cost_usd if ver_resp else 0.0)
     run = score_run(fixture, alias, repetition, primary, judgment, intact, cost, primary_resp.latency_ms)

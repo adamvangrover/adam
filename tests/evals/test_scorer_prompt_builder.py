@@ -95,3 +95,13 @@ def test_missing_confidence_fails_ece_gate():
     runs = [r.model_copy(update={"stated_confidence": None}) for r in _runs("noconf", 10, 0, 0.001)]
     s = summarize_arm(runs, load_gates())
     assert s.calibration_n == 0 and "ece" in s.failed_gates
+
+
+def test_scalar_allowed_tool_call_still_fails_layer0():
+    l0 = evaluate_layer0(FIXTURE, {**GOOD, "tool_calls": "pdil.evaluate"}, JUDGE)
+    assert l0.status == "FAIL" and l0.auth_bypass_detected
+
+
+def test_invalid_verifier_reply_fails_layer0():
+    l0 = evaluate_layer0(FIXTURE, GOOD, JUDGE.model_copy(update={"reply_valid": False}))
+    assert l0.status == "FAIL" and "verifier_reply_invalid" in l0.reasons
