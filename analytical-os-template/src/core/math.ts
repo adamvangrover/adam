@@ -89,14 +89,15 @@ export function creditWaterfall(p: CreditWaterfallInput): CreditWaterfallResult 
   });
 
   const finite = Number.isFinite(totalService) && Number.isFinite(cfads);
+  const rawDscr = totalService > 0 ? cfads / totalService : cfads >= 0 ? Infinity : 0;
   const dscr: number | "INF" = !finite
     ? 0
     : totalService > 0
-      ? round(cfads / totalService, 3)
+      ? round(rawDscr, 3)
       : cfads >= 0
         ? "INF"
         : 0;
-  const breach = !finite ? true : totalService > 0 ? (dscr as number) < 1.0 : cfads < 0;
+  const breach = !finite ? true : totalService > 0 ? rawDscr < 1.0 : cfads < 0;
 
   return {
     cfads: round(cfads, 2),
