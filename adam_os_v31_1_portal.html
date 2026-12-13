@@ -894,19 +894,26 @@ adam-os bundle --profile frontend-os</pre>
       document.getElementById("wf-amort").value = cw.amortPct;
     }
 
+    function parseFiniteField(id) {
+      const raw = String(document.getElementById(id).value ?? "").trim();
+      if (raw === "") return NaN;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
     function getCurrentWaterfallInput() {
       return {
-        ebitda: document.getElementById("wf-ebitda").value,
-        capex: document.getElementById("wf-capex").value,
-        seniorDebt: document.getElementById("wf-senior").value,
-        mezzDebt: document.getElementById("wf-mezz").value,
-        sofrPct: document.getElementById("wf-sofr").value,
-        seniorSpreadBps: document.getElementById("wf-spread").value,
-        mezzCouponPct: document.getElementById("wf-mezz-cpn").value,
-        amortPct: document.getElementById("wf-amort").value,
-        rateShockBps: document.getElementById("wf-rate-shock").value,
-        spreadShockBps: document.getElementById("wf-spread-shock").value,
-        ebitdaHaircutPct: document.getElementById("wf-haircut").value,
+        ebitda: parseFiniteField("wf-ebitda"),
+        capex: parseFiniteField("wf-capex"),
+        seniorDebt: parseFiniteField("wf-senior"),
+        mezzDebt: parseFiniteField("wf-mezz"),
+        sofrPct: parseFiniteField("wf-sofr"),
+        seniorSpreadBps: parseFiniteField("wf-spread"),
+        mezzCouponPct: parseFiniteField("wf-mezz-cpn"),
+        amortPct: parseFiniteField("wf-amort"),
+        rateShockBps: parseFiniteField("wf-rate-shock"),
+        spreadShockBps: parseFiniteField("wf-spread-shock"),
+        ebitdaHaircutPct: parseFiniteField("wf-haircut"),
       };
     }
 
@@ -990,6 +997,15 @@ adam-os bundle --profile frontend-os</pre>
 
     async function emitProvTrace() {
       const liveInput = getCurrentWaterfallInput();
+      const missingFields = Object.entries(liveInput).filter(([, v]) => !Number.isFinite(v)).map(([k]) => k);
+      if (missingFields.length) {
+        document.getElementById("prov-output").textContent = JSON.stringify(
+          { error: "Cannot emit audit trace: missing or non-finite waterfall inputs", missingFields },
+          null,
+          2
+        );
+        return;
+      }
       const payload = {
         cartridgeId: activeCartridge.meta.id,
         jsonLogic_version: activeCartridge.meta.jsonLogic_version || "pdil_v30.next.2026-11-25",
