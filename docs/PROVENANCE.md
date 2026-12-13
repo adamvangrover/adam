@@ -103,7 +103,8 @@ Every price, rate, fill, quote, estimate, forecast or synthetic value can be exp
   e.g. a Release asset) never counts as evidence. `legacy_label_class()` maps `[VERIFIED]`, `[CONTESTED]`,
   `UNVERIFIED`, ... without ever raising the computed class.
 - **`observation_id`** hashes instrument, field, valid time(s), kind, source, vintage, issue time, horizon,
-  canonical value (`100` = `100.0`; `NaN`/`Inf` rejected), unit, currency and adjustment basis. Re-ingesting the same
+  canonical value (`100` = `100.0`; `NaN`/`Inf` rejected), unit, currency, adjustment basis and, for a
+  correction, `supersedes`. Re-ingesting the same
   value gives the same id; fetch/record times are not part of it.
 - `to_envelope(as_of=...)` returns the EvidenceEnvelope v2 mapping that `adam slice` gates; with the report
   date it fills `lag_business_days`, which the freshness gate reads.

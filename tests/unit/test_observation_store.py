@@ -100,6 +100,17 @@ def test_corrections_and_retractions(store):
         store.append(_obs("1", supersedes="obs-" + "0" * 64))
 
 
+def test_same_source_can_retract_an_unchanged_value(store):
+    original = _obs()
+    store.append(original)
+    retract = _obs(published=T0 + 2 * DAY, supersedes=original.observation_id,
+                   claimed_epistemic_class=EpistemicClass.REJECTED)
+    assert retract.observation_id != original.observation_id
+    assert store.append(retract) is True
+    assert store.as_of("fred:DGS10", "close", T0, known_at=T0 + DAY) == original
+    assert store.as_of("fred:DGS10", "close", T0, known_at=T0 + 3 * DAY) is None
+
+
 def test_correction_must_stay_on_its_series(store):
     original = _obs()
     store.append(original)
