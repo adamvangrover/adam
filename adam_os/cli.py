@@ -109,10 +109,15 @@ def verify_trusted_manifest(
     }
 
 
-def load_surface_manifest(path: Path = MANIFEST_PATH) -> dict[str, Any]:
-    if not path.exists():
-        return {"version": "30.next", "surfaces": {}}
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+def load_surface_manifest(path: Path | None = None) -> dict[str, Any] | None:
+    candidates = [path] if path is not None else [MANIFEST_PATH, Path.cwd() / "adam-os" / "manifest.yaml"]
+    for candidate in candidates:
+        if candidate is not None and candidate.is_file():
+            return yaml.safe_load(candidate.read_text(encoding="utf-8")) or {}
+    return None
+
+
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
 def _build_ide_command(extra_args: list[str]) -> list[str]:
@@ -120,8 +125,10 @@ def _build_ide_command(extra_args: list[str]) -> list[str]:
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8080)
     ns, _ = p.parse_known_args(extra_args)
+    if ns.host not in LOOPBACK_HOSTS:
+        raise ValueError(f"Refusing to bind unauthenticated IDE server to non-loopback host: {ns.host}")
     code = (
-        "import sys; from src.jules.ide.server import run_server; "
+        "from src.jules.ide.server import run_server; "
         f"run_server(host={ns.host!r}, port={ns.port!r})"
     )
     return [sys.executable, "-c", code]
@@ -168,6 +175,9 @@ def main(argv: list[str] | None = None, repo_root: Path = REPO_ROOT) -> int:
 
     if args.command == "status":
         manifest = load_surface_manifest()
+        if manifest is None:
+            print(json.dumps({"status": "FAIL", "reason": "Surface registry adam-os/manifest.yaml not found"}), file=sys.stderr)
+            return EXIT_FAIL
         surfaces = {
             k: {"entrypoint": v.get("entrypoint"), "exists": (repo_root / str(v.get("entrypoint", ""))).exists()}
             for k, v in (manifest.get("surfaces") or {}).items()
@@ -187,7 +197,11 @@ def main(argv: list[str] | None = None, repo_root: Path = REPO_ROOT) -> int:
         extra = extra[1:]
 
     if args.command == "ide":
-        cmd = _build_ide_command(extra)
+        try:
+            cmd = _build_ide_command(extra)
+        except ValueError as exc:
+            print(json.dumps({"status": "FAIL", "reason": str(exc)}), file=sys.stderr)
+            return EXIT_FAIL
     elif args.command == "streamlit" and getattr(args, "explorer", False):
         cmd = [sys.executable, "-m", "streamlit", "run", "adam-os/streamlit/cartridge_explorer.py", *extra]
     else:
