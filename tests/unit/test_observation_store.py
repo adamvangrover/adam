@@ -156,6 +156,15 @@ def test_jsonl_tampering_is_detected(tmp_path):
     assert "lost or replaced" in store.verify()[0]
 
 
+def test_jsonl_append_after_unterminated_last_line(tmp_path):
+    path = tmp_path / "obs.jsonl"
+    ObservationStore.open(path).append(_obs("4.1"))
+    path.write_text(path.read_text().rstrip("\n"))
+    assert ObservationStore.open(path).append(_obs("4.2", valid=T0 + DAY)) is True
+    again = ObservationStore.open(path)
+    assert len(again) == 2 and again.verify() == []
+
+
 def test_sqlite_tampering_is_detected(tmp_path):
     path = tmp_path / "obs.sqlite"
     store = ObservationStore.open(path)

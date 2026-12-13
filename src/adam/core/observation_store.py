@@ -63,6 +63,8 @@ class JsonlBackend:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8") as fh:
+            if _unterminated(self.path):
+                fh.write("\n")
             fh.write(json.dumps(record, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n")
 
 
@@ -211,6 +213,15 @@ def _replay(records: list[dict[str, Any]]) -> tuple[list[Observation], list[str]
         hashes.append(digest)
         seen.add(obs.observation_id)
     return rows, hashes, []
+
+
+def _unterminated(path: Path) -> bool:
+    """True when a hand-edited file lost its final newline (the next record would join that line)."""
+    with path.open("rb") as fh:
+        if fh.seek(0, 2) == 0:
+            return False
+        fh.seek(-1, 2)
+        return fh.read(1) != b"\n"
 
 
 def _aware(value: datetime) -> None:
