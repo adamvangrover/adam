@@ -1,202 +1,145 @@
-/* ADAM OS Shared Skin Engine (PR-1 Contract)
- * Resolution precedence: ?skin=<id> -> localStorage('adam.skin') -> <html data-skin> -> default ('obsidian-quant').
- * API: window.AdamSkins = { SKINS, DEFAULT_SKIN, get, set, cycle, mountSwitchers, onChange, init }
+/* ADAM OS Zero-Dependency Skin Engine
+ * Reads ?skin= URL param -> localStorage -> default ('obsidian-quant').
+ * Sets data-skin on <html>, exposes window.AdamSkins, renders into [data-skin-switcher].
  */
-(function (root, factory) {
-  if (typeof module === "object" && module.exports) {
-    module.exports = factory();
-  } else {
-    var api = factory();
-    root.AdamSkins = api;
-    if (typeof document !== "undefined") {
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () { api.init(); });
-      } else {
-        api.init();
-      }
-    }
-  }
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+(function (global) {
   "use strict";
 
-  var STORAGE_KEY = "adam.skin";
+  var STORAGE_KEY = "adam_os_skin";
   var DEFAULT_SKIN = "obsidian-quant";
+
   var SKINS = [
-    { id: "obsidian-quant", label: "Obsidian Quant", mode: "dark" },
-    { id: "cyber-retro-95", label: "Cyber Retro 95", mode: "dark" },
-    { id: "swiss-editorial", label: "Swiss Editorial", mode: "light" },
-    { id: "phosphor-terminal", label: "Phosphor Terminal", mode: "dark" },
-    { id: "spatial-glass", label: "Spatial Glass", mode: "dark" }
+    { id: "obsidian-quant", label: "Obsidian Quant", desc: "Dark slate institutional default" },
+    { id: "cyber-retro-95", label: "Cyber Retro 95", desc: "Win95 bevels + neon CRT" },
+    { id: "swiss-editorial", label: "Swiss Editorial", desc: "Warm paper + serif headlines" },
+    { id: "phosphor-terminal", label: "Phosphor Terminal", desc: "CRT black + #33ff66 mono" },
+    { id: "spatial-glass", label: "Spatial Glass", desc: "Midnight gradient + frosted blur" }
   ];
 
-  var VALID_IDS = SKINS.map(function (s) { return s.id; });
-  var listeners = [];
-  var currentSkin = DEFAULT_SKIN;
-
-  function isValid(skinId) {
-    return typeof skinId === "string" && VALID_IDS.indexOf(skinId) !== -1;
+  var VALID_IDS = {};
+  for (var i = 0; i < SKINS.length; i++) {
+    VALID_IDS[SKINS[i].id] = true;
   }
 
-  function readQuerySkin() {
+  function resolveInitialSkin() {
     try {
-      if (typeof window === "undefined" || !window.location) return null;
-      var params = new URLSearchParams(window.location.search);
-      var q = params.get("skin");
-      return isValid(q) ? q : null;
-    } catch (_e) {
-      return null;
+      var params = new URLSearchParams(global.location.search);
+      var fromUrl = params.get("skin");
+      if (fromUrl && VALID_IDS[fromUrl]) {
+        return fromUrl;
+      }
+    } catch (_) {
+      /* ignore URL parsing issues */
     }
-  }
-
-  function readStoredSkin() {
     try {
-      if (typeof localStorage === "undefined") return null;
-      var s = localStorage.getItem(STORAGE_KEY);
-      return isValid(s) ? s : null;
-    } catch (_e) {
-      return null;
+      var fromStorage = global.localStorage.getItem(STORAGE_KEY);
+      if (fromStorage && VALID_IDS[fromStorage]) {
+        return fromStorage;
+      }
+    } catch (_) {
+      /* ignore storage restrictions */
     }
+    return DEFAULT_SKIN;
   }
 
-  function readDomSkin() {
-    try {
-      if (typeof document === "undefined" || !document.documentElement) return null;
-      var d = document.documentElement.getAttribute("data-skin");
-      return isValid(d) ? d : null;
-    } catch (_e) {
-      return null;
-    }
-  }
-
-  function resolveInitialSkin(fallback) {
-    return (
-      readQuerySkin() ||
-      readStoredSkin() ||
-      readDomSkin() ||
-      (isValid(fallback) ? fallback : DEFAULT_SKIN)
-    );
-  }
-
-  function syncSwitchers(skinId) {
-    if (typeof document === "undefined") return;
-    var selects = document.querySelectorAll("[data-skin-switcher] select.adam-skin-select");
+  function syncSelects(skin) {
+    if (!global.document) return;
+    var selects = global.document.querySelectorAll("select[data-adam-skin-select]");
     for (var i = 0; i < selects.length; i++) {
-      if (selects[i].value !== skinId) {
-        selects[i].value = skinId;
+      if (selects[i].value !== skin) {
+        selects[i].value = skin;
       }
     }
   }
 
-  function set(skinId, opts) {
-    opts = opts || {};
-    var next = isValid(skinId) ? skinId : DEFAULT_SKIN;
-    currentSkin = next;
-
-    if (typeof document !== "undefined" && document.documentElement) {
-      document.documentElement.setAttribute("data-skin", next);
-      var meta = SKINS.find(function (s) { return s.id === next; });
-      if (meta) {
-        document.documentElement.classList.toggle("dark", meta.mode === "dark");
-      }
+  function applySkin(name, persist) {
+    var skin = VALID_IDS[name] ? name : DEFAULT_SKIN;
+    if (global.document && global.document.documentElement) {
+      global.document.documentElement.setAttribute("data-skin", skin);
     }
-
-    if (opts.persist !== false) {
+    if (persist !== false) {
       try {
-        if (typeof localStorage !== "undefined") {
-          localStorage.setItem(STORAGE_KEY, next);
-        }
-      } catch (_e) {
-        /* ignore storage quota / privacy mode */
+        global.localStorage.setItem(STORAGE_KEY, skin);
+      } catch (_) {
+        /* ignore */
       }
     }
-
-    syncSwitchers(next);
-
-    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
-      window.dispatchEvent(new CustomEvent("adam:skin-change", { detail: { skin: next } }));
+    syncSelects(skin);
+    if (typeof global.dispatchEvent === "function" && typeof global.CustomEvent === "function") {
+      global.dispatchEvent(new global.CustomEvent("adam:skin-change", { detail: { skin: skin } }));
     }
-    for (var i = 0; i < listeners.length; i++) {
-      try { listeners[i](next); } catch (_e) { /* listener isolation */ }
+    return skin;
+  }
+
+  function getSkin() {
+    if (global.document && global.document.documentElement) {
+      var attr = global.document.documentElement.getAttribute("data-skin");
+      if (attr && VALID_IDS[attr]) return attr;
     }
-    return next;
+    return resolveInitialSkin();
   }
 
-  function get() {
-    return currentSkin;
-  }
+  function mountSwitchers(root) {
+    if (!global.document) return;
+    var scope = root || global.document;
+    var mounts = scope.querySelectorAll("[data-skin-switcher]");
+    var current = getSkin();
 
-  function cycle() {
-    var idx = VALID_IDS.indexOf(currentSkin);
-    var next = VALID_IDS[(idx + 1) % VALID_IDS.length];
-    return set(next);
-  }
-
-  function onChange(cb) {
-    if (typeof cb === "function") {
-      listeners.push(cb);
-    }
-    return function unsubscribe() {
-      var idx = listeners.indexOf(cb);
-      if (idx !== -1) listeners.splice(idx, 1);
-    };
-  }
-
-  function mountSwitchers(rootEl) {
-    if (typeof document === "undefined") return 0;
-    var scope = rootEl || document;
-    var hosts = scope.querySelectorAll("[data-skin-switcher]");
-    var mounted = 0;
-    for (var i = 0; i < hosts.length; i++) {
-      var host = hosts[i];
-      if (host.getAttribute("data-skin-mounted") === "true") continue;
-      host.classList.add("adam-skin-switcher");
-      var label = document.createElement("label");
-      var selectId = "adam-skin-select-" + i + "-" + Math.random().toString(36).slice(2, 6);
-      label.setAttribute("for", selectId);
-      label.textContent = "SKIN";
-      label.style.opacity = "0.75";
-      var select = document.createElement("select");
-      select.id = selectId;
+    for (var i = 0; i < mounts.length; i++) {
+      var el = mounts[i];
+      if (el.querySelector("select[data-adam-skin-select]")) {
+        el.querySelector("select[data-adam-skin-select]").value = current;
+        continue;
+      }
+      var select = global.document.createElement("select");
       select.className = "adam-skin-select";
-      select.setAttribute("aria-label", "Select ADAM OS skin");
+      select.setAttribute("data-adam-skin-select", "true");
+      select.setAttribute("aria-label", "Select ADAM OS visual skin");
       for (var j = 0; j < SKINS.length; j++) {
-        var opt = document.createElement("option");
+        var opt = global.document.createElement("option");
         opt.value = SKINS[j].id;
         opt.textContent = SKINS[j].label;
-        if (SKINS[j].id === currentSkin) opt.selected = true;
+        if (SKINS[j].id === current) opt.selected = true;
         select.appendChild(opt);
       }
       select.addEventListener("change", function (ev) {
-        set(ev.target.value);
+        applySkin(ev.target.value, true);
       });
-      host.innerHTML = "";
-      host.appendChild(label);
-      host.appendChild(select);
-      host.setAttribute("data-skin-mounted", "true");
-      mounted++;
+      el.appendChild(select);
     }
-    return mounted;
   }
 
-  function init(opts) {
-    opts = opts || {};
-    var initial = resolveInitialSkin(opts.defaultSkin);
-    set(initial, { persist: Boolean(readQuerySkin()) });
-    mountSwitchers(opts.root);
-    return initial;
+  function subscribe(listener) {
+    var handler = function (ev) {
+      listener(ev.detail.skin);
+    };
+    global.addEventListener("adam:skin-change", handler);
+    return function () {
+      global.removeEventListener("adam:skin-change", handler);
+    };
   }
 
-  return {
-    STORAGE_KEY: STORAGE_KEY,
-    DEFAULT_SKIN: DEFAULT_SKIN,
+  var initial = resolveInitialSkin();
+  applySkin(initial, false);
+
+  if (global.document) {
+    if (global.document.readyState === "loading") {
+      global.document.addEventListener("DOMContentLoaded", function () {
+        mountSwitchers(global.document);
+      });
+    } else {
+      mountSwitchers(global.document);
+    }
+  }
+
+  global.AdamSkins = {
     SKINS: SKINS,
-    isValid: isValid,
-    resolveInitialSkin: resolveInitialSkin,
-    get: get,
-    set: set,
-    cycle: cycle,
-    onChange: onChange,
-    mountSwitchers: mountSwitchers,
-    init: init
+    DEFAULT_SKIN: DEFAULT_SKIN,
+    get: getSkin,
+    set: function (name) {
+      return applySkin(name, true);
+    },
+    mount: mountSwitchers,
+    subscribe: subscribe
   };
-});
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-skin="swiss-editorial">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}} — ADAM OS Editorial Dossier</title>
+  <link rel="stylesheet" href="../assets/skins/tokens.css" />
+  <link rel="stylesheet" href="../assets/skins/skins.css" />
+  <script src="../assets/skins/skin-engine.js"></script>
+  <style>
+    body { background: var(--bg-app); color: var(--text-primary); font-family: var(--font-ui); line-height: 1.6; }
+    .page { max-width: 960px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); }
+    .btn { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 4px; padding: 0.35rem 0.7rem; font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer; text-decoration: none; }
+    .masthead { border-top: 3px solid var(--text-primary); border-bottom: 1px solid var(--border-color); padding: 1.1rem 0; margin-bottom: 1.5rem; }
+    .masthead h1 { font-family: var(--font-serif); font-size: 2rem; line-height: 1.18; margin: 0.4rem 0; }
+    .kicker { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+    .section { margin-bottom: 1.75rem; }
+    .section h2 { font-family: var(--font-serif); font-size: 1.3rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem; margin: 0 0 0.75rem; }
+    .bluf-box { padding: 1rem 1.2rem; border-left: 4px solid var(--accent-primary); }
+    .bluf-box ul { margin: 0; padding-left: 1.2rem; }
+    .bluf-box li { margin-bottom: 0.45rem; }
+    .tail-callout { padding: 0.85rem 1rem; border-left: 4px solid var(--accent-danger); margin-top: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.78rem; }
+    th, td { text-align: left; padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border-color); }
+    th { color: var(--text-muted); text-transform: uppercase; font-size: 0.7rem; }
+    .dive-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+    .dive-card { padding: 0.95rem; }
+    @media (max-width: 768px) { .dive-grid { grid-template-columns: 1fr; } }
+    @media print {
+      .no-print { display: none !important; }
+      html, body { background: #ffffff !important; color: #141413 !important; }
+      .adam-panel, .adam-inset { box-shadow: none !important; background: #ffffff !important; border-color: #999 !important; }
+      .section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <nav class="toolbar no-print" aria-label="Dossier controls">
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <a href="../index.html" class="btn">← Gateway Launchpad</a>
+        <a href="../analytical-os/" class="btn">Analytical OS</a>
+        <a href="../adam_os_v31_1_portal.html" class="btn">v31.1 Portal</a>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+        <div data-skin-switcher></div>
+      </div>
+    </nav>
+
+    <header class="masthead">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <span class="kicker">{{ISSUE_NUMBER}} · {{DATE}}</span>
+        <span class="adam-badge adam-badge-live">{{EPISTEMIC}}</span>
+      </div>
+      <h1>{{TITLE}}</h1>
+      <p style="margin:0.35rem 0 0;color:var(--text-muted);font-size:1rem;">{{SUBTITLE}}</p>
+      <div class="kicker" style="margin-top:0.55rem;">{{AUTHOR}} · JSONLOGIC: {{JSONLOGIC_VERSION}}</div>
+    </header>
+
+    <section class="section">
+      <h2>Bottom Line Up Front (BLUF)</h2>
+      <div class="adam-panel bluf-box">
+        <ul>{{BLUF_ITEMS}}</ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Macro Regime &amp; Valuation Glitch — {{GLITCH_TITLE}}</h2>
+      <div class="adam-panel" style="padding:1rem;">
+        <div class="kicker" style="margin-bottom:0.4rem;">REGIME: {{REGIME_LABEL}}</div>
+        <p style="margin:0;">{{REGIME_ANALYSIS}}</p>
+        <div class="adam-inset tail-callout">
+          <span class="adam-badge adam-badge-sim">STRESS_SIM_TAIL SEGREGATED</span>
+          <p style="margin:0.45rem 0 0;font-size:0.86rem;">{{STRESS_TAIL_NOTE}}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Market Pulse Tape</h2>
+      <div class="adam-panel" style="padding:0.75rem;overflow-x:auto;">
+        <table>
+          <thead><tr><th>Instrument</th><th>Level</th><th>Change</th><th>Signal</th><th>Epistemic</th></tr></thead>
+          <tbody>{{MARKET_PULSE_ROWS}}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Long / Short High-Conviction Deep Dives</h2>
+      <div class="dive-grid">{{DEEP_DIVE_CARDS}}</div>
+    </section>
+
+    <section class="section">
+      <h2>Sovereign, FX &amp; Large-Cap Tape</h2>
+      <div class="adam-panel" style="padding:0.75rem;overflow-x:auto;">
+        <table>
+          <thead><tr><th>Market</th><th>Metric</th><th>Regime</th><th>Epistemic</th></tr></thead>
+          <tbody>{{SOVEREIGN_FX_ROWS}}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer style="border-top:1px solid var(--border-color);padding-top:0.75rem;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+      <span>ADAM OS // v30.next Editorial Dossier · Print default: Swiss Editorial</span>
+      <span>LIVE_OBSERVED and STRESS_SIM_TAIL strictly segregated</span>
+    </footer>
+  </div>
+  <script>
+    /* Default to swiss-editorial unless user explicitly passed ?skin= */
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (!params.get("skin") && window.AdamSkins) {
+        document.documentElement.setAttribute("data-skin", "swiss-editorial");
+      }
+    })();
+  </script>
+</body>
+</html>
