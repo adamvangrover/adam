@@ -710,8 +710,15 @@ adam-os bundle --profile frontend-os</pre>
       if (!Array.isArray(obj.ticker) || obj.ticker.length === 0) errors.push("ticker must be a non-empty array.");
       if (!Array.isArray(obj.kpis) || obj.kpis.length === 0) errors.push("kpis must be a non-empty array.");
       if (!Array.isArray(obj.scenarios) || obj.scenarios.length === 0) errors.push("scenarios must be a non-empty array.");
-      if (!obj.parametricModels || typeof obj.parametricModels.creditWaterfall !== "object") {
+      if (!obj.parametricModels || typeof obj.parametricModels.creditWaterfall !== "object" || obj.parametricModels.creditWaterfall === null || Array.isArray(obj.parametricModels.creditWaterfall)) {
         errors.push("parametricModels.creditWaterfall object is required.");
+      } else {
+        const cw = obj.parametricModels.creditWaterfall;
+        for (const f of ["ebitda", "capex", "seniorDebt", "mezzDebt", "sofrPct", "seniorSpreadBps", "mezzCouponPct", "amortPct"]) {
+          if (typeof cw[f] !== "number" || !Number.isFinite(cw[f])) {
+            errors.push(`parametricModels.creditWaterfall.${f} must be a finite number.`);
+          }
+        }
       }
       const checkTags = (arr, name) => {
         if (!Array.isArray(arr)) return;
@@ -838,10 +845,21 @@ adam-os bundle --profile frontend-os</pre>
       });
     }
 
+    function syncPricingInputs() {
+      const pm = activeCartridge.parametricModels || {};
+      const bsm = pm.bsm || {};
+      document.getElementById("bsm-spot").value = Number.isFinite(Number(bsm.spot)) ? Number(bsm.spot) : 6050;
+      document.getElementById("bsm-strike").value = Number.isFinite(Number(bsm.strike)) ? Number(bsm.strike) : 5800;
+      document.getElementById("bsm-vol").value = Number.isFinite(Number(bsm.vol)) ? round(Number(bsm.vol) * 100, 2) : 16.4;
+      document.getElementById("bsm-tenor").value = Number.isFinite(Number(bsm.tenorYears)) ? Number(bsm.tenorYears) : 0.25;
+      document.getElementById("barbell-shock").value = Number.isFinite(Number(pm.barbell && pm.barbell.shockBps)) ? Number(pm.barbell.shockBps) : 0;
+    }
+
     function recalcBarbell() {
+      const pmBarbell = (activeCartridge.parametricModels && activeCartridge.parametricModels.barbell) || {};
       const preset = BARBELL_PRESETS[selectedBarbellPreset] || BARBELL_PRESETS["65_35"];
       const shockBps = Number(document.getElementById("barbell-shock").value || 0);
-      const res = barbellCarry({ ...preset, shockBps });
+      const res = barbellCarry({ ...preset, ...pmBarbell, frontWeight: preset.frontWeight, longWeight: preset.longWeight, shockBps });
       document.getElementById("barbell-output").innerHTML =
         `<div>Blended Yield: <strong>${res.blendedYieldPct}%</strong> · Dur: <strong>${res.durationYears}y</strong></div>
          <div>Annual Carry: <strong>$${res.annualCarryUsdM}M</strong> · Shock PnL: <strong>$${res.shockPnlUsdM}M</strong></div>
@@ -849,21 +867,23 @@ adam-os bundle --profile frontend-os</pre>
     }
 
     function recalcBsm() {
+      const pmBsm = (activeCartridge.parametricModels && activeCartridge.parametricModels.bsm) || {};
+      const rate = Number.isFinite(Number(pmBsm.rate)) ? Number(pmBsm.rate) : (Number(activeCartridge.parametricModels?.creditWaterfall?.sofrPct ?? 4.35) / 100);
       const res = bsmGreeks({
         spot: Number(document.getElementById("bsm-spot").value || 6050),
         strike: Number(document.getElementById("bsm-strike").value || 5800),
-        rate: 0.0435,
+        rate,
         vol: Number(document.getElementById("bsm-vol").value || 16.4) / 100,
         tenorYears: Number(document.getElementById("bsm-tenor").value || 0.25),
-        type: "put",
+        type: pmBsm.type === "call" ? "call" : "put",
       });
       document.getElementById("bsm-output").innerHTML =
-        `<div>Put Px: <strong>$${res.price}</strong> · Δ: <strong>${res.delta}</strong></div>
+        `<div>${pmBsm.type === "call" ? "Call" : "Put"} Px: <strong>$${res.price}</strong> · Δ: <strong>${res.delta}</strong></div>
          <div>Γ: <strong>${res.gamma}</strong> · ν: <strong>${res.vega}</strong> · Θ: <strong>${res.theta}</strong></div>`;
     }
 
-    function syncWaterfallInputs() {
-      const cw = (activeCartridge.parametricModels && activeCartridge.parametricModels.creditWaterfall) || DEFAULT_CARTRIDGE.parametricModels.creditWaterfall;
+    function syncWaterfallInputs(overrideCw) {
+      const cw = overrideCw || (activeCartridge.parametricModels && activeCartridge.parametricModels.creditWaterfall) || DEFAULT_CARTRIDGE.parametricModels.creditWaterfall;
       document.getElementById("wf-ebitda").value = cw.ebitda;
       document.getElementById("wf-capex").value = cw.capex;
       document.getElementById("wf-senior").value = cw.seniorDebt;
@@ -874,8 +894,8 @@ adam-os bundle --profile frontend-os</pre>
       document.getElementById("wf-amort").value = cw.amortPct;
     }
 
-    function recalcWaterfall() {
-      const wf = creditWaterfall({
+    function getCurrentWaterfallInput() {
+      return {
         ebitda: document.getElementById("wf-ebitda").value,
         capex: document.getElementById("wf-capex").value,
         seniorDebt: document.getElementById("wf-senior").value,
@@ -887,7 +907,11 @@ adam-os bundle --profile frontend-os</pre>
         rateShockBps: document.getElementById("wf-rate-shock").value,
         spreadShockBps: document.getElementById("wf-spread-shock").value,
         ebitdaHaircutPct: document.getElementById("wf-haircut").value,
-      });
+      };
+    }
+
+    function recalcWaterfall() {
+      const wf = creditWaterfall(getCurrentWaterfallInput());
       const dscrTxt = wf.dscr === "INF" ? "∞" : `${wf.dscr}x`;
       const badge = document.getElementById("wf-verdict-badge");
       badge.textContent = `DSCR ${dscrTxt} (${wf.breach ? "BREACH" : "PASS"})`;
@@ -954,8 +978,10 @@ adam-os bundle --profile frontend-os</pre>
         btn.addEventListener("click", () => {
           const item = rows[Number(btn.getAttribute("data-whale-idx"))];
           if (!item) return;
-          activeCartridge.parametricModels.creditWaterfall = { ...item.wf };
-          syncWaterfallInputs();
+          syncWaterfallInputs(item.wf);
+          document.getElementById("wf-rate-shock").value = 0;
+          document.getElementById("wf-spread-shock").value = 0;
+          document.getElementById("wf-haircut").value = 0;
           recalcWaterfall();
           switchWorkspace("fortress");
         });
@@ -963,10 +989,12 @@ adam-os bundle --profile frontend-os</pre>
     }
 
     async function emitProvTrace() {
+      const liveInput = getCurrentWaterfallInput();
       const payload = {
         cartridgeId: activeCartridge.meta.id,
         jsonLogic_version: activeCartridge.meta.jsonLogic_version || "pdil_v30.next.2026-11-25",
-        waterfall: creditWaterfall(activeCartridge.parametricModels.creditWaterfall),
+        inputs: liveInput,
+        waterfall: creditWaterfall(liveInput),
       };
       let hashHex = "offline-fallback-digest";
       try {
@@ -988,10 +1016,17 @@ adam-os bundle --profile frontend-os</pre>
     function hydrateAll(newCartridge) {
       activeCartridge = newCartridge;
       selectedScenarioIdx = 0;
+      const firstScn = (activeCartridge.scenarios || [])[0];
+      document.getElementById("wf-rate-shock").value = firstScn && Number.isFinite(Number(firstScn.shockBps)) ? Number(firstScn.shockBps) : 0;
+      document.getElementById("wf-spread-shock").value = 0;
+      document.getElementById("wf-haircut").value = 0;
       renderTicker();
       renderKpis();
       renderScenarios();
       syncWaterfallInputs();
+      syncPricingInputs();
+      recalcBarbell();
+      recalcBsm();
       renderCharts();
       document.getElementById("val-editor").value = JSON.stringify(activeCartridge, null, 2);
       document.getElementById("hydrator-input").value = JSON.stringify(activeCartridge, null, 2);
