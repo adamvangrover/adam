@@ -68,7 +68,7 @@ def verify_trusted_manifest(
             continue
         actual = _sha256_file(target)
         if actual != expected:
-            mismatches.append({"path": rel_path, "reason": "sha256_mismatch", "expected": expected, "actual": actual})
+            mismatches.append({"path": rel_path, "reason": "digest_mismatch"})
 
     for rule_id, meta in (data.get("pdil_rulesets") or {}).items():
         rel_path = meta.get("path", "")
@@ -127,7 +127,14 @@ def main(argv: list[str] | None = None, repo_root: Path = REPO_ROOT) -> int:
 
     if args.command == "verify":
         report = verify_trusted_manifest(repo_root)
-        print(json.dumps(report, indent=2))
+        summary = {
+            "ok": report["ok"],
+            "checked": report.get("checked", 0),
+            "manifest_version": report.get("manifest_version"),
+            "mismatch_count": len(report.get("mismatches") or []),
+            "mismatched_paths": [m.get("path") for m in (report.get("mismatches") or [])],
+        }
+        print(json.dumps(summary, indent=2))
         return EXIT_PASS if report["ok"] else EXIT_FAIL
 
     if args.command == "status":
@@ -142,7 +149,16 @@ def main(argv: list[str] | None = None, repo_root: Path = REPO_ROOT) -> int:
     if not args.skip_manifest_gate:
         report = verify_trusted_manifest(repo_root)
         if not report["ok"]:
-            print(json.dumps({"status": "FAIL", "gate": "trusted_manifest", "report": report}), file=sys.stderr)
+            print(
+                json.dumps(
+                    {
+                        "status": "FAIL",
+                        "gate": "trusted_manifest",
+                        "mismatch_count": len(report.get("mismatches") or []),
+                    }
+                ),
+                file=sys.stderr,
+            )
             return EXIT_FAIL
 
     if args.command == "streamlit" and getattr(args, "explorer", False):
