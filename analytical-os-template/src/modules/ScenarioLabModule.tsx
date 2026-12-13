@@ -45,19 +45,23 @@ export function ScenarioLabModule() {
   const effectiveShocks = simParams.shockOverrides ?? scenario.shocks;
   const effectiveEpistemic = simParams.shockOverrides ? 'STRESS_SIM_TAIL' : scenario.epistemic;
 
-  const fan = useMemo(
-    () =>
-      monteCarloFan({
-        startVal: scenario.monteCarloParams.startVal,
-        driftAnnual: scenario.monteCarloParams.driftAnnual,
-        volAnnual: Math.max(0.05, scenario.monteCarloParams.volAnnual * simParams.volMultiplier),
-        horizonMonths: scenario.monteCarloParams.horizonMonths,
-        paths: simParams.mcPaths,
-        seed: simParams.mcSeed,
-        mode: simParams.mcMode,
-      }),
-    [scenario, simParams.volMultiplier, simParams.mcPaths, simParams.mcSeed, simParams.mcMode],
-  );
+  const fan = useMemo(() => {
+    const startVal = simParams.shockOverrides
+      ? Math.max(1, scenario.monteCarloParams.startVal * (1 + (effectiveShocks.spxShockPct ?? 0) / 100))
+      : scenario.monteCarloParams.startVal;
+    const baseVol = simParams.shockOverrides
+      ? Math.max(0.05, (effectiveShocks.vix ?? scenario.monteCarloParams.volAnnual * 100) / 100)
+      : scenario.monteCarloParams.volAnnual;
+    return monteCarloFan({
+      startVal,
+      driftAnnual: scenario.monteCarloParams.driftAnnual,
+      volAnnual: Math.max(0.05, baseVol * simParams.volMultiplier),
+      horizonMonths: scenario.monteCarloParams.horizonMonths,
+      paths: simParams.mcPaths,
+      seed: simParams.mcSeed,
+      mode: simParams.mcMode,
+    });
+  }, [scenario, simParams.shockOverrides, effectiveShocks, simParams.volMultiplier, simParams.mcPaths, simParams.mcSeed, simParams.mcMode]);
 
   /* Recreate charts on window resize (debounced) */
   useEffect(() => {
@@ -201,11 +205,11 @@ export function ScenarioLabModule() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 adam-inset p-3 text-xs font-mono">
         <label className="block">
           <div className="flex justify-between text-muted"><span>Credit Spread Shock</span><strong className="text-primary">+{simParams.spreadShockBps} bps</strong></div>
-          <input type="range" min={0} max={600} step={25} value={simParams.spreadShockBps} onChange={(e) => updateSimParams({ spreadShockBps: Number(e.target.value) })} className="w-full" />
+          <input type="range" min={0} max={Math.max(1000, simParams.spreadShockBps)} step={1} value={simParams.spreadShockBps} onChange={(e) => updateSimParams({ spreadShockBps: Number(e.target.value) })} className="w-full" />
         </label>
         <label className="block">
           <div className="flex justify-between text-muted"><span>Parallel Yield Shift</span><strong className="text-primary">{simParams.yieldShockBps} bps</strong></div>
-          <input type="range" min={-150} max={350} step={25} value={simParams.yieldShockBps} onChange={(e) => updateSimParams({ yieldShockBps: Number(e.target.value) })} className="w-full" />
+          <input type="range" min={-200} max={Math.max(500, simParams.yieldShockBps)} step={1} value={simParams.yieldShockBps} onChange={(e) => updateSimParams({ yieldShockBps: Number(e.target.value) })} className="w-full" />
         </label>
         <label className="block">
           <div className="flex justify-between text-muted"><span>Vol Multiplier</span><strong className="text-primary">{simParams.volMultiplier.toFixed(2)}x</strong></div>

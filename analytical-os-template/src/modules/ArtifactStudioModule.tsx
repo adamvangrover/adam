@@ -128,8 +128,8 @@ export function ArtifactStudioModule() {
             <EpistemicBadge tag="LIVE_OBSERVED" />
           </div>
           <p className="text-sm text-primary leading-relaxed">{cartridge.deliverables.bluf}</p>
-          <div className="text-xs font-mono text-muted">
-            L0 Gate: <strong className="text-accent2">{gate.final.toFixed(4)} ({gate.tier})</strong> · SHA-256: <span className="text-accent">{String(provTrace.sha256)}</span>
+          <div className="text-xs font-mono text-muted break-words">
+            L0 Gate: <strong className="text-accent2">{gate.final.toFixed(4)} ({gate.tier})</strong> · SHA-256: <span className="text-accent break-all">{String(provTrace.sha256)}</span>
           </div>
         </div>
       )}
