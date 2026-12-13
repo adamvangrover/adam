@@ -55,7 +55,7 @@ class JsonlBackend:
         if not self.path.exists():
             return []
         with self.path.open(encoding="utf-8") as fh:
-            return [json.loads(line) for line in fh if line.strip()]
+            return [_parse(line, f"line {n}") for n, line in enumerate(fh, 1) if line.strip()]
 
     def write(self, record: dict[str, Any]) -> None:
         if self.path is None:
@@ -82,7 +82,8 @@ class SqliteBackend:
 
     def load(self) -> list[dict[str, Any]]:
         with sqlite3.connect(self.path) as db:
-            return [json.loads(row[0]) for row in db.execute("SELECT record FROM observations ORDER BY seq")]
+            return [_parse(record, f"seq {seq}")
+                    for seq, record in db.execute("SELECT seq, record FROM observations ORDER BY seq")]
 
     def write(self, record: dict[str, Any]) -> None:
         event = record["event"]
@@ -95,7 +96,7 @@ class SqliteBackend:
 class ObservationStore:
     def __init__(self, backend: Optional[StoreBackend] = None) -> None:
         self.backend = backend or JsonlBackend()
-        self._rows, self._hashes, problems = _replay(self.backend.load())
+        self._rows, self._hashes, problems = _replay(self.backend)
         if problems:
             raise StoreIntegrityError("; ".join(problems))
         self._ids = {o.observation_id: i for i, o in enumerate(self._rows)}
@@ -151,7 +152,7 @@ class ObservationStore:
     def verify(self) -> list[str]:
         """Re-read the backend and re-check every hash link and observation id (empty list = intact).
         Also fails when rows this store wrote are gone or replaced (truncation keeps a valid shorter chain)."""
-        _, hashes, problems = _replay(self.backend.load())
+        _, hashes, problems = _replay(self.backend)
         if not problems and hashes[: len(self._hashes)] != self._hashes:
             problems.append(f"backend lost or replaced rows (expected head {self.head})")
         return problems
@@ -193,13 +194,27 @@ class ObservationStore:
 
 
 
-def _replay(records: list[dict[str, Any]]) -> tuple[list[Observation], list[str], list[str]]:
-    """Rebuild rows from backend records, stopping at the first broken link: (rows, record hashes, problems)."""
+def _parse(text: str, where: str) -> dict[str, Any]:
+    try:
+        record = json.loads(text)
+    except ValueError as exc:
+        raise StoreIntegrityError(f"{where}: unreadable record") from exc
+    if not isinstance(record, dict) or not isinstance(record.get("event"), dict):
+        raise StoreIntegrityError(f"{where}: not a ledger record")
+    return record
+
+
+def _replay(backend: StoreBackend) -> tuple[list[Observation], list[str], list[str]]:
+    """Rebuild rows from the backend, stopping at the first damaged record: (rows, record hashes, problems)."""
     rows: list[Observation] = []
     hashes: list[str] = []
     seen: set[str] = set()
+    try:
+        records = backend.load()
+    except (StoreIntegrityError, sqlite3.DatabaseError) as exc:
+        return rows, hashes, [str(exc)]
     for seq, record in enumerate(records):
-        event, previous = record.get("event") or {}, record.get("previous_hash")
+        event, previous = record["event"], record.get("previous_hash")
         digest = ProvenanceRecord(event=event, previous_hash=previous).digest()
         if event.get("seq") != seq or previous != (hashes[-1] if hashes else None) or digest != record.get("record_hash"):
             return rows, hashes, [f"row {seq}: hash chain broken"]

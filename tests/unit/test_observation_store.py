@@ -165,6 +165,18 @@ def test_jsonl_append_after_unterminated_last_line(tmp_path):
     assert len(again) == 2 and again.verify() == []
 
 
+@pytest.mark.parametrize("garbage", ["{not json", "5", '{"event": 1}'])
+def test_unreadable_jsonl_records_are_reported(tmp_path, garbage):
+    path = tmp_path / "obs.jsonl"
+    store = ObservationStore.open(path)
+    store.extend([_obs("4.1"), _obs("4.2", valid=T0 + DAY)])
+    lines = path.read_text().splitlines()
+    path.write_text("\n".join([lines[0], garbage]) + "\n")
+    assert store.verify() == ["line 2: " + ("unreadable record" if garbage.startswith("{n") else "not a ledger record")]
+    with pytest.raises(StoreIntegrityError, match="line 2"):
+        ObservationStore.open(path)
+
+
 def test_sqlite_tampering_is_detected(tmp_path):
     path = tmp_path / "obs.sqlite"
     store = ObservationStore.open(path)
@@ -172,6 +184,9 @@ def test_sqlite_tampering_is_detected(tmp_path):
     with sqlite3.connect(path) as db:
         db.execute("DELETE FROM observations WHERE seq = 0")
     assert store.verify() == ["row 0: hash chain broken"]
+    with sqlite3.connect(path) as db:
+        db.execute("UPDATE observations SET record = '{oops' WHERE seq = 1")
+    assert store.verify() == ["seq 1: unreadable record"]
 
 
 def test_open_rejects_unknown_suffix(tmp_path):
