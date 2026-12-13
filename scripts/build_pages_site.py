@@ -310,9 +310,11 @@ def _write_legacy_showcase_redirects(repo_root: Path, out_dir: Path) -> None:
             if stub.exists():
                 continue
             dest = f"showcase/{entry.name}"
+            dest_js = json.dumps(dest)
             stub.write_text(
                 "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>"
-                f"<meta http-equiv='refresh' content='0; url={html.escape(dest)}'>"
+                f"<script>location.replace({dest_js}+location.search+location.hash);</script>"
+                f"<noscript><meta http-equiv='refresh' content='0; url={html.escape(dest)}'></noscript>"
                 f"<link rel='canonical' href='{html.escape(dest)}'>"
                 f"<title>Redirecting to {html.escape(dest)}</title></head>"
                 f"<body><p>Redirecting to <a href='{html.escape(dest)}'>{html.escape(dest)}</a>...</p></body></html>\n",

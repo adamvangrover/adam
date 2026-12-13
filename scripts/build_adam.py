@@ -243,7 +243,7 @@ def build_frontend_os_bundle(
             "exec \"$@\"\n",
             encoding="utf-8",
         )
-    os.chmod(guard_dst, 0o755)
+    os.chmod(guard_dst, 0o700)
 
     nginx_conf = """server {
     listen 8080;
