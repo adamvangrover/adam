@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="swiss-editorial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{DOSSIER_TITLE}}</title>
+  <link rel="stylesheet" href="../assets/skins/tokens.css" />
+  <link rel="stylesheet" href="../assets/skins/skins.css" />
+  <script src="../assets/skins/skin-engine.js" defer></script>
+  <style>
+    :root {
+      --adam-bg: #f8f7f4; --adam-bg-elevated: #ffffff; --adam-bg-subtle: #efede8;
+      --adam-fg: #141413; --adam-fg-muted: #52524e; --adam-border: #d6d3cb;
+      --adam-accent: #b91c1c; --adam-accent-2: #1d4ed8; --adam-ok: #15803d;
+      --adam-warn: #b45309; --adam-danger: #b91c1c;
+      --adam-font-sans: "Inter", system-ui, sans-serif;
+      --adam-font-serif: "Newsreader", Georgia, serif;
+      --adam-font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--adam-bg); color: var(--adam-fg); font-family: var(--adam-font-serif); line-height: 1.55; }
+    .sheet { max-width: 920px; margin: 1.5rem auto; padding: 2rem 2.25rem; background: var(--adam-bg-elevated); border: 1px solid var(--adam-border); }
+    .mono { font-family: var(--adam-font-mono); }
+    .sans { font-family: var(--adam-font-sans); }
+    .muted { color: var(--adam-fg-muted); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--adam-fg); }
+    .btn { font-family: var(--adam-font-mono); font-size: 0.72rem; padding: 0.3rem 0.6rem; border: 1px solid var(--adam-border); background: var(--adam-bg-subtle); color: var(--adam-fg); cursor: pointer; text-decoration: none; }
+    .badge { font-family: var(--adam-font-mono); font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.4rem; border: 1px solid var(--adam-border); text-transform: uppercase; }
+    h1 { font-size: 2rem; margin: 0.25rem 0; line-height: 1.15; }
+    h2 { font-family: var(--adam-font-sans); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--adam-accent); border-bottom: 1px solid var(--adam-border); padding-bottom: 0.25rem; margin-top: 1.5rem; }
+    .bluf { background: var(--adam-bg-subtle); border-left: 4px solid var(--adam-accent); padding: 0.9rem 1.1rem; margin: 1rem 0; font-size: 1.02rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-family: var(--adam-font-mono); font-size: 0.78rem; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--adam-border); }
+    th { color: var(--adam-fg-muted); font-size: 0.7rem; text-transform: uppercase; }
+    @media print {
+      body { background: #ffffff; color: #000000; }
+      .sheet { border: none; margin: 0; padding: 0; max-width: 100%; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <article class="sheet">
+    <div class="toolbar">
+      <div class="mono" style="font-size:0.75rem;">
+        <strong>ADAM OS // INSTITUTIONAL DOSSIER</strong> · {{AS_OF}}
+      </div>
+      <div class="no-print" style="display:flex;gap:0.4rem;align-items:center;">
+        <a href="../index.html" class="btn">← Launchpad</a>
+        <select data-skin-switcher aria-label="Select skin" class="btn">
+          <option value="swiss-editorial" selected>Swiss Editorial</option>
+          <option value="obsidian-quant">Obsidian Quant</option>
+          <option value="cyber-retro-95">Cyber Retro 95</option>
+          <option value="phosphor-terminal">Phosphor Terminal</option>
+          <option value="spatial-glass">Spatial Glass</option>
+        </select>
+        <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+
+    <div class="mono muted" style="font-size:0.72rem;">PDIL {{JSONLOGIC_VERSION}} · DEFAULT SKIN: SWISS-EDITORIAL</div>
+    <h1>{{DOSSIER_TITLE}}</h1>
+
+    <!-- BLUF -->
+    <section class="bluf" aria-label="Bottom Line Up Front">
+      <div class="mono" style="font-size:0.7rem;font-weight:700;color:var(--adam-accent);margin-bottom:0.25rem;">BLUF // BOTTOM LINE UP FRONT</div>
+      <p style="margin:0;">{{BLUF_TEXT}}</p>
+    </section>
+
+    <!-- Macro Regime -->
+    <section aria-label="Macro Regime">
+      <h2>01 // Macro Regime</h2>
+      <p>{{MACRO_REGIME}}</p>
+    </section>
+
+    <!-- Market Pulse -->
+    <section aria-label="Market Pulse">
+      <h2>02 // Market Pulse (Epistemic Tape)</h2>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Value</th><th>Delta</th><th>Epistemic Tag</th></tr>
+        </thead>
+        <tbody>
+          {{MARKET_PULSE_ROWS}}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Long / Short Conviction -->
+    <section aria-label="Long-Short Conviction">
+      <h2>03 // Long / Short Conviction Matrix</h2>
+      <div class="grid-2">
+        <div style="border:1px solid var(--adam-border);padding:0.85rem;">
+          <div class="mono" style="font-size:0.72rem;font-weight:700;color:var(--adam-ok);">HIGH-CONVICTION LONGS</div>
+          <ul style="margin:0.5rem 0 0;padding-left:1.2rem;">
+            {{LONG_ITEMS}}
+          </ul>
+        </div>
+        <div style="border:1px solid var(--adam-border);padding:0.85rem;">
+          <div class="mono" style="font-size:0.72rem;font-weight:700;color:var(--adam-danger);">HIGH-CONVICTION SHORTS / HEDGES</div>
+          <ul style="margin:0.5rem 0 0;padding-left:1.2rem;">
+            {{SHORT_ITEMS}}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tape & Provenance -->
+    <section aria-label="Tape and Provenance">
+      <h2>04 // Tape &amp; Deterministic Provenance</h2>
+      <p class="mono muted" style="font-size:0.74rem;">
+        Every metric above is tagged with its epistemic source (<code>LIVE_OBSERVED</code>, <code>STRESS_SIM_TAIL</code>, <code>FEED_REQ</code>, or <code>API_HYDRATE</code>).
+        Deterministic DSCR, barbell carry, and BSM Greeks execute exclusively in pure-math kernels under <code>{{JSONLOGIC_VERSION}}</code>.
+      </p>
+    </section>
+  </article>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.get("skin") && window.AdamSkins && typeof window.AdamSkins.set === "function") {
+        window.AdamSkins.set("swiss-editorial");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="obsidian-quant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{SITE_TITLE}}</title>
+  <link rel="stylesheet" href="assets/skins/tokens.css" />
+  <link rel="stylesheet" href="assets/skins/skins.css" />
+  <script src="assets/skins/skin-engine.js" defer></script>
+  <style>
+    :root {
+      --adam-bg: #0b0f17; --adam-bg-elevated: #111827; --adam-bg-subtle: #162033;
+      --adam-fg: #e5edf8; --adam-fg-muted: #94a3b8; --adam-border: #24324a;
+      --adam-accent: #38bdf8; --adam-accent-2: #818cf8; --adam-ok: #34d399;
+      --adam-warn: #fbbf24; --adam-danger: #f87171; --adam-radius: 6px;
+      --adam-font-sans: "Inter", system-ui, sans-serif;
+      --adam-font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --adam-font-serif: "Newsreader", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--adam-bg); color: var(--adam-fg); font-family: var(--adam-font-sans); min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1280px; margin: 0 auto; width: 100%; padding: 0 1rem; }
+    .surface { background: var(--adam-bg-elevated); border: 1px solid var(--adam-border); border-radius: var(--adam-radius); }
+    .btn { font-family: var(--adam-font-mono); font-size: 0.75rem; padding: 0.35rem 0.65rem; border-radius: var(--adam-radius); border: 1px solid var(--adam-border); background: var(--adam-bg-subtle); color: var(--adam-fg); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
+    .btn:hover { border-color: var(--adam-accent); }
+    .btn-primary { background: var(--adam-accent); color: #06101a; border-color: var(--adam-accent); font-weight: 700; }
+    .badge { font-family: var(--adam-font-mono); font-size: 0.65rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 999px; border: 1px solid var(--adam-border); text-transform: uppercase; }
+    .badge-ok { color: var(--adam-ok); border-color: var(--adam-ok); }
+    .badge-warn { color: var(--adam-warn); border-color: var(--adam-warn); }
+    header.topbar { position: sticky; top: 0; z-index: 30; background: var(--adam-bg-elevated); border-bottom: 1px solid var(--adam-border); padding: 0.65rem 0; }
+    .topbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .ticker-wrap { overflow: hidden; border-top: 1px solid var(--adam-border); margin-top: 0.5rem; padding-top: 0.4rem; }
+    @keyframes lp-marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .ticker-track { display: inline-flex; gap: 1.5rem; white-space: nowrap; font-family: var(--adam-font-mono); font-size: 0.75rem; animation: lp-marquee 38s linear infinite; }
+    .adam-reduced-motion .ticker-track { animation: none !important; }
+    .adam-reduced-motion .ticker-wrap { overflow-x: auto !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none !important; }
+      .ticker-wrap { overflow-x: auto !important; }
+    }
+    .hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+    @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } }
+    .hero-card { padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; transition: border-color 0.15s ease; }
+    .hero-card:hover { border-color: var(--adam-accent); }
+    .ribbon { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; padding: 0.75rem; }
+    .overlay-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.65); display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .overlay-backdrop.open { display: flex; }
+    .drawer { width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto; padding: 1.25rem; }
+    .input { width: 100%; background: var(--adam-bg); color: var(--adam-fg); border: 1px solid var(--adam-border); border-radius: var(--adam-radius); padding: 0.4rem 0.6rem; font-family: var(--adam-font-mono); font-size: 0.78rem; }
+    .muted { color: var(--adam-fg-muted); }
+    .mono { font-family: var(--adam-font-mono); }
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="wrap">
+      <div class="topbar-row">
+        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+          <strong class="mono" style="color:var(--adam-accent);letter-spacing:0.06em;">ADAM OS // v30.next</strong>
+          <span class="badge badge-ok" data-epistemic="LIVE_OBSERVED">L0 GATE: PASS</span>
+          <span class="badge badge-warn" data-epistemic="STRESS_SIM_TAIL">PDIL v30.next</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+          <button id="open-cmdk" type="button" class="btn">⌘K Palette</button>
+          <button id="open-library" type="button" class="btn">Library</button>
+          <button id="open-eval" type="button" class="btn">7-Stage + Eval</button>
+          <button id="open-runtime" type="button" class="btn">Runtime</button>
+          <button id="open-feedback" type="button" class="btn">Feedback</button>
+          <select id="lp-skin-select" data-skin-switcher aria-label="Select skin" class="input" style="width:auto;">
+            <option value="obsidian-quant">Obsidian Quant</option>
+            <option value="cyber-retro-95">Cyber Retro 95</option>
+            <option value="swiss-editorial">Swiss Editorial</option>
+            <option value="phosphor-terminal">Phosphor Terminal</option>
+            <option value="spatial-glass">Spatial Glass</option>
+          </select>
+        </div>
+      </div>
+      <div class="ticker-wrap">
+        <div id="lp-ticker" class="ticker-track">
+          <span><strong>SPX</strong> 6,052.40 <em style="color:var(--adam-accent)">+0.34%</em> [LIVE_OBSERVED]</span>
+          <span><strong>US10Y</strong> 4.42% <em style="color:var(--adam-accent)">+4 bps</em> [LIVE_OBSERVED]</span>
+          <span><strong>SOFR</strong> 4.35% [LIVE_OBSERVED]</span>
+          <span><strong>CDX.NA.HY</strong> 338 bps <em style="color:var(--adam-warn)">+11 bps</em> [LIVE_OBSERVED]</span>
+          <span><strong>TAIL_DSCR</strong> 0.94x [STRESS_SIM_TAIL]</span>
+          <span><strong>SPX</strong> 6,052.40 <em style="color:var(--adam-accent)">+0.34%</em> [LIVE_OBSERVED]</span>
+          <span><strong>US10Y</strong> 4.42% <em style="color:var(--adam-accent)">+4 bps</em> [LIVE_OBSERVED]</span>
+          <span><strong>SOFR</strong> 4.35% [LIVE_OBSERVED]</span>
+          <span><strong>CDX.NA.HY</strong> 338 bps <em style="color:var(--adam-warn)">+11 bps</em> [LIVE_OBSERVED]</span>
+          <span><strong>TAIL_DSCR</strong> 0.94x [STRESS_SIM_TAIL]</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="flex:1;padding-bottom:2rem;">
+    <!-- 2-Card Hero -->
+    <section class="hero-grid" aria-label="Featured Intelligence Surfaces">
+      <article class="surface hero-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mono muted" style="font-size:0.7rem;">FLAGSHIP BRIEFING // MACRO</span>
+            <span class="badge badge-ok">LIVE_OBSERVED</span>
+          </div>
+          <h1 style="margin:0.5rem 0 0.35rem;font-size:1.45rem;">Market Mayhem</h1>
+          <p class="muted" style="margin:0;font-size:0.88rem;line-height:1.45;">
+            Institutional macro tape, scenario decompression curves, barbell carry, and frontier AI capex contagion briefings.
+          </p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a id="hero-market-mayhem" href="market-mayhem/" class="btn btn-primary">Open Market Mayhem →</a>
+          <a href="dossiers/market-mayhem-dossier.html" class="btn">Print Dossier</a>
+        </div>
+      </article>
+
+      <article class="surface hero-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mono muted" style="font-size:0.7rem;">CREDIT UNDERWRITING // PDIL</span>
+            <span class="badge badge-warn">STRESS_SIM_TAIL</span>
+          </div>
+          <h2 style="margin:0.5rem 0 0.35rem;font-size:1.45rem;">Fortress &amp; Hunt</h2>
+          <p class="muted" style="margin:0;font-size:0.88rem;line-height:1.45;">
+            Leveraged finance DSCR/APR waterfalls, covenant breach surveillance, and deterministic System-2 underwriting workbenches.
+          </p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a id="hero-fortress-hunt" href="fortress-hunt/" class="btn btn-primary">Open Fortress &amp; Hunt →</a>
+          <a href="adam_os_v31_1_portal.html" class="btn">Portal Terminal</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Quick-Jump Ribbon (hydrated from site_map.json with hardcoded fallback) -->
+    <section class="surface ribbon" aria-label="Quick-Jump Ribbon">
+      <span class="mono muted" style="font-size:0.72rem;align-self:center;margin-right:0.25rem;">QUICK JUMP:</span>
+      <div id="quick-jump-links" style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <a href="analytical-os/" class="btn">Analytical OS (React)</a>
+        <a href="adam_os_v31_1_portal.html" class="btn">Portal Terminal v31.1</a>
+        <a href="dossiers/market-mayhem-dossier.html" class="btn">Macro Dossier</a>
+        <a href="showcase/" class="btn">Showcase Archive</a>
+        <a href="newsletters/" class="btn">Newsletters</a>
+        <a href="briefings/" class="btn">Briefings</a>
+      </div>
+    </section>
+
+    <!-- Pinned Shortcuts (localStorage) -->
+    <section id="pinned-section" class="surface" style="margin-top:1rem;padding:0.75rem;display:none;">
+      <div class="mono muted" style="font-size:0.7rem;margin-bottom:0.4rem;">PINNED COMMANDS</div>
+      <div id="pinned-list" style="display:flex;flex-wrap:wrap;gap:0.4rem;"></div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid var(--adam-border);padding:0.75rem 0;">
+    <div class="wrap mono muted" style="font-size:0.7rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+      <span>ADAM OS // v30.next Launchpad · Build {{BUILD_TIMESTAMP}}</span>
+      <span>Deterministic Pages Pipeline · 5 Semantic Skins · W3C PROV-O</span>
+    </div>
+  </footer>
+
+  <!-- Lazy Overlay 1: Cmd+K Palette w/ localStorage Pins -->
+  <div id="overlay-cmdk" data-cmdk-modal class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="surface drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+        <strong class="mono" style="color:var(--adam-accent);">⌘K COMMAND PALETTE (PINNABLE)</strong>
+        <button type="button" class="btn close-overlay">ESC</button>
+      </div>
+      <input id="cmdk-input" type="text" placeholder="Search surfaces, skins, drawers..." class="input" />
+      <div id="cmdk-items" style="margin-top:0.6rem;display:flex;flex-direction:column;gap:0.35rem;"></div>
+    </div>
+  </div>
+
+  <!-- Lazy Overlay 2: Intelligence Library Drawer -->
+  <div id="overlay-library" data-library-drawer class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Intelligence Library">
+    <div class="surface drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <strong class="mono" style="color:var(--adam-accent);">INTELLIGENCE LIBRARY</strong>
+        <button type="button" class="btn close-overlay">Close</button>
+      </div>
+      <div id="library-items" class="mono" style="font-size:0.78rem;display:flex;flex-direction:column;gap:0.45rem;"></div>
+    </div>
+  </div>
+
+  <!-- Lazy Overlay 3: 7-Stage Router + Adversarial Self-Eval Drawer -->
+  <div id="overlay-eval" data-eval-drawer class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="7-Stage Router and Adversarial Self-Eval">
+    <div class="surface drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <strong class="mono" style="color:var(--adam-accent);">7-STAGE ROUTER + ADVERSARIAL SELF-EVAL</strong>
+        <button type="button" class="btn close-overlay">Close</button>
+      </div>
+      <ol class="mono muted" style="font-size:0.74rem;padding-left:1.25rem;margin-top:0;">
+        <li>L0 Constitutional &amp; Kill-Latch Gate</li>
+        <li>Query Understanding &amp; Epistemic Tagging</li>
+        <li>JIT Retrieval (10-Q / Tape / Cartridge)</li>
+        <li>Deterministic PDIL Kernel Execution</li>
+        <li>System-2 DAG Synthesis &amp; Consensus</li>
+        <li>Adversarial Red-Team Self-Eval (RT-01..08)</li>
+        <li>W3C PROV-O SHA-256 Sealing</li>
+      </ol>
+      <div id="eval-traces-body" class="mono" style="margin-top:0.75rem;font-size:0.75rem;"></div>
+    </div>
+  </div>
+
+  <!-- Lazy Overlay 4: Runtime / Memory Inspector -->
+  <div id="overlay-runtime" data-runtime-drawer class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Runtime and Memory Inspector">
+    <div class="surface drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <strong class="mono" style="color:var(--adam-accent);">RUNTIME &amp; LOCAL STORAGE INSPECTOR</strong>
+        <button type="button" class="btn close-overlay">Close</button>
+      </div>
+      <pre id="runtime-dump" class="mono" style="font-size:0.72rem;background:var(--adam-bg);padding:0.75rem;border:1px solid var(--adam-border);overflow:auto;"></pre>
+    </div>
+  </div>
+
+  <!-- Lazy Overlay 5: 5-Channel Feedback Dispatch -->
+  <div id="overlay-feedback" data-feedback-drawer class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Feedback Dispatch">
+    <div class="surface drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <strong class="mono" style="color:var(--adam-accent);">5-CHANNEL FEEDBACK DISPATCH</strong>
+        <button type="button" class="btn close-overlay">Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;">
+        <input id="fb-subject" type="text" class="input" value="ADAM OS Feedback — v30.next" aria-label="Feedback subject" />
+        <textarea id="fb-body" class="input" rows="4" placeholder="Enter briefing feedback, data corrections, or skin notes..." aria-label="Feedback message"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <a id="fb-mailto" href="#" class="btn btn-primary" data-feedback-channel="mailto">1. mailto</a>
+          <a id="fb-gmail" href="#" target="_blank" rel="noopener noreferrer" class="btn" data-feedback-channel="gmail">2. Gmail</a>
+          <a id="fb-outlook" href="#" target="_blank" rel="noopener noreferrer" class="btn" data-feedback-channel="outlook">3. Outlook</a>
+          <button id="fb-eml" type="button" class="btn" data-feedback-channel="eml">4. Download .eml</button>
+          <button id="fb-md" type="button" class="btn" data-feedback-channel="markdown">5. Copy Markdown</button>
+        </div>
+        <div id="fb-status" class="mono muted" style="font-size:0.72rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    const PIN_KEY = "adam.launchpad.pins.v1";
+    const FALLBACK_LINKS = [
+      { id: "analytical-os", label: "Analytical OS (React)", path: "analytical-os/", archetype: "react-app" },
+      { id: "portal", label: "Portal Terminal v31.1", path: "adam_os_v31_1_portal.html", archetype: "terminal" },
+      { id: "dossier", label: "Macro Dossier (Print)", path: "dossiers/market-mayhem-dossier.html", archetype: "dossier" },
+      { id: "market-mayhem", label: "Market Mayhem", path: "market-mayhem/", archetype: "briefing" },
+      { id: "fortress-hunt", label: "Fortress & Hunt", path: "fortress-hunt/", archetype: "credit" },
+      { id: "showcase", label: "Showcase Archive", path: "showcase/", archetype: "archive" },
+    ];
+    let siteLinks = FALLBACK_LINKS.slice();
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function loadPins() {
+      try { return JSON.parse(localStorage.getItem(PIN_KEY) || "[]"); } catch (_) { return []; }
+    }
+    function savePins(pins) {
+      try { localStorage.setItem(PIN_KEY, JSON.stringify(pins)); } catch (_) {}
+      renderPins();
+    }
+    function renderPins() {
+      const pins = loadPins();
+      const sec = document.getElementById("pinned-section");
+      const list = document.getElementById("pinned-list");
+      if (!pins.length) { sec.style.display = "none"; return; }
+      sec.style.display = "block";
+      list.innerHTML = pins.map((p) => `<a href="${esc(p.path)}" class="btn">★ ${esc(p.label)}</a>`).join("");
+    }
+    function renderQuickJump() {
+      const el = document.getElementById("quick-jump-links");
+      el.innerHTML = siteLinks.slice(0, 10).map((item) =>
+        `<a href="${esc(item.path)}" class="btn">${esc(item.label || item.id)}</a>`
+      ).join("");
+    }
+    function renderLibrary() {
+      const el = document.getElementById("library-items");
+      el.innerHTML = siteLinks.map((item) =>
+        `<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--adam-border);padding:0.45rem 0.6rem;border-radius:var(--adam-radius);">
+          <div><strong>${esc(item.label || item.id)}</strong> <span class="muted">(${esc(item.archetype || item.category || "surface")})</span></div>
+          <a href="${esc(item.path)}" class="btn">Open →</a>
+        </div>`
+      ).join("");
+    }
+    function renderCmdk(q) {
+      const pins = loadPins();
+      const filtered = siteLinks.filter((i) => (i.label || i.id).toLowerCase().includes(q.toLowerCase()));
+      const el = document.getElementById("cmdk-items");
+      el.innerHTML = filtered.map((item, idx) => {
+        const pinned = pins.some((p) => p.path === item.path);
+        return `<div style="display:flex;gap:0.4rem;align-items:center;">
+          <a href="${esc(item.path)}" class="btn" style="flex:1;justify-content:space-between;"><span>${esc(item.label || item.id)}</span><span class="muted">${esc(item.path)}</span></a>
+          <button type="button" class="btn pin-btn" data-pin-idx="${idx}">${pinned ? "★ Pinned" : "☆ Pin"}</button>
+        </div>`;
+      }).join("");
+      el.querySelectorAll(".pin-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const item = filtered[Number(b.getAttribute("data-pin-idx"))];
+          let cur = loadPins();
+          if (cur.some((p) => p.path === item.path)) cur = cur.filter((p) => p.path !== item.path);
+          else cur.push({ label: item.label || item.id, path: item.path });
+          savePins(cur);
+          renderCmdk(document.getElementById("cmdk-input").value);
+        });
+      });
+    }
+    function loadEvalTraces() {
+      const body = document.getElementById("eval-traces-body");
+      body.textContent = "Loading eval_traces.json...";
+      fetch("eval_traces.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const traces = data && Array.isArray(data.traces) ? data.traces : [];
+          if (!traces.length) {
+            body.innerHTML = `<div style="border:1px solid var(--adam-border);padding:0.6rem;border-radius:var(--adam-radius);">No eval traces recorded yet (empty-state fallback). Run <code>adam-os harness</code> to populate <code>eval_traces.json</code>.</div>`;
+            return;
+          }
+          body.innerHTML = traces.map((t) =>
+            `<div style="border:1px solid var(--adam-border);padding:0.5rem;margin-bottom:0.4rem;border-radius:var(--adam-radius);display:flex;justify-content:space-between;gap:0.5rem;">
+              <span><strong>${esc(t.case_id || t.id)}</strong> · ${esc(t.category || t.mode || "eval")}</span>
+              <span class="badge ${t.passed ? "badge-ok" : "badge-warn"}">${t.passed ? "PASS" : "HOLD"} (${esc(t.score ?? 1.0)})</span>
+            </div>`
+          ).join("");
+        })
+        .catch(() => {
+          body.innerHTML = `<div style="border:1px solid var(--adam-border);padding:0.6rem;border-radius:var(--adam-radius);">Offline / empty-state fallback: <code>eval_traces.json</code> not found.</div>`;
+        });
+    }
+    function updateFeedbackLinks() {
+      const subj = document.getElementById("fb-subject").value || "ADAM OS Feedback";
+      const msg = document.getElementById("fb-body").value || "";
+      const to = "adam-os-feedback@example.com";
+      document.getElementById("fb-mailto").href = `mailto:${to}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+      document.getElementById("fb-gmail").href = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+      document.getElementById("fb-outlook").href = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+    }
+    function openOverlay(id) {
+      document.querySelectorAll(".overlay-backdrop").forEach((o) => o.classList.remove("open"));
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("open");
+      if (id === "overlay-cmdk") {
+        const inp = document.getElementById("cmdk-input");
+        inp.value = "";
+        renderCmdk("");
+        inp.focus();
+      } else if (id === "overlay-library") {
+        renderLibrary();
+      } else if (id === "overlay-eval") {
+        loadEvalTraces();
+      } else if (id === "overlay-runtime") {
+        const dump = {
+          skin: document.documentElement.getAttribute("data-skin"),
+          location: window.location.pathname,
+          pins: loadPins(),
+          surfacesLoaded: siteLinks.length,
+          reducedMotion: window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        };
+        document.getElementById("runtime-dump").textContent = JSON.stringify(dump, null, 2);
+      } else if (id === "overlay-feedback") {
+        updateFeedbackLinks();
+      }
+    }
+    function closeAllOverlays() {
+      document.querySelectorAll(".overlay-backdrop").forEach((o) => o.classList.remove("open"));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("open-cmdk").addEventListener("click", () => openOverlay("overlay-cmdk"));
+      document.getElementById("open-library").addEventListener("click", () => openOverlay("overlay-library"));
+      document.getElementById("open-eval").addEventListener("click", () => openOverlay("overlay-eval"));
+      document.getElementById("open-runtime").addEventListener("click", () => openOverlay("overlay-runtime"));
+      document.getElementById("open-feedback").addEventListener("click", () => openOverlay("overlay-feedback"));
+      document.querySelectorAll(".close-overlay").forEach((b) => b.addEventListener("click", closeAllOverlays));
+      document.getElementById("cmdk-input").addEventListener("input", (e) => renderCmdk(e.target.value));
+      document.getElementById("fb-subject").addEventListener("input", updateFeedbackLinks);
+      document.getElementById("fb-body").addEventListener("input", updateFeedbackLinks);
+
+      document.getElementById("fb-eml").addEventListener("click", () => {
+        const subj = document.getElementById("fb-subject").value || "ADAM OS Feedback";
+        const msg = document.getElementById("fb-body").value || "";
+        const eml = `To: adam-os-feedback@example.com\r\nSubject: ${subj}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${msg}\r\n`;
+        const blob = new Blob([eml], { type: "message/rfc822" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "adam-os-feedback.eml";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        document.getElementById("fb-status").textContent = "Downloaded adam-os-feedback.eml";
+      });
+      document.getElementById("fb-md").addEventListener("click", () => {
+        const subj = document.getElementById("fb-subject").value || "ADAM OS Feedback";
+        const msg = document.getElementById("fb-body").value || "";
+        const md = `## ${subj}\n\n${msg}\n`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).catch(() => {});
+        }
+        document.getElementById("fb-status").textContent = "Markdown feedback copied to clipboard.";
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openOverlay("overlay-cmdk"); }
+        else if (e.key === "Escape") closeAllOverlays();
+      });
+
+      renderQuickJump();
+      renderPins();
+
+      fetch("site_map.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data) return;
+          if (data.featured && data.featured.market_mayhem) {
+            document.getElementById("hero-market-mayhem").href = data.featured.market_mayhem;
+          }
+          if (data.featured && data.featured.fortress_hunt) {
+            document.getElementById("hero-fortress-hunt").href = data.featured.fortress_hunt;
+          }
+          if (Array.isArray(data.items) && data.items.length) {
+            siteLinks = data.items;
+            renderQuickJump();
+          }
+        })
+        .catch(() => {});
+    });
+  })();
+  </script>
+</body>
+</html>
