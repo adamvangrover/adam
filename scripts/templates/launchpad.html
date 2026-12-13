@@ -403,10 +403,12 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((cart) => {
           if (!cart || !Array.isArray(cart.ticker) || !cart.ticker.length) return;
-          const asOf = (cart.meta && cart.meta.asOf) ? ` (${cart.meta.asOf})` : "";
-          const items = cart.ticker.map((t) =>
-            `<span><strong>${esc(t.symbol)}</strong> ${esc(t.value)} <em style="color:var(--adam-accent)">${esc(t.change || "")}</em> [${esc(t.epistemicTag)}]${esc(asOf)}</span>`
-          );
+          const asOf = (cart.meta && (cart.meta.tapeDate || cart.meta.asOf)) ? ` (${cart.meta.tapeDate || cart.meta.asOf})` : "";
+          const items = cart.ticker.map((t) => {
+            const unit = t.unit ? (t.unit === "%" ? "%" : ` ${t.unit}`) : "";
+            const delta = t.delta || t.change || "";
+            return `<span><strong>${esc(t.symbol)}</strong> ${esc(t.value)}${esc(unit)} <em style="color:var(--adam-accent)">${esc(delta)}</em> [${esc(t.epistemicTag)}]${esc(asOf)}</span>`;
+          });
           const rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           document.getElementById("lp-ticker").innerHTML = (rm ? items : items.concat(items)).join("");
         })
