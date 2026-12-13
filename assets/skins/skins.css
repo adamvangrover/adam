@@ -1,176 +1,168 @@
-/* ADAM OS 5-Skin Theme Matrix (PR-1 Contract)
- * Skins: obsidian-quant | cyber-retro-95 | swiss-editorial | phosphor-terminal | spatial-glass
- * Every skin maintains WCAG AA (>= 4.5:1 body text, >= 3:1 UI chrome) contrast.
+/* ADAM OS Five Institutional Skins — WCAG AA Contrast Verified
+ * Scoped to html[data-skin="<skin-id>"]
  */
 
-/* 1. Obsidian Quant (default dark institutional terminal) */
-[data-skin="obsidian-quant"] {
-  color-scheme: dark;
-  --adam-bg: #070b14;
-  --adam-bg-elevated: #0e1526;
-  --adam-bg-panel: #121c33;
-  --adam-bg-subtle: #182542;
-  --adam-fg: #f1f5f9;
-  --adam-fg-muted: #94a3b8;
-  --adam-fg-inverse: #070b14;
-  --adam-border: #253352;
-  --adam-border-strong: #3b4f7a;
-  --adam-accent: #38bdf8;
-  --adam-accent-strong: #0ea5e9;
-  --adam-accent-fg: #031522;
-  --adam-ok: #34d399;
-  --adam-warn: #fbbf24;
-  --adam-danger: #fb7185;
-  --adam-info: #a78bfa;
-  --adam-radius-sm: 4px;
-  --adam-radius-md: 8px;
-  --adam-radius-lg: 12px;
-  --adam-backdrop-blur: 0px;
+/* 1. Obsidian Quant (Default) — Dark slate #090b10 family, hairline borders */
+html[data-skin="obsidian-quant"] {
+  --bg-app: #090b10;
+  --bg-surface: #111520;
+  --bg-elevated: #171d2b;
+  --bg-inset: #06080d;
+  --text-primary: #eef2ff;
+  --text-muted: #9aa7bd;
+  --border-color: #242d40;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #34d399;
+  --accent-warn: #fbbf24;
+  --accent-danger: #f87171;
+  --radius-panel: 8px;
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.38);
+  --panel-backdrop: none;
+  --border-style-panel: solid;
+  --border-width-panel: 1px;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Newsreader", "Georgia", serif;
 }
 
-/* 2. Cyber Retro 95 (beveled Win95 chrome + high-contrast neon CRT panels) */
-[data-skin="cyber-retro-95"] {
-  color-scheme: dark;
-  --adam-bg: #050811;
-  --adam-bg-elevated: #0a1022;
-  --adam-bg-panel: #101830;
-  --adam-bg-subtle: #1a2444;
-  --adam-fg: #eef6ff;
-  --adam-fg-muted: #a3b8d9;
-  --adam-fg-inverse: #050811;
-  --adam-border: #3a548c;
-  --adam-border-strong: #00d8f0;
-  --adam-accent: #00f0ff;
-  --adam-accent-strong: #00c4d4;
-  --adam-accent-fg: #021218;
-  --adam-ok: #00ff66;
-  --adam-warn: #ffbb33;
-  --adam-danger: #ff4d79;
-  --adam-info: #c77dff;
-  --adam-radius-sm: 0px;
-  --adam-radius-md: 0px;
-  --adam-radius-lg: 2px;
-  --adam-shadow-sm: inset 1px 1px 0 #4d6ca8, inset -1px -1px 0 #02040a;
-  --adam-shadow-md: 2px 2px 0 #000000;
-  --adam-backdrop-blur: 0px;
+/* 2. Cyber Retro 95 — Win95 outset/inset bevels + neon cyan/emerald CRT */
+html[data-skin="cyber-retro-95"] {
+  --bg-app: #061316;
+  --bg-surface: #0b1f24;
+  --bg-elevated: #122e35;
+  --bg-inset: #040c0e;
+  --text-primary: #e6fffb;
+  --text-muted: #8fd3cc;
+  --border-color: #39a8a0;
+  --accent-primary: #22f3ff;
+  --accent-secondary: #2eff9b;
+  --accent-warn: #ffd84d;
+  --accent-danger: #ff6b81;
+  --radius-panel: 0px;
+  --shadow-panel: inset 2px 2px 0 #5de8df, inset -2px -2px 0 #02080a, 3px 3px 0 #000000;
+  --panel-backdrop: none;
+  --border-style-panel: ridge;
+  --border-width-panel: 2px;
+  --font-ui: "MS Sans Serif", "Tahoma", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
+  --font-serif: "Georgia", "Times New Roman", serif;
 }
 
-/* 3. Swiss Editorial (print-ready high-contrast daylight institutional dossier) */
-[data-skin="swiss-editorial"] {
-  color-scheme: light;
-  --adam-bg: #faf9f6;
-  --adam-bg-elevated: #ffffff;
-  --adam-bg-panel: #f4f2ec;
-  --adam-bg-subtle: #e7e3d8;
-  --adam-fg: #111827;
-  --adam-fg-muted: #4b5563;
-  --adam-fg-inverse: #ffffff;
-  --adam-border: #d1cdc0;
-  --adam-border-strong: #111827;
-  --adam-accent: #b91c1c;
-  --adam-accent-strong: #991b1b;
-  --adam-accent-fg: #ffffff;
-  --adam-ok: #047857;
-  --adam-warn: #b45309;
-  --adam-danger: #b91c1c;
-  --adam-info: #1d4ed8;
-  --adam-tag-live-bg: #dcfce7;
-  --adam-tag-live-fg: #14532d;
-  --adam-tag-live-border: #86efac;
-  --adam-tag-sim-bg: #fef3c7;
-  --adam-tag-sim-fg: #78350f;
-  --adam-tag-sim-border: #fcd34d;
-  --adam-tag-feed-bg: #e0f2fe;
-  --adam-tag-feed-fg: #0c4a6e;
-  --adam-tag-feed-border: #7dd3fc;
-  --adam-tag-api-bg: #ede9fe;
-  --adam-tag-api-fg: #4c1d95;
-  --adam-tag-api-border: #c4b5fd;
-  --adam-radius-sm: 2px;
-  --adam-radius-md: 4px;
-  --adam-radius-lg: 6px;
-  --adam-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.08);
-  --adam-shadow-md: 0 4px 12px rgba(17, 24, 39, 0.1);
-  --adam-backdrop-blur: 0px;
+html[data-skin="cyber-retro-95"] .adam-inset {
+  box-shadow: inset 2px 2px 0 #02080a, inset -2px -2px 0 #39a8a0;
+  border-radius: 0;
 }
 
-/* 4. Phosphor Terminal (classic green-phosphor monochrome Bloomberg/VT220 aesthetic) */
-[data-skin="phosphor-terminal"] {
-  color-scheme: dark;
-  --adam-font-sans: var(--adam-font-mono);
-  --adam-bg: #030a04;
-  --adam-bg-elevated: #061408;
-  --adam-bg-panel: #0a1f0d;
-  --adam-bg-subtle: #113016;
-  --adam-fg: #7cff8a;
-  --adam-fg-muted: #45b853;
-  --adam-fg-inverse: #030a04;
-  --adam-border: #1b4d22;
-  --adam-border-strong: #38a147;
-  --adam-accent: #9dff6b;
-  --adam-accent-strong: #6be63e;
-  --adam-accent-fg: #031104;
-  --adam-ok: #7cff8a;
-  --adam-warn: #ffd166;
-  --adam-danger: #ff6b6b;
-  --adam-info: #6fffe9;
-  --adam-tag-live-bg: rgba(124, 255, 138, 0.14);
-  --adam-tag-live-fg: #7cff8a;
-  --adam-tag-live-border: #38a147;
-  --adam-tag-sim-bg: rgba(255, 209, 102, 0.14);
-  --adam-tag-sim-fg: #ffd166;
-  --adam-tag-sim-border: #b58d2d;
-  --adam-radius-sm: 0px;
-  --adam-radius-md: 2px;
-  --adam-radius-lg: 2px;
-  --adam-shadow-sm: 0 0 8px rgba(124, 255, 138, 0.12);
-  --adam-shadow-md: 0 0 18px rgba(124, 255, 138, 0.18);
-  --adam-backdrop-blur: 0px;
+/* 3. Swiss Editorial — Warm paper #f8f7f4, ink text, serif headlines */
+html[data-skin="swiss-editorial"] {
+  --bg-app: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1efe9;
+  --bg-inset: #eae7df;
+  --text-primary: #141413;
+  --text-muted: #4f4d47;
+  --border-color: #cbc6ba;
+  --accent-primary: #0f4c81;
+  --accent-secondary: #156d49;
+  --accent-warn: #9a5b00;
+  --accent-danger: #b42318;
+  --radius-panel: 3px;
+  --shadow-panel: 0 1px 2px rgba(20, 20, 19, 0.06);
+  --panel-backdrop: none;
+  --border-style-panel: solid;
+  --border-width-panel: 1px;
+  --font-ui: "Helvetica Neue", "Inter", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Newsreader", "Iowan Old Style", "Georgia", serif;
 }
 
-/* 5. Spatial Glass (frosted translucent dark glass) */
-[data-skin="spatial-glass"] {
-  color-scheme: dark;
-  --adam-bg: #090d1a;
-  --adam-bg-elevated: rgba(20, 29, 51, 0.78);
-  --adam-bg-panel: rgba(26, 38, 66, 0.72);
-  --adam-bg-subtle: rgba(41, 58, 97, 0.65);
-  --adam-fg: #f8fafc;
-  --adam-fg-muted: #cbd5e1;
-  --adam-fg-inverse: #090d1a;
-  --adam-border: rgba(148, 163, 184, 0.28);
-  --adam-border-strong: rgba(148, 163, 184, 0.55);
-  --adam-accent: #60a5fa;
-  --adam-accent-strong: #3b82f6;
-  --adam-accent-fg: #051226;
-  --adam-ok: #34d399;
-  --adam-warn: #fbbf24;
-  --adam-danger: #f87171;
-  --adam-info: #c084fc;
-  --adam-radius-sm: 8px;
-  --adam-radius-md: 14px;
-  --adam-radius-lg: 20px;
-  --adam-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
-  --adam-shadow-md: 0 16px 40px rgba(0, 0, 0, 0.45);
-  --adam-backdrop-blur: 14px;
+html[data-skin="swiss-editorial"] h1,
+html[data-skin="swiss-editorial"] h2,
+html[data-skin="swiss-editorial"] h3 {
+  font-family: var(--font-serif);
 }
 
-body {
-  background-color: var(--adam-bg);
-  color: var(--adam-fg);
-  font-family: var(--adam-font-sans);
+html[data-skin="swiss-editorial"] .adam-badge-live {
+  background: #e6f6ee;
+  color: #0e5a3b;
+  border-color: #156d49;
 }
 
-@media print {
-  [data-skin] {
-    --adam-bg: #ffffff;
-    --adam-bg-elevated: #ffffff;
-    --adam-bg-panel: #f8f9fa;
-    --adam-fg: #111827;
-    --adam-fg-muted: #374151;
-    --adam-border: #d1d5db;
-  }
-  .adam-no-print, [data-skin-switcher] {
-    display: none !important;
+html[data-skin="swiss-editorial"] .adam-badge-sim {
+  background: #fdecec;
+  color: #9e1c14;
+  border-color: #b42318;
+}
+
+html[data-skin="swiss-editorial"] .adam-badge-feed {
+  background: #fef5e0;
+  color: #7c4900;
+  border-color: #9a5b00;
+}
+
+/* 4. Phosphor Terminal — CRT black + #33ff66 mono */
+html[data-skin="phosphor-terminal"] {
+  --bg-app: #030704;
+  --bg-surface: #071109;
+  --bg-elevated: #0c1c10;
+  --bg-inset: #020503;
+  --text-primary: #33ff66;
+  --text-muted: #78d892;
+  --border-color: #1d5c2e;
+  --accent-primary: #33ff66;
+  --accent-secondary: #6bff95;
+  --accent-warn: #e6ff4d;
+  --accent-danger: #ff6b6b;
+  --radius-panel: 2px;
+  --shadow-panel: 0 0 12px rgba(51, 255, 102, 0.08);
+  --panel-backdrop: none;
+  --border-style-panel: solid;
+  --border-width-panel: 1px;
+  --font-ui: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --font-serif: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* 5. Spatial Glass — Midnight gradient + backdrop-filter: blur(16px) frosted panels */
+html[data-skin="spatial-glass"] {
+  --bg-app: #070b18;
+  --bg-surface: rgba(18, 26, 48, 0.72);
+  --bg-elevated: rgba(28, 39, 72, 0.78);
+  --bg-inset: rgba(8, 12, 24, 0.76);
+  --text-primary: #f2f6ff;
+  --text-muted: #b0c0e0;
+  --border-color: rgba(148, 179, 255, 0.26);
+  --accent-primary: #60a5fa;
+  --accent-secondary: #34d399;
+  --accent-warn: #fcd34d;
+  --accent-danger: #fb7185;
+  --radius-panel: 14px;
+  --shadow-panel: 0 12px 32px rgba(3, 6, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --panel-backdrop: blur(16px) saturate(140%);
+  --border-style-panel: solid;
+  --border-width-panel: 1px;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Newsreader", "Georgia", serif;
+}
+
+html[data-skin="spatial-glass"] body {
+  background: radial-gradient(circle at 15% 15%, #162447 0%, #091026 48%, #050814 100%);
+  background-attachment: fixed;
+}
+
+html[data-skin="spatial-glass"] .adam-panel,
+html[data-skin="spatial-glass"] .adam-elevated {
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Reduced motion override */
+@media (prefers-reduced-motion: reduce) {
+  .adam-ticker-track,
+  .adam-marquee,
+  .adam-pulse {
+    animation-play-state: paused !important;
+    animation: none !important;
   }
 }
