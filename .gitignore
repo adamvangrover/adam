@@ -1,39 +1,23 @@
-
-core/utils/__pycache__/
-src/market_mayhem/__pycache__/
-core/agents/__pycache__/
-tests/__pycache__/
-core/quantum/__pycache__/
-core/swarms/__pycache__/
-core/evaluation/__pycache__/
-core/memory/__pycache__/
-core/v30_architecture/python_intelligence/orchestrator/__pycache__/
-core/engine/__pycache__/
-core/symphony/__pycache__/
-core/api/routers/__pycache__/
-core/v30_architecture/python_intelligence/bridge/__pycache__/
-core/engine/swarm/__pycache__/
-core/libraries_and_archives/snapshots/
-
-generate.log
-__pycache__
-
-# Python compilation
+# Python compilation & coverage
 __pycache__/
 *.pyc
 *.pyo
+*.abi3.so
+.coverage
 
-# Distribution / packaging
+# Distribution / packaging / builds
 *.egg-info/
 .eggs/
 dist/
 build/
 target/
-core/rust_pricing/target/
+node_modules/
+
+# Snapshots & archives
+core/libraries_and_archives/snapshots/
 
 # Artifact Graveyard Hardening
 *.log
-*.egg-info/
 .Jules/
 patch_*.py
 fix_*.py
@@ -42,33 +26,30 @@ update_script_*.py
 verify_*.py
 repro_*.py
 showcase/status_terminal/archive/
-logs/swarm_telemetry_expanded/*
 logs/swarm_telemetry_expanded/
 artifacts/ml_training/
-/artifacts/ml_training/
-logs/swarm_telemetry_expanded/
 artifacts/grade_results/*.json
 
 # Generated daily reports
 reports/daily_human_reports/daily_report_*.md
 reports/daily_human_reports/daily_report_*.txt
 reports/daily_human_reports/daily_report_*.html
-
 reports/daily_human_reports/daily_report_*.json
-node_modules/
+
+# Standalone bundles & scratch files
 adam_repo_standalone.html
+adam_repo_standalone.html.gz
 pack_repo.py
 tmp_layout.html
-adam_repo_standalone.html.gz
-
-.coverage
-*.abi3.so
 
 # Generated repo browser (scripts/generate_directory_indexes.py)
 showcase/browser/
 
 # Golden-path smoke output (scripts/golden_path_smoke.py)
 runs/golden_path_prov.jsonld
+
+# Generated GitHub Pages site output (scripts/build_pages_site.py)
+_site/
 
 # v30.next `local`/`live` adapter profile audit mirror (config/adapters.yaml)
 logs/adam_audit.jsonl

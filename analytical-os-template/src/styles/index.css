@@ -1,0 +1,29 @@
+@import '@skins/tokens.css';
+@import '@skins/skins.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+}
+
+/* Responsive collapse below 1024px */
+@media (max-width: 1023px) {
+  .os-split-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}
