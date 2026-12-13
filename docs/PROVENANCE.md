@@ -114,8 +114,24 @@ Every price, rate, fill, quote, estimate, forecast or synthetic value can be exp
   point-in-time backtest only sees them from that date; real release times arrive with the FRED/ALFRED
   connector.
 
+### 2d. `ObservationStore` — append-only, "as known at" lookups (`src/adam/core/observation_store.py`)
+
+- **Append-only and hash-chained.** Each row is a `core.provenance.ledger.ProvenanceRecord` linked to the
+  previous one; `verify()` reports edited, deleted, reordered or truncated rows, and `head` is the hash to pin
+  in a publication's provenance. Backends: JSONL (`ObservationStore.open("x.jsonl")`) and SQLite
+  (`.sqlite`/`.db`), with the same query engine and tests. One writer per file.
+- **Idempotent.** A row whose `observation_id` is already stored is skipped, so connectors can rerun.
+- **Corrections** are new rows naming `supersedes` (same instrument and field). The superseded row is hidden
+  only once the correction is known; a `REJECTED` correction retracts its target. History keeps every row.
+- **`as_of(instrument, field, valid_at, known_at, axis=...)`** returns the latest row with
+  `valid_time <= valid_at` known at `known_at`. `axis="publication"` (backtests) uses `publication_time`
+  (`issued_time` for forecasts), hides rows with no publication time, and hides `inferred` publication times
+  unless `allow_inferred=True`. `axis="system"` (audit/replay) uses `recorded_time`. Later vintages win once
+  published. `series()` gives one row per `valid_time`; `kinds=` filters by value kind.
+
 ## 3. Ledgers
 
 - Immutable decision events: `core/governance/` (hash-chained ledger).
 - Bitemporal schema for storage backends: `data/schemas/unified_ledger_bitemporal.sql`.
+- Value observations with publication/system `as_of`: `src/adam/core/observation_store.py` (§2d).
 - PROV-O corroboration across disjoint sources: `core/engine/prov_o_consensus.py`.
