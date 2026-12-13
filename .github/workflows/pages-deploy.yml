@@ -35,6 +35,12 @@ jobs:
         run: python3 scripts/build_pages_site.py --skip-npm
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Assemble site (root launchpad + legacy showcase URLs)
+        run: python scripts/build_pages_site.py --out _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

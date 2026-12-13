@@ -1,5 +1,27 @@
 #!/usr/bin/env python3
-"""Assemble the unified GitHub Pages site into _site/ for /adam/ deployment."""
+"""Assemble the unified GitHub Pages site into ``_site/`` (or ``--out DIR``) for ``/adam/`` deployment.
+
+Combines the unified ADAM OS pipeline (React Analytical OS build, cartridge-rendered
+dossiers, launchpad template, ``site_map.json``, ``eval_traces.json``, and subpath
+rewriting) with fail-closed build guardrails:
+
+- kill-latch enforcement via ``ADAM_HALT_FILE`` or ``.adam_halt``;
+- ``--out`` destination confinement prior to destructive cleanup;
+- ``/adam/`` path-escape rewriting plus target-existence verification across core HTML
+  surfaces and ``site_map.json``;
+- optional legacy URL support (``--legacy-showcase-root`` and ``index_v30_1.html`` /
+  legacy report trees if present in the repository).
+
+Usage:
+    python scripts/build_pages_site.py
+    python scripts/build_pages_site.py --out _site --skip-npm
+    python scripts/build_pages_site.py --legacy-showcase-root
+
+Exit codes:
+    0 PASS  Site assembled and verified.
+    2 HOLD  Kill latch is set; build aborted without modifying output.
+    4 FAIL  Build, path-confinement, or link-verification check failed.
+"""
 
 from __future__ import annotations
 
@@ -14,12 +36,12 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SITE_DIR = REPO_ROOT / "_site"
-TEMPLATE_DIR = REPO_ROOT / "scripts" / "templates"
-CARTRIDGE_PATH = REPO_ROOT / "assets" / "cartridges" / "finance-macro.json"
-REACT_DIR = REPO_ROOT / "analytical-os-template"
+BASE_PATH = "/adam/"
+
+PASS, HOLD, FAIL = 0, 2, 4
 
 COPY_DIRS = [
     ("assets", "assets"),
@@ -28,12 +50,98 @@ COPY_DIRS = [
     ("newsletters", "newsletters"),
     ("briefings", "briefings"),
     ("exports/market_mayhem", "exports/market_mayhem"),
+    ("reports/market_mayhem/2026-11-25", "reports/market_mayhem/2026-11-25"),
     ("market-mayhem", "market-mayhem"),
     ("data/terminal", "data/terminal"),
 ]
 
+COPY_IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__")
+
 LINK_ATTR_RE = re.compile(r"""(?P<attr>\b(?:href|src))=(?P<q>["'])(?P<url>[^"']+)(?P=q)""")
-IGNORED_SCHEMES = ("http://", "https://", "mailto:", "data:", "javascript:", "#", "tel:")
+IGNORED_SCHEMES = ("http://", "https://", "//", "mailto:", "data:", "javascript:", "#", "tel:")
+
+
+def _check_kill_latch(repo: Path) -> Path | None:
+    """Return the active kill-latch path if present, else None."""
+    env_halt = os.environ.get("ADAM_HALT_FILE", "").strip()
+    halt_path = Path(env_halt) if env_halt else (repo / ".adam_halt")
+    return halt_path if halt_path.exists() else None
+
+
+def _validate_out_dir(repo: Path, out: Path) -> Path:
+    """Ensure ``out`` is safe to delete and recreate."""
+    out_r = out.resolve()
+    repo_r = repo.resolve()
+    default_site = (repo_r / "_site").resolve()
+
+    if out_r == out_r.parent:
+        raise ValueError(f"refusing to replace filesystem root: {out}")
+    if out_r == repo_r or repo_r.is_relative_to(out_r):
+        raise ValueError(f"refusing to replace {out}: target overlaps repository root")
+    if out_r.is_relative_to(repo_r) and out_r != default_site:
+        raise ValueError(f"refusing to replace {out}: inside the repo the output must be _site/")
+    return out_r
+
+
+def _resolve_in_root(root: Path, rel_path: str) -> Path | None:
+    """Confine a relative path strictly inside ``root``; return None on traversal or escape."""
+    cleaned = unquote(rel_path).removeprefix("./")
+    if not cleaned or "\x00" in cleaned or cleaned.startswith(("/", "\\")):
+        return None
+    parts = Path(cleaned).parts
+    if ".." in parts:
+        return None
+    root_r = root.resolve()
+    candidate = (root_r / cleaned).resolve()
+    if not candidate.is_relative_to(root_r):
+        return None
+    return candidate
+
+
+def _exists_in_site(out: Path, rel_posix: str) -> bool:
+    """Check that a site-relative POSIX path resolves to a file or directory index inside ``out``."""
+    cleaned = unquote(rel_posix).strip("/")
+    out_r = out.resolve()
+    if not cleaned or cleaned == ".":
+        return (out_r / "index.html").is_file()
+    if "\x00" in cleaned or ".." in Path(cleaned).parts:
+        return False
+    target = (out_r / cleaned).resolve()
+    if not target.is_relative_to(out_r):
+        return False
+    return target.is_file() or (target.is_dir() and (target / "index.html").is_file())
+
+
+def local_links(html_text: str) -> set[str]:
+    """Extract repo/site-relative local paths referenced in a root HTML surface."""
+    links: set[str] = {m.group(1) for m in re.finditer(r'path:\s*"([^"]+)",\s*live:\s*true', html_text)}
+    for block in re.findall(r"const omniIndex = (\[.*?\]);", html_text, re.S):
+        try:
+            entries = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(entries, list):
+            for entry in entries:
+                if isinstance(entry, dict) and isinstance(entry.get("u"), str):
+                    links.add(entry["u"])
+    links |= {
+        h
+        for h in re.findall(r'(?:href|src)=["\']([^"\'#?]+)["\']', html_text)
+        if not h.startswith(IGNORED_SCHEMES) and ":" not in h and "$" not in h and "{" not in h and "}" not in h
+    }
+    gate = re.search(r"const KIT_GATE = \{(.*?)\};", html_text, re.S)
+    if gate:
+        links |= set(re.findall(r'prov:\s*"([^"]+)"', gate.group(1)))
+
+    out: set[str] = set()
+    for link in links:
+        link = link.removeprefix("./").strip()
+        if not link or link.startswith(("/", "#")) or "\x00" in link:
+            continue
+        if ".." in Path(unquote(link)).parts:
+            continue
+        out.add(link)
+    return out
 
 
 def _badge_html(tag: str) -> str:
@@ -42,35 +150,59 @@ def _badge_html(tag: str) -> str:
     return f'<span class="adam-badge {cls}">{html.escape(label)}</span>'
 
 
+def _copy_file(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+
+
 def _copy_tree(src: Path, dst: Path) -> None:
     if not src.exists():
         return
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(src, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
+    shutil.copytree(src, dst, dirs_exist_ok=True, ignore=COPY_IGNORE)
 
 
-def build_react_app(skip_npm: bool) -> None:
+def _copy_legacy_showcase_root(repo: Path, out: Path) -> None:
+    """Copy non-index files from ``showcase/`` to site root so legacy flat URLs remain valid."""
+    showcase_dir = repo / "showcase"
+    if not showcase_dir.is_dir():
+        return
+    for item in showcase_dir.iterdir():
+        if item.name in {"index.html", ".git", "node_modules", "__pycache__"}:
+            continue
+        dst = out / item.name
+        if item.is_dir():
+            _copy_tree(item, dst)
+        elif item.is_file():
+            _copy_file(item, dst)
+
+
+def build_react_app(repo: Path, out: Path, *, skip_npm: bool) -> None:
+    react_dir = repo / "analytical-os-template"
     if not skip_npm:
         npm_bin = shutil.which("npm")
         if not npm_bin:
             raise RuntimeError("npm not found on PATH; pass --skip-npm if dist/ is prebuilt.")
-        subprocess.run([npm_bin, "ci", "--no-audit", "--no-fund"], cwd=REACT_DIR, check=True)
-        subprocess.run([npm_bin, "run", "build"], cwd=REACT_DIR, check=True)
-    dist_dir = REACT_DIR / "dist"
+        subprocess.run([npm_bin, "ci", "--no-audit", "--no-fund"], cwd=react_dir, check=True)
+        subprocess.run([npm_bin, "run", "build"], cwd=react_dir, check=True)
+    dist_dir = react_dir / "dist"
     if not dist_dir.is_dir():
         raise RuntimeError(f"Expected built React output at {dist_dir}")
-    _copy_tree(dist_dir, SITE_DIR / "analytical-os")
+    _copy_tree(dist_dir, out / "analytical-os")
 
 
-def render_dossiers(cartridge: dict) -> list[dict]:
-    tmpl = (TEMPLATE_DIR / "dossier.html").read_text(encoding="utf-8")
-    out_dir = SITE_DIR / "dossiers"
+def render_dossiers(repo: Path, out: Path, cartridge: dict) -> list[dict]:
+    template_path = repo / "scripts" / "templates" / "dossier.html"
+    tmpl = template_path.read_text(encoding="utf-8")
+    out_dir = out / "dossiers"
     out_dir.mkdir(parents=True, exist_ok=True)
     rendered: list[dict] = []
     jsonlogic_ver = cartridge.get("meta", {}).get("jsonLogicVersion", "pdil_v30.next")
 
     for d in cartridge.get("dossiers", []):
         slug = d["slug"]
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", slug):
+            raise ValueError(f"Unsafe dossier slug: {slug!r}")
         bluf_items = "".join(f"<li>{html.escape(line)}</li>" for line in d.get("bluf", []))
         pulse_rows = "".join(
             f"<tr><td><strong>{html.escape(r['instrument'])}</strong></td>"
@@ -126,10 +258,24 @@ def render_dossiers(cartridge: dict) -> list[dict]:
     return rendered
 
 
-def render_launchpad() -> None:
-    tmpl = (TEMPLATE_DIR / "launchpad.html").read_text(encoding="utf-8")
+def render_launchpad(repo: Path, out: Path) -> None:
+    tmpl = (repo / "scripts" / "templates" / "launchpad.html").read_text(encoding="utf-8")
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    (SITE_DIR / "index.html").write_text(tmpl.replace("{{BUILD_DATE}}", now), encoding="utf-8")
+    (out / "index.html").write_text(tmpl.replace("{{BUILD_DATE}}", now), encoding="utf-8")
+
+
+def _copy_legacy_secondary_page(repo: Path, out: Path, filename: str = "index_v30_1.html") -> bool:
+    """Copy a legacy secondary root HTML page and its existing local assets if present."""
+    src_page = repo / filename
+    if not src_page.is_file():
+        return False
+    _copy_file(src_page, out / filename)
+    for link in sorted(local_links(src_page.read_text(encoding="utf-8", errors="ignore"))):
+        src = _resolve_in_root(repo, link)
+        dst = _resolve_in_root(out, link)
+        if src and dst and src.is_file() and not dst.exists():
+            _copy_file(src, dst)
+    return True
 
 
 def _extract_title(html_file: Path, fallback: str) -> str:
@@ -145,14 +291,14 @@ def _extract_title(html_file: Path, fallback: str) -> str:
     return fallback
 
 
-def generate_site_map(rendered_dossiers: list[dict]) -> dict:
+def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
     items: list[dict] = [
         {
             "title": "ADAM OS // v30.next Gateway Launchpad",
             "archetype": "gateway",
             "category": "Gateway",
             "path": "index.html",
-            "mtime": int((SITE_DIR / "index.html").stat().st_mtime),
+            "mtime": int((out / "index.html").stat().st_mtime),
             "skins": True,
             "featured": True,
         },
@@ -161,7 +307,7 @@ def generate_site_map(rendered_dossiers: list[dict]) -> dict:
             "archetype": "react-app",
             "category": "Analytical OS",
             "path": "analytical-os/",
-            "mtime": int((SITE_DIR / "analytical-os" / "index.html").stat().st_mtime),
+            "mtime": int((out / "analytical-os" / "index.html").stat().st_mtime),
             "skins": True,
             "featured": True,
         },
@@ -170,14 +316,28 @@ def generate_site_map(rendered_dossiers: list[dict]) -> dict:
             "archetype": "single-file-terminal",
             "category": "Terminal",
             "path": "adam_os_v31_1_portal.html",
-            "mtime": int((SITE_DIR / "adam_os_v31_1_portal.html").stat().st_mtime),
+            "mtime": int((out / "adam_os_v31_1_portal.html").stat().st_mtime),
             "skins": True,
             "featured": True,
         },
     ]
 
+    legacy_v30 = out / "index_v30_1.html"
+    if legacy_v30.is_file():
+        items.append(
+            {
+                "title": _extract_title(legacy_v30, "ADAM OS v30.1 Legacy Launchpad"),
+                "archetype": "gateway",
+                "category": "Legacy",
+                "path": "index_v30_1.html",
+                "mtime": int(legacy_v30.stat().st_mtime),
+                "skins": False,
+                "featured": False,
+            }
+        )
+
     for d in rendered_dossiers:
-        p = SITE_DIR / d["path"]
+        p = out / d["path"]
         items.append(
             {
                 "title": d["title"],
@@ -201,12 +361,12 @@ def generate_site_map(rendered_dossiers: list[dict]) -> dict:
     ]
     seen = {it["path"] for it in items}
     for rel_dir, archetype, category, limit in scan_specs:
-        base = SITE_DIR / rel_dir
+        base = out / rel_dir
         if not base.is_dir():
             continue
         html_files = sorted(base.rglob("*.html"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
         for f in html_files:
-            rel = f.relative_to(SITE_DIR).as_posix()
+            rel = f.relative_to(out).as_posix()
             if rel in seen:
                 continue
             seen.add(rel)
@@ -224,7 +384,7 @@ def generate_site_map(rendered_dossiers: list[dict]) -> dict:
 
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "basePath": "/adam/",
+        "basePath": BASE_PATH,
         "featured": {
             "market_mayhem": {
                 "title": "Market Mayhem — Current Issue",
@@ -239,11 +399,11 @@ def generate_site_map(rendered_dossiers: list[dict]) -> dict:
         },
         "items": items,
     }
-    (SITE_DIR / "site_map.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    (out / "site_map.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return payload
 
 
-def generate_eval_traces() -> None:
+def generate_eval_traces(out: Path) -> None:
     traces = {
         "schemaVersion": "1.0.0",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
@@ -283,26 +443,46 @@ def generate_eval_traces() -> None:
             },
         ],
     }
-    (SITE_DIR / "eval_traces.json").write_text(json.dumps(traces, indent=2) + "\n", encoding="utf-8")
+    (out / "eval_traces.json").write_text(json.dumps(traces, indent=2) + "\n", encoding="utf-8")
 
 
-def _rewrite_and_check_html(html_path: Path) -> list[str]:
-    rel_dir = html_path.parent.relative_to(SITE_DIR).as_posix()
+def _rewrite_and_check_html(out: Path, html_path: Path, *, check_existence: bool = True) -> list[str]:
+    rel_file = html_path.relative_to(out).as_posix()
+    rel_dir = html_path.parent.relative_to(out).as_posix()
     depth = 0 if rel_dir == "." else len(rel_dir.split("/"))
     prefix = "../" * depth
     content = html_path.read_text(encoding="utf-8")
     violations: list[str] = []
 
-    def _replace(match: re.Match) -> str:
+    def _replace(match: re.Match[str]) -> str:
         attr, q, url = match.group("attr"), match.group("q"), match.group("url")
-        if url.startswith(IGNORED_SCHEMES) or url.startswith("/adam/"):
+        if url.startswith(IGNORED_SCHEMES) or "$" in url or "{" in url or "}" in url:
             return match.group(0)
+
+        clean_url = url.split("#", 1)[0].split("?", 1)[0]
+        if not clean_url:
+            return match.group(0)
+
+        if url.startswith(BASE_PATH):
+            site_rel = clean_url.removeprefix(BASE_PATH)
+            if check_existence and not _exists_in_site(out, site_rel):
+                violations.append(f"{rel_file}: missing target -> {url}")
+            return match.group(0)
+
         if url.startswith("/"):
+            site_rel = clean_url.lstrip("/")
             rewritten = prefix + url.lstrip("/")
+            if check_existence and not _exists_in_site(out, site_rel):
+                violations.append(f"{rel_file}: missing target -> {url}")
             return f"{attr}={q}{rewritten}{q}"
-        resolved = posixpath.normpath(posixpath.join("" if rel_dir == "." else rel_dir, url.split("?")[0].split("#")[0]))
+
+        resolved = posixpath.normpath(posixpath.join("" if rel_dir == "." else rel_dir, clean_url))
         if resolved == ".." or resolved.startswith("../"):
-            violations.append(f"{html_path.relative_to(SITE_DIR).as_posix()}: escapes /adam/ root -> {url}")
+            violations.append(f"{rel_file}: escapes {BASE_PATH} root -> {url}")
+            return match.group(0)
+
+        if check_existence and not _exists_in_site(out, resolved):
+            violations.append(f"{rel_file}: missing target -> {url}")
         return match.group(0)
 
     updated = LINK_ATTR_RE.sub(_replace, content)
@@ -311,74 +491,156 @@ def _rewrite_and_check_html(html_path: Path) -> list[str]:
     return violations
 
 
-def run_path_safety_pass() -> None:
+def run_path_safety_pass(out: Path, site_map: dict, *, check_existence: bool = True) -> None:
     targets = [
-        SITE_DIR / "index.html",
-        SITE_DIR / "adam_os_v31_1_portal.html",
-        SITE_DIR / "analytical-os" / "index.html",
-        SITE_DIR / "market-mayhem" / "index.html",
-        SITE_DIR / "fortress-hunt" / "index.html",
+        out / "index.html",
+        out / "adam_os_v31_1_portal.html",
+        out / "analytical-os" / "index.html",
+        out / "market-mayhem" / "index.html",
+        out / "fortress-hunt" / "index.html",
     ]
-    dossiers_dir = SITE_DIR / "dossiers"
+    dossiers_dir = out / "dossiers"
     if dossiers_dir.is_dir():
         targets.extend(sorted(dossiers_dir.glob("*.html")))
 
     violations: list[str] = []
     for t in targets:
         if t.is_file():
-            violations.extend(_rewrite_and_check_html(t))
+            violations.extend(_rewrite_and_check_html(out, t, check_existence=check_existence))
 
-    for jf in (SITE_DIR / "site_map.json", SITE_DIR / "eval_traces.json"):
+    # Also verify JS-embedded launchpad routes (omniIndex, KIT_GATE, live: true) on root index.html.
+    launchpad_path = out / "index.html"
+    if check_existence and launchpad_path.is_file():
+        for link in sorted(local_links(launchpad_path.read_text(encoding="utf-8"))):
+            if not _exists_in_site(out, link):
+                violations.append(f"index.html: launchpad link missing from site -> {link}")
+
+    for jf in (out / "site_map.json", out / "eval_traces.json"):
         raw = jf.read_text(encoding="utf-8")
         if "../" in raw:
             violations.append(f"{jf.name}: contains '../' escape")
 
+    if check_existence:
+        for item in site_map.get("items", []):
+            p = item.get("path", "")
+            if not p or not _exists_in_site(out, p):
+                violations.append(f"site_map.json: item path missing -> {p}")
+        for key, entry in site_map.get("featured", {}).items():
+            for field in ("path", "dossierPath", "portalPath"):
+                val = entry.get(field)
+                if val and not _exists_in_site(out, val):
+                    violations.append(f"site_map.json: featured.{key}.{field} missing -> {val}")
+
     if violations:
-        raise RuntimeError("Path-safety pass failed:\n" + "\n".join(violations))
+        raise ValueError("Path-safety and link-existence pass failed:\n" + "\n".join(sorted(set(violations))))
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Build ADAM OS GitHub Pages artifact in _site/.")
-    parser.add_argument("--skip-npm", action="store_true", help="Reuse prebuilt analytical-os-template/dist/")
-    args = parser.parse_args()
+def _rebase_mirrored_public_subdir(out: Path, sub: str) -> None:
+    """Rebase relative links after mirroring ``public/<sub>/`` up one level into ``<sub>/``."""
+    sub_dir = out / sub
+    if not sub_dir.is_dir():
+        return
+    for html_f in sub_dir.rglob("*.html"):
+        nested_depth = len(html_f.relative_to(sub_dir).parts) - 1
+        up = re.escape("../" * (1 + nested_depth))
+        txt = html_f.read_text(encoding="utf-8", errors="ignore")
+        # ``<up>../x`` was the repo root and becomes ``<up>x``; ``<up>x`` was a ``public/`` sibling.
+        updated = re.sub(
+            rf"""((?:href|src)=["']|url\(["']?)({up})(\.\./)?(?!\.\./)""",
+            lambda m: m.group(1) + m.group(2) + ("" if m.group(3) else "public/"),
+            txt,
+        )
+        if updated != txt:
+            html_f.write_text(updated, encoding="utf-8")
 
-    if SITE_DIR.exists():
-        shutil.rmtree(SITE_DIR)
-    SITE_DIR.mkdir(parents=True, exist_ok=True)
 
-    cartridge = json.loads(CARTRIDGE_PATH.read_text(encoding="utf-8"))
-    build_react_app(skip_npm=args.skip_npm)
+def build(
+    repo: Path,
+    out: Path,
+    *,
+    skip_npm: bool = False,
+    legacy_showcase_root: bool = False,
+    skip_link_existence: bool = False,
+) -> tuple[dict, list[dict]]:
+    """Assemble the GitHub Pages artifact in ``out`` and verify all links and path invariants."""
+    out_r = _validate_out_dir(repo, out)
+    if out_r.exists():
+        shutil.rmtree(out_r)
+    out_r.mkdir(parents=True, exist_ok=True)
+
+    if legacy_showcase_root:
+        _copy_legacy_showcase_root(repo, out_r)
+
+    cartridge_path = repo / "assets" / "cartridges" / "finance-macro.json"
+    cartridge = json.loads(cartridge_path.read_text(encoding="utf-8"))
+    build_react_app(repo, out_r, skip_npm=skip_npm)
 
     for src_rel, dst_rel in COPY_DIRS:
-        _copy_tree(REPO_ROOT / src_rel, SITE_DIR / dst_rel)
+        _copy_tree(repo / src_rel, out_r / dst_rel)
 
-    # Mirror public/market-mayhem, public/fortress-hunt, and shared root assets into _site/
+    # Mirror public/market-mayhem, public/fortress-hunt, and shared root assets into out/
+    # Note: public/market-mayhem takes precedence over root market-mayhem/ on filename collisions.
     for sub in ("market-mayhem", "fortress-hunt"):
-        _copy_tree(REPO_ROOT / "public" / sub, SITE_DIR / sub)
-        for html_f in (SITE_DIR / sub).glob("*.html"):
-            txt = html_f.read_text(encoding="utf-8", errors="ignore")
-            # Rebase depth-2 relative refs (from public/<sub>/) to depth-1 (<sub>/)
-            txt = (
-                txt.replace('href="../../', 'href="../')
-                .replace('src="../../', 'src="../')
-                .replace("url('../../", "url('../")
-                .replace('url("../../', 'url("../')
-            )
-            html_f.write_text(txt, encoding="utf-8")
-    for asset_file in (REPO_ROOT / "public").glob("*"):
-        if asset_file.is_file() and asset_file.name != "index.html":
-            shutil.copy2(asset_file, SITE_DIR / asset_file.name)
+        _copy_tree(repo / "public" / sub, out_r / sub)
+        _rebase_mirrored_public_subdir(out_r, sub)
 
-    shutil.copy2(REPO_ROOT / "adam_os_v31_1_portal.html", SITE_DIR / "adam_os_v31_1_portal.html")
-    rendered_dossiers = render_dossiers(cartridge)
-    render_launchpad()
-    site_map = generate_site_map(rendered_dossiers)
-    generate_eval_traces()
-    (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    public_dir = repo / "public"
+    if public_dir.is_dir():
+        for asset_file in public_dir.glob("*"):
+            if asset_file.is_file() and asset_file.name != "index.html":
+                _copy_file(asset_file, out_r / asset_file.name)
 
-    run_path_safety_pass()
-    print(f"Built _site/ successfully: {len(site_map['items'])} indexed surfaces, {len(rendered_dossiers)} dossier(s).")
-    return 0
+    _copy_file(repo / "adam_os_v31_1_portal.html", out_r / "adam_os_v31_1_portal.html")
+    _copy_legacy_secondary_page(repo, out_r, "index_v30_1.html")
+
+    rendered_dossiers = render_dossiers(repo, out_r, cartridge)
+    render_launchpad(repo, out_r)
+    site_map = generate_site_map(out_r, rendered_dossiers)
+    generate_eval_traces(out_r)
+    (out_r / ".nojekyll").write_text("", encoding="utf-8")
+
+    run_path_safety_pass(out_r, site_map, check_existence=not skip_link_existence)
+    return site_map, rendered_dossiers
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build ADAM OS GitHub Pages artifact into _site/ (or --out DIR).")
+    parser.add_argument("--out", type=Path, default=REPO_ROOT / "_site", help="Output directory (in-repo must be _site/)")
+    parser.add_argument("--skip-npm", action="store_true", help="Reuse prebuilt analytical-os-template/dist/")
+    parser.add_argument(
+        "--legacy-showcase-root",
+        action="store_true",
+        help="Also mirror non-index showcase/ files at the site root for legacy URL compatibility.",
+    )
+    parser.add_argument(
+        "--skip-link-existence",
+        action="store_true",
+        help="Keep path-escape checks enabled but skip strict target-existence verification.",
+    )
+    args = parser.parse_args(argv)
+
+    halt_path = _check_kill_latch(REPO_ROOT)
+    if halt_path is not None:
+        print(f"HOLD: kill latch set ({halt_path})", file=sys.stderr)
+        return HOLD
+
+    try:
+        site_map, rendered_dossiers = build(
+            REPO_ROOT,
+            args.out,
+            skip_npm=args.skip_npm,
+            legacy_showcase_root=args.legacy_showcase_root,
+            skip_link_existence=args.skip_link_existence,
+        )
+    except (ValueError, RuntimeError, FileNotFoundError, OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return FAIL
+
+    print(
+        f"PASS: assembled {args.out} "
+        f"({len(site_map['items'])} indexed surfaces, {len(rendered_dossiers)} dossier(s))."
+    )
+    return PASS
 
 
 if __name__ == "__main__":
