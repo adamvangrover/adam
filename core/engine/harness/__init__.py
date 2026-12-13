@@ -9,10 +9,11 @@
 
 Wired into ``TemplateAgentV30.execute_pydantic`` and ``MetaOrchestrator.route_request``.
 """
-from core.engine.harness import delegation, h_act, h_ctrl, h_ctx, h_ver, layer0
+from core.engine.harness import arbitration, delegation, h_act, h_ctrl, h_ctx, h_ver, layer0
 from core.engine.harness.policy import HarnessHalt, HarnessPolicy, load_harness_policy
 
 __all__ = [
+    "arbitration",
     "delegation",
     "h_act",
     "h_ctrl",

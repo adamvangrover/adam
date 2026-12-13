@@ -1,0 +1,53 @@
+{
+  "jsonLogic_version": "arbitration_decision_v30.1.2",
+  "owner": "2LoD Credit Risk Control / AFOS-SNT-01",
+  "read_only_runtime": true,
+  "description": "5-rule deterministic arbitration chain for ADAM Harness v3.0 (zero LLM override).",
+  "rules": {
+    "arbitration_decision": {
+      "if": [
+        {
+          "or": [
+            { "==": [{ "var": "sentinel_alert" }, true] },
+            { "==": [{ "var": "layer0_status" }, "FAIL"] },
+            { "!": { "in": [{ "var": "layer0_status" }, ["PASS", "HOLD", "FAIL"]] } },
+            { "<": [{ "var": "min_dag_confidence" }, 0.50] }
+          ]
+        },
+        "HARD_ABORT",
+        {
+          "or": [
+            { "==": [{ "var": "layer0_status" }, "HOLD"] },
+            { "==": [{ "var": "impact_level" }, "HIGH"] },
+            { "==": [{ "var": "lme_classification_split" }, true] },
+            { ">": [{ "var": "pd_divergence_bps" }, { "var": "pd_divergence_theta_bps" }] },
+            { ">=": [{ "var": "rating_notch_delta" }, 1] },
+            { "==": [{ "var": "narrow_headroom" }, true] }
+          ]
+        },
+        "ESCALATE_HITL",
+        {
+          "and": [
+            { "==": [{ "var": "extraction_mismatch" }, true] },
+            { "<": [{ "var": "repair_cycle_count" }, 1] }
+          ]
+        },
+        "REPAIR_TO_H_CTX",
+        {
+          "or": [
+            {
+              "and": [
+                { "==": [{ "var": "extraction_mismatch" }, true] },
+                { ">=": [{ "var": "repair_cycle_count" }, 1] }
+              ]
+            },
+            { "==": [{ "var": "headroom_delta_breach" }, true] },
+            { "<": [{ "var": "min_dag_confidence" }, 0.85] }
+          ]
+        },
+        "ESCALATE_HITL",
+        "COMMIT_AUTO"
+      ]
+    }
+  }
+}
