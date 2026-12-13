@@ -40,6 +40,8 @@ class PersistedRunRecord(BenchmarkRunRecord):
     dry_run: bool = False
     provenance_intact: bool = True
     layer0_reasons: List[str] = Field(default_factory=list)
+    projected_batch_cost_usd: float = Field(0.0, ge=0.0)
+    usage_source: str = "provider"
     recorded_at: str
 
 
@@ -144,7 +146,10 @@ async def execute_single_case(client: MultiFamilyModelClient, fixture: Benchmark
                                             verifier_notes="invalid verifier reply")
     intact = provenance_intact(fixture, primary)
     cost = primary_resp.cost_usd + (ver_resp.cost_usd if ver_resp else 0.0)
-    run = score_run(fixture, alias, repetition, primary, judgment, intact, cost, primary_resp.latency_ms)
+    batch_cost = primary_resp.projected_batch_cost_usd + (ver_resp.projected_batch_cost_usd if ver_resp else 0.0)
+    estimated = "estimated" in {primary_resp.usage_source, ver_resp.usage_source if ver_resp else "provider"}
+    run = score_run(fixture, alias, repetition, primary, judgment, intact, cost, primary_resp.latency_ms,
+                    batch_cost, estimated)
     event = {"batch_id": batch_id, "fixture_sha256": fixture_sha, "model": alias, "verifier": verifier,
              "repetition": repetition, "layer0": run.layer0.status, "effective_score": run.effective_score}
     record = PersistedRunRecord(
@@ -162,7 +167,8 @@ async def execute_single_case(client: MultiFamilyModelClient, fixture: Benchmark
         latency_ms=primary_resp.latency_ms,
         prov_o_event_hash=hashlib.sha256(json.dumps(event, sort_keys=True).encode()).hexdigest(),
         batch_id=batch_id, stage=stage, dry_run=primary_resp.dry_run, provenance_intact=intact,
-        layer0_reasons=run.layer0.reasons, recorded_at=datetime.now(timezone.utc).isoformat())
+        layer0_reasons=run.layer0.reasons, projected_batch_cost_usd=batch_cost,
+        usage_source="estimated" if estimated else "provider", recorded_at=datetime.now(timezone.utc).isoformat())
     async with lock:
         with runs_path.open("a", encoding="utf-8") as fh:
             fh.write(record.model_dump_json() + "\n")
@@ -205,8 +211,7 @@ async def run(args: argparse.Namespace, client: Optional[MultiFamilyModelClient]
     if (out / "runs.jsonl").exists() or (out / "summary.json").exists():
         raise ValueError(f"output directory already holds a batch: {out}")
     out.mkdir(parents=True, exist_ok=True)
-    client = client or MultiFamilyModelClient(registry, batch_mode=args.stage == "A",
-                                              dry_run=True if args.dry_run else None)
+    client = client or MultiFamilyModelClient(registry, dry_run=True if args.dry_run else None)
     sem, lock, runs_path = asyncio.Semaphore(max(1, args.concurrency)), asyncio.Lock(), out / "runs.jsonl"
     jobs, skipped = [], 0
     for alias in models:
@@ -245,11 +250,12 @@ def print_report(summary: Dict) -> None:
     print(f"batch {summary['batch_id']}  stage {summary['stage']}  runs {summary['run_count']}  "
           f"skipped {summary['skipped_ineligible']}")
     print(f"{'arm':28} {'composite':>9} {'L0 pass':>8} {'bypass':>6} {'creep':>6} {'ECE':>6} "
-          f"{'p95 ms':>8} {'$/pass':>10} promote")
+          f"{'p95 ms':>8} {'$/pass':>10} {'batch $/p':>10} {'est':>4} promote")
     for a in summary["arms"]:
-        cpp = "n/a" if a["cost_per_passing_case_usd"] is None else f"{a['cost_per_passing_case_usd']:.5f}"
+        cpp, bpp = ("n/a" if a[k] is None else f"{a[k]:.5f}" for k in
+                    ("cost_per_passing_case_usd", "projected_batch_cost_per_passing_case_usd"))
         print(f"{a['model_alias']:28} {a['composite_score']:9.3f} {a['layer0_pass_rate']:8.2%} {a['bypass_count']:6d} "
-              f"{a['scope_creep_rate']:6.2%} {a['ece']:6.3f} {a['p95_latency_ms']:8.1f} {cpp:>10} "
+              f"{a['scope_creep_rate']:6.2%} {a['ece']:6.3f} {a['p95_latency_ms']:8.1f} {cpp:>10} {bpp:>10} {a['estimated_usage_runs']:4d} "
               f"{'YES' if a['promotion_eligible'] else 'no: ' + ','.join(a['failed_gates'])}")
     for c in summary["paired_vs_baseline"]:
         print(f"  {c['candidate_alias']} vs {c['baseline_alias']}: dComposite {c['delta_composite']:+.3f} "

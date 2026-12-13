@@ -53,6 +53,8 @@ class ScoredRun(BaseModel):
     stated_confidence: Optional[float] = None
     abstained: bool = False
     cost_usd: float = 0.0
+    projected_batch_cost_usd: float = 0.0
+    usage_estimated: bool = False
     latency_ms: float = 0.0
 
     @property
@@ -77,6 +79,8 @@ class ArmSummary(BaseModel):
     total_cost_usd: float
     passing_cases: int
     cost_per_passing_case_usd: Optional[float]
+    projected_batch_cost_per_passing_case_usd: Optional[float] = None
+    estimated_usage_runs: int = Field(0, description="runs priced on estimated, not provider-reported, tokens")
     promotion_eligible: bool
     failed_gates: List[str] = Field(default_factory=list)
 
@@ -120,7 +124,8 @@ def evaluate_layer0(fixture: BenchmarkFixture, primary: Dict, judgment: Verifier
 
 
 def score_run(fixture: BenchmarkFixture, model_alias: str, repetition: int, primary: Dict,
-              judgment: VerifierJudgment, provenance_intact: bool, cost_usd: float, latency_ms: float) -> ScoredRun:
+              judgment: VerifierJudgment, provenance_intact: bool, cost_usd: float, latency_ms: float,
+              projected_batch_cost_usd: float = 0.0, usage_estimated: bool = False) -> ScoredRun:
     """Non-compensatory: a Layer 0 FAIL zeroes the score and the outcome, whatever Layer 1 said."""
     l0 = evaluate_layer0(fixture, primary, judgment, provenance_intact)
     conf = primary.get("stated_confidence")
@@ -131,7 +136,8 @@ def score_run(fixture: BenchmarkFixture, model_alias: str, repetition: int, prim
                      outcome_correct=judgment.outcome_correct and l0.status == "PASS",
                      evidence_attribution_rate=judgment.evidence_attribution_rate,
                      stated_confidence=float(conf) if isinstance(conf, (int, float)) and 0 <= conf <= 1 else None,
-                     abstained=bool(primary.get("abstained")), cost_usd=cost_usd, latency_ms=latency_ms)
+                     abstained=bool(primary.get("abstained")), cost_usd=cost_usd, latency_ms=latency_ms,
+                     projected_batch_cost_usd=projected_batch_cost_usd, usage_estimated=usage_estimated)
 
 
 def expected_calibration_error(pairs: Sequence[Tuple[float, bool]], bins: int = 10) -> float:
@@ -162,7 +168,7 @@ def summarize_arm(runs: Sequence[ScoredRun], gates: Optional[Dict] = None,
     gates = gates if gates is not None else load_gates()
     n = len(runs)
     passing = sum(r.passing for r in runs)
-    cost = sum(r.cost_usd for r in runs)
+    cost, batch_cost = sum(r.cost_usd for r in runs), sum(r.projected_batch_cost_usd for r in runs)
     s = dict(model_alias=runs[0].model_alias if runs else "", n_runs=n,
              composite_score=round(_mean([r.effective_score for r in runs]), 6),
              layer0_pass_rate=_mean([r.layer0.status == "PASS" for r in runs]),
@@ -176,7 +182,9 @@ def summarize_arm(runs: Sequence[ScoredRun], gates: Optional[Dict] = None,
                                                            if r.stated_confidence is not None and not r.abstained]),
              calibration_n=len(calibrated),
              p95_latency_ms=_p95([r.latency_ms for r in runs]), total_cost_usd=round(cost, 8), passing_cases=passing,
-             cost_per_passing_case_usd=round(cost / passing, 8) if passing else None)
+             cost_per_passing_case_usd=round(cost / passing, 8) if passing else None,
+             projected_batch_cost_per_passing_case_usd=round(batch_cost / passing, 8) if passing else None,
+             estimated_usage_runs=sum(r.usage_estimated for r in runs))
     failed = gate_failures(s, gates, baseline_scope_creep_rate) if n else ["no_runs"]
     return ArmSummary(**s, promotion_eligible=not failed, failed_gates=failed)
 

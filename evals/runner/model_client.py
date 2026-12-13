@@ -103,8 +103,9 @@ class ModelResponse(BaseModel):
     cached_input_tokens: int = 0
     output_tokens: int = 0
     latency_ms: float = 0.0
-    cost_usd: float = 0.0
-    batch_mode: bool = False
+    cost_usd: float = Field(0.0, description="list-rate cost of this synchronous request")
+    projected_batch_cost_usd: float = Field(0.0, description="same usage at the provider's batch rate")
+    usage_source: Literal["provider", "estimated"] = "provider"
     dry_run: bool = False
 
 
@@ -131,11 +132,14 @@ def assert_cross_family_verifier(registry: ModelRegistry, candidate_alias: str, 
 
 
 class MultiFamilyModelClient:
-    """Routes one request to the provider API for ``alias``; ``batch_mode`` prices Stage A at batch rates."""
+    """Routes one synchronous request to the provider API for ``alias``.
 
-    def __init__(self, registry: ModelRegistry, *, batch_mode: bool = False, dry_run: Optional[bool] = None):
+    Requests are never submitted through provider Batch APIs, so ``cost_usd`` is priced at list rates on the
+    provider-reported usage; the batch-rate figure is reported separately as a projection.
+    """
+
+    def __init__(self, registry: ModelRegistry, *, dry_run: Optional[bool] = None):
         self.registry = registry
-        self.batch_mode = batch_mode
         self.dry_run = dry_run
 
     def assert_cross_family_verifier(self, candidate_alias: str, verifier_alias: str,
@@ -173,9 +177,11 @@ class MultiFamilyModelClient:
         return ModelResponse(alias=alias, family=cfg.family, api_model_id=cfg.api_model_id, route=route, text=text,
                              input_tokens=usage["input"], cached_input_tokens=usage["cached"],
                              output_tokens=usage["output"], latency_ms=(time.perf_counter() - start) * 1000,
-                             cost_usd=estimate_cost_usd(cfg, usage["input"], usage["cached"], usage["output"],
-                                                        self.batch_mode),
-                             batch_mode=self.batch_mode, dry_run=route == "dry_run")
+                             cost_usd=estimate_cost_usd(cfg, usage["input"], usage["cached"], usage["output"]),
+                             projected_batch_cost_usd=estimate_cost_usd(cfg, usage["input"], usage["cached"],
+                                                                        usage["output"], batch_mode=True),
+                             usage_source="estimated" if route == "dry_run" else "provider",
+                             dry_run=route == "dry_run")
 
     async def _post(self, cfg: ProviderConfig, url: str, headers: Dict[str, str], body: Dict[str, Any]) -> Dict:
         import httpx

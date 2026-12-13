@@ -60,3 +60,13 @@ def test_batch_mode_discount_and_confined_paths():
         mc._resolve_confined_path("../outside.yaml")
     with pytest.raises(ValueError, match="escapes"):
         mc.load_registry("/etc/passwd")
+
+
+def test_live_requests_priced_at_list_rate_with_batch_projection(monkeypatch, test_registry):
+    _patch_routes(monkeypatch)
+    monkeypatch.setenv("ADAM_TEST_OPENAI_KEY", "k")
+    resp = asyncio.run(MultiFamilyModelClient(test_registry, dry_run=False).invoke(
+        "oa-hosted", [{"role": "user", "content": "hi"}]))
+    cfg = test_registry.get("oa-hosted")
+    assert resp.cost_usd == estimate_cost_usd(cfg, 10, 0, 5) and resp.usage_source == "provider"
+    assert resp.projected_batch_cost_usd == pytest.approx(resp.cost_usd * (1 - cfg.batch_discount_pct / 100))
