@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import subprocess
@@ -22,9 +21,9 @@ EXIT_HOLD = 2
 EXIT_FAIL = 4
 
 SURFACE_DISPATCH: dict[str, list[str]] = {
-    "serve": [sys.executable, "services/webapp/api.py"],
+    "serve": [sys.executable, "-m", "services.webapp.api"],
     "mcp": [sys.executable, "server/mcp_server.py"],
-    "ide": [sys.executable, "src/jules/ide/server.py"],
+    "ide": [sys.executable, "-c", "from src.jules.ide.server import run_server; run_server()"],
     "streamlit": [sys.executable, "-m", "streamlit", "run", "app.py"],
     "eval": [sys.executable, "tests/evals/run_accuracy.py"],
     "bundle": [sys.executable, "scripts/build_adam.py"],
@@ -39,54 +38,23 @@ def check_kill_latch(repo_root: Path = REPO_ROOT) -> tuple[bool, Path]:
     return latch.exists(), latch
 
 
-def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def verify_trusted_manifest(
     repo_root: Path = REPO_ROOT,
     manifest_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Verify SHA-256 hashes of protected assets & PDIL rulesets in config/trusted_manifest.json."""
+    """Verify protected assets & PDIL rulesets via src.adam.core.verify mandatory coverage checks."""
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    from src.adam.core import verify as core_verify
+
     mpath = manifest_path or (repo_root / "config" / "trusted_manifest.json")
-    if not mpath.exists():
-        return {"ok": False, "error": f"Trusted manifest missing: {mpath}", "mismatches": []}
-
-    data = json.loads(mpath.read_text(encoding="utf-8"))
-    mismatches: list[dict[str, str]] = []
-    checked = 0
-
-    for rel_path, expected in (data.get("assets") or {}).items():
-        target = repo_root / rel_path
-        checked += 1
-        if not target.exists():
-            mismatches.append({"path": rel_path, "reason": "missing"})
-            continue
-        actual = _sha256_file(target)
-        if actual != expected:
-            mismatches.append({"path": rel_path, "reason": "digest_mismatch"})
-
-    for rule_id, meta in (data.get("pdil_rulesets") or {}).items():
-        rel_path = meta.get("path", "")
-        expected = meta.get("sha256", "")
-        target = repo_root / rel_path
-        checked += 1
-        if not target.exists():
-            mismatches.append({"path": rel_path, "rule": rule_id, "reason": "missing"})
-            continue
-        actual = _sha256_file(target)
-        if actual != expected:
-            mismatches.append({"path": rel_path, "rule": rule_id, "reason": "sha256_mismatch"})
-
+    manifest = core_verify.load_manifest(mpath)
+    findings = core_verify.manifest_findings(manifest, root=repo_root)
     return {
-        "ok": len(mismatches) == 0,
-        "checked": checked,
-        "manifest_version": data.get("manifest_version"),
-        "mismatches": mismatches,
+        "ok": len(findings) == 0,
+        "checked": len(core_verify.PROTECTED_ASSETS) + len(core_verify.PDIL_RULESETS),
+        "manifest_version": (manifest or {}).get("manifest_version"),
+        "findings": findings,
     }
 
 
@@ -127,12 +95,13 @@ def main(argv: list[str] | None = None, repo_root: Path = REPO_ROOT) -> int:
 
     if args.command == "verify":
         report = verify_trusted_manifest(repo_root)
+        findings = report.get("findings") or []
         summary = {
             "ok": report["ok"],
             "checked": report.get("checked", 0),
             "manifest_version": report.get("manifest_version"),
-            "mismatch_count": len(report.get("mismatches") or []),
-            "mismatched_paths": [m.get("path") for m in (report.get("mismatches") or [])],
+            "finding_count": len(findings),
+            "findings": findings,
         }
         print(json.dumps(summary, indent=2))
         return EXIT_PASS if report["ok"] else EXIT_FAIL
@@ -154,7 +123,7 @@ def main(argv: list[str] | None = None, repo_root: Path = REPO_ROOT) -> int:
                     {
                         "status": "FAIL",
                         "gate": "trusted_manifest",
-                        "mismatch_count": len(report.get("mismatches") or []),
+                        "finding_count": len(report.get("findings") or []),
                     }
                 ),
                 file=sys.stderr,

@@ -265,10 +265,113 @@ TOOLS = {
 }
 
 
+TOOL_SCHEMAS = [
+    {
+        "name": "get_cartridge",
+        "description": "Load a shared CartridgeConfig JSON by id (default: finance-macro).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"cartridge_id": {"type": "string", "default": "finance-macro"}},
+        },
+    },
+    {
+        "name": "list_skins",
+        "description": "List all 5 shared ADAM OS semantic skins.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "get_site_map",
+        "description": "Read published site_map.json (or graceful fallback).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "run_deterministic_math",
+        "description": "Execute deterministic PDIL math (credit_waterfall, barbell_carry, bsm_greeks).",
+        "inputSchema": {
+            "type": "object",
+            "required": ["op", "params"],
+            "properties": {
+                "op": {"type": "string", "enum": ["credit_waterfall", "barbell_carry", "bsm_greeks"]},
+                "params": {"type": "object"},
+            },
+        },
+    },
+    {
+        "name": "emit_prov_trace",
+        "description": "Emit a W3C PROV-O JSON-LD trace with SHA-256 content digest.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["action", "payload"],
+            "properties": {
+                "action": {"type": "string"},
+                "payload": {"type": "object"},
+                "json_logic_version": {"type": "string"},
+            },
+        },
+    },
+]
+
+
+def _check_kill_latch(repo_root: Path = REPO_ROOT) -> tuple[bool, Path]:
+    import os
+    env_path = os.environ.get("ADAM_HALT_FILE")
+    latch = Path(env_path) if env_path else repo_root / ".adam_halt"
+    return latch.exists(), latch
+
+
+def _handle_jsonrpc(req: dict[str, Any]) -> dict[str, Any] | None:
+    method = req.get("method")
+    params = req.get("params") or {}
+    req_id = req.get("id")
+
+    if method == "notifications/initialized":
+        return None
+    if method == "initialize":
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "protocolVersion": params.get("protocolVersion", "2024-11-05"),
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "adam-cartridge-tools", "version": "30.next"},
+            },
+        }
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOL_SCHEMAS}}
+    if method == "tools/call":
+        tool_name = params.get("name")
+        arguments = params.get("arguments") or {}
+        if tool_name not in TOOLS:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {tool_name}"}}
+        try:
+            out = TOOLS[tool_name](**arguments)
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(out)}],
+                    "structuredContent": out,
+                },
+            }
+        except Exception as exc:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32000, "message": str(exc)}}
+    if method in TOOLS:
+        try:
+            return {"jsonrpc": "2.0", "id": req_id, "result": TOOLS[method](**params)}
+        except Exception as exc:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32000, "message": str(exc)}}
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown method: {method}"}}
+
+
 def main(argv: list[str] | None = None) -> int:
+    halted, latch = _check_kill_latch(REPO_ROOT)
+    if halted:
+        print(json.dumps({"status": "HOLD", "reason": f"Kill latch active at {latch}"}), file=sys.stderr)
+        return 2
+
     parser = argparse.ArgumentParser(description="ADAM OS Cartridge MCP Tools")
     parser.add_argument("--self-check", action="store_true", help="Verify all 5 MCP tools execute cleanly")
-    parser.add_argument("--stdio", action="store_true", help="Run minimal JSON-RPC line loop over stdin/stdout")
+    parser.add_argument("--stdio", action="store_true", help="Run MCP JSON-RPC line loop over stdin/stdout")
     args = parser.parse_args(argv)
 
     if args.self_check:
@@ -285,20 +388,13 @@ def main(argv: list[str] | None = None) -> int:
             line = line.strip()
             if not line:
                 continue
-            req = json.loads(line)
-            method = req.get("method")
-            params = req.get("params") or {}
-            req_id = req.get("id")
-            if method == "tools/list":
-                resp = {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [{"name": k} for k in TOOLS]}}
-            elif method in TOOLS:
-                try:
-                    resp = {"jsonrpc": "2.0", "id": req_id, "result": TOOLS[method](**params)}
-                except Exception as exc:
-                    resp = {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32000, "message": str(exc)}}
-            else:
-                resp = {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown method: {method}"}}
-            print(json.dumps(resp), flush=True)
+            halted, latch = _check_kill_latch(REPO_ROOT)
+            if halted:
+                print(json.dumps({"status": "HOLD", "reason": f"Kill latch active at {latch}"}), file=sys.stderr)
+                return 2
+            resp = _handle_jsonrpc(json.loads(line))
+            if resp is not None:
+                print(json.dumps(resp), flush=True)
         return 0
 
     parser.print_help()

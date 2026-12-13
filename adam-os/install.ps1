@@ -13,11 +13,13 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$HaltFile = if ($env:ADAM_HALT_FILE) { $env:ADAM_HALT_FILE } else { ".adam_halt" }
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$HaltFile = if ($env:ADAM_HALT_FILE) { $env:ADAM_HALT_FILE } else { Join-Path $RepoRoot ".adam_halt" }
 if (Test-Path $HaltFile) {
   Write-Error "[HOLD] Kill latch active at $HaltFile (exit 2)."
   exit 2
 }
+Set-Location $RepoRoot
 
 function Invoke-Step {
   param([string]$Command)

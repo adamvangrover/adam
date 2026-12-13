@@ -28,11 +28,13 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-HALT_FILE="${ADAM_HALT_FILE:-.adam_halt}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HALT_FILE="${ADAM_HALT_FILE:-$REPO_ROOT/.adam_halt}"
 if [[ -f "$HALT_FILE" ]]; then
   echo "[HOLD] Kill latch active at $HALT_FILE (exit 2)." >&2
   exit 2
 fi
+cd "$REPO_ROOT"
 
 run_cmd() {
   if [[ "$DRY_RUN" -eq 1 ]]; then
