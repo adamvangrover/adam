@@ -213,6 +213,7 @@ def test_scenario_1_happy_path_adam01_credit_memo_pass_and_escalate_hitl(registr
     )
     payload = rec.to_payload(include_hash=True)
     jsonschema.validate(payload, AUDIT_SCHEMA)
+    assert payload["@context"]["prov:endedAtTime"] == {"@type": "xsd:dateTime"}
     assert payload["@id"] == f"adam:activity/{rec.record_id}"
     assert payload["prov:endedAtTime"] == rec.timestamp
     assert any(e["@id"] == "adam:tool/pdil_covenant_eval" for e in payload["prov:used"])

@@ -16,9 +16,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from core.provenance.ledger import canonical_json, sha256
 
-PROV_CONTEXT: Dict[str, str] = {
+PROV_CONTEXT: Dict[str, Any] = {
     "prov": "http://www.w3.org/ns/prov#",
     "adam": "https://github.com/adamvangrover/adam/ns#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "prov:endedAtTime": {"@type": "xsd:dateTime"},
 }
 
 
@@ -46,7 +48,7 @@ class AuditVerificationScores(BaseModel):
 class AuditRecord(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    context: Dict[str, str] = Field(default_factory=lambda: dict(PROV_CONTEXT), alias="@context")
+    context: Dict[str, Any] = Field(default_factory=lambda: dict(PROV_CONTEXT), alias="@context")
     type: Literal["prov:Activity"] = Field(default="prov:Activity", alias="@type")
     record_id: str = Field(default_factory=lambda: f"audit-{uuid.uuid4().hex[:12]}")
     timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())

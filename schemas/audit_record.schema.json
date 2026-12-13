@@ -31,10 +31,18 @@
   "properties": {
     "@context": {
       "type": "object",
-      "required": ["prov", "adam"],
+      "required": ["prov", "adam", "xsd", "prov:endedAtTime"],
       "properties": {
         "prov": { "type": "string" },
-        "adam": { "type": "string" }
+        "adam": { "type": "string" },
+        "xsd": { "type": "string" },
+        "prov:endedAtTime": {
+          "type": "object",
+          "required": ["@type"],
+          "properties": {
+            "@type": { "type": "string", "const": "xsd:dateTime" }
+          }
+        }
       }
     },
     "@type": {
