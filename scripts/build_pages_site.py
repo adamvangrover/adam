@@ -542,14 +542,13 @@ def _rebase_mirrored_public_subdir(out: Path, sub: str) -> None:
         return
     for html_f in sub_dir.rglob("*.html"):
         nested_depth = len(html_f.relative_to(sub_dir).parts) - 1
-        old_up = "../" * (2 + nested_depth)
-        new_up = "../" * (1 + nested_depth)
+        up = re.escape("../" * (1 + nested_depth))
         txt = html_f.read_text(encoding="utf-8", errors="ignore")
-        updated = (
-            txt.replace(f'href="{old_up}', f'href="{new_up}')
-            .replace(f'src="{old_up}', f'src="{new_up}')
-            .replace(f"url('{old_up}", f"url('{new_up}")
-            .replace(f'url("{old_up}', f'url("{new_up}')
+        # ``<up>../x`` was the repo root and becomes ``<up>x``; ``<up>x`` was a ``public/`` sibling.
+        updated = re.sub(
+            rf"""((?:href|src)=["']|url\(["']?)({up})(\.\./)?(?!\.\./)""",
+            lambda m: m.group(1) + m.group(2) + ("" if m.group(3) else "public/"),
+            txt,
         )
         if updated != txt:
             html_f.write_text(updated, encoding="utf-8")

@@ -90,3 +90,14 @@ def test_standalone_issue_reports_are_published():
     files = re.findall(r'"file": "\.\./\.\./([^"]+)"', page.read_text(encoding="utf-8"))
     assert files
     assert [f for f in files if not ((ROOT / f).is_file() and any(f.startswith(t + "/") for t in site.TREES))] == []
+
+
+def test_mirrored_public_subdir_keeps_root_and_sibling_targets(tmp_path):
+    page = tmp_path / "market-mayhem" / "index.html"
+    page.parent.mkdir()
+    page.write_text('<a href="../../showcase/a.html"></a><a href="../adam-research/index.html"></a>'
+                    '<a href="./local.html"></a>', encoding="utf-8")
+    site._rebase_mirrored_public_subdir(tmp_path, "market-mayhem")
+    assert page.read_text(encoding="utf-8") == ('<a href="../showcase/a.html"></a>'
+                                                '<a href="../public/adam-research/index.html"></a>'
+                                                '<a href="./local.html"></a>')
