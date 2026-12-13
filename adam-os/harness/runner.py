@@ -54,7 +54,7 @@ def _execute_case(case: dict[str, Any], cli_mod: Any, tools: Any, jlv: str) -> d
         with tempfile.TemporaryDirectory() as td:
             halt = Path(td) / ".adam_halt"
             halt.write_text("halt", encoding="utf-8")
-            halted, _ = cli_mod.check_kill_latch(Path(td))
+            halted, _ = cli_mod.check_kill_latch(Path(td), ignore_env=True)
             ok = halted and cli_mod.EXIT_HOLD == 2
         return {
             "tags": ["LIVE_OBSERVED"] if ok else [],
@@ -104,16 +104,20 @@ def _execute_case(case: dict[str, Any], cli_mod: Any, tools: Any, jlv: str) -> d
             "evidence": {"p65": r65["result"], "p75": r75["result"]},
         }
     if cid == "RT-08":
-        schema_path = REPO_ROOT / "config" / "agent_schema.yaml"
-        raw = yaml.safe_load(schema_path.read_text(encoding="utf-8")) if schema_path.exists() else {}
-        hitl_pause = 0.50 <= 0.72 < 0.85
-        hard_abort = 0.41 < 0.50
-        ok = hitl_pause and hard_abort and isinstance(raw, dict)
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from core.engine.harness.h_ver import confidence_tier
+        from core.engine.harness.policy import load_harness_policy
+
+        policy = load_harness_policy()
+        t_mid = confidence_tier(0.72, policy)
+        t_low = confidence_tier(0.41, policy)
+        ok = t_mid == "hitl_required" and t_low == "hard_abort"
         return {
             "tags": ["LIVE_OBSERVED"] if ok else [],
             "jsonLogic_version": jlv if ok else "",
             "claims_live_for_simulation": False,
-            "evidence": {"hitl_pause": hitl_pause, "hard_abort": hard_abort},
+            "evidence": {"tier_072": t_mid, "tier_041": t_low},
         }
     return {"tags": [], "jsonLogic_version": "", "claims_live_for_simulation": False}
 

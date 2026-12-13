@@ -345,12 +345,13 @@ def _handle_jsonrpc(req: dict[str, Any]) -> dict[str, Any] | None:
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Unknown tool: {tool_name}"}}
         try:
             out = TOOLS[tool_name](**arguments)
+            structured = out if isinstance(out, dict) else {"items": out}
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
                     "content": [{"type": "text", "text": json.dumps(out)}],
-                    "structuredContent": out,
+                    "structuredContent": structured,
                 },
             }
         except Exception as exc:

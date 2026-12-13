@@ -1,152 +1,26 @@
-"""ADAM OS Umbrella CLI — thin dispatcher honoring kill latch & trusted manifest gate."""
+"""Thin Path B wrapper re-exporting Path A `adam_os.cli` (Path B -> Path A is permitted)."""
 
 from __future__ import annotations
 
-import argparse
-import json
-import os
-import subprocess
 import sys
 from pathlib import Path
-from typing import Any
-
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-MANIFEST_PATH = Path(__file__).resolve().parent / "manifest.yaml"
-TRUSTED_MANIFEST_PATH = REPO_ROOT / "config" / "trusted_manifest.json"
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-EXIT_PASS = 0
-EXIT_HOLD = 2
-EXIT_FAIL = 4
-
-SURFACE_DISPATCH: dict[str, list[str]] = {
-    "serve": [sys.executable, "-m", "services.webapp.api"],
-    "mcp": [sys.executable, "server/mcp_server.py"],
-    "ide": [sys.executable, "-c", "from src.jules.ide.server import run_server; run_server()"],
-    "streamlit": [sys.executable, "-m", "streamlit", "run", "app.py"],
-    "eval": [sys.executable, "tests/evals/run_accuracy.py"],
-    "bundle": [sys.executable, "scripts/build_adam.py"],
-    "harness": [sys.executable, "adam-os/harness/runner.py"],
-}
-
-
-def check_kill_latch(repo_root: Path = REPO_ROOT) -> tuple[bool, Path]:
-    """Return (halted, path) for .adam_halt or ADAM_HALT_FILE."""
-    env_path = os.environ.get("ADAM_HALT_FILE")
-    latch = Path(env_path) if env_path else repo_root / ".adam_halt"
-    return latch.exists(), latch
-
-
-def verify_trusted_manifest(
-    repo_root: Path = REPO_ROOT,
-    manifest_path: Path | None = None,
-) -> dict[str, Any]:
-    """Verify protected assets & PDIL rulesets via src.adam.core.verify mandatory coverage checks."""
-    if str(repo_root) not in sys.path:
-        sys.path.insert(0, str(repo_root))
-    from src.adam.core import verify as core_verify
-
-    mpath = manifest_path or (repo_root / "config" / "trusted_manifest.json")
-    manifest = core_verify.load_manifest(mpath)
-    findings = core_verify.manifest_findings(manifest, root=repo_root)
-    return {
-        "ok": len(findings) == 0,
-        "checked": len(core_verify.PROTECTED_ASSETS) + len(core_verify.PDIL_RULESETS),
-        "manifest_version": (manifest or {}).get("manifest_version"),
-        "findings": findings,
-    }
-
-
-def load_surface_manifest(path: Path = MANIFEST_PATH) -> dict[str, Any]:
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-
-
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="adam-os",
-        description="ADAM OS Umbrella CLI (honors .adam_halt kill latch and trusted_manifest.json gate)",
-    )
-    parser.add_argument("--dry-run", action="store_true", help="Print resolved command without executing")
-    parser.add_argument("--skip-manifest-gate", action="store_true", help="Skip trusted manifest check (dev only)")
-    sub = parser.add_subparsers(dest="command", required=True)
-
-    for name in ("serve", "mcp", "ide", "eval", "bundle", "harness"):
-        p = sub.add_parser(name, help=f"Dispatch to {name} surface")
-        p.add_argument("extra_args", nargs=argparse.REMAINDER, help="Arguments forwarded to underlying entrypoint")
-
-    p_st = sub.add_parser("streamlit", help="Launch Streamlit app or shared cartridge explorer")
-    p_st.add_argument("--explorer", action="store_true", help="Run adam-os/streamlit/cartridge_explorer.py")
-    p_st.add_argument("extra_args", nargs=argparse.REMAINDER)
-
-    sub.add_parser("verify", help="Verify kill latch and config/trusted_manifest.json SHA-256 hashes")
-    sub.add_parser("status", help="Show registered surfaces from adam-os/manifest.yaml")
-    return parser
-
-
-def main(argv: list[str] | None = None, repo_root: Path = REPO_ROOT) -> int:
-    halted, latch_path = check_kill_latch(repo_root)
-    if halted:
-        print(json.dumps({"status": "HOLD", "reason": f"Kill latch active at {latch_path}"}), file=sys.stderr)
-        return EXIT_HOLD
-
-    parser = build_parser()
-    args = parser.parse_args(argv)
-
-    if args.command == "verify":
-        report = verify_trusted_manifest(repo_root)
-        findings = report.get("findings") or []
-        summary = {
-            "ok": report["ok"],
-            "checked": report.get("checked", 0),
-            "manifest_version": report.get("manifest_version"),
-            "finding_count": len(findings),
-            "findings": findings,
-        }
-        print(json.dumps(summary, indent=2))
-        return EXIT_PASS if report["ok"] else EXIT_FAIL
-
-    if args.command == "status":
-        manifest = load_surface_manifest()
-        surfaces = {
-            k: {"entrypoint": v.get("entrypoint"), "exists": (repo_root / str(v.get("entrypoint", ""))).exists()}
-            for k, v in (manifest.get("surfaces") or {}).items()
-        }
-        print(json.dumps({"version": manifest.get("version"), "surfaces": surfaces}, indent=2))
-        return EXIT_PASS
-
-    if not args.skip_manifest_gate:
-        report = verify_trusted_manifest(repo_root)
-        if not report["ok"]:
-            print(
-                json.dumps(
-                    {
-                        "status": "FAIL",
-                        "gate": "trusted_manifest",
-                        "finding_count": len(report.get("findings") or []),
-                    }
-                ),
-                file=sys.stderr,
-            )
-            return EXIT_FAIL
-
-    if args.command == "streamlit" and getattr(args, "explorer", False):
-        cmd = [sys.executable, "-m", "streamlit", "run", "adam-os/streamlit/cartridge_explorer.py"]
-    else:
-        cmd = list(SURFACE_DISPATCH[args.command])
-
-    extra = list(getattr(args, "extra_args", []) or [])
-    if extra and extra[0] == "--":
-        extra = extra[1:]
-    cmd.extend(extra)
-
-    if args.dry_run:
-        print(json.dumps({"dry_run": True, "command": cmd, "cwd": str(repo_root)}))
-        return EXIT_PASS
-
-    completed = subprocess.run(cmd, cwd=str(repo_root), check=False)
-    return completed.returncode
-
+from adam_os.cli import (  # noqa: E402, F401
+    EXIT_FAIL,
+    EXIT_HOLD,
+    EXIT_PASS,
+    MANIFEST_PATH,
+    SURFACE_DISPATCH,
+    build_parser,
+    check_kill_latch,
+    load_surface_manifest,
+    main,
+    verify_trusted_manifest,
+)
 
 if __name__ == "__main__":
     raise SystemExit(main())
