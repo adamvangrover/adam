@@ -20,6 +20,12 @@ Host ports: `core-engine` publishes `50051`. `system3_quant` still listens on `5
 (its healthcheck uses that port). On the host it publishes `${ADAM_QUANT_PORT:-50052}`, so it does not collide
 with `core-engine` when profiles are combined. Legacy `docker-compose.agents.yml` keeps `50051:50051`.
 
+The `live` adapter profile (`config/adapters.yaml`) binds `ComputeKernelPort` to
+`src.adam.core.adapters.quant:QuantServiceKernel`, which POSTs to `system3_quant` at `$ADAM_QUANT_URL`, else
+`http://127.0.0.1:${ADAM_QUANT_PORT:-50052}` (`/v1/pdil/evaluate`). It fails closed when the service is down; the
+default `core` and the `offline`/`local` profiles never contact it.
+The service side is `src/api/pdil_service.py` (routed by `src/api/routers/pdil.py`); uvicorn listens on `50051`.
+
 Kill latch: every ADAM-built service runs `deploy/entrypoint_guard.sh`. The guard exits `2` (HOLD) without
 starting the service when `/opt/adam/latch/.adam_halt` exists. The repo-root `.adam_halt` is mounted
 read-only at that path; override the path with `ADAM_HALT_FILE`.
