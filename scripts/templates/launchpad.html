@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{SITE_TITLE}}</title>
-  <link rel="stylesheet" href="assets/skins/tokens.css" />
-  <link rel="stylesheet" href="assets/skins/skins.css" />
-  <script src="assets/skins/skin-engine.js" defer></script>
   <style>
     :root {
       --adam-bg: #0b0f17; --adam-bg-elevated: #111827; --adam-bg-subtle: #162033;
@@ -51,6 +48,9 @@
     .muted { color: var(--adam-fg-muted); }
     .mono { font-family: var(--adam-font-mono); }
   </style>
+  <link rel="stylesheet" href="assets/skins/tokens.css" />
+  <link rel="stylesheet" href="assets/skins/skins.css" />
+  <script src="assets/skins/skin-engine.js" defer></script>
 </head>
 <body>
   <!-- Sticky Topbar -->
@@ -68,27 +68,13 @@
           <button id="open-eval" type="button" class="btn">7-Stage + Eval</button>
           <button id="open-runtime" type="button" class="btn">Runtime</button>
           <button id="open-feedback" type="button" class="btn">Feedback</button>
-          <select id="lp-skin-select" data-skin-switcher aria-label="Select skin" class="input" style="width:auto;">
-            <option value="obsidian-quant">Obsidian Quant</option>
-            <option value="cyber-retro-95">Cyber Retro 95</option>
-            <option value="swiss-editorial">Swiss Editorial</option>
-            <option value="phosphor-terminal">Phosphor Terminal</option>
-            <option value="spatial-glass">Spatial Glass</option>
-          </select>
+          <div id="lp-skin-switcher" data-skin-switcher aria-label="Select skin"></div>
         </div>
       </div>
       <div class="ticker-wrap">
         <div id="lp-ticker" class="ticker-track">
-          <span><strong>SPX</strong> 6,052.40 <em style="color:var(--adam-accent)">+0.34%</em> [LIVE_OBSERVED]</span>
-          <span><strong>US10Y</strong> 4.42% <em style="color:var(--adam-accent)">+4 bps</em> [LIVE_OBSERVED]</span>
-          <span><strong>SOFR</strong> 4.35% [LIVE_OBSERVED]</span>
-          <span><strong>CDX.NA.HY</strong> 338 bps <em style="color:var(--adam-warn)">+11 bps</em> [LIVE_OBSERVED]</span>
-          <span><strong>TAIL_DSCR</strong> 0.94x [STRESS_SIM_TAIL]</span>
-          <span><strong>SPX</strong> 6,052.40 <em style="color:var(--adam-accent)">+0.34%</em> [LIVE_OBSERVED]</span>
-          <span><strong>US10Y</strong> 4.42% <em style="color:var(--adam-accent)">+4 bps</em> [LIVE_OBSERVED]</span>
-          <span><strong>SOFR</strong> 4.35% [LIVE_OBSERVED]</span>
-          <span><strong>CDX.NA.HY</strong> 338 bps <em style="color:var(--adam-warn)">+11 bps</em> [LIVE_OBSERVED]</span>
-          <span><strong>TAIL_DSCR</strong> 0.94x [STRESS_SIM_TAIL]</span>
+          <span><strong>TAPE</strong> Awaiting cartridge hydration [FEED_REQ]</span>
+          <span><strong>PDIL</strong> v30.next Deterministic Kernel [FEED_REQ]</span>
         </div>
       </div>
     </div>
@@ -326,13 +312,18 @@
           body.innerHTML = `<div style="border:1px solid var(--adam-border);padding:0.6rem;border-radius:var(--adam-radius);">Offline / empty-state fallback: <code>eval_traces.json</code> not found.</div>`;
         });
     }
+    function getFeedbackRecipient() {
+      const raw = (document.getElementById("overlay-feedback").getAttribute("data-feedback-to") || "").trim();
+      return raw && !raw.includes("{{") ? raw : "";
+    }
     function updateFeedbackLinks() {
       const subj = document.getElementById("fb-subject").value || "ADAM OS Feedback";
       const msg = document.getElementById("fb-body").value || "";
-      const to = "adam-os-feedback@example.com";
-      document.getElementById("fb-mailto").href = `mailto:${to}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
-      document.getElementById("fb-gmail").href = `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
-      document.getElementById("fb-outlook").href = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+      const to = getFeedbackRecipient();
+      const toQuery = to ? `to=${encodeURIComponent(to)}&` : "";
+      document.getElementById("fb-mailto").href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+      document.getElementById("fb-gmail").href = `https://mail.google.com/mail/?view=cm&${toQuery}su=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+      document.getElementById("fb-outlook").href = `https://outlook.office.com/mail/deeplink/compose?${toQuery}subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
     }
     function openOverlay(id) {
       document.querySelectorAll(".overlay-backdrop").forEach((o) => o.classList.remove("open"));
@@ -379,7 +370,9 @@
       document.getElementById("fb-eml").addEventListener("click", () => {
         const subj = document.getElementById("fb-subject").value || "ADAM OS Feedback";
         const msg = document.getElementById("fb-body").value || "";
-        const eml = `To: adam-os-feedback@example.com\r\nSubject: ${subj}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${msg}\r\n`;
+        const to = getFeedbackRecipient();
+        const toHeader = to ? `To: ${to}\r\n` : "";
+        const eml = `${toHeader}Subject: ${subj}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${msg}\r\n`;
         const blob = new Blob([eml], { type: "message/rfc822" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -405,6 +398,19 @@
 
       renderQuickJump();
       renderPins();
+
+      fetch("assets/cartridges/finance-macro.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((cart) => {
+          if (!cart || !Array.isArray(cart.ticker) || !cart.ticker.length) return;
+          const asOf = (cart.meta && cart.meta.asOf) ? ` (${cart.meta.asOf})` : "";
+          const items = cart.ticker.map((t) =>
+            `<span><strong>${esc(t.symbol)}</strong> ${esc(t.value)} <em style="color:var(--adam-accent)">${esc(t.change || "")}</em> [${esc(t.epistemicTag)}]${esc(asOf)}</span>`
+          );
+          const rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          document.getElementById("lp-ticker").innerHTML = (rm ? items : items.concat(items)).join("");
+        })
+        .catch(() => {});
 
       fetch("site_map.json")
         .then((r) => (r.ok ? r.json() : null))
