@@ -456,3 +456,4 @@ def test_delegation_envelope_from_long_inline_yaml():
     env = DelegationEnvelope.from_yaml(inline_yaml)
     assert env.task_id == "task-inline-yaml"
     assert env.workflow_id is None
+    jsonschema.validate(env.model_dump(), ENVELOPE_SCHEMA)
