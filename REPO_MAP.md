@@ -65,6 +65,7 @@ source directories.
 | File | Purpose |
 |---|---|
 | `llm_routing.yaml` | Model routing tiers; `routing_tiers.tier_1_primary_system2.model_id` overrides the orchestrator default; SR 11-7 registry |
+| `model_registry_v3.yaml` | Harness v3.0 5-tier model registry (v2026-12-11: T0/T1/T1-P/T2/T3/T4), family/VPC/license metadata (`RouterConfig.model_registry_v3`) |
 | `agents.yaml` | Agent registry / per-agent config |
 | `agent_schema.yaml` | Confidence-tier thresholds (autonomous / HITL / abort) + role constraints |
 | `default_universe_metadata.yaml` | Sector/leverage/rating per symbol for crisis positions; each entry `source` or `_estimated: true` |
@@ -86,8 +87,9 @@ source directories.
 | SR 11-7 blocked models (`BLOCKED_MODELS`, `SR11_7_BLOCKED_MODEL_ERROR`) | `core/config/models.py`, enforced in `MetaOrchestrator` |
 | Architectural invariants A–J | `AGENTS.md` §7, `core/governance/invariants.py` |
 | Endpoint policy / RBAC | `config/governance_policy.yaml`, `core/governance/policy.py` |
-| Provenance (W3C PROV-O) | `core/provenance/`, `AgentOutput.provenance_trace` |
-| Logic-as-data (JSONLogic) | `assets/`, `AgentBase.evaluate_logic_layer` |
+| Provenance (W3C PROV-O) | `core/provenance/`, `core/provenance/audit_ledger.py`, `schemas/audit_record.schema.json`, `AgentOutput.provenance_trace` |
+| Logic-as-data (JSONLogic) | `assets/`, `assets/rules/arbitration_decision_v30.1.2.json`, `AgentBase.evaluate_logic_layer` |
+| Harness v3.0 (Layer 0, delegation, telemetry) | `core/engine/harness/{layer0,delegation,arbitration,telemetry}.py`, `docs/HARNESS_V3.md` |
 | `_estimated: True` | Marks fabricated / placeholder values in config and outputs (convention, not linted) |
 
 ## 5. Contracts
