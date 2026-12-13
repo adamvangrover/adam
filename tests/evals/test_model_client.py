@@ -70,3 +70,13 @@ def test_live_requests_priced_at_list_rate_with_batch_projection(monkeypatch, te
     cfg = test_registry.get("oa-hosted")
     assert resp.cost_usd == estimate_cost_usd(cfg, 10, 0, 5) and resp.usage_source == "provider"
     assert resp.projected_batch_cost_usd == pytest.approx(resp.cost_usd * (1 - cfg.batch_discount_pct / 100))
+
+
+def test_live_reply_without_usage_is_estimated_not_free(monkeypatch, test_registry):
+    async def no_usage(self, cfg, *a):
+        return '{"ok": true}', {"input": 0, "cached": 0, "output": 0}
+    monkeypatch.setattr(MultiFamilyModelClient, "_call_openai_responses", no_usage)
+    monkeypatch.setenv("ADAM_TEST_OPENAI_KEY", "k")
+    resp = asyncio.run(MultiFamilyModelClient(test_registry, dry_run=False).invoke(
+        "oa-hosted", [{"role": "user", "content": "hello there"}]))
+    assert resp.usage_source == "estimated" and resp.cost_usd > 0 and resp.projected_batch_cost_usd > 0

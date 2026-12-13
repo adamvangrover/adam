@@ -172,15 +172,16 @@ class MultiFamilyModelClient:
                                                                      max_output_tokens)
         else:
             raise ValueError(f"{alias}: family {cfg.family!r} has no hosted route; set endpoint_env")
-        if route == "dry_run":
-            usage = {**usage, "output": max(len(text) // 4, 1)}
+        estimated = route == "dry_run" or not (usage["input"] or usage["output"])  # no provider token counts
+        if estimated:
+            usage = {**_approx_usage(messages, system), "output": max(len(text) // 4, 1)}
         return ModelResponse(alias=alias, family=cfg.family, api_model_id=cfg.api_model_id, route=route, text=text,
                              input_tokens=usage["input"], cached_input_tokens=usage["cached"],
                              output_tokens=usage["output"], latency_ms=(time.perf_counter() - start) * 1000,
                              cost_usd=estimate_cost_usd(cfg, usage["input"], usage["cached"], usage["output"]),
                              projected_batch_cost_usd=estimate_cost_usd(cfg, usage["input"], usage["cached"],
                                                                         usage["output"], batch_mode=True),
-                             usage_source="estimated" if route == "dry_run" else "provider",
+                             usage_source="estimated" if estimated else "provider",
                              dry_run=route == "dry_run")
 
     async def _post(self, cfg: ProviderConfig, url: str, headers: Dict[str, str], body: Dict[str, Any]) -> Dict:
