@@ -1,0 +1,43 @@
+@import "@adam-skins/tokens.css";
+@import "@adam-skins/skins.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.adam-surface {
+  background: var(--adam-bg-panel);
+  border: 1px solid var(--adam-border);
+  border-radius: var(--adam-radius-md);
+  box-shadow: var(--adam-shadow-sm);
+  backdrop-filter: blur(var(--adam-backdrop-blur));
+}
+
+.adam-elevated {
+  background: var(--adam-bg-elevated);
+  border: 1px solid var(--adam-border);
+  backdrop-filter: blur(var(--adam-backdrop-blur));
+}
+
+.adam-btn {
+  background: var(--adam-bg-subtle);
+  color: var(--adam-fg);
+  border: 1px solid var(--adam-border-strong);
+  border-radius: var(--adam-radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--adam-font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color var(--adam-duration-fast) var(--adam-ease);
+}
+
+.adam-btn:hover {
+  border-color: var(--adam-accent);
+}
+
+.adam-btn-primary {
+  background: var(--adam-accent);
+  color: var(--adam-accent-fg);
+  border-color: var(--adam-accent-strong);
+  font-weight: 600;
+}
