@@ -16,12 +16,41 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test & Playwright dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest jsonschema pyyaml playwright
+          python -m playwright install chromium
+      - name: Install Analytical OS dependencies (when present)
+        run: |
+          if [ -f analytical-os-template/package.json ]; then
+            cd analytical-os-template && npm ci
+          fi
+      - name: Run unit tests (cartridge schema + pages build)
+        run: |
+          pytest tests/unit/test_cartridge_schema.py tests/unit/test_pages_build.py -v
+      - name: Build deterministic _site and verify hash
+        env:
+          SOURCE_DATE_EPOCH: "1797019200"
+        run: |
+          python scripts/build_pages_site.py --deterministic --verify-hash
+      - name: Run Playwright E2E suite under /adam/ subpath
+        run: |
+          pytest tests/e2e/test_pages_e2e.py -v
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'showcase'
+          path: "_site"
   deploy:
     environment:
       name: github-pages

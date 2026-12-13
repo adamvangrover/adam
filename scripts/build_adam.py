@@ -190,7 +190,108 @@ except KeyboardInterrupt:
     os.chmod(launcher_path, 0o700)
     print("[*] Generated Universal Launcher (run_module.py)")
 
+def build_frontend_os_bundle(
+    target_dir: Path | None = None,
+    skip_npm: bool = False,
+    include_heavy: bool = True,
+) -> Path:
+    """Build the portable frontend-os bundle: _site/ + runnable adam CLI + manifest + guarded nginx /adam/ Dockerfile."""
+    from scripts import build_pages_site
+
+    repo_root = Path(__file__).resolve().parent.parent
+    out = target_dir or (BUILD_DIR / "frontend_os_bundle")
+    build_pages_site._assert_safe_output_dir(out, repo_root)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    build_pages_site.build_site(
+        repo_root,
+        out_dir=out / "_site",
+        deterministic=True,
+        skip_npm=skip_npm,
+        include_heavy=include_heavy,
+    )
+
+    # Copy runnable `adam` CLI package tree (`src/adam/core/` + package __init__ files) and trusted manifest
+    for pkg_dir in ("src/adam/core",):
+        src_dir = repo_root / pkg_dir
+        if src_dir.is_dir():
+            shutil.copytree(src_dir, out / pkg_dir, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    for init_rel in ("src/__init__.py", "src/adam/__init__.py", "config/trusted_manifest.json", "adam-os/manifest.yaml", "adam-os/cli.py"):
+        src = repo_root / init_rel
+        if src.exists():
+            dst = out / init_rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+
+    if not (out / "adam-os" / "manifest.yaml").exists():
+        (out / "adam-os").mkdir(parents=True, exist_ok=True)
+        (out / "adam-os" / "manifest.yaml").write_text(
+            "version: '30.next'\nbundle: frontend-os\nfallback: true\nsurfaces:\n  pages:\n    entrypoint: _site/index.html\n  cli:\n    entrypoint: src/adam/core/cli.py\n",
+            encoding="utf-8",
+        )
+
+    guard_src = repo_root / "deploy" / "entrypoint_guard.sh"
+    guard_dst = out / "entrypoint_guard.sh"
+    if guard_src.exists():
+        shutil.copy2(guard_src, guard_dst)
+    else:
+        guard_dst.write_text(
+            "#!/bin/sh\nset -eu\nlatch=\"${ADAM_HALT_FILE:-/opt/adam/latch/.adam_halt}\"\n"
+            "if [ -e \"$latch\" ]; then echo \"adam: HOLD — kill latch present at $latch\" >&2; exit 2; fi\n"
+            "exec \"$@\"\n",
+            encoding="utf-8",
+        )
+    os.chmod(guard_dst, 0o755)
+
+    nginx_conf = """server {
+    listen 8080;
+    server_name _;
+
+    location = / {
+        return 302 /adam/;
+    }
+
+    location /adam/ {
+        alias /usr/share/nginx/html/adam/;
+        index index.html;
+        try_files $uri $uri/ /adam/index.html;
+    }
+}
+"""
+    (out / "nginx.conf").write_text(nginx_conf, encoding="utf-8")
+
+    dockerfile = """# ADAM OS frontend-os portable container (nginx /adam/ + kill-latch entrypoint guard)
+FROM nginx:1.27-alpine AS web
+COPY entrypoint_guard.sh /usr/local/bin/entrypoint_guard.sh
+RUN chmod +x /usr/local/bin/entrypoint_guard.sh
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY _site/ /usr/share/nginx/html/adam/
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/adam/ >/dev/null || exit 1
+ENTRYPOINT ["/usr/local/bin/entrypoint_guard.sh"]
+CMD ["nginx", "-g", "daemon off;"]
+"""
+    (out / "Dockerfile").write_text(dockerfile, encoding="utf-8")
+    return out
+
+
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description="ADAM Custom Environment Builder")
+    parser.add_argument("--profile", choices=["lite", "standard", "full", "frontend-os"], default=None)
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--skip-npm", action="store_true")
+    parser.add_argument("--light", action="store_true")
+    args, _unknown = parser.parse_known_args()
+
+    if args.profile == "frontend-os":
+        out = build_frontend_os_bundle(args.out, skip_npm=args.skip_npm, include_heavy=not args.light)
+        print(f"[*] frontend-os bundle built at: {out}")
+        return
+
     # Log Build Start
     SystemLogger().log_event("SERVER_BUILD", {"status": "START"})
 
