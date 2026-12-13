@@ -63,7 +63,7 @@ export const NeuralIdeModule: React.FC = () => {
           <div className="flex items-center justify-between">
             <strong>PDIL Credit Waterfall (Deterministic)</strong>
             <span className="adam-badge" data-epistemic="STRESS_SIM_TAIL">
-              DSCR {wf.dscr}x ({wf.breach ? "BREACH" : "PASS"})
+              DSCR {wf.dscr === "INF" ? "∞" : `${wf.dscr}x`} ({wf.breach ? "BREACH" : "PASS"})
             </span>
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2" style={{ color: "var(--adam-fg-muted)" }}>

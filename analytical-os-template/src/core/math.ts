@@ -36,22 +36,33 @@ export interface CreditWaterfallResult {
   seniorAprPct: number;
   blendedAprPct: number;
   totalDebtService: number;
-  dscr: number;
+  dscr: number | "INF";
   leverage: number;
   breach: boolean;
   waterfall: WaterfallStep[];
 }
 
 export function creditWaterfall(p: CreditWaterfallInput): CreditWaterfallResult {
-  const stressedEbitda = p.ebitda * (1 - (p.ebitdaHaircutPct ?? 0) / 100);
-  const seniorAprPct =
-    p.sofrPct + (p.rateShockBps ?? 0) / 100 + (p.seniorSpreadBps + (p.spreadShockBps ?? 0)) / 100;
-  const cfads = stressedEbitda - p.capex;
-  const seniorInterest = (p.seniorDebt * seniorAprPct) / 100;
-  const seniorAmort = (p.seniorDebt * p.amortPct) / 100;
-  const mezzInterest = (p.mezzDebt * p.mezzCouponPct) / 100;
+  const ebitda = Number(p.ebitda);
+  const capex = Number(p.capex);
+  const seniorDebt = Number(p.seniorDebt);
+  const mezzDebt = Number(p.mezzDebt);
+  const sofrPct = Number(p.sofrPct);
+  const seniorSpreadBps = Number(p.seniorSpreadBps);
+  const mezzCouponPct = Number(p.mezzCouponPct);
+  const amortPct = Number(p.amortPct);
+  const ebitdaHaircutPct = Number(p.ebitdaHaircutPct ?? 0);
+  const rateShockBps = Number(p.rateShockBps ?? 0);
+  const spreadShockBps = Number(p.spreadShockBps ?? 0);
+
+  const stressedEbitda = ebitda * (1 - ebitdaHaircutPct / 100);
+  const seniorAprPct = sofrPct + rateShockBps / 100 + (seniorSpreadBps + spreadShockBps) / 100;
+  const cfads = stressedEbitda - capex;
+  const seniorInterest = (seniorDebt * seniorAprPct) / 100;
+  const seniorAmort = (seniorDebt * amortPct) / 100;
+  const mezzInterest = (mezzDebt * mezzCouponPct) / 100;
   const totalService = seniorInterest + seniorAmort + mezzInterest;
-  const totalDebt = p.seniorDebt + p.mezzDebt;
+  const totalDebt = seniorDebt + mezzDebt;
 
   let remaining = cfads;
   const waterfall: WaterfallStep[] = [];
@@ -77,16 +88,25 @@ export function creditWaterfall(p: CreditWaterfallInput): CreditWaterfallResult 
     residual: round(remaining, 2),
   });
 
-  const dscr = totalService > 0 ? cfads / totalService : cfads >= 0 ? Infinity : 0;
+  const finite = Number.isFinite(totalService) && Number.isFinite(cfads);
+  const dscr: number | "INF" = !finite
+    ? 0
+    : totalService > 0
+      ? round(cfads / totalService, 3)
+      : cfads >= 0
+        ? "INF"
+        : 0;
+  const breach = !finite ? true : totalService > 0 ? (dscr as number) < 1.0 : cfads < 0;
+
   return {
     cfads: round(cfads, 2),
     stressedEbitda: round(stressedEbitda, 2),
     seniorAprPct: round(seniorAprPct, 3),
     blendedAprPct: totalDebt > 0 ? round(((seniorInterest + mezzInterest) / totalDebt) * 100, 3) : 0,
     totalDebtService: round(totalService, 2),
-    dscr: Number.isFinite(dscr) ? round(dscr, 3) : Infinity,
+    dscr,
     leverage: stressedEbitda > 0 ? round(totalDebt / stressedEbitda, 2) : 0,
-    breach: totalService > 0 ? dscr < 1.0 : cfads < 0,
+    breach,
     waterfall,
   };
 }

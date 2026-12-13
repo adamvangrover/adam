@@ -181,9 +181,9 @@ export const useAnalyticalStore = create<AnalyticalOsState>((set, get) => ({
   selectScenario: (scenarioId) => {
     const scn = get().cartridge.scenarios.find((x) => x.id === scenarioId);
     const nextSim = scn
-      ? { ...get().simParams, rateShockBps: scn.shockBps }
+      ? { ...get().simParams, rateShockBps: scn.shockBps, spreadShockBps: 0 }
       : get().simParams;
-    set({ selectedScenarioId: scenarioId, simParams: nextSim });
+    set({ selectedScenarioId: scenarioId, simParams: nextSim, injectedShockLabel: null });
     const s = get();
     persistState({
       workspace: s.workspace,

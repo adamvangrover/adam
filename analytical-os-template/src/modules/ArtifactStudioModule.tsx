@@ -55,7 +55,7 @@ export const ArtifactStudioModule: React.FC = () => {
           <h3 className="text-sm font-bold" style={{ color: "var(--adam-accent)" }}>
             Deterministic Credit Waterfall Memo
           </h3>
-          <div>Stressed EBITDA: ${wf.stressedEbitda}M | CFADS: ${wf.cfads}M | DSCR: {wf.dscr}x</div>
+          <div>Stressed EBITDA: ${wf.stressedEbitda}M | CFADS: ${wf.cfads}M | DSCR: {wf.dscr === "INF" ? "∞" : `${wf.dscr}x`}</div>
           <table className="mt-2 w-full border-collapse text-left">
             <thead>
               <tr style={{ borderBottom: "1px solid var(--adam-border)" }}>
