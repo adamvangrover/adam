@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import http.server
 import json
+import os
 import threading
 from pathlib import Path
 
@@ -14,6 +15,15 @@ playwright_sync = pytest.importorskip("playwright.sync_api")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 SKINS = ["obsidian-quant", "cyber-retro-95", "swiss-editorial", "phosphor-terminal", "spatial-glass"]
+
+
+def _launch_chromium(p):
+    try:
+        return p.chromium.launch()
+    except playwright_sync.Error as exc:
+        if "Executable doesn't exist" in str(exc) and os.environ.get("CI_REQUIRE_PLAYWRIGHT") != "1":
+            pytest.skip("Playwright Chromium browser binary not installed in this environment")
+        raise
 
 
 class _SubpathHandler(http.server.SimpleHTTPRequestHandler):
@@ -53,7 +63,7 @@ def pages_server(tmp_path_factory: pytest.TempPathFactory):
 def test_launchpad_subpath_zero_404s_skins_cmdk_eval_feedback(pages_server):
     base_url, _ = pages_server
     with playwright_sync.sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = _launch_chromium(p)
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         not_found: list[str] = []
         page.on("response", lambda r: not_found.append(r.url) if r.status == 404 else None)
@@ -103,7 +113,7 @@ def test_portal_hydrator_skins_chart_and_responsive(pages_server):
         pytest.skip("Portal HTML not present in _site (PR-3 not yet merged)")
 
     with playwright_sync.sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = _launch_chromium(p)
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         page.goto(base_url + "adam_os_v31_1_portal.html", wait_until="domcontentloaded")
 
