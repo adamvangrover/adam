@@ -24,7 +24,9 @@ export const TopChrome: React.FC = () => {
     setCommandPaletteOpen,
   } = useAnalyticalStore();
 
-  const tickerItems = [...cartridge.ticker, ...cartridge.ticker];
+  const tickerItems = fxPreferences.reducedMotion
+    ? cartridge.ticker
+    : [...cartridge.ticker, ...cartridge.ticker];
 
   return (
     <header className="adam-elevated sticky top-0 z-20 border-b">
@@ -85,7 +87,7 @@ export const TopChrome: React.FC = () => {
 
       {/* Live Tape Ticker */}
       <div
-        className="overflow-hidden border-y px-3 py-1 font-mono text-xs"
+        className={`${fxPreferences.reducedMotion ? "overflow-x-auto" : "overflow-hidden"} border-y px-3 py-1 font-mono text-xs`}
         style={{ borderColor: "var(--adam-border)", background: "var(--adam-bg)" }}
       >
         <div

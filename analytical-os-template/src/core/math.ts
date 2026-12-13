@@ -19,6 +19,7 @@ export interface CreditWaterfallInput {
   amortPct: number;
   ebitdaHaircutPct?: number;
   rateShockBps?: number;
+  spreadShockBps?: number;
 }
 
 export interface WaterfallStep {
@@ -43,7 +44,8 @@ export interface CreditWaterfallResult {
 
 export function creditWaterfall(p: CreditWaterfallInput): CreditWaterfallResult {
   const stressedEbitda = p.ebitda * (1 - (p.ebitdaHaircutPct ?? 0) / 100);
-  const seniorAprPct = p.sofrPct + (p.rateShockBps ?? 0) / 100 + p.seniorSpreadBps / 100;
+  const seniorAprPct =
+    p.sofrPct + (p.rateShockBps ?? 0) / 100 + (p.seniorSpreadBps + (p.spreadShockBps ?? 0)) / 100;
   const cfads = stressedEbitda - p.capex;
   const seniorInterest = (p.seniorDebt * seniorAprPct) / 100;
   const seniorAmort = (p.seniorDebt * p.amortPct) / 100;
@@ -75,16 +77,16 @@ export function creditWaterfall(p: CreditWaterfallInput): CreditWaterfallResult 
     residual: round(remaining, 2),
   });
 
-  const dscr = totalService > 0 ? cfads / totalService : 0;
+  const dscr = totalService > 0 ? cfads / totalService : cfads >= 0 ? Infinity : 0;
   return {
     cfads: round(cfads, 2),
     stressedEbitda: round(stressedEbitda, 2),
     seniorAprPct: round(seniorAprPct, 3),
     blendedAprPct: totalDebt > 0 ? round(((seniorInterest + mezzInterest) / totalDebt) * 100, 3) : 0,
     totalDebtService: round(totalService, 2),
-    dscr: round(dscr, 3),
+    dscr: Number.isFinite(dscr) ? round(dscr, 3) : Infinity,
     leverage: stressedEbitda > 0 ? round(totalDebt / stressedEbitda, 2) : 0,
-    breach: dscr < 1.0,
+    breach: totalService > 0 ? dscr < 1.0 : cfads < 0,
     waterfall,
   };
 }

@@ -48,9 +48,16 @@ function isSkin(v: string | null): v is SkinId {
   return Boolean(v && VALID_SKINS.some((s) => s.id === v));
 }
 
-function hydrateInitial(): { skin: SkinId; workspace: WorkspaceId; simParams: SimParams; fxPreferences: FxPreferences } {
+function hydrateInitial(): {
+  skin: SkinId;
+  workspace: WorkspaceId;
+  selectedScenarioId: string;
+  simParams: SimParams;
+  fxPreferences: FxPreferences;
+} {
   let skin: SkinId = "obsidian-quant";
   let workspace: WorkspaceId = "scenario";
+  let selectedScenarioId: string = FINANCE_MACRO_CARTRIDGE.scenarios[0].id;
   let simParams: SimParams = {
     rateShockBps: 0,
     spreadShockBps: 0,
@@ -74,6 +81,7 @@ function hydrateInitial(): { skin: SkinId; workspace: WorkspaceId; simParams: Si
       if (parsed.simParams) simParams = { ...simParams, ...parsed.simParams };
       if (parsed.fxPreferences) fxPreferences = { ...fxPreferences, ...parsed.fxPreferences };
       if (parsed.workspace) workspace = parsed.workspace;
+      if (typeof parsed.selectedScenarioId === "string") selectedScenarioId = parsed.selectedScenarioId;
     }
     const storedSkin = localStorage.getItem(SKIN_KEY);
     if (isSkin(storedSkin)) skin = storedSkin;
@@ -94,7 +102,7 @@ function hydrateInitial(): { skin: SkinId; workspace: WorkspaceId; simParams: Si
   }
 
   applySkinDom(skin);
-  return { skin, workspace, simParams, fxPreferences };
+  return { skin, workspace, selectedScenarioId, simParams, fxPreferences };
 }
 
 function applySkinDom(skin: SkinId): void {
@@ -106,7 +114,12 @@ function applySkinDom(skin: SkinId): void {
   }
 }
 
-function persistState(partial: { workspace: WorkspaceId; simParams: SimParams; fxPreferences: FxPreferences }): void {
+function persistState(partial: {
+  workspace: WorkspaceId;
+  selectedScenarioId: string;
+  simParams: SimParams;
+  fxPreferences: FxPreferences;
+}): void {
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(partial));
   } catch {
@@ -121,7 +134,7 @@ export const useAnalyticalStore = create<AnalyticalOsState>((set, get) => ({
   cartridgeId: FINANCE_MACRO_CARTRIDGE.meta.id,
   cartridge: FINANCE_MACRO_CARTRIDGE,
   workspace: init.workspace,
-  selectedScenarioId: FINANCE_MACRO_CARTRIDGE.scenarios[0].id,
+  selectedScenarioId: init.selectedScenarioId,
   simParams: init.simParams,
   fxPreferences: init.fxPreferences,
   commandPaletteOpen: false,
@@ -140,7 +153,12 @@ export const useAnalyticalStore = create<AnalyticalOsState>((set, get) => ({
   setWorkspace: (workspace) => {
     set({ workspace });
     const s = get();
-    persistState({ workspace, simParams: s.simParams, fxPreferences: s.fxPreferences });
+    persistState({
+      workspace,
+      selectedScenarioId: s.selectedScenarioId,
+      simParams: s.simParams,
+      fxPreferences: s.fxPreferences,
+    });
   },
 
   setCartridgeById: (id) => {
@@ -166,27 +184,49 @@ export const useAnalyticalStore = create<AnalyticalOsState>((set, get) => ({
       ? { ...get().simParams, rateShockBps: scn.shockBps }
       : get().simParams;
     set({ selectedScenarioId: scenarioId, simParams: nextSim });
+    const s = get();
+    persistState({
+      workspace: s.workspace,
+      selectedScenarioId: scenarioId,
+      simParams: nextSim,
+      fxPreferences: s.fxPreferences,
+    });
   },
 
   updateSimParams: (patch) => {
     const simParams = { ...get().simParams, ...patch };
     set({ simParams });
     const s = get();
-    persistState({ workspace: s.workspace, simParams, fxPreferences: s.fxPreferences });
+    persistState({
+      workspace: s.workspace,
+      selectedScenarioId: s.selectedScenarioId,
+      simParams,
+      fxPreferences: s.fxPreferences,
+    });
   },
 
   injectCrisisShock: (label, params) => {
     const simParams = { ...get().simParams, ...params };
     set({ simParams, injectedShockLabel: label, workspace: "scenario" });
     const s = get();
-    persistState({ workspace: "scenario", simParams, fxPreferences: s.fxPreferences });
+    persistState({
+      workspace: "scenario",
+      selectedScenarioId: s.selectedScenarioId,
+      simParams,
+      fxPreferences: s.fxPreferences,
+    });
   },
 
   toggleFx: (key) => {
     const fxPreferences = { ...get().fxPreferences, [key]: !get().fxPreferences[key] };
     set({ fxPreferences });
     const s = get();
-    persistState({ workspace: s.workspace, simParams: s.simParams, fxPreferences });
+    persistState({
+      workspace: s.workspace,
+      selectedScenarioId: s.selectedScenarioId,
+      simParams: s.simParams,
+      fxPreferences,
+    });
   },
 
   setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),

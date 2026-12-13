@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { validateCartridge } from "../cartridges/schema";
 import { creditWaterfall } from "../core/math";
 import { useAnalyticalStore } from "../core/store";
@@ -8,9 +8,15 @@ export const NeuralIdeModule: React.FC = () => {
   const [jsonInput, setJsonInput] = useState(() => JSON.stringify(cartridge, null, 2));
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
+  useEffect(() => {
+    setJsonInput(JSON.stringify(cartridge, null, 2));
+    setStatus(null);
+  }, [cartridge]);
+
   const wf = creditWaterfall({
     ...cartridge.parametricModels.creditWaterfall,
     rateShockBps: simParams.rateShockBps,
+    spreadShockBps: simParams.spreadShockBps,
     ebitdaHaircutPct: simParams.ebitdaHaircutPct,
   });
 

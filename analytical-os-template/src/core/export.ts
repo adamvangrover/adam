@@ -15,20 +15,35 @@ export function downloadTextFile(filename: string, content: string, mime = "appl
 
 export function buildProvTrace(cartridge: CartridgeConfig, activity: string, outputs: unknown) {
   const digest = simpleDigest({ id: cartridge.meta.id, activity, outputs });
+  const now = new Date().toISOString();
+  const activityId = `adam:activity/${digest}`;
+  const entityId = `adam:entity/${digest}`;
   return {
     "@context": {
       prov: "http://www.w3.org/ns/prov#",
+      xsd: "http://www.w3.org/2001/XMLSchema#",
       adam: "https://adamvangrover.github.io/adam/ns#",
       "prov:value": { "@id": "http://www.w3.org/ns/prov#value", "@type": "@json" },
     },
     "@id": `adam:trace/${digest}`,
-    "@type": "prov:Activity",
-    "prov:label": activity,
     "adam:cartridgeId": cartridge.meta.id,
     "adam:jsonLogicVersion": cartridge.meta.jsonLogicVersion,
     "adam:digest": digest,
-    "prov:generatedAtTime": new Date().toISOString(),
-    "prov:value": outputs,
+    "@graph": [
+      {
+        "@id": activityId,
+        "@type": "prov:Activity",
+        "prov:label": activity,
+        "prov:endedAtTime": { "@value": now, "@type": "xsd:dateTime" },
+      },
+      {
+        "@id": entityId,
+        "@type": "prov:Entity",
+        "prov:wasGeneratedBy": { "@id": activityId },
+        "prov:generatedAtTime": { "@value": now, "@type": "xsd:dateTime" },
+        "prov:value": outputs,
+      },
+    ],
   };
 }
 

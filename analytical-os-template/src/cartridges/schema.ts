@@ -215,7 +215,29 @@ export function validateCartridge(candidate: unknown): { ok: boolean; errors: st
     "dossiers",
   ];
   for (const key of reqKeys) {
-    if (!(key in c)) errors.push(`Missing required top-level key: ${key}`);
+    if (!(key in c) || c[key] === null || c[key] === undefined) {
+      errors.push(`Missing required top-level key: ${key}`);
+    }
+  }
+  const arrayKeys = ["ticker", "kpis", "scenarios", "arsenal", "timeMachine", "deliverables", "dossiers"];
+  for (const key of arrayKeys) {
+    if (key in c && !Array.isArray(c[key])) {
+      errors.push(`${key} must be an array`);
+    }
+  }
+  if (!c.meta || typeof c.meta !== "object" || Array.isArray(c.meta)) {
+    errors.push("meta must be an object");
+  }
+  const topo = c.topology as Record<string, unknown> | undefined;
+  if (!topo || typeof topo !== "object" || !Array.isArray(topo.nodes) || !Array.isArray(topo.edges)) {
+    errors.push("topology must contain nodes[] and edges[] arrays");
+  }
+  const pm = c.parametricModels as Record<string, unknown> | undefined;
+  if (!pm || typeof pm !== "object" || !pm.creditWaterfall || !pm.barbellCarry || !pm.bsmGreeks) {
+    errors.push("parametricModels must include creditWaterfall, barbellCarry, and bsmGreeks");
+  }
+  if (Array.isArray(c.ticker) && c.ticker.length < 1) {
+    errors.push("ticker must contain at least 1 item");
   }
   if (Array.isArray(c.kpis) && c.kpis.length !== 6) {
     errors.push(`kpis must have exactly 6 items (got ${c.kpis.length})`);

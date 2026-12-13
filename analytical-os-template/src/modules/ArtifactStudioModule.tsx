@@ -12,6 +12,7 @@ export const ArtifactStudioModule: React.FC = () => {
   const wf = creditWaterfall({
     ...cartridge.parametricModels.creditWaterfall,
     rateShockBps: simParams.rateShockBps,
+    spreadShockBps: simParams.spreadShockBps,
     ebitdaHaircutPct: simParams.ebitdaHaircutPct,
   });
   const prov = buildProvTrace(cartridge, "artifact-studio-export", { simParams, wf });

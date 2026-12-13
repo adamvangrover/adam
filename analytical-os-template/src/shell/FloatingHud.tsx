@@ -4,7 +4,18 @@ import { useAnalyticalStore } from "../core/store";
 export const FloatingHud: React.FC = () => {
   const { fxPreferences, toggleFx, injectedShockLabel, simParams } = useAnalyticalStore();
 
-  if (!fxPreferences.showHud) return null;
+  if (!fxPreferences.showHud) {
+    return (
+      <button
+        type="button"
+        aria-label="Show Runtime HUD"
+        className="adam-btn fixed bottom-10 right-4 z-30 hidden !text-[10px] lg:block"
+        onClick={() => toggleFx("showHud")}
+      >
+        SHOW HUD
+      </button>
+    );
+  }
 
   return (
     <aside
