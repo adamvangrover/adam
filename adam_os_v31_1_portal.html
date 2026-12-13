@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="obsidian-quant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADAM OS v31.1 — Zero-Build Institutional Portal Terminal</title>
+  <link rel="stylesheet" href="assets/skins/tokens.css" />
+  <link rel="stylesheet" href="assets/skins/skins.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style id="adam-inline-skin-fallback">
+    /* Standalone fallback tokens & 5 skins so file works with zero external assets */
+    :root {
+      --adam-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --adam-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --adam-font-serif: "Newsreader", Georgia, serif;
+      --adam-bg: #0b0f17;
+      --adam-bg-elevated: #111827;
+      --adam-bg-subtle: #162033;
+      --adam-fg: #e5edf8;
+      --adam-fg-muted: #94a3b8;
+      --adam-border: #24324a;
+      --adam-accent: #38bdf8;
+      --adam-accent-2: #818cf8;
+      --adam-ok: #34d399;
+      --adam-warn: #fbbf24;
+      --adam-danger: #f87171;
+      --adam-radius: 6px;
+      --adam-ticker-speed: 38s;
+    }
+    html[data-skin="obsidian-quant"] {
+      --adam-bg: #0b0f17; --adam-bg-elevated: #111827; --adam-bg-subtle: #162033;
+      --adam-fg: #e5edf8; --adam-fg-muted: #94a3b8; --adam-border: #24324a;
+      --adam-accent: #38bdf8; --adam-accent-2: #818cf8; --adam-ok: #34d399; --adam-warn: #fbbf24; --adam-danger: #f87171;
+    }
+    html[data-skin="cyber-retro-95"] {
+      --adam-bg: #08121c; --adam-bg-elevated: #0f1f30; --adam-bg-subtle: #162d45;
+      --adam-fg: #e0f7ff; --adam-fg-muted: #8ecae6; --adam-border: #00d4ff;
+      --adam-accent: #00f5d4; --adam-accent-2: #ff4dff; --adam-ok: #00f5a0; --adam-warn: #ffe66d; --adam-danger: #ff4d6d;
+      --adam-radius: 2px;
+    }
+    html[data-skin="swiss-editorial"] {
+      --adam-bg: #f8f7f4; --adam-bg-elevated: #ffffff; --adam-bg-subtle: #efede8;
+      --adam-fg: #141413; --adam-fg-muted: #52524e; --adam-border: #d6d3cb;
+      --adam-accent: #b91c1c; --adam-accent-2: #1d4ed8; --adam-ok: #15803d; --adam-warn: #b45309; --adam-danger: #b91c1c;
+      --adam-radius: 2px;
+    }
+    html[data-skin="phosphor-terminal"] {
+      --adam-bg: #050d07; --adam-bg-elevated: #0a190e; --adam-bg-subtle: #102616;
+      --adam-fg: #9ef0b2; --adam-fg-muted: #5cb874; --adam-border: #1e4d2b;
+      --adam-accent: #39ff14; --adam-accent-2: #00e5ff; --adam-ok: #39ff14; --adam-warn: #ffd166; --adam-danger: #ff595e;
+      --adam-radius: 0px;
+    }
+    html[data-skin="spatial-glass"] {
+      --adam-bg: #0d1324; --adam-bg-elevated: rgba(25, 36, 62, 0.78); --adam-bg-subtle: rgba(34, 48, 82, 0.65);
+      --adam-fg: #f1f5ff; --adam-fg-muted: #a5b4cf; --adam-border: rgba(148, 163, 184, 0.28);
+      --adam-accent: #60a5fa; --adam-accent-2: #c084fc; --adam-ok: #4ade80; --adam-warn: #facc15; --adam-danger: #fb7185;
+      --adam-radius: 12px;
+    }
+    body {
+      background: var(--adam-bg);
+      color: var(--adam-fg);
+      font-family: var(--adam-font-sans);
+      margin: 0;
+    }
+    .adam-surface {
+      background: var(--adam-bg-elevated);
+      border: 1px solid var(--adam-border);
+      border-radius: var(--adam-radius);
+    }
+    .adam-btn {
+      font-family: var(--adam-font-mono);
+      font-size: 0.75rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--adam-radius);
+      border: 1px solid var(--adam-border);
+      background: var(--adam-bg-subtle);
+      color: var(--adam-fg);
+      cursor: pointer;
+    }
+    .adam-btn:hover { border-color: var(--adam-accent); }
+    .adam-btn-primary {
+      background: var(--adam-accent);
+      color: #06101a;
+      border-color: var(--adam-accent);
+      font-weight: 700;
+    }
+    .adam-badge {
+      display: inline-block;
+      font-family: var(--adam-font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--adam-border);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .adam-badge[data-epistemic="LIVE_OBSERVED"] { color: var(--adam-ok); border-color: var(--adam-ok); }
+    .adam-badge[data-epistemic="STRESS_SIM_TAIL"] { color: var(--adam-warn); border-color: var(--adam-warn); }
+    .adam-badge[data-epistemic="FEED_REQ"] { color: var(--adam-accent); border-color: var(--adam-accent); }
+    .adam-badge[data-epistemic="API_HYDRATE"] { color: var(--adam-accent-2); border-color: var(--adam-accent-2); }
+    @keyframes adam-marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .adam-ticker-track {
+      display: inline-flex;
+      gap: 1.5rem;
+      white-space: nowrap;
+      animation: adam-marquee var(--adam-ticker-speed) linear infinite;
+    }
+    .adam-reduced-motion .adam-ticker-track {
+      animation: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .adam-ticker-track { animation: none !important; }
+      .adam-ticker-wrap { overflow-x: auto !important; }
+    }
+    .adam-reduced-motion .adam-ticker-wrap { overflow-x: auto !important; }
+    .adam-input {
+      background: var(--adam-bg);
+      color: var(--adam-fg);
+      border: 1px solid var(--adam-border);
+      border-radius: var(--adam-radius);
+      padding: 0.35rem 0.5rem;
+      font-family: var(--adam-font-mono);
+      font-size: 0.75rem;
+      width: 100%;
+    }
+    .portal-pane { display: none; }
+    .portal-pane.active { display: block; }
+    @media (max-width: 1023px) {
+      #portal-sidebar { display: none; }
+      #portal-sidebar.mobile-open { display: block; }
+    }
+  </style>
+  <script src="assets/skins/skin-engine.js" defer></script>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Topbar -->
+  <header class="sticky top-0 z-30 border-b px-4 py-2.5" style="background: var(--adam-bg-elevated); border-color: var(--adam-border);">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button id="mobile-nav-toggle" type="button" class="adam-btn lg:hidden" aria-label="Toggle workspace navigation">☰</button>
+        <span class="font-mono text-sm font-bold tracking-wider" style="color: var(--adam-accent);">ADAM OS // v31.1 PORTAL</span>
+        <span id="cartridge-pill" class="adam-badge" data-epistemic="LIVE_OBSERVED">finance-macro-2026-12</span>
+        <span class="adam-badge" data-epistemic="LIVE_OBSERVED">L0 GATE: PASS</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="cmdk-trigger" type="button" class="adam-btn" title="Command Palette">⌘K Palette</button>
+        <button id="motion-toggle" type="button" class="adam-btn" aria-pressed="false">Motion: ON</button>
+        <label class="font-mono text-xs flex items-center gap-1.5" style="color: var(--adam-fg-muted);">
+          Skin
+          <select id="skin-select" data-skin-switcher aria-label="Select skin" class="adam-input" style="width: auto;">
+            <option value="obsidian-quant">Obsidian Quant</option>
+            <option value="cyber-retro-95">Cyber Retro 95</option>
+            <option value="swiss-editorial">Swiss Editorial</option>
+            <option value="phosphor-terminal">Phosphor Terminal</option>
+            <option value="spatial-glass">Spatial Glass</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <!-- Ticker Tape -->
+    <div class="adam-ticker-wrap mx-auto mt-2 max-w-7xl overflow-hidden border-t pt-1.5" style="border-color: var(--adam-border);">
+      <div id="portal-ticker" class="adam-ticker-track font-mono text-xs"></div>
+    </div>
+  </header>
+
+  <!-- KPI Ribbon -->
+  <section class="mx-auto w-full max-w-7xl px-4 pt-3">
+    <div id="portal-kpi-ribbon" class="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6"></div>
+  </section>
+
+  <!-- Main Workspace Shell -->
+  <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-4 lg:flex-row">
+    <!-- Left Rail Navigation (collapses <1024px) -->
+    <aside id="portal-sidebar" class="w-full shrink-0 lg:w-60">
+      <nav class="adam-surface p-2 space-y-1 font-mono text-xs" aria-label="Portal Workspaces">
+        <div class="px-2 py-1 text-[10px] uppercase tracking-widest" style="color: var(--adam-fg-muted);">6 Workspaces</div>
+        <button type="button" class="ws-nav adam-btn adam-btn-primary w-full text-left" data-ws="mayhem">01 · Market Mayhem Hub</button>
+        <button type="button" class="ws-nav adam-btn w-full text-left" data-ws="fortress">02 · Fortress &amp; Hunt PDIL</button>
+        <button type="button" class="ws-nav adam-btn w-full text-left" data-ws="validator">03 · Templates &amp; Schema</button>
+        <button type="button" class="ws-nav adam-btn w-full text-left" data-ws="harness">04 · Harness2 L0×L1 Gate</button>
+        <button type="button" class="ws-nav adam-btn w-full text-left" data-ws="whale">05 · Whalescanner / 10-Q</button>
+        <button type="button" class="ws-nav adam-btn w-full text-left" data-ws="hydrator">06 · CLI + JSON Hydrator</button>
+      </nav>
+      <div class="adam-surface mt-3 p-3 font-mono text-[11px] space-y-1.5" style="color: var(--adam-fg-muted);">
+        <div class="font-bold" style="color: var(--adam-accent);">Epistemic Legend</div>
+        <div><span class="adam-badge" data-epistemic="LIVE_OBSERVED">LIVE_OBSERVED</span> Tape/filing</div>
+        <div><span class="adam-badge" data-epistemic="STRESS_SIM_TAIL">STRESS_SIM_TAIL</span> Sim/stress</div>
+        <div><span class="adam-badge" data-epistemic="FEED_REQ">FEED_REQ</span> Requires feed</div>
+        <div><span class="adam-badge" data-epistemic="API_HYDRATE">API_HYDRATE</span> Hydrated JSON</div>
+      </div>
+    </aside>
+
+    <!-- Workspace Content -->
+    <main class="min-w-0 flex-1 space-y-4">
+      <!-- WS 01: Market Mayhem Hub -->
+      <section id="ws-mayhem" class="portal-pane active space-y-4">
+        <div class="adam-surface p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="font-mono text-base font-bold uppercase" style="color: var(--adam-accent);">01 // Market Mayhem Hub</h1>
+              <p id="mayhem-subtitle" class="text-xs mt-0.5" style="color: var(--adam-fg-muted);"></p>
+            </div>
+            <span class="adam-badge" data-epistemic="STRESS_SIM_TAIL">MONTE CARLO P95 / P50 / P05</span>
+          </div>
+          <div id="scenario-cards" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
+          <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded border p-3" style="border-color: var(--adam-border); background: var(--adam-bg);">
+              <div class="flex items-center justify-between font-mono text-xs mb-2">
+                <span>12-Month Seeded Monte Carlo Fan (400 paths)</span>
+                <span id="mc-summary" style="color: var(--adam-accent);"></span>
+              </div>
+              <div style="height: 240px; position: relative;">
+                <canvas id="portal-mc-chart" aria-label="Monte Carlo Fan Chart"></canvas>
+              </div>
+            </div>
+            <div class="space-y-3 font-mono text-xs">
+              <div class="rounded border p-3" style="border-color: var(--adam-border);">
+                <div class="flex items-center justify-between">
+                  <strong>Barbell Carry Kernel</strong>
+                  <span class="adam-badge" data-epistemic="STRESS_SIM_TAIL">PURE JS</span>
+                </div>
+                <div class="mt-2 flex gap-1.5">
+                  <button type="button" class="barbell-preset adam-btn adam-btn-primary" data-preset="65_35">65/35</button>
+                  <button type="button" class="barbell-preset adam-btn" data-preset="75_25">75/25</button>
+                </div>
+                <label class="mt-2 block">Rate Shock (bps)
+                  <input id="barbell-shock" type="number" value="0" step="25" class="adam-input mt-1" />
+                </label>
+                <div id="barbell-output" class="mt-2 space-y-1" style="color: var(--adam-fg-muted);"></div>
+              </div>
+              <div class="rounded border p-3" style="border-color: var(--adam-border);">
+                <div class="flex items-center justify-between">
+                  <strong>BSM Greeks (Δ / Γ / ν / Θ)</strong>
+                  <span class="adam-badge" data-epistemic="STRESS_SIM_TAIL">PURE JS</span>
+                </div>
+                <div class="mt-2 grid grid-cols-2 gap-1.5">
+                  <label>Spot <input id="bsm-spot" type="number" value="6050" class="adam-input mt-0.5" /></label>
+                  <label>Strike <input id="bsm-strike" type="number" value="5800" class="adam-input mt-0.5" /></label>
+                  <label>Vol % <input id="bsm-vol" type="number" value="16.4" step="0.5" class="adam-input mt-0.5" /></label>
+                  <label>Tenor (y) <input id="bsm-tenor" type="number" value="0.25" step="0.05" class="adam-input mt-0.5" /></label>
+                </div>
+                <div id="bsm-output" class="mt-2 space-y-1" style="color: var(--adam-fg-muted);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WS 02: Fortress & Hunt Credit/PDIL Waterfall -->
+      <section id="ws-fortress" class="portal-pane space-y-4">
+        <div class="adam-surface p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-mono text-base font-bold uppercase" style="color: var(--adam-accent);">02 // Fortress &amp; Hunt Credit / PDIL Waterfall</h2>
+              <p class="text-xs" style="color: var(--adam-fg-muted);">Deterministic DSCR / APR / Leverage waterfall (zero LLM math, PDIL v30.next).</p>
+            </div>
+            <span id="wf-verdict-badge" class="adam-badge" data-epistemic="STRESS_SIM_TAIL">DSCR —</span>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5 font-mono text-xs">
+            <label>EBITDA ($M)<input id="wf-ebitda" type="number" class="adam-input mt-0.5" /></label>
+            <label>Capex ($M)<input id="wf-capex" type="number" class="adam-input mt-0.5" /></label>
+            <label>Senior Debt ($M)<input id="wf-senior" type="number" class="adam-input mt-0.5" /></label>
+            <label>Mezz Debt ($M)<input id="wf-mezz" type="number" class="adam-input mt-0.5" /></label>
+            <label>SOFR (%)<input id="wf-sofr" type="number" step="0.05" class="adam-input mt-0.5" /></label>
+            <label>Sr Spread (bps)<input id="wf-spread" type="number" step="25" class="adam-input mt-0.5" /></label>
+            <label>Mezz Coupon (%)<input id="wf-mezz-cpn" type="number" step="0.25" class="adam-input mt-0.5" /></label>
+            <label>Amort (%)<input id="wf-amort" type="number" step="0.5" class="adam-input mt-0.5" /></label>
+            <label>Rate Shock (bps)<input id="wf-rate-shock" type="number" step="25" value="0" class="adam-input mt-0.5" /></label>
+            <label>Spread Shock (bps)<input id="wf-spread-shock" type="number" step="25" value="0" class="adam-input mt-0.5" /></label>
+            <label>EBITDA Haircut (%)<input id="wf-haircut" type="number" step="5" value="0" class="adam-input mt-0.5" /></label>
+          </div>
+          <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div class="rounded border p-3 font-mono text-xs" style="border-color: var(--adam-border);">
+              <div id="wf-metrics" class="grid grid-cols-2 gap-2 pb-2 border-b" style="border-color: var(--adam-border);"></div>
+              <table class="mt-2 w-full text-left border-collapse">
+                <thead>
+                  <tr style="border-bottom: 1px solid var(--adam-border); color: var(--adam-fg-muted);">
+                    <th class="py-1">Tier</th><th class="py-1">Due</th><th class="py-1">Paid</th><th class="py-1">Shortfall</th>
+                  </tr>
+                </thead>
+                <tbody id="wf-table-body"></tbody>
+              </table>
+            </div>
+            <div class="rounded border p-3" style="border-color: var(--adam-border); background: var(--adam-bg);">
+              <div style="height: 220px; position: relative;">
+                <canvas id="portal-wf-chart" aria-label="PDIL Waterfall Chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WS 03: Templates & Live JSON Schema Validator -->
+      <section id="ws-validator" class="portal-pane space-y-4">
+        <div class="adam-surface p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-mono text-base font-bold uppercase" style="color: var(--adam-accent);">03 // Templates &amp; Live JSON Schema Validator</h2>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="tpl-load adam-btn" data-tpl="finance-macro">Load Finance Macro</button>
+              <button type="button" class="tpl-load adam-btn" data-tpl="distressed-lbo">Load Distressed LBO</button>
+              <button type="button" class="tpl-load adam-btn" data-tpl="invalid-sample">Load Invalid Sample</button>
+              <button id="val-run-btn" type="button" class="adam-btn adam-btn-primary">Validate Schema</button>
+            </div>
+          </div>
+          <div id="val-result" class="mt-3 rounded border p-2.5 font-mono text-xs" style="border-color: var(--adam-border);">
+            Ready. Edit JSON below and click Validate Schema.
+          </div>
+          <textarea id="val-editor" aria-label="Schema Validator JSON" class="adam-input mt-3 h-72"></textarea>
+        </div>
+      </section>
+
+      <!-- WS 04: Harness2 L0xL1 Gate -->
+      <section id="ws-harness" class="portal-pane space-y-4">
+        <div class="adam-surface p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-mono text-base font-bold uppercase" style="color: var(--adam-accent);">04 // Harness2 L0 × L1 Constitutional Gate</h2>
+              <p class="text-xs" style="color: var(--adam-fg-muted);">Layer 0 hard-abort invariants + Layer 1 epistemic separation + W3C PROV-O SHA-256 emitter.</p>
+            </div>
+            <button id="emit-prov-btn" type="button" class="adam-btn adam-btn-primary">Emit PROV-O Trace</button>
+          </div>
+          <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 font-mono text-xs">
+            <div class="rounded border p-3 space-y-2" style="border-color: var(--adam-border);">
+              <div class="font-bold" style="color: var(--adam-accent);">L0 Invariants (Hard Abort Exit 4)</div>
+              <div class="flex justify-between"><span>PDIL jsonLogic_version header</span><span class="adam-badge" data-epistemic="LIVE_OBSERVED">PASS</span></div>
+              <div class="flex justify-between"><span>Kill Latch (.adam_halt)</span><span class="adam-badge" data-epistemic="LIVE_OBSERVED">CLEAR</span></div>
+              <div class="flex justify-between"><span>Path A / Path B Firewall</span><span class="adam-badge" data-epistemic="LIVE_OBSERVED">PASS</span></div>
+              <div class="flex justify-between"><span>Deterministic Math Only (No LLM)</span><span class="adam-badge" data-epistemic="LIVE_OBSERVED">ENFORCED</span></div>
+            </div>
+            <div class="rounded border p-3 space-y-2" style="border-color: var(--adam-border);">
+              <div class="font-bold" style="color: var(--adam-accent-2);">L1 Epistemic &amp; Confidence Tiers</div>
+              <div class="flex justify-between"><span>Autonomous (&gt;= 0.85)</span><span class="adam-badge" data-epistemic="LIVE_OBSERVED">PERMITTED</span></div>
+              <div class="flex justify-between"><span>HITL Gate (0.50 – 0.8499)</span><span class="adam-badge" data-epistemic="STRESS_SIM_TAIL">PAUSE</span></div>
+              <div class="flex justify-between"><span>Hard Abort (&lt; 0.50)</span><span class="adam-badge" data-epistemic="STRESS_SIM_TAIL">ABORT</span></div>
+              <div class="flex justify-between"><span>LIVE / SIM Tag Separation</span><span id="l1-tag-status" class="adam-badge" data-epistemic="LIVE_OBSERVED">VERIFIED</span></div>
+            </div>
+          </div>
+          <pre id="prov-output" class="mt-3 max-h-64 overflow-auto rounded border p-3 font-mono text-xs" style="border-color: var(--adam-border); background: var(--adam-bg);"></pre>
+        </div>
+      </section>
+
+      <!-- WS 05: Whalescanner / 10-Q Triage -->
+      <section id="ws-whale" class="portal-pane space-y-4">
+        <div class="adam-surface p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-mono text-base font-bold uppercase" style="color: var(--adam-accent);">05 // Whalescanner &amp; 10-Q Distress Triage</h2>
+              <p class="text-xs" style="color: var(--adam-fg-muted);">13F whale positioning &amp; 10-Q covenant headroom queue — load any obligor directly into Fortress &amp; Hunt.</p>
+            </div>
+            <label class="font-mono text-xs flex items-center gap-1.5">Filter
+              <select id="whale-filter" class="adam-input" style="width: auto;">
+                <option value="ALL">All Tags</option>
+                <option value="LIVE_OBSERVED">LIVE_OBSERVED</option>
+                <option value="STRESS_SIM_TAIL">STRESS_SIM_TAIL</option>
+                <option value="FEED_REQ">FEED_REQ</option>
+              </select>
+            </label>
+          </div>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full font-mono text-xs text-left border-collapse">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--adam-border); color: var(--adam-fg-muted);">
+                  <th class="py-1.5">Obligor</th><th class="py-1.5">Sector</th><th class="py-1.5">Leverage</th><th class="py-1.5">Signal</th><th class="py-1.5">Tag</th><th class="py-1.5">Action</th>
+                </tr>
+              </thead>
+              <tbody id="whale-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- WS 06: Portable CLI + Hot-Swap JSON Hydrator -->
+      <section id="ws-hydrator" class="portal-pane space-y-4">
+        <div class="adam-surface p-4 space-y-4">
+          <div>
+            <h2 class="font-mono text-base font-bold uppercase" style="color: var(--adam-accent);">06 // Portable CLI &amp; Hot-Swap JSON Hydrator</h2>
+            <p class="text-xs" style="color: var(--adam-fg-muted);">Paste or upload any valid CartridgeConfig JSON to validate against the schema and re-hydrate all 6 panes live.</p>
+          </div>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2 font-mono text-xs">
+            <div class="rounded border p-3" style="border-color: var(--adam-border); background: var(--adam-bg);">
+              <div class="font-bold mb-1.5" style="color: var(--adam-accent);">Portable CLI Quick Commands</div>
+              <pre class="overflow-x-auto text-[11px]"># Verify trusted manifest &amp; kill-latch
+adam-os verify
+
+# Launch MCP + Streamlit + Analytical OS
+adam-os mcp --stdio
+adam-os streamlit
+adam-os bundle --profile frontend-os</pre>
+            </div>
+            <div class="rounded border p-3 space-y-2" style="border-color: var(--adam-border);">
+              <div class="font-bold" style="color: var(--adam-accent);">Upload Cartridge JSON</div>
+              <input id="hydrator-file" type="file" accept=".json,application/json" class="adam-input" />
+              <div class="flex flex-wrap gap-2">
+                <button id="hydrator-apply" type="button" class="adam-btn adam-btn-primary">Validate &amp; Hot-Swap</button>
+                <button id="hydrator-reset" type="button" class="adam-btn">Reset Default</button>
+                <button id="hydrator-download" type="button" class="adam-btn">Download Active JSON</button>
+              </div>
+            </div>
+          </div>
+          <div id="hydrator-status" role="status" class="rounded border p-2.5 font-mono text-xs" style="border-color: var(--adam-border);">
+            Active cartridge: finance-macro-2026-12
+          </div>
+          <textarea id="hydrator-input" aria-label="Hot-Swap Cartridge JSON" class="adam-input h-64"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Cmd+K Command Palette Modal -->
+  <div id="cmdk-modal" data-cmdk-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="adam-surface w-full max-w-lg p-4 space-y-3">
+      <div class="flex items-center justify-between font-mono text-xs">
+        <span style="color: var(--adam-accent);">ADAM OS // COMMAND PALETTE (⌘K)</span>
+        <button id="cmdk-close" type="button" class="adam-btn">ESC</button>
+      </div>
+      <input id="cmdk-search" type="text" placeholder="Jump to workspace or switch skin..." class="adam-input" />
+      <div id="cmdk-list" class="max-h-60 overflow-y-auto space-y-1 font-mono text-xs"></div>
+    </div>
+  </div>
+
+  <footer class="border-t px-4 py-2 font-mono text-[11px]" style="border-color: var(--adam-border); color: var(--adam-fg-muted);">
+    <div class="mx-auto flex max-w-7xl flex-wrap justify-between gap-2">
+      <span>ADAM OS v31.1 Portal · Zero-Build Single-File · Deterministic Math + PROV-O</span>
+      <span id="footer-status">Schema v1.0 · 5 Skins · Standalone Ready</span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // ---------- 1. Skin Engine Fallback (defers to assets/skins/skin-engine.js if loaded) ----------
+    const VALID_SKINS = ["obsidian-quant", "cyber-retro-95", "swiss-editorial", "phosphor-terminal", "spatial-glass"];
+    const LIGHT_SKINS = new Set(["swiss-editorial"]);
+
+    function applySkinFallback(skin) {
+      const target = VALID_SKINS.includes(skin) ? skin : "obsidian-quant";
+      document.documentElement.setAttribute("data-skin", target);
+      document.documentElement.classList.toggle("dark", !LIGHT_SKINS.has(target));
+      try { localStorage.setItem("adam.skin", target); } catch (_) {}
+      const sel = document.getElementById("skin-select");
+      if (sel && sel.value !== target) sel.value = target;
+      return target;
+    }
+
+    function initSkins() {
+      const params = new URLSearchParams(window.location.search);
+      const qSkin = params.get("skin");
+      let stored = null;
+      try { stored = localStorage.getItem("adam.skin"); } catch (_) {}
+      const initial = VALID_SKINS.includes(qSkin) ? qSkin : (VALID_SKINS.includes(stored) ? stored : "obsidian-quant");
+      if (window.AdamSkins && typeof window.AdamSkins.set === "function") {
+        window.AdamSkins.set(initial);
+      } else {
+        applySkinFallback(initial);
+      }
+      const sel = document.getElementById("skin-select");
+      if (sel) {
+        sel.value = document.documentElement.getAttribute("data-skin") || initial;
+        sel.addEventListener("change", (e) => {
+          const val = e.target.value;
+          if (window.AdamSkins && typeof window.AdamSkins.set === "function") {
+            window.AdamSkins.set(val);
+          } else {
+            applySkinFallback(val);
+          }
+          renderCharts();
+        });
+      }
+    }
+
+    // ---------- 2. Inlined Deterministic Math Kernel (mirrors PR-1 assets/js/deterministic-math.js) ----------
+    function round(x, dp = 4) {
+      const f = Math.pow(10, dp);
+      return Math.round((x + Number.EPSILON) * f) / f;
+    }
+
+    function creditWaterfall(p) {
+      const ebitda = Number(p.ebitda);
+      const capex = Number(p.capex);
+      const seniorDebt = Number(p.seniorDebt);
+      const mezzDebt = Number(p.mezzDebt);
+      const sofrPct = Number(p.sofrPct);
+      const seniorSpreadBps = Number(p.seniorSpreadBps);
+      const mezzCouponPct = Number(p.mezzCouponPct);
+      const amortPct = Number(p.amortPct);
+      const ebitdaHaircutPct = Number(p.ebitdaHaircutPct || 0);
+      const rateShockBps = Number(p.rateShockBps || 0);
+      const spreadShockBps = Number(p.spreadShockBps || 0);
+
+      const stressedEbitda = ebitda * (1 - ebitdaHaircutPct / 100);
+      const seniorAprPct = sofrPct + rateShockBps / 100 + (seniorSpreadBps + spreadShockBps) / 100;
+      const cfads = stressedEbitda - capex;
+      const seniorInterest = (seniorDebt * seniorAprPct) / 100;
+      const seniorAmort = (seniorDebt * amortPct) / 100;
+      const mezzInterest = (mezzDebt * mezzCouponPct) / 100;
+      const totalService = seniorInterest + seniorAmort + mezzInterest;
+      const totalDebt = seniorDebt + mezzDebt;
+
+      let remaining = cfads;
+      const waterfall = [];
+      function pay(tier, due) {
+        const paid = Math.max(0, Math.min(remaining, due));
+        remaining -= paid;
+        waterfall.push({
+          tier,
+          due: round(due, 2),
+          paid: round(paid, 2),
+          shortfall: round(due - paid, 2),
+          residual: round(remaining, 2),
+        });
+      }
+      pay("SENIOR_INTEREST", seniorInterest);
+      pay("SENIOR_AMORTIZATION", seniorAmort);
+      pay("MEZZ_INTEREST", mezzInterest);
+      waterfall.push({
+        tier: "EQUITY_RESIDUAL",
+        due: 0,
+        paid: round(Math.max(0, remaining), 2),
+        shortfall: 0,
+        residual: round(remaining, 2),
+      });
+
+      const finite = Number.isFinite(totalService) && Number.isFinite(cfads);
+      const rawDscr = totalService > 0 ? cfads / totalService : (cfads >= 0 ? Infinity : 0);
+      const dscr = !finite ? 0 : (totalService > 0 ? round(rawDscr, 3) : (cfads >= 0 ? "INF" : 0));
+      const breach = !finite ? true : (totalService > 0 ? rawDscr < 1.0 : cfads < 0);
+
+      return {
+        cfads: round(cfads, 2),
+        stressedEbitda: round(stressedEbitda, 2),
+        seniorAprPct: round(seniorAprPct, 3),
+        totalDebtService: round(totalService, 2),
+        dscr,
+        leverage: stressedEbitda > 0 ? round(totalDebt / stressedEbitda, 2) : 0,
+        breach,
+        waterfall,
+      };
+    }
+
+    const BARBELL_PRESETS = {
+      "65_35": { notionalUsdM: 100, frontWeight: 0.65, longWeight: 0.35, frontYieldPct: 4.35, longYieldPct: 4.78, frontDuration: 0.45, longDuration: 15.8 },
+      "75_25": { notionalUsdM: 100, frontWeight: 0.75, longWeight: 0.25, frontYieldPct: 4.35, longYieldPct: 4.78, frontDuration: 0.45, longDuration: 15.8 },
+    };
+
+    function barbellCarry(p) {
+      const blendedYieldPct = p.frontWeight * p.frontYieldPct + p.longWeight * p.longYieldPct;
+      const durationYears = p.frontWeight * p.frontDuration + p.longWeight * p.longDuration;
+      const annualCarryUsdM = (p.notionalUsdM * blendedYieldPct) / 100;
+      const shockPnlUsdM = -durationYears * ((Number(p.shockBps) || 0) / 10000) * p.notionalUsdM;
+      return {
+        blendedYieldPct: round(blendedYieldPct, 3),
+        durationYears: round(durationYears, 2),
+        annualCarryUsdM: round(annualCarryUsdM, 2),
+        shockPnlUsdM: round(shockPnlUsdM, 2),
+        netUsdM: round(annualCarryUsdM + shockPnlUsdM, 2),
+      };
+    }
+
+    function erf(x) {
+      const s = x < 0 ? -1 : 1;
+      const a = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * a);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-a * a);
+      return s * y;
+    }
+    const normCdf = (x) => 0.5 * (1 + erf(x / Math.SQRT2));
+    const normPdf = (x) => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+
+    function bsmGreeks(p) {
+      const spot = Number(p.spot), strike = Number(p.strike), rate = Number(p.rate);
+      const vol = Math.max(Number(p.vol), 1e-4), tenorYears = Math.max(Number(p.tenorYears), 1e-6);
+      const sqrtT = Math.sqrt(tenorYears);
+      const d1 = (Math.log(spot / strike) + (rate + 0.5 * vol * vol) * tenorYears) / (vol * sqrtT);
+      const d2 = d1 - vol * sqrtT;
+      const disc = Math.exp(-rate * tenorYears);
+      const isPut = p.type === "put";
+      const price = isPut ? strike * disc * normCdf(-d2) - spot * normCdf(-d1) : spot * normCdf(d1) - strike * disc * normCdf(d2);
+      const delta = isPut ? normCdf(d1) - 1 : normCdf(d1);
+      const gamma = normPdf(d1) / (spot * vol * sqrtT);
+      const vega = (spot * normPdf(d1) * sqrtT) / 100;
+      const theta = ((-spot * normPdf(d1) * vol) / (2 * sqrtT) + (isPut ? rate * strike * disc * normCdf(-d2) : -rate * strike * disc * normCdf(d2))) / 365;
+      return { price: round(price, 2), delta: round(delta, 4), gamma: round(gamma, 6), vega: round(vega, 3), theta: round(theta, 3) };
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function monteCarloFan(p) {
+      const steps = p.steps || 12, paths = p.paths || 400, dt = 1 / 12;
+      const rng = mulberry32(p.seed || 42);
+      const gauss = () => {
+        let u = 0, w = 0;
+        while (u === 0) u = rng();
+        while (w === 0) w = rng();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w);
+      };
+      const pct = (arr, q) => {
+        const idx = (arr.length - 1) * q, lo = Math.floor(idx), hi = Math.ceil(idx);
+        return arr[lo] + (arr[hi] - arr[lo]) * (idx - lo);
+      };
+      const cur = new Array(paths).fill(p.start);
+      const out = [{ label: "M0", p05: p.start, p50: p.start, p95: p.start }];
+      for (let s = 1; s <= steps; s++) {
+        for (let i = 0; i < paths; i++) {
+          cur[i] = cur[i] * Math.exp((p.drift - 0.5 * p.vol * p.vol) * dt + p.vol * Math.sqrt(dt) * gauss());
+        }
+        const sorted = cur.slice().sort((a, b) => a - b);
+        out.push({ label: "M" + s, p05: round(pct(sorted, 0.05), 1), p50: round(pct(sorted, 0.5), 1), p95: round(pct(sorted, 0.95), 1) });
+      }
+      return out;
+    }
+
+    // ---------- 3. Default Inlined CartridgeConfig (Dec 10-11 2026 Tape Spec) ----------
+    const EPISTEMIC_TAGS = new Set(["LIVE_OBSERVED", "STRESS_SIM_TAIL", "FEED_REQ", "API_HYDRATE"]);
+
+    const DEFAULT_CARTRIDGE = {
+      meta: {
+        id: "finance-macro-2026-12",
+        name: "ADAM Macro & Leveraged Credit — Dec 10-11 2026 Tape",
+        version: "31.1.0",
+        asOf: "2026-12-11T20:00:00Z",
+        jsonLogic_version: "pdil_v30.next.2026-11-25",
+        defaultSkin: "obsidian-quant",
+      },
+      ticker: [
+        { symbol: "SPX", value: "6,052.40", change: "+0.34%", epistemicTag: "LIVE_OBSERVED" },
+        { symbol: "US10Y", value: "4.42%", change: "+4 bps", epistemicTag: "LIVE_OBSERVED" },
+        { symbol: "SOFR", value: "4.35%", change: "0 bps", epistemicTag: "LIVE_OBSERVED" },
+        { symbol: "CDX.NA.HY", value: "338 bps", change: "+11 bps", epistemicTag: "LIVE_OBSERVED" },
+        { symbol: "VIX", value: "16.42", change: "+0.85", epistemicTag: "LIVE_OBSERVED" },
+        { symbol: "TAIL_DSCR", value: "0.94x", change: "STRESS", epistemicTag: "STRESS_SIM_TAIL" },
+      ],
+      kpis: [
+        { id: "spx", label: "S&P 500 Tape", value: "6,052.40", delta: "+0.34%", epistemicTag: "LIVE_OBSERVED" },
+        { id: "us10y", label: "US 10Y Treasury", value: "4.42%", delta: "+4 bps", epistemicTag: "LIVE_OBSERVED" },
+        { id: "hy-oas", label: "HY OAS Spread", value: "338 bps", delta: "+11 bps", epistemicTag: "LIVE_OBSERVED" },
+        { id: "tail-dscr", label: "Tail Stress DSCR", value: "0.94x", delta: "BREACH <1.0x", epistemicTag: "STRESS_SIM_TAIL" },
+        { id: "barbell", label: "65/35 Barbell Carry", value: "4.50%", delta: "Dur 5.82y", epistemicTag: "STRESS_SIM_TAIL" },
+        { id: "sec-edgar", label: "10-Q Filing Feed", value: "3 Alerts", delta: "Queue", epistemicTag: "FEED_REQ" },
+      ],
+      topology: {
+        nodes: [
+          { id: "sys1", layer: "SYSTEM_1", label: "NeuralMesh Telemetry", role: "Tape & filing ingestion", epistemicTag: "LIVE_OBSERVED" },
+          { id: "pdil", layer: "LAYER_0", label: "PDIL Deterministic Kernel", role: "DSCR / APR / Barbell / BSM", epistemicTag: "STRESS_SIM_TAIL" },
+          { id: "sys2", layer: "SYSTEM_2", label: "Fortress & Hunt Graph", role: "Credit underwriting & PROV-O", epistemicTag: "API_HYDRATE" },
+        ],
+      },
+      scenarios: [
+        { id: "base", name: "Base Tape (Dec 2026)", probPct: 45, shockBps: 0, driftPct: 4.5, volPct: 16.4, epistemicTag: "LIVE_OBSERVED" },
+        { id: "higher-longer", name: "Higher-for-Longer +150bps", probPct: 20, shockBps: 150, driftPct: 1.5, volPct: 22.0, epistemicTag: "STRESS_SIM_TAIL" },
+        { id: "hy-decompression", name: "HY Spread Decompression", probPct: 15, shockBps: 275, driftPct: -4.0, volPct: 31.0, epistemicTag: "STRESS_SIM_TAIL" },
+        { id: "ai-capex-pause", name: "Frontier AI Capex Pause", probPct: 10, shockBps: 100, driftPct: -2.5, volPct: 26.5, epistemicTag: "STRESS_SIM_TAIL" },
+        { id: "soft-pivot", name: "Disinflationary Cut -100bps", probPct: 7, shockBps: -100, driftPct: 8.5, volPct: 13.5, epistemicTag: "STRESS_SIM_TAIL" },
+        { id: "tail-contagion", name: "LMT Credit Contagion Tail", probPct: 3, shockBps: 425, driftPct: -12.0, volPct: 44.0, epistemicTag: "STRESS_SIM_TAIL" },
+      ],
+      parametricModels: {
+        creditWaterfall: {
+          ebitda: 220, capex: 35, seniorDebt: 850, mezzDebt: 250,
+          sofrPct: 4.35, seniorSpreadBps: 425, mezzCouponPct: 11.5, amortPct: 5.0,
+        },
+      },
+      arsenal: [],
+      timeMachine: [],
+      deliverables: [],
+      dossiers: [],
+    };
+
+    const DISTRESSED_LBO_CARTRIDGE = JSON.parse(JSON.stringify(DEFAULT_CARTRIDGE));
+    DISTRESSED_LBO_CARTRIDGE.meta.id = "distressed-lbo-2026";
+    DISTRESSED_LBO_CARTRIDGE.meta.name = "Distressed TMT LBO — Covenant Stress Cartridge";
+    DISTRESSED_LBO_CARTRIDGE.parametricModels.creditWaterfall = {
+      ebitda: 145, capex: 28, seniorDebt: 920, mezzDebt: 310,
+      sofrPct: 4.35, seniorSpreadBps: 575, mezzCouponPct: 13.0, amortPct: 5.0,
+    };
+    DISTRESSED_LBO_CARTRIDGE.kpis[3] = { id: "tail-dscr", label: "Covenant DSCR", value: "0.71x", delta: "BREACH", epistemicTag: "STRESS_SIM_TAIL" };
+
+    const WHALE_FILINGS = [
+      { obligor: "Apex Cloud Infrastructure", sector: "TMT / AI Capex", lev: "5.8x", signal: "10-Q Revolver Draw +$180M", tag: "LIVE_OBSERVED", wf: { ebitda: 185, capex: 42, seniorDebt: 860, mezzDebt: 215, sofrPct: 4.35, seniorSpreadBps: 475, mezzCouponPct: 12.0, amortPct: 5.0 } },
+      { obligor: "Meridian Fiber Holdings", sector: "Telecom", lev: "6.4x", signal: "LMT Unrestricted Sub Transfer", tag: "STRESS_SIM_TAIL", wf: { ebitda: 140, capex: 35, seniorDebt: 720, mezzDebt: 180, sofrPct: 4.35, seniorSpreadBps: 550, mezzCouponPct: 13.25, amortPct: 5.0 } },
+      { obligor: "Helios Industrial Logistics", sector: "Industrials", lev: "3.9x", signal: "13F Whale Accumulation (+4.2%)", tag: "LIVE_OBSERVED", wf: { ebitda: 260, capex: 30, seniorDebt: 780, mezzDebt: 230, sofrPct: 4.35, seniorSpreadBps: 375, mezzCouponPct: 10.5, amortPct: 5.0 } },
+      { obligor: "Vanguard MedTech Ops", sector: "Healthcare", lev: "5.2x", signal: "SEC EDGAR 10-Q Pending Feed", tag: "FEED_REQ", wf: { ebitda: 195, capex: 25, seniorDebt: 800, mezzDebt: 210, sofrPct: 4.35, seniorSpreadBps: 450, mezzCouponPct: 11.75, amortPct: 5.0 } },
+    ];
+
+    // ---------- 4. Schema Validator ----------
+    function validateCartridge(obj) {
+      const errors = [];
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+        return { ok: false, errors: ["Root must be a JSON object."] };
+      }
+      for (const k of ["meta", "ticker", "kpis", "topology", "scenarios", "parametricModels"]) {
+        if (obj[k] === null || obj[k] === undefined) errors.push(`Missing required top-level field: ${k}`);
+      }
+      if (obj.meta && (typeof obj.meta !== "object" || typeof obj.meta.id !== "string" || !obj.meta.id.trim())) {
+        errors.push("meta.id must be a non-empty string.");
+      }
+      if (!Array.isArray(obj.ticker) || obj.ticker.length === 0) errors.push("ticker must be a non-empty array.");
+      if (!Array.isArray(obj.kpis) || obj.kpis.length === 0) errors.push("kpis must be a non-empty array.");
+      if (!Array.isArray(obj.scenarios) || obj.scenarios.length === 0) errors.push("scenarios must be a non-empty array.");
+      if (!obj.parametricModels || typeof obj.parametricModels.creditWaterfall !== "object") {
+        errors.push("parametricModels.creditWaterfall object is required.");
+      }
+      const checkTags = (arr, name) => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach((item, i) => {
+          if (!item || !EPISTEMIC_TAGS.has(item.epistemicTag)) {
+            errors.push(`${name}[${i}].epistemicTag must be one of LIVE_OBSERVED | STRESS_SIM_TAIL | FEED_REQ | API_HYDRATE`);
+          }
+        });
+      };
+      checkTags(obj.ticker, "ticker");
+      checkTags(obj.kpis, "kpis");
+      checkTags(obj.scenarios, "scenarios");
+      return { ok: errors.length === 0, errors };
+    }
+
+    // ---------- 5. Portal State & Rendering ----------
+    let activeCartridge = JSON.parse(JSON.stringify(DEFAULT_CARTRIDGE));
+    let selectedScenarioIdx = 0;
+    let selectedBarbellPreset = "65_35";
+    let reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let mcChart = null;
+    let wfChart = null;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderTicker() {
+      const el = document.getElementById("portal-ticker");
+      const items = activeCartridge.ticker || [];
+      const list = reducedMotion ? items : items.concat(items);
+      el.innerHTML = list.map((t) =>
+        `<span class="inline-flex items-center gap-1.5"><strong>${esc(t.symbol)}</strong><span>${esc(t.value)}</span><span style="color:var(--adam-accent)">${esc(t.change)}</span><span class="adam-badge" data-epistemic="${esc(t.epistemicTag)}">${esc(t.epistemicTag)}</span></span>`
+      ).join("");
+    }
+
+    function renderKpis() {
+      const el = document.getElementById("portal-kpi-ribbon");
+      document.getElementById("cartridge-pill").textContent = activeCartridge.meta.id;
+      document.getElementById("mayhem-subtitle").textContent = `${activeCartridge.meta.name} · As of ${activeCartridge.meta.asOf || "Dec 2026"}`;
+      el.innerHTML = (activeCartridge.kpis || []).slice(0, 6).map((k) =>
+        `<div class="adam-surface p-2.5 font-mono">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] uppercase" style="color:var(--adam-fg-muted)">${esc(k.label)}</span>
+            <span class="adam-badge" data-epistemic="${esc(k.epistemicTag)}">${esc(k.epistemicTag === "LIVE_OBSERVED" ? "LIVE" : k.epistemicTag === "STRESS_SIM_TAIL" ? "SIM" : k.epistemicTag)}</span>
+          </div>
+          <div class="mt-1 text-base font-bold">${esc(k.value)}</div>
+          <div class="text-[11px]" style="color:var(--adam-accent)">${esc(k.delta || "")}</div>
+        </div>`
+      ).join("");
+    }
+
+    function renderScenarios() {
+      const el = document.getElementById("scenario-cards");
+      const scenarios = activeCartridge.scenarios || [];
+      if (selectedScenarioIdx >= scenarios.length) selectedScenarioIdx = 0;
+      el.innerHTML = scenarios.map((scn, idx) =>
+        `<button type="button" data-scn-idx="${idx}" class="scn-card text-left rounded border p-2.5 font-mono text-xs transition" style="border-color:${idx === selectedScenarioIdx ? "var(--adam-accent)" : "var(--adam-border)"}; background:${idx === selectedScenarioIdx ? "var(--adam-bg-subtle)" : "var(--adam-bg)"}">
+          <div class="flex items-center justify-between gap-1">
+            <strong>${esc(scn.name)}</strong>
+            <span class="adam-badge" data-epistemic="${esc(scn.epistemicTag)}">${esc(scn.epistemicTag === "LIVE_OBSERVED" ? "LIVE" : "SIM")}</span>
+          </div>
+          <div class="mt-1 flex justify-between" style="color:var(--adam-fg-muted)">
+            <span>Prob: ${esc(scn.probPct ?? 0)}%</span>
+            <span>Shock: ${esc(scn.shockBps ?? 0)} bps</span>
+          </div>
+        </button>`
+      ).join("");
+      el.querySelectorAll(".scn-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedScenarioIdx = Number(btn.getAttribute("data-scn-idx"));
+          const scn = activeCartridge.scenarios[selectedScenarioIdx];
+          if (scn) {
+            document.getElementById("wf-rate-shock").value = scn.shockBps || 0;
+            document.getElementById("wf-spread-shock").value = 0;
+          }
+          renderScenarios();
+          renderMcChart();
+          recalcWaterfall();
+        });
+      });
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#38bdf8";
+    }
+
+    function renderMcChart() {
+      const scn = (activeCartridge.scenarios || [])[selectedScenarioIdx] || { driftPct: 4.5, volPct: 16.4, shockBps: 0 };
+      const fan = monteCarloFan({
+        start: 100,
+        drift: (Number(scn.driftPct ?? 4.5)) / 100,
+        vol: Math.max((Number(scn.volPct ?? 16.4)) / 100, 0.05),
+        steps: 12,
+        paths: 400,
+        seed: 42 + selectedScenarioIdx * 7,
+      });
+      const last = fan[fan.length - 1];
+      document.getElementById("mc-summary").textContent = `P95: ${last.p95} · P50: ${last.p50} · P05: ${last.p05}`;
+
+      const canvas = document.getElementById("portal-mc-chart");
+      if (!canvas || typeof window.Chart !== "function") return;
+      if (mcChart) { mcChart.destroy(); mcChart = null; }
+      mcChart = new window.Chart(canvas.getContext("2d"), {
+        type: "line",
+        data: {
+          labels: fan.map((f) => f.label),
+          datasets: [
+            { label: "P95", data: fan.map((f) => f.p95), borderColor: getCssVar("--adam-ok"), borderWidth: 2, tension: 0.25, pointRadius: 0 },
+            { label: "P50", data: fan.map((f) => f.p50), borderColor: getCssVar("--adam-accent"), borderWidth: 2.5, tension: 0.25, pointRadius: 0 },
+            { label: "P05", data: fan.map((f) => f.p05), borderColor: getCssVar("--adam-danger"), borderWidth: 2, tension: 0.25, pointRadius: 0 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { labels: { color: getCssVar("--adam-fg"), font: { family: "monospace", size: 11 } } } },
+          scales: {
+            x: { ticks: { color: getCssVar("--adam-fg-muted") }, grid: { color: "rgba(148,163,184,0.12)" } },
+            y: { ticks: { color: getCssVar("--adam-fg-muted") }, grid: { color: "rgba(148,163,184,0.12)" } },
+          },
+        },
+      });
+    }
+
+    function recalcBarbell() {
+      const preset = BARBELL_PRESETS[selectedBarbellPreset] || BARBELL_PRESETS["65_35"];
+      const shockBps = Number(document.getElementById("barbell-shock").value || 0);
+      const res = barbellCarry({ ...preset, shockBps });
+      document.getElementById("barbell-output").innerHTML =
+        `<div>Blended Yield: <strong>${res.blendedYieldPct}%</strong> · Dur: <strong>${res.durationYears}y</strong></div>
+         <div>Annual Carry: <strong>$${res.annualCarryUsdM}M</strong> · Shock PnL: <strong>$${res.shockPnlUsdM}M</strong></div>
+         <div>Net 1Y Total: <strong style="color:${res.netUsdM >= 0 ? "var(--adam-ok)" : "var(--adam-danger)"}">$${res.netUsdM}M</strong></div>`;
+    }
+
+    function recalcBsm() {
+      const res = bsmGreeks({
+        spot: Number(document.getElementById("bsm-spot").value || 6050),
+        strike: Number(document.getElementById("bsm-strike").value || 5800),
+        rate: 0.0435,
+        vol: Number(document.getElementById("bsm-vol").value || 16.4) / 100,
+        tenorYears: Number(document.getElementById("bsm-tenor").value || 0.25),
+        type: "put",
+      });
+      document.getElementById("bsm-output").innerHTML =
+        `<div>Put Px: <strong>$${res.price}</strong> · Δ: <strong>${res.delta}</strong></div>
+         <div>Γ: <strong>${res.gamma}</strong> · ν: <strong>${res.vega}</strong> · Θ: <strong>${res.theta}</strong></div>`;
+    }
+
+    function syncWaterfallInputs() {
+      const cw = (activeCartridge.parametricModels && activeCartridge.parametricModels.creditWaterfall) || DEFAULT_CARTRIDGE.parametricModels.creditWaterfall;
+      document.getElementById("wf-ebitda").value = cw.ebitda;
+      document.getElementById("wf-capex").value = cw.capex;
+      document.getElementById("wf-senior").value = cw.seniorDebt;
+      document.getElementById("wf-mezz").value = cw.mezzDebt;
+      document.getElementById("wf-sofr").value = cw.sofrPct;
+      document.getElementById("wf-spread").value = cw.seniorSpreadBps;
+      document.getElementById("wf-mezz-cpn").value = cw.mezzCouponPct;
+      document.getElementById("wf-amort").value = cw.amortPct;
+    }
+
+    function recalcWaterfall() {
+      const wf = creditWaterfall({
+        ebitda: document.getElementById("wf-ebitda").value,
+        capex: document.getElementById("wf-capex").value,
+        seniorDebt: document.getElementById("wf-senior").value,
+        mezzDebt: document.getElementById("wf-mezz").value,
+        sofrPct: document.getElementById("wf-sofr").value,
+        seniorSpreadBps: document.getElementById("wf-spread").value,
+        mezzCouponPct: document.getElementById("wf-mezz-cpn").value,
+        amortPct: document.getElementById("wf-amort").value,
+        rateShockBps: document.getElementById("wf-rate-shock").value,
+        spreadShockBps: document.getElementById("wf-spread-shock").value,
+        ebitdaHaircutPct: document.getElementById("wf-haircut").value,
+      });
+      const dscrTxt = wf.dscr === "INF" ? "∞" : `${wf.dscr}x`;
+      const badge = document.getElementById("wf-verdict-badge");
+      badge.textContent = `DSCR ${dscrTxt} (${wf.breach ? "BREACH" : "PASS"})`;
+      badge.style.color = wf.breach ? "var(--adam-danger)" : "var(--adam-ok)";
+      badge.style.borderColor = wf.breach ? "var(--adam-danger)" : "var(--adam-ok)";
+
+      document.getElementById("wf-metrics").innerHTML =
+        `<div>CFADS: <strong>$${wf.cfads}M</strong></div>
+         <div>Debt Service: <strong>$${wf.totalDebtService}M</strong></div>
+         <div>Senior APR: <strong>${wf.seniorAprPct}%</strong></div>
+         <div>Total Leverage: <strong>${wf.leverage}x</strong></div>`;
+
+      document.getElementById("wf-table-body").innerHTML = wf.waterfall.map((s) =>
+        `<tr style="border-bottom:1px solid var(--adam-border)">
+          <td class="py-1">${esc(s.tier)}</td><td class="py-1">$${s.due}M</td><td class="py-1">$${s.paid}M</td>
+          <td class="py-1" style="color:${s.shortfall > 0 ? "var(--adam-danger)" : "var(--adam-ok)"}">$${s.shortfall}M</td>
+        </tr>`
+      ).join("");
+
+      const canvas = document.getElementById("portal-wf-chart");
+      if (!canvas || typeof window.Chart !== "function") return;
+      if (wfChart) { wfChart.destroy(); wfChart = null; }
+      wfChart = new window.Chart(canvas.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: wf.waterfall.map((s) => s.tier.replace("_", " ")),
+          datasets: [
+            { label: "Paid ($M)", data: wf.waterfall.map((s) => s.paid), backgroundColor: getCssVar("--adam-accent") },
+            { label: "Shortfall ($M)", data: wf.waterfall.map((s) => s.shortfall), backgroundColor: getCssVar("--adam-danger") },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { labels: { color: getCssVar("--adam-fg"), font: { family: "monospace", size: 11 } } } },
+          scales: {
+            x: { ticks: { color: getCssVar("--adam-fg-muted"), font: { size: 10 } } },
+            y: { ticks: { color: getCssVar("--adam-fg-muted") } },
+          },
+        },
+      });
+    }
+
+    function renderCharts() {
+      renderMcChart();
+      recalcWaterfall();
+    }
+
+    function renderWhaleTable() {
+      const filter = document.getElementById("whale-filter").value;
+      const rows = WHALE_FILINGS.filter((r) => filter === "ALL" || r.tag === filter);
+      document.getElementById("whale-tbody").innerHTML = rows.map((r, i) =>
+        `<tr style="border-bottom:1px solid var(--adam-border)">
+          <td class="py-2 font-bold">${esc(r.obligor)}</td>
+          <td class="py-2">${esc(r.sector)}</td>
+          <td class="py-2">${esc(r.lev)}</td>
+          <td class="py-2">${esc(r.signal)}</td>
+          <td class="py-2"><span class="adam-badge" data-epistemic="${esc(r.tag)}">${esc(r.tag)}</span></td>
+          <td class="py-2"><button type="button" class="whale-load adam-btn" data-whale-idx="${i}">Load PDIL</button></td>
+        </tr>`
+      ).join("");
+      document.querySelectorAll(".whale-load").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = rows[Number(btn.getAttribute("data-whale-idx"))];
+          if (!item) return;
+          activeCartridge.parametricModels.creditWaterfall = { ...item.wf };
+          syncWaterfallInputs();
+          recalcWaterfall();
+          switchWorkspace("fortress");
+        });
+      });
+    }
+
+    async function emitProvTrace() {
+      const payload = {
+        cartridgeId: activeCartridge.meta.id,
+        jsonLogic_version: activeCartridge.meta.jsonLogic_version || "pdil_v30.next.2026-11-25",
+        waterfall: creditWaterfall(activeCartridge.parametricModels.creditWaterfall),
+      };
+      let hashHex = "offline-fallback-digest";
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(payload)));
+          hashHex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (_) {}
+      const trace = {
+        "@context": { prov: "http://www.w3.org/ns/prov#", adam: "https://adamvangrover.github.io/adam/ns#" },
+        "@graph": [
+          { "@id": `urn:adam:activity:${hashHex.slice(0, 12)}`, "@type": "prov:Activity", "adam:action": "portal-pdil-gate", "adam:jsonLogic_version": payload.jsonLogic_version },
+          { "@id": `urn:adam:entity:${hashHex.slice(0, 12)}`, "@type": "prov:Entity", "prov:wasGeneratedBy": `urn:adam:activity:${hashHex.slice(0, 12)}`, "prov:generatedAtTime": new Date().toISOString(), "adam:sha256": hashHex, "prov:value": payload },
+        ],
+      };
+      document.getElementById("prov-output").textContent = JSON.stringify(trace, null, 2);
+    }
+
+    function hydrateAll(newCartridge) {
+      activeCartridge = newCartridge;
+      selectedScenarioIdx = 0;
+      renderTicker();
+      renderKpis();
+      renderScenarios();
+      syncWaterfallInputs();
+      renderCharts();
+      document.getElementById("val-editor").value = JSON.stringify(activeCartridge, null, 2);
+      document.getElementById("hydrator-input").value = JSON.stringify(activeCartridge, null, 2);
+      emitProvTrace();
+    }
+
+    function switchWorkspace(wsId) {
+      document.querySelectorAll(".portal-pane").forEach((p) => p.classList.toggle("active", p.id === "ws-" + wsId));
+      document.querySelectorAll(".ws-nav").forEach((b) => {
+        const active = b.getAttribute("data-ws") === wsId;
+        b.classList.toggle("adam-btn-primary", active);
+      });
+      document.getElementById("portal-sidebar").classList.remove("mobile-open");
+      if (wsId === "mayhem") renderMcChart();
+      if (wsId === "fortress") recalcWaterfall();
+    }
+
+    // ---------- 6. Command Palette (Cmd+K) ----------
+    const CMD_ITEMS = [
+      { label: "Workspace: 01 Market Mayhem Hub", run: () => switchWorkspace("mayhem") },
+      { label: "Workspace: 02 Fortress & Hunt PDIL", run: () => switchWorkspace("fortress") },
+      { label: "Workspace: 03 Templates & Schema Validator", run: () => switchWorkspace("validator") },
+      { label: "Workspace: 04 Harness2 L0×L1 Gate", run: () => switchWorkspace("harness") },
+      { label: "Workspace: 05 Whalescanner / 10-Q", run: () => switchWorkspace("whale") },
+      { label: "Workspace: 06 CLI + Hot-Swap Hydrator", run: () => switchWorkspace("hydrator") },
+      ...VALID_SKINS.map((s) => ({
+        label: `Skin: ${s}`,
+        run: () => {
+          if (window.AdamSkins && window.AdamSkins.set) window.AdamSkins.set(s);
+          else applySkinFallback(s);
+          const sel = document.getElementById("skin-select");
+          if (sel) sel.value = s;
+          renderCharts();
+        },
+      })),
+    ];
+
+    function openCmdk() {
+      const modal = document.getElementById("cmdk-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      const input = document.getElementById("cmdk-search");
+      input.value = "";
+      renderCmdkList("");
+      input.focus();
+    }
+    function closeCmdk() {
+      const modal = document.getElementById("cmdk-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+    function renderCmdkList(q) {
+      const list = document.getElementById("cmdk-list");
+      const filtered = CMD_ITEMS.filter((i) => i.label.toLowerCase().includes(q.toLowerCase()));
+      list.innerHTML = filtered.map((item, idx) =>
+        `<button type="button" data-cmd-idx="${idx}" class="adam-btn w-full text-left">${esc(item.label)}</button>`
+      ).join("");
+      list.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          filtered[Number(b.getAttribute("data-cmd-idx"))].run();
+          closeCmdk();
+        });
+      });
+    }
+
+    // ---------- 7. Event Wiring & Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      initSkins();
+      if (reducedMotion) {
+        document.documentElement.classList.add("adam-reduced-motion");
+        document.getElementById("motion-toggle").textContent = "Motion: OFF";
+        document.getElementById("motion-toggle").setAttribute("aria-pressed", "true");
+      }
+
+      document.querySelectorAll(".ws-nav").forEach((btn) => {
+        btn.addEventListener("click", () => switchWorkspace(btn.getAttribute("data-ws")));
+      });
+      document.getElementById("mobile-nav-toggle").addEventListener("click", () => {
+        document.getElementById("portal-sidebar").classList.toggle("mobile-open");
+      });
+      document.getElementById("motion-toggle").addEventListener("click", (e) => {
+        reducedMotion = !reducedMotion;
+        document.documentElement.classList.toggle("adam-reduced-motion", reducedMotion);
+        e.target.textContent = reducedMotion ? "Motion: OFF" : "Motion: ON";
+        e.target.setAttribute("aria-pressed", String(reducedMotion));
+        renderTicker();
+      });
+
+      document.querySelectorAll(".barbell-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedBarbellPreset = btn.getAttribute("data-preset");
+          document.querySelectorAll(".barbell-preset").forEach((b) => b.classList.toggle("adam-btn-primary", b === btn));
+          recalcBarbell();
+        });
+      });
+      document.getElementById("barbell-shock").addEventListener("input", recalcBarbell);
+      ["bsm-spot", "bsm-strike", "bsm-vol", "bsm-tenor"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", recalcBsm);
+      });
+      ["wf-ebitda", "wf-capex", "wf-senior", "wf-mezz", "wf-sofr", "wf-spread", "wf-mezz-cpn", "wf-amort", "wf-rate-shock", "wf-spread-shock", "wf-haircut"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", recalcWaterfall);
+      });
+
+      // Templates & Validator
+      document.querySelectorAll(".tpl-load").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tpl = btn.getAttribute("data-tpl");
+          const ed = document.getElementById("val-editor");
+          if (tpl === "finance-macro") ed.value = JSON.stringify(DEFAULT_CARTRIDGE, null, 2);
+          else if (tpl === "distressed-lbo") ed.value = JSON.stringify(DISTRESSED_LBO_CARTRIDGE, null, 2);
+          else ed.value = JSON.stringify({ meta: { id: "" }, ticker: null, kpis: [] }, null, 2);
+        });
+      });
+      document.getElementById("val-run-btn").addEventListener("click", () => {
+        const out = document.getElementById("val-result");
+        try {
+          const parsed = JSON.parse(document.getElementById("val-editor").value);
+          const check = validateCartridge(parsed);
+          out.textContent = check.ok ? `PASS: Valid CartridgeConfig ("${parsed.meta.id}").` : `FAIL: ${check.errors.join(" | ")}`;
+          out.style.borderColor = check.ok ? "var(--adam-ok)" : "var(--adam-danger)";
+          out.style.color = check.ok ? "var(--adam-ok)" : "var(--adam-danger)";
+        } catch (err) {
+          out.textContent = `FAIL: JSON parse error — ${err.message}`;
+          out.style.borderColor = "var(--adam-danger)";
+          out.style.color = "var(--adam-danger)";
+        }
+      });
+
+      // Hot-Swap Hydrator
+      document.getElementById("hydrator-apply").addEventListener("click", () => {
+        const st = document.getElementById("hydrator-status");
+        try {
+          const parsed = JSON.parse(document.getElementById("hydrator-input").value);
+          const check = validateCartridge(parsed);
+          if (!check.ok) {
+            st.textContent = `REJECTED: ${check.errors.join(" | ")}`;
+            st.style.borderColor = "var(--adam-danger)";
+            st.style.color = "var(--adam-danger)";
+            return;
+          }
+          hydrateAll(parsed);
+          st.textContent = `HYDRATED: "${parsed.meta.id}" — all 6 panes updated.`;
+          st.style.borderColor = "var(--adam-ok)";
+          st.style.color = "var(--adam-ok)";
+        } catch (err) {
+          st.textContent = `REJECTED: JSON parse error — ${err.message}`;
+          st.style.borderColor = "var(--adam-danger)";
+          st.style.color = "var(--adam-danger)";
+        }
+      });
+      document.getElementById("hydrator-reset").addEventListener("click", () => {
+        hydrateAll(JSON.parse(JSON.stringify(DEFAULT_CARTRIDGE)));
+        const st = document.getElementById("hydrator-status");
+        st.textContent = `RESET: Active cartridge restored to ${DEFAULT_CARTRIDGE.meta.id}.`;
+        st.style.borderColor = "var(--adam-border)";
+        st.style.color = "var(--adam-fg)";
+      });
+      document.getElementById("hydrator-download").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(activeCartridge, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${activeCartridge.meta.id || "cartridge"}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      document.getElementById("hydrator-file").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("hydrator-input").value = String(reader.result || "");
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("emit-prov-btn").addEventListener("click", emitProvTrace);
+      document.getElementById("whale-filter").addEventListener("change", renderWhaleTable);
+
+      // Cmd+K
+      document.getElementById("cmdk-trigger").addEventListener("click", openCmdk);
+      document.getElementById("cmdk-close").addEventListener("click", closeCmdk);
+      document.getElementById("cmdk-search").addEventListener("input", (e) => renderCmdkList(e.target.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openCmdk();
+        } else if (e.key === "Escape") {
+          closeCmdk();
+        }
+      });
+
+      // Initial render + best-effort HTTP fetch of PR-1 shared cartridge
+      hydrateAll(activeCartridge);
+      recalcBarbell();
+      recalcBsm();
+      renderWhaleTable();
+
+      if (window.location.protocol !== "file:") {
+        fetch("assets/cartridges/finance-macro.json")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data && validateCartridge(data).ok) hydrateAll(data);
+          })
+          .catch(() => {});
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
