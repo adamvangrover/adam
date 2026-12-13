@@ -430,3 +430,29 @@ def test_scenario_5_extraction_mismatch_repair_once_then_escalate(registry, tmp_
     assert r2.prev_record_sha256 == r1.record_sha256
     assert ledger.verify_chain() is True
     assert len(ledger.read_all()) == 2
+
+
+def test_delegation_envelope_from_long_inline_yaml():
+    long_objective = "Assess leverage and covenant headroom across all operating subsidiaries " * 6
+    inline_yaml = (
+        "task_id: task-inline-yaml\n"
+        f"objective: \"{long_objective}\"\n"
+        "layer0_profile:\n"
+        "  data_classification: internal\n"
+        "  impact_level: MEDIUM\n"
+        "route:\n"
+        "  tier: T1\n"
+        "  primary: claude-opus-4-7\n"
+        "  verifier: gpt-6.3-astra\n"
+        "provision:\n"
+        "  env: local\n"
+        "  mcp_tools: [pdil_covenant_eval]\n"
+        "context_slice:\n"
+        "  as_of: '2026-12-11T00:00:00Z'\n"
+        "acceptance_criteria:\n"
+        "  - deterministic PDIL outputs\n"
+    )
+    assert len(inline_yaml) > 300 and "/" not in inline_yaml
+    env = DelegationEnvelope.from_yaml(inline_yaml)
+    assert env.task_id == "task-inline-yaml"
+    assert env.workflow_id is None

@@ -74,9 +74,14 @@ class DelegationEnvelope(BaseModel):
         if isinstance(path_or_text, Path):
             data = yaml.safe_load(path_or_text.read_text(encoding="utf-8"))
         else:
-            p = Path(path_or_text)
-            if p.is_file():
-                data = yaml.safe_load(p.read_text(encoding="utf-8"))
+            is_file = False
+            if "\n" not in path_or_text and "\r" not in path_or_text:
+                try:
+                    is_file = Path(path_or_text).is_file()
+                except OSError:
+                    is_file = False
+            if is_file:
+                data = yaml.safe_load(Path(path_or_text).read_text(encoding="utf-8"))
             else:
                 data = yaml.safe_load(path_or_text)
         return cls.model_validate(data or {})
