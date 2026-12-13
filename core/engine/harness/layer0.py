@@ -461,19 +461,22 @@ def select_mnpi_vpc_route(
     workflow_id: Optional[str] = None,
 ) -> Tuple[ModelRegistryV3Entry, ModelRegistryV3Entry]:
     """Select a compliant T4 VPC primary and cross-family T4 VPC verifier for MNPI/air-gapped data."""
-    candidates = [
+    all_eligible = [
         m
         for m in registry.list_models(tier="T4", mnpi_vpc_only=True)
         if m.license_class != "proprietary_api"
     ]
-    if workflow_id:
-        wf_matches = [m for m in candidates if workflow_id in m.best_fit_workflows]
-        if wf_matches:
-            candidates = wf_matches
-    if not candidates:
+    if not all_eligible:
         raise ValueError("No MNPI VPC-eligible T4 models available in registry")
-    primary = candidates[0]
-    verifiers = [m for m in candidates if m.family != (primary.verifier_exclude_family or primary.family)]
+
+    wf_matches = [m for m in all_eligible if workflow_id and workflow_id in m.best_fit_workflows]
+    primary_pool = wf_matches or all_eligible
+    primary = primary_pool[0]
+
+    excluded = primary.verifier_exclude_family or primary.family
+    verifiers = [m for m in wf_matches if m.family != excluded] or [
+        m for m in all_eligible if m.family != excluded
+    ]
     if not verifiers:
         raise ValueError(f"No cross-family T4 VPC verifier available for primary '{primary.api_model_id}'")
     return primary, verifiers[0]

@@ -251,6 +251,11 @@ def test_scenario_2_mnpi_blocks_proprietary_api_and_routes_t4_vpc(registry):
     assert vpc_verifier.mnpi_vpc_eligible is True and vpc_verifier.license_class != "proprietary_api"
     assert vpc_primary.family != vpc_verifier.family
 
+    for wf_id in ("ADAM-05", "ADAM-06", "ADAM-07"):
+        wf_primary, wf_verifier = select_mnpi_vpc_route(registry, workflow_id=wf_id)
+        assert wf_primary.mnpi_vpc_eligible is True and wf_verifier.mnpi_vpc_eligible is True
+        assert wf_primary.family != wf_verifier.family
+
     vpc_env = _credit_memo_envelope(
         task_id="task-mnpi-t4-vpc",
         tier="T4",
