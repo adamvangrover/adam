@@ -190,7 +190,78 @@ except KeyboardInterrupt:
     os.chmod(launcher_path, 0o700)
     print("[*] Generated Universal Launcher (run_module.py)")
 
+def build_frontend_os_bundle(
+    target_dir: Path | None = None,
+    skip_npm: bool = False,
+    include_heavy: bool = True,
+) -> Path:
+    """Build the portable frontend-os bundle: _site/ + adam CLI + manifest + nginx /adam/ Dockerfile."""
+    from scripts import build_pages_site
+
+    repo_root = Path(__file__).resolve().parent.parent
+    out = target_dir or (BUILD_DIR / "frontend_os_bundle")
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    build_pages_site.build_site(
+        repo_root,
+        out_dir=out / "_site",
+        deterministic=True,
+        skip_npm=skip_npm,
+        include_heavy=include_heavy,
+    )
+
+    for rel in ("adam-os/manifest.yaml", "adam-os/cli.py", "src/adam/core/cli.py"):
+        src = repo_root / rel
+        if src.exists():
+            dst = out / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+
+    nginx_conf = """server {
+    listen 8080;
+    server_name _;
+
+    location = / {
+        return 302 /adam/;
+    }
+
+    location /adam/ {
+        alias /usr/share/nginx/html/adam/;
+        index index.html;
+        try_files $uri $uri/ /adam/index.html;
+    }
+}
+"""
+    (out / "nginx.conf").write_text(nginx_conf, encoding="utf-8")
+
+    dockerfile = """# ADAM OS frontend-os portable container (nginx /adam/ + optional MCP sidecar)
+FROM nginx:1.27-alpine AS web
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY _site/ /usr/share/nginx/html/adam/
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/adam/ >/dev/null || exit 1
+"""
+    (out / "Dockerfile").write_text(dockerfile, encoding="utf-8")
+    return out
+
+
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description="ADAM Custom Environment Builder")
+    parser.add_argument("--profile", choices=["lite", "standard", "full", "frontend-os"], default=None)
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--skip-npm", action="store_true")
+    parser.add_argument("--light", action="store_true")
+    args, _unknown = parser.parse_known_args()
+
+    if args.profile == "frontend-os":
+        out = build_frontend_os_bundle(args.out, skip_npm=args.skip_npm, include_heavy=not args.light)
+        print(f"[*] frontend-os bundle built at: {out}")
+        return
+
     # Log Build Start
     SystemLogger().log_event("SERVER_BUILD", {"status": "START"})
 
