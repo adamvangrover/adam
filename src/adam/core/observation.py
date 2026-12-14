@@ -277,6 +277,8 @@ class Observation(BaseModel):
         key = [self.instrument_id, self.field, _utc(t.valid_time), _utc(t.valid_to), self.kind.value,
                self.source.source_id, t.vintage, _utc(t.issued_time), t.horizon, self.canonical_value(),
                self.unit, self.currency, self.adjustment_basis.value]
+        if self.supersedes is not None:  # a correction or retraction is its own row, even with the same value
+            key.append(self.supersedes)
         blob = json.dumps(key, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
         return "obs-" + hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
