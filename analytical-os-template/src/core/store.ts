@@ -41,7 +41,8 @@ export interface AnalyticalOsState {
   setCommandPaletteOpen: (open: boolean) => void;
 }
 
-const SKIN_KEY = "adam.skin";
+const SKIN_KEY = "adam_os_skin";
+const LEGACY_SKIN_KEY = "adam.skin";
 const STATE_KEY = "adam.analytical-os.v1";
 
 function isSkin(v: string | null): v is SkinId {
@@ -83,7 +84,7 @@ function hydrateInitial(): {
       if (parsed.workspace) workspace = parsed.workspace;
       if (typeof parsed.selectedScenarioId === "string") selectedScenarioId = parsed.selectedScenarioId;
     }
-    const storedSkin = localStorage.getItem(SKIN_KEY);
+    const storedSkin = localStorage.getItem(SKIN_KEY) || localStorage.getItem(LEGACY_SKIN_KEY);
     if (isSkin(storedSkin)) skin = storedSkin;
   } catch {
     /* ignore private mode */
