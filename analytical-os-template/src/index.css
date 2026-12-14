@@ -5,6 +5,42 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Bridge shared assets/skins/ tokens (--bg-*, --text-*, --accent-*) onto --adam-* semantic vars */
+:root,
+html[data-skin] {
+  --adam-bg: var(--bg-app, #090b10);
+  --adam-bg-panel: var(--bg-surface, #111520);
+  --adam-bg-elevated: var(--bg-elevated, #171d2b);
+  --adam-bg-subtle: var(--bg-inset, #06080d);
+  --adam-fg: var(--text-primary, #eef2ff);
+  --adam-fg-muted: var(--text-muted, #9aa7bd);
+  --adam-border: var(--border-color, #242d40);
+  --adam-border-strong: var(--border-color, #334155);
+  --adam-accent: var(--accent-primary, #38bdf8);
+  --adam-accent-strong: var(--accent-primary, #38bdf8);
+  --adam-accent-fg: #090b10;
+  --adam-ok: var(--accent-secondary, #34d399);
+  --adam-warn: var(--accent-warn, #fbbf24);
+  --adam-danger: var(--accent-danger, #f87171);
+  --adam-radius-sm: var(--radius-panel, 6px);
+  --adam-radius-md: var(--radius-panel, 8px);
+  --adam-shadow-sm: var(--shadow-panel, 0 4px 16px rgba(0, 0, 0, 0.25));
+  --adam-backdrop-blur: 0px;
+  --adam-font-sans: var(--font-ui, system-ui, sans-serif);
+  --adam-font-mono: var(--font-mono, ui-monospace, monospace);
+  --adam-font-serif: var(--font-serif, Georgia, serif);
+  --adam-duration-fast: 140ms;
+  --adam-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-skin="swiss-editorial"] {
+  --adam-accent-fg: #ffffff;
+}
+
+html[data-skin="spatial-glass"] {
+  --adam-backdrop-blur: 14px;
+}
+
 .adam-surface {
   background: var(--adam-bg-panel);
   border: 1px solid var(--adam-border);
