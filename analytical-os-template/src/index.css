@@ -5,9 +5,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Bridge shared assets/skins/ tokens (--bg-*, --text-*, --accent-*) onto --adam-* semantic vars */
-:root,
-html[data-skin] {
+/* Bridge shared assets/skins/ tokens (--bg-*, --text-*, --accent-*) onto --adam-* semantic vars
+ * using zero-specificity :where() so vendored skins' --adam-* tokens and @media print always win. */
+:where(:root, html[data-skin]) {
   --adam-bg: var(--bg-app, #090b10);
   --adam-bg-panel: var(--bg-surface, #111520);
   --adam-bg-elevated: var(--bg-elevated, #171d2b);
@@ -33,11 +33,11 @@ html[data-skin] {
   --adam-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-html[data-skin="swiss-editorial"] {
+:where(html[data-skin="swiss-editorial"]) {
   --adam-accent-fg: #ffffff;
 }
 
-html[data-skin="spatial-glass"] {
+:where(html[data-skin="spatial-glass"]) {
   --adam-backdrop-blur: 14px;
 }
 
