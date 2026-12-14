@@ -28,5 +28,98 @@
         0.65
       ]
     }
+  },
+  "arbitration_decision": {
+    "description": "h_ver blind-verifier arbitration, 5-level priority: HARD_ABORT -> ESCALATE_HITL -> REPAIR_TO_H_CTX -> ESCALATE_HITL -> COMMIT_AUTO. Disagreements escalate; they are never averaged.",
+    "threshold": null,
+    "jsonlogic_version": "v30.1.2",
+    "defaults": {
+      "policy_theta_bps": 150.0,
+      "headroom_tolerance_pct": 0.5,
+      "narrow_headroom_floor_pct": 5.0,
+      "max_repair_cycles": 1
+    },
+    "logic": {
+      "if": [
+        {
+          "or": [
+            {
+              "var": "sentinel_alert"
+            },
+            {
+              "==": [
+                {
+                  "var": "layer0_status"
+                },
+                "FAIL"
+              ]
+            }
+          ]
+        },
+        "HARD_ABORT",
+        {
+          "or": [
+            {
+              "var": "epistemic_violation"
+            },
+            {
+              ">": [
+                {
+                  "var": "pd_divergence_bps"
+                },
+                {
+                  "var": "policy_theta_bps"
+                }
+              ]
+            },
+            {
+              ">=": [
+                {
+                  "var": "notch_delta"
+                },
+                1
+              ]
+            },
+            {
+              "var": "lme_split"
+            },
+            {
+              "<": [
+                {
+                  "var": "pdil_headroom_pct"
+                },
+                {
+                  "var": "narrow_headroom_floor_pct"
+                }
+              ]
+            }
+          ]
+        },
+        "ESCALATE_HITL",
+        {
+          "and": [
+            {
+              "var": "input_mismatch"
+            },
+            {
+              "<": [
+                {
+                  "var": "repair_cycle"
+                },
+                {
+                  "var": "max_repair_cycles"
+                }
+              ]
+            }
+          ]
+        },
+        "REPAIR_TO_H_CTX",
+        {
+          "var": "input_mismatch"
+        },
+        "ESCALATE_HITL",
+        "COMMIT_AUTO"
+      ]
+    }
   }
 }
