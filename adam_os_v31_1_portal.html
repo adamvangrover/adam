@@ -1101,10 +1101,28 @@ adam-os bundle --profile frontend-os</pre>
       if (!Array.isArray(obj.scenarios) || obj.scenarios.length === 0) errors.push("'scenarios' must be a non-empty array.");
 
       var pm = obj.parametricModels;
+      function isFiniteNum(v) {
+        return typeof v === "number" && Number.isFinite(v);
+      }
       if (!pm || typeof pm !== "object") {
         errors.push("Missing required object: parametricModels.");
       } else if (!pm.dscrWaterfall && !pm.creditWaterfall) {
         errors.push("parametricModels must include 'dscrWaterfall' (v1.0) or 'creditWaterfall' (PR3).");
+      } else {
+        if (pm.dscrWaterfall) {
+          ["ebitdaMm", "capexMm", "seniorDebtMm", "mezzDebtMm", "seniorAprPct", "seniorAmortPct", "mezzAprPct"].forEach(function (k) {
+            if (!isFiniteNum(pm.dscrWaterfall[k])) {
+              errors.push("parametricModels.dscrWaterfall." + k + " must be a finite number.");
+            }
+          });
+        }
+        if (pm.creditWaterfall) {
+          ["ebitda", "capex", "seniorDebt", "mezzDebt", "sofrPct", "seniorSpreadBps", "mezzCouponPct", "amortPct"].forEach(function (k) {
+            if (!isFiniteNum(pm.creditWaterfall[k])) {
+              errors.push("parametricModels.creditWaterfall." + k + " must be a finite number.");
+            }
+          });
+        }
       }
 
       function checkTags(arr, name) {
@@ -1155,19 +1173,49 @@ adam-os bundle --profile frontend-os</pre>
         };
       });
 
-      c.scenarios = (c.scenarios || []).map(function (s, idx) {
+      function numOr(v, fallback) {
+        return v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : fallback;
+      }
+
+      var rawScenarios = c.scenarios || [];
+      var baseSpreadBps = 145;
+      for (var bi = 0; bi < rawScenarios.length; bi++) {
+        var bs = rawScenarios[bi];
+        if ((bs.epistemic || bs.epistemicTag) === "LIVE_OBSERVED" && bs.shocks && Number.isFinite(Number(bs.shocks.creditSpreadBps))) {
+          baseSpreadBps = Number(bs.shocks.creditSpreadBps);
+          break;
+        }
+      }
+
+      c.scenarios = rawScenarios.map(function (s, idx) {
         var ep = s.epistemic || s.epistemicTag || "STRESS_SIM_TAIL";
-        var shock = Number.isFinite(Number(s.shockBps)) ? Number(s.shockBps) : (ep === "LIVE_OBSERVED" ? 0 : 250);
+        var shock;
+        if (s.shockBps !== undefined && s.shockBps !== null && s.shockBps !== "" && Number.isFinite(Number(s.shockBps))) {
+          shock = Number(s.shockBps);
+        } else if (s.shocks && s.shocks.creditSpreadBps !== undefined && Number.isFinite(Number(s.shocks.creditSpreadBps))) {
+          shock = Math.round(Number(s.shocks.creditSpreadBps) - baseSpreadBps);
+        } else {
+          shock = ep === "LIVE_OBSERVED" ? 0 : 250;
+        }
+        var mc = s.monteCarloParams && typeof s.monteCarloParams === "object" ? s.monteCarloParams : null;
+        var driftPct = s.driftPct !== undefined && Number.isFinite(Number(s.driftPct))
+          ? Number(s.driftPct)
+          : (mc && Number.isFinite(Number(mc.driftAnnual)) ? round(Number(mc.driftAnnual) * 100, 2) : (ep === "LIVE_OBSERVED" ? 4.5 : -4.0));
+        var volPct = s.volPct !== undefined && Number.isFinite(Number(s.volPct))
+          ? Number(s.volPct)
+          : (mc && Number.isFinite(Number(mc.volAnnual)) ? round(Number(mc.volAnnual) * 100, 2) : (ep === "LIVE_OBSERVED" ? 22.0 : 35.0));
         var defaultCurve = ep === "LIVE_OBSERVED"
           ? [4.13, 4.25, 4.35, 4.45, 4.55, 4.60, 4.60]
           : [4.13, 4.60 + shock / 400, 5.0 + shock / 250, 5.4 + shock / 200, 5.8 + shock / 180, 6.0 + shock / 160, 5.9 + shock / 180].map(function (x) { return round(x, 2); });
         return {
           id: s.id || ("scn-" + idx),
           name: s.name || ("Scenario " + (idx + 1)),
-          probPct: Number.isFinite(Number(s.probPct)) ? Number(s.probPct) : Math.round(100 / Math.max(c.scenarios.length, 1)),
+          probPct: numOr(s.probPct, Math.round(100 / Math.max(rawScenarios.length, 1))),
           shockBps: shock,
-          driftPct: Number.isFinite(Number(s.driftPct)) ? Number(s.driftPct) : (ep === "LIVE_OBSERVED" ? 4.5 : -4.0),
-          volPct: Number.isFinite(Number(s.volPct)) ? Number(s.volPct) : (ep === "LIVE_OBSERVED" ? 22.0 : 35.0),
+          driftPct: driftPct,
+          volPct: volPct,
+          shocks: s.shocks || undefined,
+          monteCarloParams: mc || undefined,
           epistemic: ep,
           forwardCurve: s.forwardCurve && Array.isArray(s.forwardCurve.values) ? s.forwardCurve : { labels: ["M0","M1","M2","M3","M6","M9","M12"], values: defaultCurve }
         };
@@ -1178,16 +1226,16 @@ adam-os bundle --profile frontend-os</pre>
       if (!c.parametricModels.dscrWaterfall && c.parametricModels.creditWaterfall) {
         var cw = c.parametricModels.creditWaterfall;
         c.parametricModels.dscrWaterfall = {
-          ebitdaMm: Number(cw.ebitda),
-          capexMm: Number(cw.capex),
-          cashTaxesMm: Number(cw.cashTaxes || 0),
-          seniorDebtMm: Number(cw.seniorDebt),
-          seniorAprPct: round(Number(cw.sofrPct || 4.35) + Number(cw.seniorSpreadBps || 425) / 100, 3),
-          seniorAmortPct: Number(cw.amortPct || 5.0),
-          mezzDebtMm: Number(cw.mezzDebt),
-          mezzAprPct: Number(cw.mezzCouponPct || 11.5),
-          minDscrCovenant: 1.25,
-          epistemic: "LIVE_OBSERVED"
+          ebitdaMm: numOr(cw.ebitda, 0),
+          capexMm: numOr(cw.capex, 0),
+          cashTaxesMm: numOr(cw.cashTaxes, 0),
+          seniorDebtMm: numOr(cw.seniorDebt, 0),
+          seniorAprPct: round(numOr(cw.sofrPct, 4.35) + numOr(cw.seniorSpreadBps, 425) / 100, 3),
+          seniorAmortPct: numOr(cw.amortPct, 5.0),
+          mezzDebtMm: numOr(cw.mezzDebt, 0),
+          mezzAprPct: numOr(cw.mezzCouponPct, 11.5),
+          minDscrCovenant: numOr(cw.minDscrCovenant, 1.25),
+          epistemic: cw.epistemic || cw.epistemicTag || "LIVE_OBSERVED"
         };
       }
       if (!c.parametricModels.dscrWaterfall) c.parametricModels.dscrWaterfall = JSON.parse(JSON.stringify(fb.parametricModels.dscrWaterfall));
@@ -1210,7 +1258,9 @@ adam-os bundle --profile frontend-os</pre>
     /* =========================================================================
        7. Portal Application State & Renderers
        ========================================================================= */
+    var activeRawCartridge = JSON.parse(JSON.stringify(FALLBACK_CARTRIDGE));
     var activeCartridge = normalizeCartridge(FALLBACK_CARTRIDGE);
+    var creditBaseEpistemic = (activeCartridge.parametricModels.dscrWaterfall && activeCartridge.parametricModels.dscrWaterfall.epistemic) || "LIVE_OBSERVED";
     var selectedScenarioIdx = 0;
     var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var curveChart = null;
@@ -1424,9 +1474,10 @@ adam-os bundle --profile frontend-os</pre>
       document.getElementById("lbl-haircut").textContent = "-" + input.haircutPct + "%";
 
       var isStressed = input.shockBps !== 0 || input.haircutPct > 0;
+      var effectiveEp = isStressed ? "STRESS_SIM_TAIL" : creditBaseEpistemic;
       var epBadge = document.getElementById("credit-epistemic-badge");
-      epBadge.className = "adam-badge " + (isStressed ? "adam-badge-sim" : "adam-badge-live");
-      epBadge.textContent = isStressed ? "STRESS_SIM_TAIL" : "LIVE_OBSERVED";
+      epBadge.className = "adam-badge " + (effectiveEp === "LIVE_OBSERVED" ? "adam-badge-live" : (effectiveEp === "STRESS_SIM_TAIL" ? "adam-badge-sim" : "adam-badge-feed"));
+      epBadge.textContent = effectiveEp;
 
       var wf = calcCreditWaterfall(input);
       var dscrTxt = wf.dscr === "INF" ? "∞" : (wf.dscr.toFixed ? wf.dscr.toFixed(2) + "x" : wf.dscr + "x");
@@ -1559,7 +1610,14 @@ adam-os bundle --profile frontend-os</pre>
         cartridgeId: activeCartridge.id,
         jsonLogicVersion: activeCartridge.meta.jsonLogicVersion,
         l0Gate: { l0: l0, G: G, R: R, L: L, final: score, tier: tier },
-        pdilSummary: { cfads: wfRes.cfads, dscr: wfRes.dscr, breach: wfRes.breach, shockBps: wfInput.shockBps }
+        pdilSummary: {
+          cfads: wfRes.cfads,
+          dscr: wfRes.dscr,
+          minDscrCovenant: wfInput.minDscrCovenant,
+          breach: wfRes.breach,
+          shockBps: wfInput.shockBps,
+          haircutPct: wfInput.haircutPct
+        }
       };
       var digest = sha256Hex(JSON.stringify(corePayload));
       var trace = {
@@ -1629,6 +1687,7 @@ adam-os bundle --profile frontend-os</pre>
         btn.addEventListener("click", function () {
           var item = crRows[Number(btn.getAttribute("data-cr-idx"))];
           if (!item) return;
+          creditBaseEpistemic = item.tag || "STRESS_SIM_TAIL";
           syncCreditInputs(item.wf);
           document.getElementById("wf-shock-slider").value = 0;
           document.getElementById("wf-haircut-slider").value = 0;
@@ -1645,7 +1704,9 @@ adam-os bundle --profile frontend-os</pre>
     }
 
     function hydrateAll(cartridgeObj) {
+      activeRawCartridge = JSON.parse(JSON.stringify(cartridgeObj));
       activeCartridge = normalizeCartridge(cartridgeObj);
+      creditBaseEpistemic = (activeCartridge.parametricModels.dscrWaterfall && activeCartridge.parametricModels.dscrWaterfall.epistemic) || "LIVE_OBSERVED";
       selectedScenarioIdx = 0;
 
       var gate = activeCartridge.parametricModels.l0Gate;
@@ -1844,7 +1905,7 @@ adam-os bundle --profile frontend-os</pre>
         st.style.color = "var(--text-primary)";
       });
       document.getElementById("hydrator-download").addEventListener("click", function () {
-        var blob = new Blob([JSON.stringify(activeCartridge, null, 2)], { type: "application/json" });
+        var blob = new Blob([JSON.stringify(activeRawCartridge, null, 2)], { type: "application/json" });
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = (activeCartridge.id || "cartridge") + ".json";
