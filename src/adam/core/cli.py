@@ -251,7 +251,7 @@ def _dispatch_surface(args: argparse.Namespace) -> int:
     if args.command == "eval":
         rc = _run_subprocess([py, str(REPO_ROOT / "tests" / "evals" / "run_accuracy.py")])
         if rc == 0 and args.benchmark:
-            rc = _run_subprocess([py, "-m", "evals.runner.run_benchmark", "--smoke"])
+            rc = _run_subprocess([py, str(REPO_ROOT / "adam-os" / "harness" / "trading_benchmark.py"), "--smoke"])
         return rc
     if args.command == "harness":
         cmd = [py, str(REPO_ROOT / "adam-os" / "harness" / "harness.py")]
