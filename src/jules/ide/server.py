@@ -6,10 +6,6 @@ Provides backend endpoints for interactive chat, file browser/editor, agent task
 import logging
 from pathlib import Path
 
-import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
 try:
     import uvicorn
     from fastapi import FastAPI, HTTPException
@@ -154,7 +150,6 @@ def get_ide_html():
 
 
 def run_server(host: str = "127.0.0.1", port: int = 8080) -> None:
-    uvicorn.run(app, host=host, port=port, log_level="info")
     if HAS_FASTAPI and uvicorn is not None:
         uvicorn.run(app, host=host, port=port, log_level="info")
     else:
