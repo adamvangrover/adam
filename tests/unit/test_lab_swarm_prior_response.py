@@ -1,7 +1,7 @@
 """Path B prior-response experiment: herding on a prior re-votes it into the live run; context-only does not."""
 import asyncio
 
-from lab.swarm_priors.prior_response import _prior_votes, experiment
+from lab.swarm_priors.prior_response import _prior_votes, experiment, main
 
 
 def test_prior_votes_by_mode():
@@ -16,3 +16,10 @@ def test_herding_on_a_bearish_prior_drifts_the_live_run_bearish():
     assert result["drift_vs_context_only"]["context_only"] == 0.0
     assert result["drift_vs_context_only"]["herd"] > 0.2
     assert result["epistemic_tag"] == "[MODEL_EST]"
+
+
+def test_a_latch_halt_is_a_hold_not_a_measurement(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("ADAM_HALT_FILE", str(tmp_path / ".adam_halt"))
+    (tmp_path / ".adam_halt").write_text("halt")
+    assert main(["--seeds", "1", "--population", "2", "--cycles", "1"]) == 2
+    assert '"HOLD"' in capsys.readouterr().out

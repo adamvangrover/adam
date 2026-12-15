@@ -18,6 +18,10 @@ from core.engine.swarm.personas import InstitutionalTraderPersona, RetailInvesto
 MODES = ("context_only", "herd", "fade")
 
 
+class LatchHold(RuntimeError):
+    """The kill latch halted a run; its partial votes are not a measurement."""
+
+
 class _PriorVote:
     """Synthetic vote; personas only read ``.data``."""
 
@@ -56,6 +60,8 @@ async def run_once(mode: str, prior: Dict[str, float], weight: int, rng_seed: in
                              for i in range(max(1, population // 2))]
     engine.is_running = True
     log = await engine.run_simulation_cycles(cycles)
+    if engine.halt_record is not None:
+        raise LatchHold(engine.halt_record)
     return sum(e["sentiment"] == "Bearish" for e in log) / max(1, len(log))
 
 
@@ -79,7 +85,12 @@ def main(argv=None) -> int:
     ap.add_argument("--cycles", type=int, default=3)
     a = ap.parse_args(argv)
     prior = {"bearish": a.prior_bearish, "bullish": round(1 - a.prior_bearish, 4)}
-    print(json.dumps(asyncio.run(experiment(prior, a.weight, a.seeds, a.population, a.cycles)), indent=2))
+    try:
+        result = asyncio.run(experiment(prior, a.weight, a.seeds, a.population, a.cycles))
+    except LatchHold as hold:
+        print(json.dumps({"status": "HOLD", "halt_record": hold.args[0]}, default=str, indent=2))
+        return 2
+    print(json.dumps(result, indent=2))
     return 0
 
 
