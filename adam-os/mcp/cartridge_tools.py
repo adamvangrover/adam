@@ -144,7 +144,8 @@ def _credit_waterfall(p: dict[str, Any]) -> dict[str, Any]:
     finite = math.isfinite(total_service) and math.isfinite(cfads)
     raw_dscr = (cfads / total_service) if total_service > 0 else (math.inf if cfads >= 0 else 0.0)
     dscr: float | str = 0.0 if not finite else (_round(raw_dscr, 3) if total_service > 0 else ("INF" if cfads >= 0 else 0.0))
-    breach = True if not finite else (raw_dscr < min_dscr_covenant if total_service > 0 else cfads < 0)
+    rounded_cov = _round(min_dscr_covenant, 3)
+    breach = True if not finite else ((dscr < rounded_cov if isinstance(dscr, (int, float)) else False) if total_service > 0 else cfads < 0)
 
     return {
         "cfads": _round(cfads, 2),
@@ -152,7 +153,7 @@ def _credit_waterfall(p: dict[str, Any]) -> dict[str, Any]:
         "seniorAprPct": _round(senior_apr_pct, 3),
         "totalDebtService": _round(total_service, 2),
         "dscr": dscr,
-        "minDscrCovenant": _round(min_dscr_covenant, 3),
+        "minDscrCovenant": rounded_cov,
         "leverage": _round(total_debt / stressed_ebitda, 2) if stressed_ebitda > 0 else 0.0,
         "breach": breach,
         "waterfall": waterfall,
