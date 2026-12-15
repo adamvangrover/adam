@@ -1150,7 +1150,7 @@ adam-os bundle --profile frontend-os</pre>
       c.meta.title = c.meta.title || c.meta.name || ("ADAM OS // " + c.id);
       c.meta.name = c.meta.name || c.meta.title;
       c.meta.protocol = c.meta.protocol || ("adam://" + c.id + "/v30.next");
-      c.meta.runtimeDate = c.meta.runtimeDate || (c.meta.asOf ? String(c.meta.asOf).slice(0, 10) : "2026-12-11");
+      c.meta.runtimeDate = c.meta.runtimeDate || c.meta.tapeDate || (c.meta.asOf ? String(c.meta.asOf).slice(0, 10) : "2026-12-11");
       c.meta.jsonLogicVersion = c.meta.jsonLogicVersion || c.meta.jsonLogic_version || "pdil_v30.next.2026-12-11";
 
       c.ticker = (c.ticker || []).map(function (t) {
