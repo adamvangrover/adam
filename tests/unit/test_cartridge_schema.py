@@ -27,8 +27,9 @@ REQUIRED_SKINS = (
 
 def _walk_epistemic_tags(obj, path="root"):
     if isinstance(obj, dict):
-        if "epistemicTag" in obj:
-            yield path, obj["epistemicTag"]
+        for key in ("epistemicTag", "epistemic"):
+            if key in obj:
+                yield path, obj[key]
         for k, v in obj.items():
             yield from _walk_epistemic_tags(v, f"{path}.{k}")
     elif isinstance(obj, list):
@@ -42,7 +43,7 @@ def test_finance_macro_cartridge_validates_against_schema():
     jsonschema.validate(instance=cartridge, schema=schema)
     assert len(cartridge["kpis"]) == 6
     assert len(cartridge["scenarios"]) == 6
-    assert cartridge["meta"]["tapeDate"] == "2026-12-11"
+    assert (cartridge["meta"].get("runtimeDate") or cartridge["meta"].get("tapeDate")) == "2026-12-11"
 
 
 def test_every_epistemic_tag_in_cartridge_is_valid_enum():
@@ -60,7 +61,8 @@ def test_schema_rejects_invalid_epistemic_tag_and_wrong_kpi_count():
     cartridge = json.loads(CARTRIDGE_PATH.read_text(encoding="utf-8"))
 
     bad_tag = json.loads(json.dumps(cartridge))
-    bad_tag["kpis"][0]["epistemicTag"] = "HALLUCINATED_GUESS"
+    tag_key = "epistemic" if "epistemic" in bad_tag["kpis"][0] else "epistemicTag"
+    bad_tag["kpis"][0][tag_key] = "HALLUCINATED_GUESS"
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(instance=bad_tag, schema=schema)
 

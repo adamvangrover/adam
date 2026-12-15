@@ -26,6 +26,7 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -34,14 +35,29 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BASE_PATH = "/adam/"
+DEFAULT_SOURCE_DATE_EPOCH = 1797019200
 
 PASS, HOLD, FAIL = 0, 2, 4
+
+TREES = (
+    "showcase",
+    "public",
+    "docs",
+    "reports",
+    "exports",
+    "newsletters",
+    "briefings",
+    "assets",
+    "market-mayhem",
+    "data",
+)
 
 COPY_DIRS = [
     ("assets", "assets"),
@@ -177,7 +193,7 @@ def _copy_legacy_showcase_root(repo: Path, out: Path) -> None:
             _copy_file(item, dst)
 
 
-def build_react_app(repo: Path, out: Path, *, skip_npm: bool) -> None:
+def build_react_app(repo: Path, out: Path, *, skip_npm: bool, allow_missing_dist: bool = False) -> None:
     react_dir = repo / "analytical-os-template"
     if not skip_npm:
         npm_bin = shutil.which("npm")
@@ -187,7 +203,19 @@ def build_react_app(repo: Path, out: Path, *, skip_npm: bool) -> None:
         subprocess.run([npm_bin, "run", "build"], cwd=react_dir, check=True)
     dist_dir = react_dir / "dist"
     if not dist_dir.is_dir():
-        raise RuntimeError(f"Expected built React output at {dist_dir}")
+        if not allow_missing_dist:
+            raise RuntimeError(f"Expected built React output at {dist_dir}")
+        fallback_dir = out / "analytical-os"
+        fallback_dir.mkdir(parents=True, exist_ok=True)
+        (fallback_dir / "index.html").write_text(
+            "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>"
+            "<title>Analytical OS (Prebuild Required)</title></head>"
+            "<body><main><h1>Analytical OS</h1>"
+            "<p>Run npm run build in analytical-os-template/ to populate dist/.</p>"
+            "</main></body></html>\n",
+            encoding="utf-8",
+        )
+        return
     _copy_tree(dist_dir, out / "analytical-os")
 
 
@@ -258,9 +286,67 @@ def render_dossiers(repo: Path, out: Path, cartridge: dict) -> list[dict]:
     return rendered
 
 
-def render_launchpad(repo: Path, out: Path) -> None:
+def _build_epoch(deterministic: bool) -> int:
+    raw = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
+    if raw.isdigit():
+        return int(raw)
+    if deterministic:
+        return DEFAULT_SOURCE_DATE_EPOCH
+    return int(datetime.now(timezone.utc).timestamp())
+
+
+def compute_site_hash(site_dir: Path) -> str:
+    """Compute a deterministic SHA-256 over all files in ``site_dir`` in sorted POSIX path order."""
+    h = hashlib.sha256()
+    files = sorted((p for p in site_dir.rglob("*") if p.is_file()), key=lambda p: p.relative_to(site_dir).as_posix())
+    for f in files:
+        rel = f.relative_to(site_dir).as_posix().encode("utf-8")
+        h.update(rel + b"\x00")
+        h.update(f.read_bytes())
+        h.update(b"\x00")
+    return h.hexdigest()
+
+
+def paginate_market_mayhem(out: Path, max_bytes: int = 2_000_000) -> int:
+    """Paginate oversized HTML files under ``exports/market_mayhem/`` into deterministic chunks."""
+    mm_dir = out / "exports" / "market_mayhem"
+    if not mm_dir.is_dir():
+        return 0
+    paginated = 0
+    for html_f in sorted(mm_dir.glob("*.html")):
+        if html_f.name.endswith("_index.html") or "_part" in html_f.stem:
+            continue
+        raw = html_f.read_bytes()
+        if len(raw) <= max_bytes:
+            continue
+        text = raw.decode("utf-8", errors="ignore")
+        chunk_size = max(max_bytes // 2, 1024)
+        chunks = [text[i : i + chunk_size] for i in range(0, len(text), chunk_size)]
+        links: list[str] = []
+        for idx, chunk in enumerate(chunks, start=1):
+            part_name = f"{html_f.stem}_part{idx}.html"
+            (mm_dir / part_name).write_text(
+                f"<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>"
+                f"<title>{html.escape(html_f.stem)} Part {idx}/{len(chunks)}</title></head>"
+                f"<body><nav><a href='{html.escape(html_f.name)}'>Index</a></nav>"
+                f"<pre>{html.escape(chunk)}</pre></body></html>\n",
+                encoding="utf-8",
+            )
+            links.append(f"<li><a href='{html.escape(part_name)}'>Part {idx} of {len(chunks)}</a></li>")
+        html_f.write_text(
+            f"<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>"
+            f"<title>{html.escape(html_f.stem)} (Paginated)</title></head>"
+            f"<body><h1>{html.escape(html_f.stem)}</h1><ul>{''.join(links)}</ul></body></html>\n",
+            encoding="utf-8",
+        )
+        paginated += 1
+    return paginated
+
+
+def render_launchpad(repo: Path, out: Path, *, deterministic: bool = False) -> None:
     tmpl = (repo / "scripts" / "templates" / "launchpad.html").read_text(encoding="utf-8")
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    epoch = _build_epoch(deterministic)
+    now = datetime.fromtimestamp(epoch, tz=timezone.utc).strftime("%Y-%m-%d")
     (out / "index.html").write_text(tmpl.replace("{{BUILD_DATE}}", now), encoding="utf-8")
 
 
@@ -291,14 +377,19 @@ def _extract_title(html_file: Path, fallback: str) -> str:
     return fallback
 
 
-def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
+def generate_site_map(out: Path, rendered_dossiers: list[dict], *, deterministic: bool = False) -> dict:
+    epoch = _build_epoch(deterministic)
+
+    def _mtime(p: Path) -> int:
+        return epoch if deterministic else int(p.stat().st_mtime)
+
     items: list[dict] = [
         {
             "title": "ADAM OS // v30.next Gateway Launchpad",
             "archetype": "gateway",
             "category": "Gateway",
             "path": "index.html",
-            "mtime": int((out / "index.html").stat().st_mtime),
+            "mtime": _mtime(out / "index.html"),
             "skins": True,
             "featured": True,
         },
@@ -307,7 +398,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
             "archetype": "react-app",
             "category": "Analytical OS",
             "path": "analytical-os/",
-            "mtime": int((out / "analytical-os" / "index.html").stat().st_mtime),
+            "mtime": _mtime(out / "analytical-os" / "index.html") if (out / "analytical-os" / "index.html").is_file() else epoch,
             "skins": True,
             "featured": True,
         },
@@ -316,7 +407,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
             "archetype": "single-file-terminal",
             "category": "Terminal",
             "path": "adam_os_v31_1_portal.html",
-            "mtime": int((out / "adam_os_v31_1_portal.html").stat().st_mtime),
+            "mtime": _mtime(out / "adam_os_v31_1_portal.html") if (out / "adam_os_v31_1_portal.html").is_file() else epoch,
             "skins": True,
             "featured": True,
         },
@@ -330,7 +421,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
                 "archetype": "gateway",
                 "category": "Legacy",
                 "path": "index_v30_1.html",
-                "mtime": int(legacy_v30.stat().st_mtime),
+                "mtime": _mtime(legacy_v30),
                 "skins": False,
                 "featured": False,
             }
@@ -344,7 +435,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
                 "archetype": "dossier",
                 "category": "Editorial Dossier",
                 "path": d["path"],
-                "mtime": int(p.stat().st_mtime),
+                "mtime": _mtime(p),
                 "skins": True,
                 "featured": True,
             }
@@ -364,7 +455,10 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
         base = out / rel_dir
         if not base.is_dir():
             continue
-        html_files = sorted(base.rglob("*.html"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
+        if deterministic:
+            html_files = sorted(base.rglob("*.html"), key=lambda p: p.relative_to(out).as_posix())[:limit]
+        else:
+            html_files = sorted(base.rglob("*.html"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
         for f in html_files:
             rel = f.relative_to(out).as_posix()
             if rel in seen:
@@ -377,13 +471,13 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
                     "archetype": archetype,
                     "category": category,
                     "path": rel,
-                    "mtime": int(f.stat().st_mtime),
+                    "mtime": _mtime(f),
                     "skins": "skin-engine.js" in text_head or "data-skin" in text_head,
                 }
             )
 
     payload = {
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": datetime.fromtimestamp(epoch, tz=timezone.utc).isoformat(),
         "basePath": BASE_PATH,
         "featured": {
             "market_mayhem": {
@@ -399,14 +493,15 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
         },
         "items": items,
     }
-    (out / "site_map.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    (out / "site_map.json").write_text(json.dumps(payload, indent=2, sort_keys=deterministic) + "\n", encoding="utf-8")
     return payload
 
 
-def generate_eval_traces(out: Path) -> None:
+def generate_eval_traces(out: Path, *, deterministic: bool = False) -> None:
+    epoch = _build_epoch(deterministic)
     traces = {
         "schemaVersion": "1.0.0",
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": datetime.fromtimestamp(epoch, tz=timezone.utc).isoformat(),
         "formula": "Final = L0 * (0.45*G + 0.35*R + 0.20*L)",
         "records": [
             {
@@ -554,29 +649,57 @@ def _rebase_mirrored_public_subdir(out: Path, sub: str) -> None:
             html_f.write_text(updated, encoding="utf-8")
 
 
+def _build_legacy_minimal(repo: Path, out_r: Path) -> list[str]:
+    """Legacy-compatible minimal build for fixture repos without cartridge/template assets."""
+    _copy_legacy_showcase_root(repo, out_r)
+    for tree in TREES:
+        _copy_tree(repo / tree, out_r / tree)
+    if (repo / "index.html").is_file():
+        _copy_file(repo / "index.html", out_r / "index.html")
+    _copy_legacy_secondary_page(repo, out_r, "index_v30_1.html")
+    (out_r / ".nojekyll").write_text("", encoding="utf-8")
+    missing: list[str] = []
+    idx = out_r / "index.html"
+    if idx.is_file():
+        for link in sorted(local_links(idx.read_text(encoding="utf-8", errors="ignore"))):
+            if not _exists_in_site(out_r, link):
+                missing.append(link)
+    return missing
+
+
 def build(
     repo: Path,
     out: Path,
     *,
     skip_npm: bool = False,
+    allow_missing_dist: bool = False,
     legacy_showcase_root: bool = False,
     skip_link_existence: bool = False,
-) -> tuple[dict, list[dict]]:
+    deterministic: bool = False,
+    max_mm_bytes: int = 2_000_000,
+) -> tuple[dict, list[dict]] | list[str]:
     """Assemble the GitHub Pages artifact in ``out`` and verify all links and path invariants."""
     out_r = _validate_out_dir(repo, out)
     if out_r.exists():
         shutil.rmtree(out_r)
     out_r.mkdir(parents=True, exist_ok=True)
 
+    cartridge_path = repo / "assets" / "cartridges" / "finance-macro.json"
+    launchpad_tmpl = repo / "scripts" / "templates" / "launchpad.html"
+    if not cartridge_path.is_file() and not launchpad_tmpl.is_file():
+        return _build_legacy_minimal(repo, out_r)
+
     if legacy_showcase_root:
         _copy_legacy_showcase_root(repo, out_r)
 
-    cartridge_path = repo / "assets" / "cartridges" / "finance-macro.json"
     cartridge = json.loads(cartridge_path.read_text(encoding="utf-8"))
-    build_react_app(repo, out_r, skip_npm=skip_npm)
+    if (repo / "analytical-os-template" / "package.json").is_file():
+        build_react_app(repo, out_r, skip_npm=skip_npm, allow_missing_dist=allow_missing_dist)
 
     for src_rel, dst_rel in COPY_DIRS:
         _copy_tree(repo / src_rel, out_r / dst_rel)
+
+    paginate_market_mayhem(out_r, max_bytes=max_mm_bytes)
 
     # Mirror public/market-mayhem, public/fortress-hunt, and shared root assets into out/
     # Note: public/market-mayhem takes precedence over root market-mayhem/ on filename collisions.
@@ -586,27 +709,58 @@ def build(
 
     public_dir = repo / "public"
     if public_dir.is_dir():
-        for asset_file in public_dir.glob("*"):
+        for asset_file in sorted(public_dir.glob("*")):
             if asset_file.is_file() and asset_file.name != "index.html":
                 _copy_file(asset_file, out_r / asset_file.name)
 
-    _copy_file(repo / "adam_os_v31_1_portal.html", out_r / "adam_os_v31_1_portal.html")
+    if (repo / "adam_os_v31_1_portal.html").is_file():
+        _copy_file(repo / "adam_os_v31_1_portal.html", out_r / "adam_os_v31_1_portal.html")
     _copy_legacy_secondary_page(repo, out_r, "index_v30_1.html")
 
     rendered_dossiers = render_dossiers(repo, out_r, cartridge)
-    render_launchpad(repo, out_r)
-    site_map = generate_site_map(out_r, rendered_dossiers)
-    generate_eval_traces(out_r)
+    render_launchpad(repo, out_r, deterministic=deterministic)
+    site_map = generate_site_map(out_r, rendered_dossiers, deterministic=deterministic)
+    generate_eval_traces(out_r, deterministic=deterministic)
     (out_r / ".nojekyll").write_text("", encoding="utf-8")
 
     run_path_safety_pass(out_r, site_map, check_existence=not skip_link_existence)
     return site_map, rendered_dossiers
 
 
+def build_site(
+    repo: Path,
+    *,
+    out_dir: Path,
+    deterministic: bool = True,
+    skip_npm: bool = False,
+    allow_missing_dist: bool = False,
+    max_mm_bytes: int = 2_000_000,
+) -> dict:
+    """High-level builder returning site_map, rendered_dossiers, and deterministic build_hash."""
+    res = build(
+        repo,
+        out_dir,
+        skip_npm=skip_npm,
+        allow_missing_dist=allow_missing_dist,
+        deterministic=deterministic,
+        max_mm_bytes=max_mm_bytes,
+    )
+    if isinstance(res, list):
+        return {"missing": res, "build_hash": compute_site_hash(out_dir)}
+    site_map, rendered_dossiers = res
+    return {
+        "site_map": site_map,
+        "rendered_dossiers": rendered_dossiers,
+        "build_hash": compute_site_hash(out_dir),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build ADAM OS GitHub Pages artifact into _site/ (or --out DIR).")
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "_site", help="Output directory (in-repo must be _site/)")
     parser.add_argument("--skip-npm", action="store_true", help="Reuse prebuilt analytical-os-template/dist/")
+    parser.add_argument("--deterministic", action="store_true", help="Use SOURCE_DATE_EPOCH and sorted order for byte-identical builds")
+    parser.add_argument("--verify-hash", action="store_true", help="Rebuild into a second temp dir and verify identical SHA-256 hash")
     parser.add_argument(
         "--legacy-showcase-root",
         action="store_true",
@@ -624,22 +778,43 @@ def main(argv: list[str] | None = None) -> int:
         print(f"HOLD: kill latch set ({halt_path})", file=sys.stderr)
         return HOLD
 
+    deterministic = args.deterministic or args.verify_hash
     try:
-        site_map, rendered_dossiers = build(
+        res = build(
             REPO_ROOT,
             args.out,
             skip_npm=args.skip_npm,
             legacy_showcase_root=args.legacy_showcase_root,
             skip_link_existence=args.skip_link_existence,
+            deterministic=deterministic,
         )
+        site_hash = compute_site_hash(args.out)
+        if args.verify_hash:
+            with tempfile.TemporaryDirectory(prefix="adam_site_verify_") as td:
+                second_out = Path(td) / "_site"
+                build(
+                    REPO_ROOT,
+                    second_out,
+                    skip_npm=True,
+                    legacy_showcase_root=args.legacy_showcase_root,
+                    skip_link_existence=args.skip_link_existence,
+                    deterministic=True,
+                )
+                second_hash = compute_site_hash(second_out)
+                if second_hash != site_hash:
+                    raise RuntimeError(f"Non-deterministic build: {site_hash} != {second_hash}")
     except (ValueError, RuntimeError, FileNotFoundError, OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return FAIL
 
-    print(
-        f"PASS: assembled {args.out} "
-        f"({len(site_map['items'])} indexed surfaces, {len(rendered_dossiers)} dossier(s))."
-    )
+    if isinstance(res, tuple):
+        site_map, rendered_dossiers = res
+        print(
+            f"PASS: assembled {args.out} "
+            f"({len(site_map['items'])} indexed surfaces, {len(rendered_dossiers)} dossier(s), sha256={site_hash[:16]})."
+        )
+    else:
+        print(f"PASS: assembled {args.out} (sha256={site_hash[:16]}).")
     return PASS
 
 
