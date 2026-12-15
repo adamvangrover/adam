@@ -231,6 +231,13 @@ def _dispatch_surface(args: argparse.Namespace) -> int:
     if args.command == "ide":
         from src.jules.ide.server import run_server
 
+        loopback_hosts = frozenset({"127.0.0.1", "localhost", "::1"})
+        if args.host not in loopback_hosts:
+            print(
+                f"ERROR: Refusing to bind unauthenticated Jules IDE server to non-loopback host: {args.host}",
+                file=sys.stderr,
+            )
+            return FAIL
         url = f"http://{args.host}:{args.port}/"
         if not args.no_browser:
             webbrowser.open(url)
