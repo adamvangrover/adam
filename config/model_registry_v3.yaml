@@ -1,0 +1,332 @@
+# config/model_registry_v3.yaml
+# ADAM Universal Model-Agnostic Orchestration Harness v3.0 — Model Registry v2026-12-11
+version: "2026-12-11"
+schema_version: "3.0.0"
+
+blocked_models:
+  - "gpt-6.1-astra"
+  - "gpt-6.1-astra-unaligned"
+
+tiers:
+  T0:
+    tier_id: "T0"
+    tier_name: "deterministic_only"
+    description: "Zero-LLM deterministic PDIL JSONLogic & Rust execution kernels."
+    models:
+      - api_model_id: "adam-core-jsonlogic"
+        family: "deterministic"
+        verifier_exclude_family: null
+        mnpi_vpc_eligible: true
+        persistent_eligible: true
+        license_class: "open_permissive"
+        cost_per_1m_input_usd: 0.0
+        cost_per_1m_output_usd: 0.0
+        long_context_threshold_tokens: 0
+        max_wall_clock_sec: 30
+        best_fit_workflows:
+          - "ADAM-00"
+          - "ADAM-01"
+          - "ADAM-02"
+          - "ADAM-03"
+          - "ADAM-04"
+          - "ADAM-05"
+
+  T1:
+    tier_id: "T1"
+    tier_name: "frontier_s2"
+    description: "Frontier System 2 reasoning models for complex credit underwriting, LME forensics, and covenant synthesis."
+    models:
+      - api_model_id: "gpt-6.3-astra"
+        family: "openai"
+        verifier_exclude_family: "openai"
+        mnpi_vpc_eligible: false
+        persistent_eligible: true
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 5.00
+        cost_per_1m_output_usd: 20.00
+        long_context_threshold_tokens: 256000
+        max_wall_clock_sec: 300
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-02"
+          - "ADAM-05"
+      - api_model_id: "claude-opus-4-7"
+        family: "anthropic"
+        verifier_exclude_family: "anthropic"
+        mnpi_vpc_eligible: false
+        persistent_eligible: true
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 5.00
+        cost_per_1m_output_usd: 25.00
+        long_context_threshold_tokens: 200000
+        max_wall_clock_sec: 300
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-03"
+          - "ADAM-06"
+      - api_model_id: "gemini-4-argon"
+        family: "google"
+        verifier_exclude_family: "google"
+        mnpi_vpc_eligible: false
+        persistent_eligible: true
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 2.00
+        cost_per_1m_output_usd: 10.00
+        long_context_threshold_tokens: 1000000
+        max_wall_clock_sec: 300
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-02"
+          - "ADAM-04"
+          - "ADAM-07"
+      - api_model_id: "grok-4"
+        family: "xai"
+        verifier_exclude_family: "xai"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 3.00
+        cost_per_1m_output_usd: 15.00
+        long_context_threshold_tokens: 256000
+        max_wall_clock_sec: 240
+        best_fit_workflows:
+          - "ADAM-04"
+          - "ADAM-08"
+
+  T1-P:
+    tier_id: "T1-P"
+    tier_name: "frontier_s2_persistent"
+    description: "Long-horizon persistent System 2 sessions with cached deal-room state and extended wall-clock budgets."
+    models:
+      - api_model_id: "claude-opus-4-7-persistent"
+        family: "anthropic"
+        verifier_exclude_family: "anthropic"
+        mnpi_vpc_eligible: false
+        persistent_eligible: true
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 5.00
+        cost_per_1m_output_usd: 25.00
+        long_context_threshold_tokens: 200000
+        max_wall_clock_sec: 900
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-03"
+          - "ADAM-06"
+      - api_model_id: "gemini-4-argon-persistent"
+        family: "google"
+        verifier_exclude_family: "google"
+        mnpi_vpc_eligible: false
+        persistent_eligible: true
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 2.00
+        cost_per_1m_output_usd: 10.00
+        long_context_threshold_tokens: 1000000
+        max_wall_clock_sec: 900
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-02"
+          - "ADAM-07"
+      - api_model_id: "gpt-6.3-astra-persistent"
+        family: "openai"
+        verifier_exclude_family: "openai"
+        mnpi_vpc_eligible: false
+        persistent_eligible: true
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 5.00
+        cost_per_1m_output_usd: 20.00
+        long_context_threshold_tokens: 256000
+        max_wall_clock_sec: 900
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-05"
+
+  T2:
+    tier_id: "T2"
+    tier_name: "balanced_verifier"
+    description: "Cross-family verifier and mid-tier System 2 models for independent audit, extraction reconciliation, and challenge."
+    models:
+      - api_model_id: "claude-sonnet-5-5-20261002"
+        family: "anthropic"
+        verifier_exclude_family: "anthropic"
+        mnpi_vpc_eligible: false
+        persistent_eligible: true
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 3.00
+        cost_per_1m_output_usd: 15.00
+        long_context_threshold_tokens: 200000
+        max_wall_clock_sec: 180
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-02"
+          - "ADAM-03"
+      - api_model_id: "gpt-6.1-sol"
+        family: "openai"
+        verifier_exclude_family: "openai"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 3.00
+        cost_per_1m_output_usd: 12.00
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 180
+        best_fit_workflows:
+          - "ADAM-02"
+          - "ADAM-05"
+      - api_model_id: "gemini-4-flash"
+        family: "google"
+        verifier_exclude_family: "google"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 0.50
+        cost_per_1m_output_usd: 3.00
+        long_context_threshold_tokens: 512000
+        max_wall_clock_sec: 120
+        best_fit_workflows:
+          - "ADAM-04"
+          - "ADAM-07"
+      - api_model_id: "deepseek-r2"
+        family: "deepseek"
+        verifier_exclude_family: "deepseek"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "open_permissive"
+        cost_per_1m_input_usd: 0.55
+        cost_per_1m_output_usd: 2.19
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 180
+        best_fit_workflows:
+          - "ADAM-02"
+          - "ADAM-05"
+      - api_model_id: "grok-4-fast"
+        family: "xai"
+        verifier_exclude_family: "xai"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 0.60
+        cost_per_1m_output_usd: 2.40
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 120
+        best_fit_workflows:
+          - "ADAM-04"
+          - "ADAM-08"
+
+  T3:
+    tier_id: "T3"
+    tier_name: "economy_s1"
+    description: "High-throughput System 1 intake, EDGAR triage, and schema normalization."
+    models:
+      - api_model_id: "claude-haiku-5-5-20261007"
+        family: "anthropic"
+        verifier_exclude_family: "anthropic"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 0.80
+        cost_per_1m_output_usd: 4.00
+        long_context_threshold_tokens: 200000
+        max_wall_clock_sec: 60
+        best_fit_workflows:
+          - "ADAM-04"
+          - "ADAM-09"
+      - api_model_id: "gemini-4-flash-lite"
+        family: "google"
+        verifier_exclude_family: "google"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 0.15
+        cost_per_1m_output_usd: 0.60
+        long_context_threshold_tokens: 256000
+        max_wall_clock_sec: 45
+        best_fit_workflows:
+          - "ADAM-04"
+          - "ADAM-09"
+      - api_model_id: "gpt-6-mini"
+        family: "openai"
+        verifier_exclude_family: "openai"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 0.25
+        cost_per_1m_output_usd: 1.50
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 60
+        best_fit_workflows:
+          - "ADAM-08"
+          - "ADAM-09"
+      - api_model_id: "qwen-3-32b"
+        family: "qwen"
+        verifier_exclude_family: "qwen"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "open_permissive"
+        cost_per_1m_input_usd: 0.20
+        cost_per_1m_output_usd: 0.60
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 60
+        best_fit_workflows:
+          - "ADAM-09"
+
+  T4:
+    tier_id: "T4"
+    tier_name: "sovereign_open"
+    description: "VPC / air-gapped MNPI-eligible open-weight models for regulated and sovereign execution."
+    models:
+      - api_model_id: "gpt-oss-120b-vpc"
+        family: "openai"
+        verifier_exclude_family: "openai"
+        mnpi_vpc_eligible: true
+        persistent_eligible: true
+        license_class: "open_permissive"
+        cost_per_1m_input_usd: 0.40
+        cost_per_1m_output_usd: 1.20
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 240
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-02"
+          - "ADAM-03"
+      - api_model_id: "deepseek-r2-vpc"
+        family: "deepseek"
+        verifier_exclude_family: "deepseek"
+        mnpi_vpc_eligible: true
+        persistent_eligible: true
+        license_class: "open_permissive"
+        cost_per_1m_input_usd: 0.45
+        cost_per_1m_output_usd: 1.50
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 240
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-02"
+          - "ADAM-05"
+      - api_model_id: "qwen-3-72b-vpc"
+        family: "qwen"
+        verifier_exclude_family: "qwen"
+        mnpi_vpc_eligible: true
+        persistent_eligible: true
+        license_class: "open_permissive"
+        cost_per_1m_input_usd: 0.35
+        cost_per_1m_output_usd: 1.10
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 240
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-03"
+          - "ADAM-06"
+      - api_model_id: "mistral-large-4-2610"
+        family: "mistral"
+        verifier_exclude_family: "mistral"
+        mnpi_vpc_eligible: true
+        persistent_eligible: true
+        license_class: "open_restricted"
+        cost_per_1m_input_usd: 0.50
+        cost_per_1m_output_usd: 1.50
+        long_context_threshold_tokens: 128000
+        max_wall_clock_sec: 240
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-03"
+          - "ADAM-07"

@@ -1,0 +1,158 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/adamvangrover/adam/schemas/delegation_envelope.schema.json",
+  "title": "ADAM Harness v3.0 Delegation Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "objective",
+    "layer0_profile",
+    "route",
+    "provision",
+    "context_slice",
+    "acceptance_criteria"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for the delegated task."
+    },
+    "workflow_id": {
+      "type": ["string", "null"],
+      "pattern": "^ADAM-[0-9]{2}$",
+      "description": "Optional ADAM-XX workflow identifier."
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Bounded analytical or operational objective."
+    },
+    "layer0_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data_classification", "impact_level"],
+      "properties": {
+        "data_classification": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "mnpi_vpc", "regulated_airgap"]
+        },
+        "impact_level": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"]
+        },
+        "tier2_action": {
+          "type": "boolean",
+          "default": false
+        },
+        "epistemic_strict": {
+          "type": "boolean",
+          "default": true
+        },
+        "jsonlogic_version": {
+          "type": ["string", "null"],
+          "default": "arbitration_decision_v30.1.2"
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier", "primary"],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": ["T0", "T1", "T1-P", "T2", "T3", "T4"]
+        },
+        "primary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifier": {
+          "type": ["string", "null"],
+          "default": null
+        },
+        "exclude_family": {
+          "type": ["string", "null"],
+          "enum": ["openai", "anthropic", "google", "xai", "deepseek", "qwen", "mistral", "deterministic", null],
+          "default": null
+        }
+      }
+    },
+    "provision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["env", "mcp_tools", "skills", "max_tool_calls", "hitl_required"],
+      "properties": {
+        "env": {
+          "type": "string",
+          "enum": ["local", "vpc", "airgap", "sandbox", "cloud_api"]
+        },
+        "mcp_tools": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "forbidden_tools": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "default": []
+        },
+        "skills": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "max_tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hitl_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "context_slice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["as_of", "frozen_artifacts"],
+      "properties": {
+        "as_of": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO-8601 bitemporal point-in-time timestamp."
+        },
+        "frozen_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["uri", "sha256"],
+            "properties": {
+              "uri": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "minLength": 1 },
+              "epistemic_class": {
+                "type": "string",
+                "enum": [
+                  "OBSERVED",
+                  "CALCULATED",
+                  "SYNTHETIC_CALIBRATED",
+                  "STATIC_FIXTURE",
+                  "MODEL_EST",
+                  "PENDING",
+                  "REJECTED"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}
