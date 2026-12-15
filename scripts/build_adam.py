@@ -193,59 +193,68 @@ except KeyboardInterrupt:
 def build_frontend_os_bundle(target_dir: Path, *, skip_npm: bool = False) -> Path:
     """Build self-contained ``frontend-os`` bundle: _site/, adam wrapper, manifest.yaml, requirements.txt, Dockerfile."""
     import subprocess
+    import tempfile
 
     repo_root = Path(__file__).resolve().parent.parent
-    if target_dir.exists():
-        shutil.rmtree(target_dir)
-    target_dir.mkdir(parents=True, exist_ok=True)
+    resolved_target = target_dir.resolve()
+    if resolved_target == repo_root or repo_root in resolved_target.parents and resolved_target == repo_root / "_site":
+        raise ValueError(f"Refusing to overwrite protected path: {resolved_target}")
 
-    site_out = target_dir / "_site"
-    cmd = [sys.executable, str(repo_root / "scripts" / "build_pages_site.py"), "--out", str(site_out), "--deterministic"]
-    if skip_npm or (repo_root / "analytical-os-template" / "dist").is_dir():
-        cmd.append("--skip-npm")
-    subprocess.run(cmd, cwd=str(repo_root), check=True)
+    with tempfile.TemporaryDirectory(prefix="adam_frontend_os_stage_") as stage_str:
+        stage_dir = Path(stage_str)
+        site_out = stage_dir / "_site"
+        cmd = [sys.executable, str(repo_root / "scripts" / "build_pages_site.py"), "--out", str(site_out), "--deterministic"]
+        if skip_npm or (repo_root / "analytical-os-template" / "dist").is_dir():
+            cmd.append("--skip-npm")
+        subprocess.run(cmd, cwd=str(repo_root), check=True)
 
-    manifest_src = repo_root / "adam-os" / "manifest.yaml"
-    if manifest_src.is_file():
-        shutil.copy2(manifest_src, target_dir / "manifest.yaml")
+        manifest_src = repo_root / "adam-os" / "manifest.yaml"
+        if manifest_src.is_file():
+            shutil.copy2(manifest_src, stage_dir / "manifest.yaml")
 
-    # Executable thin `adam` CLI wrapper
-    wrapper = target_dir / "adam"
-    wrapper.write_text(
-        "#!/usr/bin/env bash\nset -euo pipefail\nexec python3 -m src.adam.core.cli \"$@\"\n",
-        encoding="utf-8",
-    )
-    os.chmod(wrapper, 0o755)
+        # Executable thin `adam` CLI wrapper (0o700 satisfies Bandit B103)
+        wrapper = stage_dir / "adam"
+        wrapper.write_text(
+            "#!/usr/bin/env bash\nset -euo pipefail\nexec python3 -m src.adam.core.cli \"$@\"\n",
+            encoding="utf-8",
+        )
+        os.chmod(wrapper, 0o700)
 
-    (target_dir / "requirements.txt").write_text(
-        "pydantic>=2.11.10\npyyaml>=6.0\nflask>=3.0.0\nstreamlit>=1.35.0\n",
-        encoding="utf-8",
-    )
+        (stage_dir / "requirements.txt").write_text(
+            "pydantic>=2.11.10\npyyaml>=6.0\nflask>=3.0.0\nstreamlit>=1.35.0\n",
+            encoding="utf-8",
+        )
 
-    (target_dir / "nginx.conf").write_text(
-        "server {\n"
-        "    listen 8080;\n"
-        "    server_name _;\n"
-        "    location = / { return 302 /adam/; }\n"
-        "    location /adam/ {\n"
-        "        alias /usr/share/nginx/html/adam/;\n"
-        "        index index.html;\n"
-        "        try_files $uri $uri/ =404;\n"
-        "    }\n"
-        "}\n",
-        encoding="utf-8",
-    )
+        (stage_dir / "nginx.conf").write_text(
+            "server {\n"
+            "    listen 8080;\n"
+            "    server_name _;\n"
+            "    location = / { return 302 /adam/; }\n"
+            "    location /adam/ {\n"
+            "        alias /usr/share/nginx/html/adam/;\n"
+            "        index index.html;\n"
+            "        try_files $uri $uri/ =404;\n"
+            "    }\n"
+            "}\n",
+            encoding="utf-8",
+        )
 
-    (target_dir / "Dockerfile").write_text(
-        "FROM nginx:1.27-alpine\n"
-        "COPY nginx.conf /etc/nginx/conf.d/default.conf\n"
-        "COPY _site/ /usr/share/nginx/html/adam/\n"
-        "COPY manifest.yaml /etc/adam-os/manifest.yaml\n"
-        "EXPOSE 8080\n",
-        encoding="utf-8",
-    )
-    print(f"[*] Built frontend-os bundle at {target_dir}")
-    return target_dir
+        (stage_dir / "Dockerfile").write_text(
+            "FROM nginx:1.27-alpine\n"
+            "COPY nginx.conf /etc/nginx/conf.d/default.conf\n"
+            "COPY _site/ /usr/share/nginx/html/adam/\n"
+            "COPY manifest.yaml /etc/adam-os/manifest.yaml\n"
+            "EXPOSE 8080\n",
+            encoding="utf-8",
+        )
+
+        # Only replace destination after staging succeeds completely
+        if resolved_target.exists():
+            shutil.rmtree(resolved_target)
+        shutil.copytree(stage_dir, resolved_target)
+
+    print(f"[*] Built frontend-os bundle at {resolved_target}")
+    return resolved_target
 
 
 def main(argv=None):
