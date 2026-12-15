@@ -144,8 +144,10 @@ def bsm_collar_parity_bench() -> dict[str, Any]:
     """Verify BSM put-call parity using the shared deterministic MCP kernel."""
     mcp = _load_mcp()
     base = {"spot": 6984.58, "strike": 7000.0, "rate": 0.045, "vol": 0.18, "tenorYears": 0.25}
-    call = mcp.run_deterministic_math("bsmGreeks", {**base, "type": "call"})
-    put = mcp.run_deterministic_math("bsmGreeks", {**base, "type": "put"})
+    call_raw = mcp.run_deterministic_math("bsm_greeks", {**base, "type": "call"})
+    put_raw = mcp.run_deterministic_math("bsm_greeks", {**base, "type": "put"})
+    call = call_raw.get("result", call_raw)
+    put = put_raw.get("result", put_raw)
     lhs = call["price"] - put["price"]
     rhs = base["spot"] - base["strike"] * math.exp(-base["rate"] * base["tenorYears"])
     parity_err = abs(lhs - rhs)
@@ -179,15 +181,8 @@ def run_benchmark(smoke: bool = False, out_dir: Path | None = None) -> dict[str,
             "bsm_collar_parity": bsm,
         },
     }
-    prov = mcp.emit_prov_trace({
-        "activity": "adam-trading-benchmark",
-        "agent": "adam-os-harness",
-        "inputs": {"smoke": smoke, "steps": steps},
-        "outputs": report,
-        "epistemicTag": "STRESS_SIM_TAIL",
-        "jsonLogicVersion": "adam.deterministic-math.v1",
-    })
-    report["prov_sha256"] = prov["adam:sha256"]
+    prov = mcp.emit_prov_trace("adam-trading-benchmark", report)
+    report["prov_sha256"] = prov["@graph"][-1]["adam:sha256"]
 
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)

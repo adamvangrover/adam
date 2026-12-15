@@ -153,12 +153,28 @@ def _load_umbrella_manifest() -> dict:
     return yaml.safe_load(UMBRELLA_MANIFEST.read_text(encoding="utf-8")) or {"surfaces": []}
 
 
+def _iter_surfaces(data: dict) -> list[dict]:
+    raw = data.get("surfaces", [])
+    if isinstance(raw, dict):
+        out = []
+        for name, meta in raw.items():
+            if isinstance(meta, dict):
+                out.append({
+                    "name": name,
+                    "type": meta.get("type", name),
+                    "entry_point": meta.get("entrypoint") or meta.get("entry_point") or "",
+                    "run_cmd": meta.get("cli_command") or meta.get("run_cmd") or meta.get("health_check") or "",
+                })
+        return out
+    return list(raw)
+
+
 def _cmd_list(as_json: bool) -> int:
     data = _load_umbrella_manifest()
     if as_json:
         print(json.dumps(data, indent=2, sort_keys=True))
         return 0
-    for s in data.get("surfaces", []):
+    for s in _iter_surfaces(data):
         print(f"{s['name']:30s} [{s['type']:10s}] {s['run_cmd']}")
     return 0
 
@@ -167,10 +183,11 @@ def _cmd_doctor(as_json: bool) -> int:
     manifest = load_manifest()
     integrity_findings = manifest_findings(manifest)
     umbrella = _load_umbrella_manifest()
+    surfaces = _iter_surfaces(umbrella)
     missing_entries = [
         s["entry_point"]
-        for s in umbrella.get("surfaces", [])
-        if not (REPO_ROOT / s["entry_point"]).exists()
+        for s in surfaces
+        if s["entry_point"] and not (REPO_ROOT / s["entry_point"]).exists()
     ]
     tools = {name: shutil.which(name) for name in ("uv", "python3", "node", "cargo", "docker", "streamlit")}
     if not tools["node"]:
@@ -183,7 +200,7 @@ def _cmd_doctor(as_json: bool) -> int:
         "kill_latch": "clear",
         "trusted_manifest_ok": not integrity_findings,
         "trusted_manifest_findings": integrity_findings,
-        "registered_surfaces": len(umbrella.get("surfaces", [])),
+        "registered_surfaces": len(surfaces),
         "missing_surface_entries": missing_entries,
         "toolchains": {k: bool(v) for k, v in tools.items()},
     }

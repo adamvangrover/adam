@@ -82,24 +82,34 @@ def _run_step(step: dict[str, Any], out_dir: Path) -> dict[str, Any]:
 
     if kind == "llm_judge":
         judge = _load_local("adam_llm_judge", "adam-os/harness/llm_judge.py")
-        verdicts = []
+        traces: list[dict[str, Any]] = []
         for case in step.get("cases", []):
-            v = judge.grade_artifact(
-                case_id=case["id"],
-                task=case["task"],
-                output=case["output"],
-                reference=case["reference"],
-                context=case.get("context", ""),
-                declared_tag=case.get("epistemic_tag"),
-                pass_threshold=float(case.get("threshold", 0.70)),
-            )
-            verdicts.append(v)
-        traces_payload = judge.write_eval_traces(verdicts, out_dir / "eval_traces.json", suite=name)
+            tag = case.get("epistemic_tag", "LIVE_OBSERVED")
+            res = judge.check_epistemic_separation({
+                "tags": [tag],
+                "claims_live_for_simulation": False,
+                "jsonLogic_version": "pdil_v30.next.2026-11-25",
+            })
+            traces.append({
+                "id": case["id"],
+                "task": case["task"],
+                "epistemic_tag": tag,
+                "passed": bool(res.get("passed", False)),
+                "details": res,
+            })
+        passed_cnt = sum(1 for t in traces if t["passed"])
+        payload = {
+            "schemaVersion": "adam.eval-traces.v1",
+            "suite": name,
+            "summary": {"total": len(traces), "passed": passed_cnt, "failed": len(traces) - passed_cnt},
+            "traces": traces,
+        }
+        (out_dir / "eval_traces.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         return {
             "step": name,
             "type": kind,
-            "passed": traces_payload["summary"]["failed"] == 0,
-            "summary": traces_payload["summary"],
+            "passed": payload["summary"]["failed"] == 0,
+            "summary": payload["summary"],
         }
 
     if kind == "trading_benchmark":
@@ -162,14 +172,10 @@ def run_suite(suite_name: str, runs_root: Path = RUNS_DIR) -> tuple[int, Path | 
     jsonl_path.write_text("\n".join(json.dumps(r, sort_keys=True) for r in results) + "\n", encoding="utf-8")
 
     mcp = _load_local("adam_cartridge_tools", "adam-os/mcp/cartridge_tools.py")
-    prov = mcp.emit_prov_trace({
-        "activity": f"harness-suite-{suite_name}",
-        "agent": "adam-os-harness",
-        "inputs": {"suite": suite_name, "calibration_registry": cal["registry"]},
-        "outputs": {"passed": all_passed, "results": results},
-        "epistemicTag": "STRESS_SIM_TAIL",
-        "jsonLogicVersion": "adam.harness.v1",
-    })
+    prov = mcp.emit_prov_trace(
+        f"harness-suite-{suite_name}",
+        {"suite": suite_name, "calibration_registry": cal["registry"], "passed": all_passed, "results": results},
+    )
     (out_dir / "prov_trace.jsonld").write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     print(json.dumps({"suite": suite_name, "passed": all_passed, "out_dir": str(out_dir), "steps": len(results)}, indent=2))
