@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const SKINS = ["cyber-retro", "bloomberg-pro", "institutional-light", "monochrome-ink", "midnight-glass"];
+const SKINS = ["obsidian-quant", "cyber-retro-95", "swiss-editorial", "phosphor-terminal", "spatial-glass"];
 
 test.describe("ADAM OS Unified Frontend E2E (/adam/)", () => {
   test("launchpad loads with zero 404s and Cmd+K palette works", async ({ page }) => {
