@@ -237,9 +237,6 @@ def build_frontend_os_bundle(
 
     repo = (repo_root or Path(__file__).resolve().parent.parent).resolve()
     out = _validate_bundle_dir(repo, target_dir)
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True, exist_ok=True)
 
     spec = importlib.util.spec_from_file_location("build_pages_site", repo / "scripts" / "build_pages_site.py")
     if spec is None or spec.loader is None:
@@ -247,7 +244,6 @@ def build_frontend_os_bundle(
     pages_mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(pages_mod)
 
-    site_dst = out / "_site"
     with tempfile.TemporaryDirectory(prefix="adam_frontend_os_site_") as td:
         staged_site = Path(td) / "_site"
         pages_mod.build(
@@ -257,7 +253,10 @@ def build_frontend_os_bundle(
             allow_missing_dist=allow_missing_dist,
             deterministic=True,
         )
-        shutil.copytree(staged_site, site_dst, dirs_exist_ok=True)
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(staged_site, out / "_site", dirs_exist_ok=True)
 
     pinned_files = _collect_trusted_manifest_paths(repo)
     bundle_items = ["adam-os", "adam_os", "assets", "config/trusted_manifest.json", *pinned_files]
