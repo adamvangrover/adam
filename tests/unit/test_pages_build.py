@@ -65,7 +65,17 @@ def test_path_safety_rejects_parent_escape_above_base(tmp_path: Path):
 
 
 def test_frontend_os_bundle_profile_generates_dockerfile_and_cli(tmp_path: Path):
+    import subprocess
+    import sys
+
     build_adam = _load_script("build_adam_test", "scripts/build_adam.py")
+
+    # Guard refuses to delete repo root or ancestor
+    with pytest.raises(ValueError, match="overlaps repository checkout"):
+        build_adam.build_frontend_os_bundle(REPO_ROOT, skip_npm=True)
+    with pytest.raises(ValueError, match="overlaps repository checkout"):
+        build_adam.build_frontend_os_bundle(REPO_ROOT.parent, skip_npm=True)
+
     bundle_dir = build_adam.build_frontend_os_bundle(tmp_path / "bundle", skip_npm=True, include_mcp_sidecar=True)
 
     assert (bundle_dir / "_site" / "index.html").is_file()
@@ -76,6 +86,17 @@ def test_frontend_os_bundle_profile_generates_dockerfile_and_cli(tmp_path: Path)
     assert (bundle_dir / "adam-os" / "manifest.yaml").is_file()
 
     dockerfile = (bundle_dir / "Dockerfile").read_text(encoding="utf-8")
+    assert "python3" in dockerfile
     assert "entrypoint_guard.sh" in dockerfile
     assert "/usr/share/nginx/html/adam/" in dockerfile
     assert "ADAM_MCP_SIDECAR=1" in dockerfile
+
+    # Verify trusted manifest gate passes inside assembled bundle
+    res = subprocess.run(
+        [sys.executable, str(bundle_dir / "adam-os" / "cli.py"), "verify"],
+        cwd=bundle_dir,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, f"adam verify failed in bundle: {res.stdout}\n{res.stderr}"
