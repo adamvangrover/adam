@@ -1204,9 +1204,11 @@ adam-os bundle --profile frontend-os</pre>
         var volPct = s.volPct !== undefined && Number.isFinite(Number(s.volPct))
           ? Number(s.volPct)
           : (mc && Number.isFinite(Number(mc.volAnnual)) ? round(Number(mc.volAnnual) * 100, 2) : (ep === "LIVE_OBSERVED" ? 22.0 : 35.0));
-        var defaultCurve = ep === "LIVE_OBSERVED"
-          ? [4.13, 4.25, 4.35, 4.45, 4.55, 4.60, 4.60]
-          : [4.13, 4.60 + shock / 400, 5.0 + shock / 250, 5.4 + shock / 200, 5.8 + shock / 180, 6.0 + shock / 160, 5.9 + shock / 180].map(function (x) { return round(x, 2); });
+        var startRate = numOr(s.sofr, 4.13);
+        var endRate = numOr(s.ust10y, ep === "LIVE_OBSERVED" ? 4.60 : 5.90);
+        var defaultCurve = (ep === "LIVE_OBSERVED" || shock === 0)
+          ? [0, 0.16, 0.33, 0.5, 0.72, 0.9, 1.0].map(function (t) { return round(startRate + (endRate - startRate) * t, 2); })
+          : [startRate, startRate + 0.45 + shock / 400, startRate + 0.85 + shock / 250, startRate + 1.25 + shock / 200, startRate + 1.65 + shock / 180, startRate + 1.85 + shock / 160, startRate + 1.75 + shock / 180].map(function (x) { return round(x, 2); });
         return {
           id: s.id || ("scn-" + idx),
           name: s.name || ("Scenario " + (idx + 1)),
@@ -1239,7 +1241,39 @@ adam-os bundle --profile frontend-os</pre>
         };
       }
       if (!c.parametricModels.dscrWaterfall) c.parametricModels.dscrWaterfall = JSON.parse(JSON.stringify(fb.parametricModels.dscrWaterfall));
-      if (!c.parametricModels.barbellCarry) c.parametricModels.barbellCarry = JSON.parse(JSON.stringify(fb.parametricModels.barbellCarry));
+
+      /* Normalize barbellCarry (PR1 presets/frontDuration/notionalUsdM -> allocations/durationFrontYrs/notionalMm) */
+      if (c.parametricModels.barbellCarry) {
+        var bc = c.parametricModels.barbellCarry;
+        c.parametricModels.barbellCarry = {
+          notionalMm: numOr(bc.notionalMm, numOr(bc.notionalUsdM, 100)),
+          frontYieldPct: numOr(bc.frontYieldPct, 4.35),
+          longYieldPct: numOr(bc.longYieldPct, 4.91),
+          fundingRepoPct: numOr(bc.fundingRepoPct, numOr(c.parametricModels.creditWaterfall && c.parametricModels.creditWaterfall.sofrPct, 3.92)),
+          durationFrontYrs: numOr(bc.durationFrontYrs, numOr(bc.frontDuration, 1.8)),
+          durationLongYrs: numOr(bc.durationLongYrs, numOr(bc.longDuration, 8.4)),
+          allocations: (Array.isArray(bc.allocations) && bc.allocations.length)
+            ? bc.allocations
+            : ((Array.isArray(bc.presets) && bc.presets.length) ? bc.presets : JSON.parse(JSON.stringify(fb.parametricModels.barbellCarry.allocations))),
+          epistemic: bc.epistemic || bc.epistemicTag || "API_HYDRATE"
+        };
+      } else {
+        c.parametricModels.barbellCarry = JSON.parse(JSON.stringify(fb.parametricModels.barbellCarry));
+      }
+
+      /* Normalize bsmGreeks (PR1 rate/vol/tenorYears) -> bsmOption (riskFreeRatePct/volatilityPct/timeYears) */
+      if (!c.parametricModels.bsmOption && c.parametricModels.bsmGreeks) {
+        var bg = c.parametricModels.bsmGreeks;
+        c.parametricModels.bsmOption = {
+          spot: numOr(bg.spot, 7046.57),
+          strike: numOr(bg.strike, 7000),
+          timeYears: numOr(bg.timeYears, numOr(bg.tenorYears, 0.25)),
+          riskFreeRatePct: bg.riskFreeRatePct !== undefined ? numOr(bg.riskFreeRatePct, 4.15) : round(numOr(bg.rate, 0.0415) * 100, 3),
+          volatilityPct: bg.volatilityPct !== undefined ? numOr(bg.volatilityPct, 26.23) : round(numOr(bg.vol, 0.2623) * 100, 3),
+          optionType: bg.optionType || "call",
+          epistemic: bg.epistemic || bg.epistemicTag || "API_HYDRATE"
+        };
+      }
       if (!c.parametricModels.bsmOption) c.parametricModels.bsmOption = JSON.parse(JSON.stringify(fb.parametricModels.bsmOption));
       if (!c.parametricModels.l0Gate) c.parametricModels.l0Gate = JSON.parse(JSON.stringify(fb.parametricModels.l0Gate));
 
@@ -1247,10 +1281,48 @@ adam-os bundle --profile frontend-os</pre>
         c.arsenal = JSON.parse(JSON.stringify(fb.arsenal));
       }
       if (!c.deliverables || !c.deliverables.bluf) {
-        c.deliverables = { bluf: c.meta.name + " · Active runtime " + c.meta.runtimeDate + "." };
+        var firstDossierBluf = Array.isArray(c.dossiers) && c.dossiers[0] && typeof c.dossiers[0].bluf === "string" ? c.dossiers[0].bluf : "";
+        c.deliverables = { bluf: firstDossierBluf || (c.meta.name + " · Active runtime " + c.meta.runtimeDate + ".") };
       }
       if (!Array.isArray(c.dossiers) || !c.dossiers.length) {
         c.dossiers = JSON.parse(JSON.stringify(fb.dossiers));
+      } else {
+        c.dossiers = c.dossiers.map(function (d) {
+          var pulse = (d.marketPulse || []).map(function (r) {
+            return {
+              instrument: r.instrument || r.metric || "",
+              level: r.level || r.reading || "",
+              signal: r.signal || "",
+              epistemic: r.epistemic || r.epistemicTag || "FEED_REQ"
+            };
+          });
+          var dives = Array.isArray(d.longShortDeepDives) && d.longShortDeepDives.length
+            ? d.longShortDeepDives.map(function (x) {
+                return {
+                  ticker: x.ticker || x.instrument || "",
+                  company: x.company || x.theme || "",
+                  side: x.side || "LONG",
+                  conviction: numOr(x.conviction, 0.5),
+                  consensus12mPt: x.consensus12mPt || "API_HYDRATE",
+                  epistemic: x.epistemic || x.epistemicTag || "LIVE_OBSERVED",
+                  thesis: x.thesis || x.theme || "",
+                  catalyst: x.catalyst || ""
+                };
+              })
+            : (d.longShortConviction || []).map(function (x) {
+                return {
+                  ticker: x.instrument || x.ticker || "",
+                  company: x.theme || x.company || "",
+                  side: x.side || "LONG",
+                  conviction: numOr(x.conviction, 0.5),
+                  consensus12mPt: x.consensus12mPt || "API_HYDRATE",
+                  epistemic: x.epistemic || x.epistemicTag || "LIVE_OBSERVED",
+                  thesis: x.theme || x.thesis || "",
+                  catalyst: x.catalyst || ""
+                };
+              });
+          return Object.assign({}, d, { marketPulse: pulse, longShortDeepDives: dives });
+        });
       }
       return c;
     }
@@ -1359,11 +1431,12 @@ adam-os bundle --profile frontend-os</pre>
       var c1 = document.getElementById("mayhem-curve-chart");
       if (c1 && typeof window.Chart === "function" && baseScn) {
         if (curveChart) { curveChart.destroy(); curveChart = null; }
+        var baseIsLive = baseScn.epistemic === "LIVE_OBSERVED";
         var datasets = [
           {
-            label: "LIVE Baseline (%)",
+            label: baseIsLive ? "LIVE Baseline (%)" : (baseScn.name + " [" + baseScn.epistemic + "] (%)"),
             data: baseScn.forwardCurve.values,
-            borderColor: cssVar("--accent-secondary", "#34d399"),
+            borderColor: baseIsLive ? cssVar("--accent-secondary", "#34d399") : cssVar("--accent-primary", "#38bdf8"),
             borderWidth: 2, tension: 0.25, pointRadius: 2
           },
           {
