@@ -58,6 +58,7 @@ from core.engine.states import (
     init_surveillance_state,
 )
 from core.engine.surveillance_graph import surveillance_graph_app
+from core.engine.swarm import board_seed
 from core.engine.swarm.hive_mind import HiveMind
 from core.engine.swarm.mirofish_engine import MiroFishSwarmEngine
 from core.llm_plugin import LLMPlugin
@@ -642,15 +643,16 @@ class MetaOrchestrator:
         try:
             # Phase 1: Environment Init (GraphRAG Extraction)
             await self.mirofish_engine.initialize_environment(
-                seed_parameters={"target": target, "sentiment": "Bearish", "context": context}
+                seed_parameters=board_seed.environment_seed(target, context)
             )
+            seed_snapshot = self.mirofish_engine.seed_snapshot
 
             # Phase 2: Agent Decoupling via Event Bus with dynamic wind-down
             # Allows the simulation to halt early if consensus is reached, saving tokens.
             simulation_data = await self.mirofish_engine.run_simulation_cycles(cycles=5)
             halt = getattr(self.mirofish_engine, "halt_record", None)
             if halt:
-                return {**halt, "raw_simulation_log": simulation_data}
+                return {**halt, "raw_simulation_log": simulation_data, "seed_snapshot": seed_snapshot}
 
             # Phase 3: Reporting Agent Tool Calling
             final_synthesis = await self.mirofish_engine.synthesize_report()
@@ -664,6 +666,7 @@ class MetaOrchestrator:
                 "active_personas": self.mirofish_engine.agent_count,
                 "emergent_dynamics": final_synthesis,
                 "raw_simulation_log": simulation_data,
+                "seed_snapshot": seed_snapshot,
                 "neuro_symbolic_signoff": validation.get("meta_reflection", {}).get("score", 10) >= 8
             }
 
