@@ -82,19 +82,29 @@ def _run_step(step: dict[str, Any], out_dir: Path) -> dict[str, Any]:
 
     if kind == "llm_judge":
         judge = _load_local("adam_llm_judge", "adam-os/harness/llm_judge.py")
+        valid_tags = getattr(judge, "VALID_TAGS", {"LIVE_OBSERVED", "STRESS_SIM_TAIL", "FEED_REQ", "API_HYDRATE"})
         traces: list[dict[str, Any]] = []
         for case in step.get("cases", []):
-            tag = case.get("epistemic_tag", "LIVE_OBSERVED")
-            res = judge.check_epistemic_separation({
-                "tags": [tag],
-                "claims_live_for_simulation": False,
-                "jsonLogic_version": "pdil_v30.next.2026-11-25",
-            })
+            expected_tag = case.get("epistemic_tag", "LIVE_OBSERVED")
+            answer_text = str(case.get("output") or "").strip()
+            observed_tags = sorted(t for t in valid_tags if t in answer_text)
+            claims_live_for_sim = expected_tag == "STRESS_SIM_TAIL" and "LIVE_OBSERVED" in observed_tags
+            res = judge.grade_response(
+                {"id": case["id"], "expected_tags": [expected_tag]},
+                {
+                    "tags": observed_tags,
+                    "claims_live_for_simulation": claims_live_for_sim,
+                    "jsonLogic_version": case.get("jsonLogic_version", "pdil_v30.next.2026-11-25"),
+                },
+            )
+            passed = bool(answer_text) and bool(res.get("passed", False))
             traces.append({
                 "id": case["id"],
                 "task": case["task"],
-                "epistemic_tag": tag,
-                "passed": bool(res.get("passed", False)),
+                "epistemic_tag": expected_tag,
+                "observed_tags": observed_tags,
+                "passed": passed,
+                "score": res.get("score", 0.0),
                 "details": res,
             })
         passed_cnt = sum(1 for t in traces if t["passed"])
