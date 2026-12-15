@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/adamvangrover/adam/schemas/audit_record.schema.json",
+  "title": "ADAM Harness v3.0 Hash-Chained W3C PROV-O Audit Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "@context",
+    "@id",
+    "@type",
+    "prov:endedAtTime",
+    "prov:used",
+    "prov:wasAssociatedWith",
+    "prov:generated",
+    "record_id",
+    "timestamp",
+    "afos_version",
+    "jsonlogic_version",
+    "prev_record_sha256",
+    "record_sha256",
+    "task_id",
+    "state",
+    "mode",
+    "layer0_status",
+    "arbitration_decision",
+    "models_used",
+    "pdil_tools_invoked",
+    "verification_scores",
+    "artifacts_produced"
+  ],
+  "properties": {
+    "@context": {
+      "type": "object",
+      "required": ["prov", "adam", "xsd", "prov:endedAtTime"],
+      "properties": {
+        "prov": { "type": "string" },
+        "adam": { "type": "string" },
+        "xsd": { "type": "string" },
+        "prov:endedAtTime": {
+          "type": "object",
+          "required": ["@type"],
+          "properties": {
+            "@type": { "type": "string", "const": "xsd:dateTime" }
+          }
+        }
+      }
+    },
+    "@type": {
+      "type": "string",
+      "const": "prov:Activity"
+    },
+    "@id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prov:endedAtTime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prov:used": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["@id", "@type"],
+        "properties": {
+          "@id": { "type": "string", "minLength": 1 },
+          "@type": { "type": "string", "const": "prov:Entity" }
+        }
+      }
+    },
+    "prov:wasAssociatedWith": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["@id", "@type"],
+        "properties": {
+          "@id": { "type": "string", "minLength": 1 },
+          "@type": { "type": "string", "const": "prov:SoftwareAgent" },
+          "adam:role": { "type": "string" }
+        }
+      }
+    },
+    "prov:generated": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["@id", "@type"],
+        "properties": {
+          "@id": { "type": "string", "minLength": 1 },
+          "@type": { "type": "string", "const": "prov:Entity" },
+          "adam:sha256": { "type": "string" }
+        }
+      }
+    },
+    "record_id": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "minLength": 1 },
+    "afos_version": { "type": "string", "minLength": 1 },
+    "jsonlogic_version": { "type": "string", "minLength": 1 },
+    "prev_record_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "task_id": { "type": "string", "minLength": 1 },
+    "workflow_id": { "type": ["string", "null"] },
+    "state": {
+      "type": "string",
+      "enum": ["INIT", "CLARIFY", "ROUTE", "PROVISION", "EXECUTE", "VERIFY", "ARBITRATE", "CLOSE"]
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["EXECUTE", "BLUEPRINT", "HYBRID"]
+    },
+    "layer0_status": {
+      "type": "string",
+      "enum": ["PASS", "HOLD", "FAIL"]
+    },
+    "arbitration_decision": {
+      "type": "string",
+      "enum": ["HARD_ABORT", "ESCALATE_HITL", "REPAIR_TO_H_CTX", "COMMIT_AUTO"]
+    },
+    "models_used": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "api_model_id", "family", "tier"],
+        "properties": {
+          "role": { "type": "string", "enum": ["primary", "verifier", "deterministic_kernel"] },
+          "api_model_id": { "type": "string", "minLength": 1 },
+          "family": { "type": "string", "minLength": 1 },
+          "tier": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "pdil_tools_invoked": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "verification_scores": {
+      "type": "object",
+      "required": ["min_dag_confidence"],
+      "properties": {
+        "analytical_accuracy": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "epistemic_governance": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "actionability_pareto": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "min_dag_confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "effective_autonomous_score": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+      }
+    },
+    "artifacts_produced": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["uri", "sha256"],
+        "properties": {
+          "uri": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "minLength": 1 },
+          "epistemic_class": { "type": "string" }
+        }
+      }
+    },
+    "telemetry_header": { "type": "string" }
+  }
+}

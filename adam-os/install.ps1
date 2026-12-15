@@ -1,79 +1,53 @@
 <#
 .SYNOPSIS
-    ADAM OS Unified Installer for Windows PowerShell (mirrors docs/setup_guide.md slices A-I).
+  ADAM OS Umbrella Slice Installer for Windows PowerShell.
 .EXAMPLE
-    .\adam-os\install.ps1 -Slices A,B,F,I
+  .\adam-os\install.ps1 -Slice core
+  .\adam-os\install.ps1 -Slice all -DryRun
 #>
 param(
-    [string]$Slices = "A,B",
-    [switch]$DryRun
+  [ValidateSet("core", "mcp", "ui", "harness", "all")]
+  [string]$Slice = "core",
+  [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 
-function Invoke-Step([string]$Cmd) {
-    if ($DryRun) {
-        Write-Host "[dry-run] $Cmd"
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$HaltFile = if ($env:ADAM_HALT_FILE) { $env:ADAM_HALT_FILE } else { Join-Path $RepoRoot ".adam_halt" }
+if (Test-Path $HaltFile) {
+  Write-Error "[HOLD] Kill latch active at $HaltFile (exit 2)."
+  exit 2
+}
+Set-Location $RepoRoot
+
+function Invoke-Step {
+  param([string]$Command)
+  if ($DryRun) {
+    Write-Host "[dry-run] $Command"
+  } else {
+    Invoke-Expression $Command
+  }
+}
+
+Write-Host "[adam-os] Installing slice: $Slice"
+switch ($Slice) {
+  "core"    { Invoke-Step "uv sync --no-dev" }
+  "mcp"     { Invoke-Step "uv sync --extra observability" }
+  "ui"      {
+    if (Test-Path "analytical-os-template") {
+      Invoke-Step "Push-Location analytical-os-template; npm ci; Pop-Location"
     } else {
-        Write-Host "[run] $Cmd"
-        Invoke-Expression $Cmd
+      Write-Host "[adam-os] analytical-os-template/ not present; skipping npm ci."
     }
+  }
+  "harness" { Invoke-Step "uv sync --group dev" }
+  "all"     {
+    Invoke-Step "uv sync --group dev --extra observability"
+    if (Test-Path "analytical-os-template") {
+      Invoke-Step "Push-Location analytical-os-template; npm ci; Pop-Location"
+    }
+  }
 }
 
-$HasUv = Get-Command uv -ErrorAction SilentlyContinue
-$HasNode = Get-Command node -ErrorAction SilentlyContinue
-$HasCargo = Get-Command cargo -ErrorAction SilentlyContinue
-$HasDocker = Get-Command docker -ErrorAction SilentlyContinue
-
-Write-Host "=== ADAM OS Toolchain Detection ==="
-Write-Host "  repo   : $RepoRoot"
-Write-Host "  uv     : $(if ($HasUv) { $HasUv.Source } else { 'missing' })"
-Write-Host "  node   : $(if ($HasNode) { $HasNode.Source } else { 'missing' })"
-Write-Host "  cargo  : $(if ($HasCargo) { $HasCargo.Source } else { 'missing' })"
-Write-Host "  docker : $(if ($HasDocker) { $HasDocker.Source } else { 'missing' })"
-
-Push-Location $RepoRoot
-try {
-    foreach ($raw in $Slices.Split(",")) {
-        $s = $raw.Trim().ToUpperInvariant()
-        switch ($s) {
-            "A" { Write-Host "[Slice A] Static showcase ready - open index.html or adam-os/navigator.html." }
-            "B" {
-                if (-not $HasUv) { throw "Slice B requires uv (https://astral.sh/uv)" }
-                Invoke-Step "uv sync --frozen --inexact --extra data-science --extra orchestration"
-            }
-            "C" {
-                if (-not $HasUv) { throw "Slice C requires uv" }
-                Invoke-Step "uv pip install pydantic numpy scikit-learn"
-            }
-            "D" {
-                if (-not $HasUv) { throw "Slice D requires uv" }
-                Invoke-Step "uv sync --frozen --inexact --extra data-science --extra orchestration --extra async-web"
-            }
-            "E" {
-                if (-not $HasCargo) { throw "Slice E requires Rust/cargo" }
-                Invoke-Step "cargo metadata --locked --manifest-path rust/Cargo.toml | Out-Null"
-                Invoke-Step "uv pip install --no-deps -e ."
-            }
-            "F" {
-                if ($HasNode) { Invoke-Step "Push-Location analytical-os-template; npm ci; Pop-Location" }
-                if ($HasUv) { Invoke-Step "uv pip install streamlit" }
-            }
-            "G" {
-                if (-not $HasDocker) { throw "Slice G requires Docker" }
-                Invoke-Step "docker compose config --quiet"
-            }
-            "H" { Write-Host "[Slice H] Custom bundle builder ready: python scripts/build_adam.py --profile frontend-os" }
-            "I" {
-                if (-not $HasUv) { throw "Slice I requires uv" }
-                Invoke-Step "uv sync --frozen --inexact --extra observability"
-            }
-            default { throw "Unknown slice: $s (expected A-I)" }
-        }
-    }
-} finally {
-    Pop-Location
-}
-
-Write-Host "=== ADAM OS install complete (slices: $Slices) ==="
+Write-Host "[adam-os] Slice '$Slice' ready."

@@ -1,28 +1,14 @@
 {
   "mcpServers": {
-    "adam-cartridge": {
-      "command": "python3",
-      "args": ["adam-os/mcp/cartridge_tools.py"],
-      "env": {
-        "PYTHONPATH": "."
-      },
-      "description": "ADAM OS Cartridge, Skin, Site Map, Deterministic Math (DSCR/APR, Barbell Carry, BSM Greeks), and W3C PROV-O MCP server."
-    },
     "adam-core": {
       "command": "python3",
-      "args": ["server/mcp_server.py"],
-      "env": {
-        "PYTHONPATH": "."
-      },
-      "description": "ADAM FastMCP institutional financial tool server."
+      "args": ["adam-os/cli.py", "mcp"],
+      "description": "ADAM core MCP server (agents, underwriting, surveillance; kill-latch & manifest guarded)"
     },
-    "adam-legacy": {
+    "adam-cartridge-tools": {
       "command": "python3",
-      "args": ["server/server.py"],
-      "env": {
-        "PYTHONPATH": "."
-      },
-      "description": "ADAM legacy MCP JSON-RPC server."
+      "args": ["adam-os/mcp/cartridge_tools.py", "--stdio"],
+      "description": "Deterministic cartridge, skin, site_map, math, and W3C PROV-O MCP tools"
     }
   }
 }
