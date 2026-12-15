@@ -1,0 +1,179 @@
+version: "1.0.0"
+package: "adam-os"
+repo: "adamvangrover/adam"
+base_path: "/adam/"
+description: "Unified ADAM OS distribution manifest — single machine-readable index for CLI, Pages site_map.json, and operator docs."
+
+surfaces:
+  - name: adam-cli
+    type: cli
+    slice: B
+    entry_point: src/adam/core/cli.py
+    install_cmd: "uv sync --frozen --inexact --all-extras"
+    run_cmd: "adam --help"
+    health_check: "adam halt-status"
+    description: "Kill-latch-gated ADAM v30.next control plane CLI."
+
+  - name: adam-api
+    type: cli
+    slice: F
+    entry_point: services/webapp/api.py
+    install_cmd: "uv sync --extra async-web"
+    run_cmd: "adam serve"
+    health_check: "python3 -c 'import pathlib; assert pathlib.Path(\"services/webapp/api.py\").is_file()'"
+    description: "Flask REST API backend for the ADAM web client (port 5001)."
+
+  - name: adam-mcp-cartridge
+    type: mcp
+    slice: I
+    entry_point: adam-os/mcp/cartridge_tools.py
+    install_cmd: "uv sync --extra observability"
+    run_cmd: "adam mcp --server cartridge"
+    health_check: "python3 adam-os/mcp/cartridge_tools.py --list-tools"
+    description: "Lightweight MCP server exposing cartridges, skins, site_map, deterministic financial math, and W3C PROV-O traces."
+
+  - name: adam-mcp-core
+    type: mcp
+    slice: I
+    entry_point: server/mcp_server.py
+    install_cmd: "uv sync --extra observability"
+    run_cmd: "adam mcp --server core"
+    health_check: "python3 -c 'import pathlib; assert pathlib.Path(\"server/mcp_server.py\").is_file()'"
+    description: "FastMCP core institutional tool server."
+
+  - name: adam-mcp-legacy
+    type: mcp
+    slice: I
+    entry_point: server/server.py
+    install_cmd: "uv sync --extra data-science --extra orchestration"
+    run_cmd: "adam mcp --server legacy"
+    health_check: "python3 -c 'import pathlib; assert pathlib.Path(\"server/server.py\").is_file()'"
+    description: "Legacy MCP JSON-RPC server backed by root mcp.json."
+
+  - name: jules-sdk
+    type: sdk
+    slice: B
+    entry_point: adam-os/sdk/__init__.py
+    install_cmd: "uv pip install -e '.[sdk]'"
+    run_cmd: "python3 -c 'import sys; sys.path.insert(0, \"adam-os\"); import sdk; print(sdk.__all__)'"
+    health_check: "python3 -c 'from src.jules import JulesAgent, JulesEngine, JulesConfig, JulesMemoryManager, JulesToolRegistry'"
+    description: "Thin umbrella re-export of the src/jules Python SDK."
+
+  - name: jules-ide
+    type: ide
+    slice: F
+    entry_point: src/jules/ide/server.py
+    static_page: src/jules/ide/static/jules_ide.html
+    archetype: ide
+    skins: true
+    install_cmd: "uv sync --extra async-web"
+    run_cmd: "adam ide"
+    health_check: "python3 -c 'from src.jules.ide.server import get_status; assert get_status()[\"status\"] == \"online\"'"
+    description: "Bundled Jules Web IDE & agent workbench with 5-skin engine support."
+
+  - name: portal-v31
+    type: terminal
+    slice: A
+    entry_point: adam_os_v31_1_portal.html
+    archetype: single-file-terminal
+    skins: true
+    install_cmd: "true"
+    run_cmd: "python3 -m http.server 8080 --bind 127.0.0.1"
+    health_check: "test -f adam_os_v31_1_portal.html"
+    description: "Zero-build single-file ADAM OS v31.1 portal with Hot-Swap JSON Hydrator."
+
+  - name: navigator-hub
+    type: terminal
+    slice: A
+    entry_point: adam-os/navigator.html
+    archetype: gateway
+    skins: true
+    install_cmd: "true"
+    run_cmd: "python3 -m http.server 8080 --bind 127.0.0.1"
+    health_check: "test -f adam-os/navigator.html"
+    description: "Interactive Repo & Surface Navigator Hub with fuzzy search, report explorer, and 5-skin engine."
+
+  - name: analytical-os
+    type: react-app
+    slice: F
+    entry_point: analytical-os-template/package.json
+    archetype: react-app
+    skins: true
+    install_cmd: "cd analytical-os-template && npm ci"
+    run_cmd: "cd analytical-os-template && npm run dev"
+    health_check: "test -f analytical-os-template/package-lock.json"
+    description: "Vite + React + TS + Tailwind + Zustand + Chart.js Analytical OS workbench."
+
+  - name: studio-console
+    type: react-app
+    slice: F
+    entry_point: apps/studio/package.json
+    archetype: react-app
+    skins: false
+    install_cmd: "cd apps/studio && pnpm install --frozen-lockfile"
+    run_cmd: "node apps/studio/scripts/serve.mjs"
+    health_check: "test -f apps/studio/src/index.html"
+    description: "6-Dimension Review Studio Console over published JSON artifacts."
+
+  - name: streamlit-cartridge-explorer
+    type: streamlit
+    slice: F
+    entry_point: adam-os/streamlit/cartridge_explorer.py
+    install_cmd: "uv pip install streamlit"
+    run_cmd: "adam streamlit --app explorer"
+    health_check: "python3 -c 'import pathlib; assert pathlib.Path(\"adam-os/streamlit/cartridge_explorer.py\").is_file()'"
+    description: "Streamlit Cartridge Explorer hydrating assets/cartridges/finance-macro.json."
+
+  - name: streamlit-valuation
+    type: streamlit
+    slice: F
+    entry_point: app.py
+    install_cmd: "uv pip install streamlit seaborn matplotlib"
+    run_cmd: "adam streamlit --app valuation"
+    health_check: "test -f app.py"
+    description: "ADAM interactive valuation & sensitivity Streamlit workbench."
+
+  - name: streamlit-frontend
+    type: streamlit
+    slice: F
+    entry_point: frontend/streamlit_app.py
+    install_cmd: "uv pip install streamlit"
+    run_cmd: "adam streamlit --app frontend"
+    health_check: "test -f frontend/streamlit_app.py"
+    description: "ADAM multi-agent Streamlit frontend."
+
+  - name: training-harness
+    type: harness
+    slice: B
+    entry_point: adam-os/harness/harness.py
+    install_cmd: "uv sync --extra data-science --extra orchestration"
+    run_cmd: "adam harness --suite smoke"
+    health_check: "python3 adam-os/harness/harness.py --list-suites"
+    description: "YAML-driven scenario harness composing accuracy evals, multi-state grader, red-team RT-01..08, and LLM-as-judge."
+
+  - name: trading-benchmark
+    type: eval
+    slice: B
+    entry_point: adam-os/harness/trading_benchmark.py
+    install_cmd: "uv sync --extra data-science"
+    run_cmd: "adam benchmark"
+    health_check: "python3 adam-os/harness/trading_benchmark.py --smoke"
+    description: "Deterministic trading & market-making benchmark suite (Avellaneda-Stoikov quoting, inventory risk, Sharpe/drawdown, report-mined signals)."
+
+  - name: accuracy-eval
+    type: eval
+    slice: B
+    entry_point: tests/evals/run_accuracy.py
+    install_cmd: "uv sync --extra data-science --extra orchestration"
+    run_cmd: "adam eval"
+    health_check: "test -f tests/evals/run_accuracy.py"
+    description: "Offline routing and entity extraction accuracy gate (90% floors)."
+
+  - name: benchmark-runner
+    type: eval
+    slice: B
+    entry_point: evals/runner/run_benchmark.py
+    install_cmd: "uv sync --extra data-science"
+    run_cmd: "python3 -m evals.runner.run_benchmark --smoke"
+    health_check: "test -f evals/runner/run_benchmark.py"
+    description: "Stage-B fixture benchmark runner and promotion gate."

@@ -198,6 +198,10 @@ risk-agent = [
     { name = "weasyprint" },
     { name = "yfinance" },
 ]
+sdk = [
+    { name = "pydantic" },
+    { name = "pyyaml" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -260,12 +264,14 @@ requires-dist = [
     { name = "peft", marker = "extra == 'ml-tensors'" },
     { name = "pydantic", specifier = ">=2.11.10" },
     { name = "pydantic", marker = "extra == 'port-core'", specifier = ">=2.9" },
+    { name = "pydantic", marker = "extra == 'sdk'", specifier = ">=2.11.10" },
     { name = "pydantic-ai", marker = "extra == 'orchestration'", specifier = ">=1.56.0" },
     { name = "pydantic-settings", specifier = ">=2.12.0" },
     { name = "pyportfolioopt", marker = "extra == 'finance'", specifier = ">=1.5.5" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "python-json-logger", specifier = ">=4.0.0" },
     { name = "pyyaml", specifier = ">=6.0" },
+    { name = "pyyaml", marker = "extra == 'sdk'", specifier = ">=6.0" },
     { name = "qdrant-client", marker = "extra == 'infrastructure'", specifier = ">=1.13.0" },
     { name = "qiskit", marker = "extra == 'quantum'", specifier = ">=1.2.0" },
     { name = "qiskit-aer", marker = "extra == 'quantum'", specifier = ">=0.14.0" },
@@ -289,7 +295,7 @@ requires-dist = [
     { name = "yfinance", marker = "extra == 'finance'", specifier = ">=1.1.0" },
     { name = "z3-solver", marker = "extra == 'port-core'", specifier = ">=4.13" },
 ]
-provides-extras = ["port-core", "async-web", "data-science", "ml-tensors", "orchestration", "finance", "quantum", "infrastructure", "observability", "full-kernel", "risk-agent"]
+provides-extras = ["port-core", "async-web", "data-science", "ml-tensors", "orchestration", "finance", "quantum", "infrastructure", "observability", "sdk", "full-kernel", "risk-agent"]
 
 [package.metadata.requires-dev]
 dev = [

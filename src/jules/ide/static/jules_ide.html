@@ -4,17 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jules Agent Workbench & Web IDE - ADAM OS</title>
+    <link rel="stylesheet" href="../assets/skins/tokens.css" onerror="this.href='/assets/skins/tokens.css'">
+    <link rel="stylesheet" href="../assets/skins/skins.css" onerror="this.href='/assets/skins/skins.css'">
     <style>
         :root {
-            --bg-color: #0f172a;
-            --panel-bg: #1e293b;
-            --border-color: #334155;
-            --text-color: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent-color: #38bdf8;
+            --bg-color: var(--adam-bg, #0f172a);
+            --panel-bg: var(--adam-surface, #1e293b);
+            --border-color: var(--adam-border, #334155);
+            --text-color: var(--adam-fg, #f8fafc);
+            --text-muted: var(--adam-muted, #94a3b8);
+            --accent-color: var(--adam-accent, #38bdf8);
             --accent-hover: #0284c7;
-            --success-color: #22c55e;
-            --code-bg: #090d16;
+            --success-color: var(--adam-ok, #22c55e);
+            --code-bg: var(--adam-bg-elev, #090d16);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -73,6 +75,7 @@
             🤖 Jules Agent Workbench <span class="badge">ADAM OS v30.1</span>
         </div>
         <div class="controls">
+            <div data-skin-switcher></div>
             <label for="provider-select" style="font-size: 0.85rem; color: var(--text-muted);">Provider:</label>
             <select id="provider-select">
                 <option value="mock">Mock Offline Engine</option>
@@ -277,5 +280,6 @@
         // Initialize on load
         loadFileList();
     </script>
+    <script src="../assets/skins/skin-engine.js" defer onerror="this.src='/assets/skins/skin-engine.js'"></script>
 </body>
 </html>
