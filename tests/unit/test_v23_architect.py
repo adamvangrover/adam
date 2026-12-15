@@ -9,16 +9,25 @@ import os
 # Ensure core path is in sys.path
 sys.path.append(os.getcwd())
 
-# Mock heavy dependencies to ensure test speed and stability
-for mod in ["neo4j", "tensorflow", "torch", "transformers", "spacy", "networkx",
+# Heavy dependencies are mocked only while this module's tests run (setUpModule/tearDownModule), so the
+# MagicMocks never leak into other test modules (e.g. a mocked torch breaks tests/unit/test_research_*.py).
+_MOCKED_MODULES = ["neo4j", "tensorflow", "torch", "transformers", "spacy", "networkx",
             "dotenv", "semantic_kernel", "semantic_kernel.connectors", "semantic_kernel.connectors.ai",
             "semantic_kernel.connectors.ai.open_ai", "pika", "redis", "boto3", "google.cloud", "tiktoken",
             "textblob", "shap", "lime", "dowhy", "matplotlib", "seaborn", "matplotlib.pyplot",
             "tweepy", "scipy", "scipy.stats",
             "ta", "talib", "bs4", "reportlab", "reportlab.lib.pagesizes", "reportlab.pdfgen", "fpdf",
             "aiohttp", "feedparser", "mesa", "psycopg2", "rdflib", "prometheus_client", "flask", "flask_socketio",
-            "langchain.utilities", "langchain_community", "langchain_community.utilities"]:
-    sys.modules[mod] = MagicMock()
+            "langchain.utilities", "langchain_community", "langchain_community.utilities"]
+_modules_patch = patch.dict(sys.modules, {mod: MagicMock() for mod in _MOCKED_MODULES})
+
+
+def setUpModule():
+    _modules_patch.start()
+
+
+def tearDownModule():
+    _modules_patch.stop()
 
 # from core.engine.states import GraphState, PlanOnGraph # Imports might trigger dependencies, relying on mocks inside classes
 

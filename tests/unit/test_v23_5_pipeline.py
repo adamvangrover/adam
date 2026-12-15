@@ -1,12 +1,29 @@
+import importlib
+import sys
+
 import pytest
 import asyncio
 from unittest.mock import MagicMock, patch
-from core.engine.meta_orchestrator import MetaOrchestrator
+
+
+def _without_leaked_mocks():
+    """Other test modules install MagicMock stand-ins in sys.modules at import time (e.g. for
+    core.engine.meta_orchestrator); drop them, their submodules and core.* so this
+    integration test exercises the real pipeline. patch.dict restores sys.modules afterwards."""
+    stale = tuple({k for k, v in sys.modules.items() if isinstance(v, MagicMock)} | {"core"})
+    return {k: v for k, v in sys.modules.items()
+            if not any(k == s or k.startswith(s + ".") for s in stale)}
 
 
 @pytest.mark.integration
 @pytest.mark.asyncio
 async def test_deep_dive_pipeline():
+    with patch.dict(sys.modules, _without_leaked_mocks(), clear=True):
+        await _run_deep_dive_pipeline()
+
+
+async def _run_deep_dive_pipeline():
+    MetaOrchestrator = importlib.import_module("core.engine.meta_orchestrator").MetaOrchestrator
     # Mock LLMPlugin to avoid API key requirements and AgentOrchestrator initialization issues
     with patch('core.system.agent_orchestrator.LLMPlugin') as MockLLM:
         orchestrator = MetaOrchestrator()

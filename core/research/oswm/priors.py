@@ -53,6 +53,11 @@ class MomentumPrior(Prior):
     def __init__(self, dim=1):
         self.dim = dim
 
+    def generate_trajectory(self, steps, start_pos=0.0):
+        # Fallback for old tests
+        res = self.sample_batch(1, steps)
+        return res[:, 0, 0].tolist()
+
     def sample_batch(self, batch_size, seq_len, device='cpu'):
         pos = torch.randn(batch_size, 1, self.dim, device=device)
         vel = torch.randn(batch_size, 1, self.dim, device=device)

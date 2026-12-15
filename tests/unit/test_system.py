@@ -7,14 +7,9 @@ import sys
 import asyncio
 from unittest.mock import patch, Mock, AsyncMock, MagicMock
 
-# Patch heavy dependencies globally to avoid import-time costs/errors
-sys.modules['spacy'] = MagicMock()
-sys.modules['transformers'] = MagicMock()
-sys.modules['torch'] = MagicMock()
-sys.modules['tensorflow'] = MagicMock()
-sys.modules['tweepy'] = MagicMock()
-sys.modules['textblob'] = MagicMock()
-sys.modules['semantic_kernel'] = MagicMock()
+# Heavy dependencies are mocked only while this module's tests run (setUpModule/tearDownModule), so the
+# MagicMocks never leak into other test modules (e.g. a mocked torch breaks tests/unit/test_research_*.py).
+_MOCKED_MODULES = ['spacy', 'transformers', 'torch', 'tensorflow', 'tweepy', 'textblob', 'semantic_kernel']
 # sys.modules['langchain'] = MagicMock()
 # sys.modules['langchain_community'] = MagicMock()
 
@@ -28,10 +23,17 @@ agents = [
     'lingua_maestro', 'sense_weaver', 'snc_analyst_agent', 'behavioral_economics_agent',
     'meta_cognitive_agent', 'news_bot', 'report_generator_agent', 'result_aggregation_agent'
 ]
-for agent in agents:
-    sys.modules[f'core.agents.{agent}'] = MagicMock()
-sys.modules['financial_digital_twin'] = MagicMock()
-sys.modules['financial_digital_twin.nexus_agent'] = MagicMock()
+_MOCKED_MODULES += [f'core.agents.{agent}' for agent in agents]
+_MOCKED_MODULES += ['financial_digital_twin', 'financial_digital_twin.nexus_agent']
+_modules_patch = patch.dict(sys.modules, {name: MagicMock() for name in _MOCKED_MODULES})
+
+
+def setUpModule():
+    _modules_patch.start()
+
+
+def tearDownModule():
+    _modules_patch.stop()
 
 
 class TestAgentOrchestrator(unittest.TestCase):
