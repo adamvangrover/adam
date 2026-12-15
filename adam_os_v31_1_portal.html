@@ -1270,7 +1270,7 @@ adam-os bundle --profile frontend-os</pre>
           timeYears: numOr(bg.timeYears, numOr(bg.tenorYears, 0.25)),
           riskFreeRatePct: bg.riskFreeRatePct !== undefined ? numOr(bg.riskFreeRatePct, 4.15) : round(numOr(bg.rate, 0.0415) * 100, 3),
           volatilityPct: bg.volatilityPct !== undefined ? numOr(bg.volatilityPct, 26.23) : round(numOr(bg.vol, 0.2623) * 100, 3),
-          optionType: bg.optionType || "call",
+          optionType: bg.optionType || fb.parametricModels.bsmOption.optionType || "put",
           epistemic: bg.epistemic || bg.epistemicTag || "API_HYDRATE"
         };
       }
