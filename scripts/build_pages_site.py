@@ -193,7 +193,7 @@ def _copy_legacy_showcase_root(repo: Path, out: Path) -> None:
             _copy_file(item, dst)
 
 
-def build_react_app(repo: Path, out: Path, *, skip_npm: bool) -> None:
+def build_react_app(repo: Path, out: Path, *, skip_npm: bool, allow_missing_dist: bool = False) -> None:
     react_dir = repo / "analytical-os-template"
     if not skip_npm:
         npm_bin = shutil.which("npm")
@@ -203,7 +203,7 @@ def build_react_app(repo: Path, out: Path, *, skip_npm: bool) -> None:
         subprocess.run([npm_bin, "run", "build"], cwd=react_dir, check=True)
     dist_dir = react_dir / "dist"
     if not dist_dir.is_dir():
-        if not skip_npm:
+        if not allow_missing_dist:
             raise RuntimeError(f"Expected built React output at {dist_dir}")
         fallback_dir = out / "analytical-os"
         fallback_dir.mkdir(parents=True, exist_ok=True)
@@ -672,6 +672,7 @@ def build(
     out: Path,
     *,
     skip_npm: bool = False,
+    allow_missing_dist: bool = False,
     legacy_showcase_root: bool = False,
     skip_link_existence: bool = False,
     deterministic: bool = False,
@@ -693,7 +694,7 @@ def build(
 
     cartridge = json.loads(cartridge_path.read_text(encoding="utf-8"))
     if (repo / "analytical-os-template" / "package.json").is_file():
-        build_react_app(repo, out_r, skip_npm=skip_npm)
+        build_react_app(repo, out_r, skip_npm=skip_npm, allow_missing_dist=allow_missing_dist)
 
     for src_rel, dst_rel in COPY_DIRS:
         _copy_tree(repo / src_rel, out_r / dst_rel)
@@ -732,6 +733,7 @@ def build_site(
     out_dir: Path,
     deterministic: bool = True,
     skip_npm: bool = False,
+    allow_missing_dist: bool = False,
     max_mm_bytes: int = 2_000_000,
 ) -> dict:
     """High-level builder returning site_map, rendered_dossiers, and deterministic build_hash."""
@@ -739,6 +741,7 @@ def build_site(
         repo,
         out_dir,
         skip_npm=skip_npm,
+        allow_missing_dist=allow_missing_dist,
         deterministic=deterministic,
         max_mm_bytes=max_mm_bytes,
     )

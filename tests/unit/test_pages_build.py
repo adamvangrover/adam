@@ -25,8 +25,8 @@ def test_deterministic_pages_build_produces_identical_sha256(tmp_path: Path, mon
     out1 = tmp_path / "site1"
     out2 = tmp_path / "site2"
 
-    r1 = site_mod.build_site(REPO_ROOT, out_dir=out1, deterministic=True, skip_npm=True)
-    r2 = site_mod.build_site(REPO_ROOT, out_dir=out2, deterministic=True, skip_npm=True)
+    r1 = site_mod.build_site(REPO_ROOT, out_dir=out1, deterministic=True, skip_npm=True, allow_missing_dist=True)
+    r2 = site_mod.build_site(REPO_ROOT, out_dir=out2, deterministic=True, skip_npm=True, allow_missing_dist=True)
 
     assert r1["build_hash"] == r2["build_hash"]
     assert (out1 / ".nojekyll").is_file()
@@ -76,7 +76,12 @@ def test_frontend_os_bundle_profile_generates_dockerfile_and_cli(tmp_path: Path)
     with pytest.raises(ValueError, match="overlaps repository checkout"):
         build_adam.build_frontend_os_bundle(REPO_ROOT.parent, skip_npm=True)
 
-    bundle_dir = build_adam.build_frontend_os_bundle(tmp_path / "bundle", skip_npm=True, include_mcp_sidecar=True)
+    bundle_dir = build_adam.build_frontend_os_bundle(
+        tmp_path / "bundle",
+        skip_npm=True,
+        allow_missing_dist=True,
+        include_mcp_sidecar=True,
+    )
 
     assert (bundle_dir / "_site" / "index.html").is_file()
     assert (bundle_dir / "Dockerfile").is_file()

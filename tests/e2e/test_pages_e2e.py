@@ -59,7 +59,14 @@ class _SubpathHandler(http.server.SimpleHTTPRequestHandler):
 def served_site(tmp_path_factory):
     site_dir = tmp_path_factory.mktemp("adam_pages_e2e")
     builder = _load_pages_builder()
-    builder.build(REPO_ROOT, site_dir, skip_npm=True, deterministic=True)
+    require_playwright = os.environ.get("CI_REQUIRE_PLAYWRIGHT") == "1"
+    builder.build(
+        REPO_ROOT,
+        site_dir,
+        skip_npm=True,
+        allow_missing_dist=not require_playwright,
+        deterministic=True,
+    )
 
     handler = functools.partial(_SubpathHandler, directory=str(site_dir))
     httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)

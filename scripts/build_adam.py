@@ -227,6 +227,7 @@ def build_frontend_os_bundle(
     target_dir: Path,
     *,
     skip_npm: bool = False,
+    allow_missing_dist: bool = False,
     include_mcp_sidecar: bool = False,
     repo_root: Path | None = None,
 ) -> Path:
@@ -249,7 +250,13 @@ def build_frontend_os_bundle(
     site_dst = out / "_site"
     with tempfile.TemporaryDirectory(prefix="adam_frontend_os_site_") as td:
         staged_site = Path(td) / "_site"
-        pages_mod.build(repo, staged_site, skip_npm=skip_npm, deterministic=True)
+        pages_mod.build(
+            repo,
+            staged_site,
+            skip_npm=skip_npm,
+            allow_missing_dist=allow_missing_dist,
+            deterministic=True,
+        )
         shutil.copytree(staged_site, site_dst, dirs_exist_ok=True)
 
     pinned_files = _collect_trusted_manifest_paths(repo)
