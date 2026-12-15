@@ -55,6 +55,8 @@ COPY_DIRS = [
     ("data/terminal", "data/terminal"),
 ]
 
+TREES: tuple[str, ...] = tuple(dst for _, dst in COPY_DIRS)
+
 COPY_IGNORE = shutil.ignore_patterns(".git", "node_modules", "__pycache__")
 
 LINK_ATTR_RE = re.compile(r"""(?P<attr>\b(?:href|src))=(?P<q>["'])(?P<url>[^"']+)(?P=q)""")
@@ -200,45 +202,56 @@ def render_dossiers(repo: Path, out: Path, cartridge: dict) -> list[dict]:
     jsonlogic_ver = cartridge.get("meta", {}).get("jsonLogicVersion", "pdil_v30.next")
 
     for d in cartridge.get("dossiers", []):
-        slug = d["slug"]
+        slug = d.get("slug") or d.get("id") or "dossier"
         if not re.fullmatch(r"[A-Za-z0-9._-]+", slug):
             raise ValueError(f"Unsafe dossier slug: {slug!r}")
-        bluf_items = "".join(f"<li>{html.escape(line)}</li>" for line in d.get("bluf", []))
+        raw_bluf = d.get("bluf", [])
+        bluf_list = [raw_bluf] if isinstance(raw_bluf, str) else list(raw_bluf)
+        bluf_items = "".join(f"<li>{html.escape(str(line))}</li>" for line in bluf_list)
         pulse_rows = "".join(
-            f"<tr><td><strong>{html.escape(r['instrument'])}</strong></td>"
-            f"<td>{html.escape(r['level'])}</td>"
+            f"<tr><td><strong>{html.escape(r.get('instrument') or r.get('metric', ''))}</strong></td>"
+            f"<td>{html.escape(r.get('level') or r.get('reading', ''))}</td>"
             f"<td>{html.escape(r.get('change', ''))}</td>"
             f"<td>{html.escape(r.get('signal', ''))}</td>"
-            f"<td>{_badge_html(r['epistemic'])}</td></tr>"
+            f"<td>{_badge_html(r.get('epistemic') or r.get('epistemicTag', 'LIVE_OBSERVED'))}</td></tr>"
             for r in d.get("marketPulse", [])
         )
+        raw_dives = d.get("longShortDeepDives") or d.get("longShortConviction") or []
         dive_cards = "".join(
             f'<article class="adam-panel dive-card">'
             f'<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">'
-            f'<strong>{html.escape(x["ticker"])} — {html.escape(x["company"])}</strong>'
-            f'{_badge_html(x["epistemic"])}</div>'
-            f'<div class="kicker" style="margin:0.35rem 0;">{html.escape(x["side"])} · '
-            f'Conviction {int(round(x["conviction"] * 100))}% · 12M PT: {_badge_html(x["consensus12mPt"])}</div>'
-            f'<p style="margin:0.35rem 0;font-size:0.88rem;">{html.escape(x["thesis"])}</p>'
-            f'<div class="kicker">Catalyst: {html.escape(x["catalyst"])}</div>'
-            f"</article>"
-            for x in d.get("longShortDeepDives", [])
+            f'<strong>{html.escape(x.get("ticker") or x.get("instrument", ""))}'
+            f'{(" — " + html.escape(x["company"])) if x.get("company") else ""}</strong>'
+            f'{_badge_html(x.get("epistemic") or x.get("epistemicTag", "LIVE_OBSERVED"))}</div>'
+            f'<div class="kicker" style="margin:0.35rem 0;">{html.escape(x.get("side", ""))} · '
+            f'Conviction {int(round(float(x.get("conviction", 0)) * 100))}%'
+            f'{(" · 12M PT: " + _badge_html(x["consensus12mPt"])) if x.get("consensus12mPt") else ""}</div>'
+            f'<p style="margin:0.35rem 0;font-size:0.88rem;">{html.escape(x.get("thesis") or x.get("theme", ""))}</p>'
+            + (f'<div class="kicker">Catalyst: {html.escape(x["catalyst"])}</div>' if x.get("catalyst") else "")
+            + "</article>"
+            for x in raw_dives
         )
+        raw_fx = d.get("sovereignFxTape") or d.get("tape") or []
         fx_rows = "".join(
-            f"<tr><td><strong>{html.escape(r['market'])}</strong></td>"
-            f"<td>{html.escape(r['metric'])}</td>"
-            f"<td>{html.escape(r['regime'])}</td>"
-            f"<td>{_badge_html(r['epistemic'])}</td></tr>"
-            for r in d.get("sovereignFxTape", [])
+            f"<tr><td><strong>{html.escape(r.get('market') or r.get('ts', ''))}</strong></td>"
+            f"<td>{html.escape(r.get('metric') or r.get('headline', ''))}</td>"
+            f"<td>{html.escape(r.get('regime') or r.get('impact', ''))}</td>"
+            f"<td>{_badge_html(r.get('epistemic') or r.get('epistemicTag', 'LIVE_OBSERVED'))}</td></tr>"
+            for r in raw_fx
         )
-        regime = d.get("macroRegime", {})
+        raw_regime = d.get("macroRegime", {})
+        if isinstance(raw_regime, str):
+            regime = {"regimeLabel": raw_regime}
+        else:
+            regime = raw_regime
+        meta = cartridge.get("meta", {})
         replacements = {
             "{{TITLE}}": html.escape(d["title"]),
-            "{{SUBTITLE}}": html.escape(d.get("subtitle", "")),
-            "{{ISSUE_NUMBER}}": html.escape(d.get("issueNumber", "")),
-            "{{DATE}}": html.escape(d.get("date", "")),
-            "{{AUTHOR}}": html.escape(d.get("author", "")),
-            "{{EPISTEMIC}}": html.escape(d.get("epistemic", "LIVE_OBSERVED")),
+            "{{SUBTITLE}}": html.escape(d.get("subtitle") or meta.get("description", "")),
+            "{{ISSUE_NUMBER}}": html.escape(d.get("issueNumber") or d.get("id", "")),
+            "{{DATE}}": html.escape(d.get("date") or meta.get("tapeDate", "")),
+            "{{AUTHOR}}": html.escape(d.get("author") or meta.get("name", "ADAM OS Desk")),
+            "{{EPISTEMIC}}": html.escape(d.get("epistemic") or d.get("epistemicTag", "LIVE_OBSERVED")),
             "{{JSONLOGIC_VERSION}}": html.escape(jsonlogic_ver),
             "{{BLUF_ITEMS}}": bluf_items,
             "{{REGIME_LABEL}}": html.escape(regime.get("regimeLabel", "")),
@@ -258,10 +271,12 @@ def render_dossiers(repo: Path, out: Path, cartridge: dict) -> list[dict]:
     return rendered
 
 
-def render_launchpad(repo: Path, out: Path) -> None:
+def render_launchpad(repo: Path, out: Path, rendered_dossiers: list[dict] | None = None) -> None:
     tmpl = (repo / "scripts" / "templates" / "launchpad.html").read_text(encoding="utf-8")
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    (out / "index.html").write_text(tmpl.replace("{{BUILD_DATE}}", now), encoding="utf-8")
+    primary_dossier = rendered_dossiers[0]["path"] if rendered_dossiers else "market-mayhem/"
+    rendered = tmpl.replace("{{BUILD_DATE}}", now).replace("{{PRIMARY_DOSSIER_PATH}}", primary_dossier)
+    (out / "index.html").write_text(rendered, encoding="utf-8")
 
 
 def _copy_legacy_secondary_page(repo: Path, out: Path, filename: str = "index_v30_1.html") -> bool:
@@ -554,6 +569,31 @@ def _rebase_mirrored_public_subdir(out: Path, sub: str) -> None:
             html_f.write_text(updated, encoding="utf-8")
 
 
+def _build_legacy_launchpad(repo: Path, out_r: Path) -> list[str]:
+    """Assemble minimal/legacy launchpad repos (e.g. unit test fixtures without React/cartridge)."""
+    _copy_legacy_showcase_root(repo, out_r)
+    for src_rel, dst_rel in COPY_DIRS:
+        _copy_tree(repo / src_rel, out_r / dst_rel)
+
+    missing: list[str] = []
+    index_src = repo / "index.html"
+    if index_src.is_file():
+        index_html = index_src.read_text(encoding="utf-8", errors="ignore")
+        _copy_file(index_src, out_r / "index.html")
+        for link in sorted(local_links(index_html)):
+            src = _resolve_in_root(repo, link)
+            dst = _resolve_in_root(out_r, link)
+            if src and dst and src.is_file():
+                if not dst.exists():
+                    _copy_file(src, dst)
+            elif not _exists_in_site(out_r, link):
+                missing.append(link)
+
+    _copy_legacy_secondary_page(repo, out_r, "index_v30_1.html")
+    (out_r / ".nojekyll").write_text("", encoding="utf-8")
+    return missing
+
+
 def build(
     repo: Path,
     out: Path,
@@ -561,17 +601,21 @@ def build(
     skip_npm: bool = False,
     legacy_showcase_root: bool = False,
     skip_link_existence: bool = False,
-) -> tuple[dict, list[dict]]:
+) -> list[str]:
     """Assemble the GitHub Pages artifact in ``out`` and verify all links and path invariants."""
     out_r = _validate_out_dir(repo, out)
     if out_r.exists():
         shutil.rmtree(out_r)
     out_r.mkdir(parents=True, exist_ok=True)
 
+    cartridge_path = repo / "assets" / "cartridges" / "finance-macro.json"
+    launchpad_tmpl = repo / "scripts" / "templates" / "launchpad.html"
+    if not (cartridge_path.is_file() and launchpad_tmpl.is_file()):
+        return _build_legacy_launchpad(repo, out_r)
+
     if legacy_showcase_root:
         _copy_legacy_showcase_root(repo, out_r)
 
-    cartridge_path = repo / "assets" / "cartridges" / "finance-macro.json"
     cartridge = json.loads(cartridge_path.read_text(encoding="utf-8"))
     build_react_app(repo, out_r, skip_npm=skip_npm)
 
@@ -594,13 +638,13 @@ def build(
     _copy_legacy_secondary_page(repo, out_r, "index_v30_1.html")
 
     rendered_dossiers = render_dossiers(repo, out_r, cartridge)
-    render_launchpad(repo, out_r)
+    render_launchpad(repo, out_r, rendered_dossiers)
     site_map = generate_site_map(out_r, rendered_dossiers)
     generate_eval_traces(out_r)
     (out_r / ".nojekyll").write_text("", encoding="utf-8")
 
     run_path_safety_pass(out_r, site_map, check_existence=not skip_link_existence)
-    return site_map, rendered_dossiers
+    return []
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -625,7 +669,7 @@ def main(argv: list[str] | None = None) -> int:
         return HOLD
 
     try:
-        site_map, rendered_dossiers = build(
+        missing = build(
             REPO_ROOT,
             args.out,
             skip_npm=args.skip_npm,
@@ -636,10 +680,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL: {exc}", file=sys.stderr)
         return FAIL
 
-    print(
-        f"PASS: assembled {args.out} "
-        f"({len(site_map['items'])} indexed surfaces, {len(rendered_dossiers)} dossier(s))."
-    )
+    if missing:
+        print(f"FAIL: missing launchpad links: {', '.join(missing)}", file=sys.stderr)
+        return FAIL
+
+    site_map_path = args.out / "site_map.json"
+    if site_map_path.is_file():
+        site_map = json.loads(site_map_path.read_text(encoding="utf-8"))
+        dossiers = sum(1 for item in site_map.get("items", []) if item.get("category") == "Editorial Dossier")
+        print(
+            f"PASS: assembled {args.out} "
+            f"({len(site_map.get('items', []))} indexed surfaces, {dossiers} dossier(s))."
+        )
+    else:
+        print(f"PASS: assembled {args.out}.")
     return PASS
 
 
