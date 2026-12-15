@@ -190,7 +190,79 @@ except KeyboardInterrupt:
     os.chmod(launcher_path, 0o700)
     print("[*] Generated Universal Launcher (run_module.py)")
 
-def main():
+def build_frontend_os_bundle(target_dir: Path, *, skip_npm: bool = False) -> Path:
+    """Build self-contained ``frontend-os`` bundle: _site/, adam wrapper, manifest.yaml, requirements.txt, Dockerfile."""
+    import subprocess
+
+    repo_root = Path(__file__).resolve().parent.parent
+    if target_dir.exists():
+        shutil.rmtree(target_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    site_out = target_dir / "_site"
+    cmd = [sys.executable, str(repo_root / "scripts" / "build_pages_site.py"), "--out", str(site_out), "--deterministic"]
+    if skip_npm or (repo_root / "analytical-os-template" / "dist").is_dir():
+        cmd.append("--skip-npm")
+    subprocess.run(cmd, cwd=str(repo_root), check=True)
+
+    manifest_src = repo_root / "adam-os" / "manifest.yaml"
+    if manifest_src.is_file():
+        shutil.copy2(manifest_src, target_dir / "manifest.yaml")
+
+    # Executable thin `adam` CLI wrapper
+    wrapper = target_dir / "adam"
+    wrapper.write_text(
+        "#!/usr/bin/env bash\nset -euo pipefail\nexec python3 -m src.adam.core.cli \"$@\"\n",
+        encoding="utf-8",
+    )
+    os.chmod(wrapper, 0o755)
+
+    (target_dir / "requirements.txt").write_text(
+        "pydantic>=2.11.10\npyyaml>=6.0\nflask>=3.0.0\nstreamlit>=1.35.0\n",
+        encoding="utf-8",
+    )
+
+    (target_dir / "nginx.conf").write_text(
+        "server {\n"
+        "    listen 8080;\n"
+        "    server_name _;\n"
+        "    location = / { return 302 /adam/; }\n"
+        "    location /adam/ {\n"
+        "        alias /usr/share/nginx/html/adam/;\n"
+        "        index index.html;\n"
+        "        try_files $uri $uri/ =404;\n"
+        "    }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+    (target_dir / "Dockerfile").write_text(
+        "FROM nginx:1.27-alpine\n"
+        "COPY nginx.conf /etc/nginx/conf.d/default.conf\n"
+        "COPY _site/ /usr/share/nginx/html/adam/\n"
+        "COPY manifest.yaml /etc/adam-os/manifest.yaml\n"
+        "EXPOSE 8080\n",
+        encoding="utf-8",
+    )
+    print(f"[*] Built frontend-os bundle at {target_dir}")
+    return target_dir
+
+
+def main(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(description="ADAM Custom Environment Builder")
+    parser.add_argument("--profile", choices=["lite", "standard", "full", "frontend-os"], default=None)
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--skip-npm", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.profile == "frontend-os":
+        ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        out_dir = args.out or (BUILD_DIR / f"adam_frontend_os_{ts}")
+        build_frontend_os_bundle(out_dir, skip_npm=args.skip_npm)
+        return
+
     # Log Build Start
     SystemLogger().log_event("SERVER_BUILD", {"status": "START"})
 
