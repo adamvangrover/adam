@@ -8,16 +8,16 @@
     <link rel="stylesheet" href="../assets/skins/skins.css" onerror="this.href='/assets/skins/skins.css'">
     <style>
         :root {
-            --bg-color: var(--adam-bg, #0f172a);
-            --panel-bg: var(--adam-surface, #1e293b);
-            --border-color: var(--adam-border, #334155);
-            --text-color: var(--adam-fg, #f8fafc);
-            --text-muted: var(--adam-muted, #94a3b8);
-            --accent-color: var(--adam-accent, #38bdf8);
+            --bg-color: var(--bg-app, #090b10);
+            --panel-bg: var(--bg-surface, #111520);
+            --text-color: var(--text-primary, #eef2ff);
+            --accent-color: var(--accent-primary, #38bdf8);
             --accent-hover: #0284c7;
-            --success-color: var(--adam-ok, #22c55e);
-            --code-bg: var(--adam-bg-elev, #090d16);
+            --success-color: var(--accent-secondary, #34d399);
+            --code-bg: var(--bg-inset, #06080d);
         }
+        .static-banner { display: none; background: var(--bg-elevated, #171d2b); color: var(--accent-warn, #fbbf24); border-bottom: 1px solid var(--border-color); padding: 8px 20px; font-size: 0.82rem; }
+        .static-banner.visible { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background: var(--bg-color); color: var(--text-color); height: 100vh; display: flex; flex-direction: column; }
@@ -142,7 +142,32 @@
     </div>
 
     <script>
-        const API_BASE = "";
+        const params = new URLSearchParams(window.location.search);
+        const API_BASE = params.get("api") || "";
+        let STATIC_PREVIEW = false;
+
+        function enterStaticPreview() {
+            STATIC_PREVIEW = true;
+            let banner = document.getElementById("static-preview-banner");
+            if (!banner) {
+                banner = document.createElement("div");
+                banner.id = "static-preview-banner";
+                banner.className = "static-banner visible";
+                banner.innerHTML = '<span>Static Pages Preview — Jules backend API is not attached on this origin. Run <code>adam ide</code> locally (<code>http://127.0.0.1:8080</code>) for live file &amp; agent execution.</span>';
+                const hdr = document.querySelector("header");
+                if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(banner, hdr.nextSibling);
+            } else {
+                banner.classList.add("visible");
+            }
+            const tree = document.getElementById("file-tree");
+            if (tree) {
+                tree.innerHTML = '<div class="file-item" style="color:var(--text-muted)">Offline static preview (run <code>adam ide</code> locally)</div>';
+            }
+            document.querySelectorAll("button[onclick='saveCurrentFile()'], button[onclick='sendPrompt()']").forEach(btn => {
+                btn.disabled = true;
+                btn.title = "Start local server with `adam ide` to enable";
+            });
+        }
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -277,8 +302,23 @@
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        // Initialize on load
-        loadFileList();
+        // Initialize on load: detect static Pages preview before issuing live API calls
+        (async function initIde() {
+            if (!API_BASE && window.location.pathname.includes("/ide/")) {
+                enterStaticPreview();
+                return;
+            }
+            try {
+                const probe = await fetch(`${API_BASE}/api/status`);
+                if (!probe.ok || !(probe.headers.get("content-type") || "").includes("application/json")) {
+                    enterStaticPreview();
+                    return;
+                }
+                await loadFileList();
+            } catch (_e) {
+                enterStaticPreview();
+            }
+        })();
     </script>
     <script src="../assets/skins/skin-engine.js" defer onerror="this.src='/assets/skins/skin-engine.js'"></script>
 </body>
