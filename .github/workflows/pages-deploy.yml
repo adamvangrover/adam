@@ -31,16 +31,20 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
-      - name: Assemble unified Pages site (_site)
-        run: python3 scripts/build_pages_site.py --skip-npm
+      - name: Assemble deterministic Pages site (_site) & verify SHA-256 parity
+        run: python3 scripts/build_pages_site.py --out _site --skip-npm --deterministic --verify-hash
+      - name: Run Pages build & cartridge schema unit gates
+        run: |
+          python3 -m pip install --quiet pytest jsonschema pyyaml
+          python3 -m pytest tests/unit/test_pages_build.py tests/unit/test_cartridge_schema.py -q
+      - name: Run Playwright E2E suite against _site/ under /adam/
+        working-directory: tests/e2e
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm run test:e2e
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Assemble site (root launchpad + legacy showcase URLs)
-        run: python scripts/build_pages_site.py --out _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
