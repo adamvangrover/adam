@@ -16,12 +16,35 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'analytical-os-template/package-lock.json'
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build Analytical OS React app
+        working-directory: analytical-os-template
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Assemble unified Pages site (_site)
+        run: python3 scripts/build_pages_site.py --skip-npm
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Assemble site (root launchpad + legacy showcase URLs)
+        run: python scripts/build_pages_site.py --out _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'showcase'
+          path: '_site'
   deploy:
     environment:
       name: github-pages
