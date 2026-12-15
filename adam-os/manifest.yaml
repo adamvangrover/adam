@@ -1,0 +1,60 @@
+version: "31.1.0"
+name: adam-os
+description: "ADAM OS Umbrella Surface Registry (thin wrappers over existing repository entrypoints)"
+gates:
+  kill_latch: ".adam_halt"
+  kill_latch_env: "ADAM_HALT_FILE"
+  trusted_manifest: "config/trusted_manifest.json"
+  exit_codes:
+    pass: 0
+    hold: 2
+    fail: 4
+
+surfaces:
+  cli:
+    entrypoint: "adam-os/cli.py"
+    legacy_entrypoint: "src/adam/core/cli.py"
+    health_check: "python3 adam-os/cli.py verify"
+    description: "Umbrella CLI dispatching to serve/mcp/ide/streamlit/eval/bundle/verify/harness"
+  mcp:
+    entrypoint: "server/mcp_server.py"
+    config: "adam-os/mcp/mcp.json"
+    cartridge_tools: "adam-os/mcp/cartridge_tools.py"
+    health_check: "python3 adam-os/mcp/cartridge_tools.py --self-check"
+    description: "Model Context Protocol server + cartridge/skin/math/PROV-O tools"
+  sdk:
+    entrypoint: "adam-os/sdk/__init__.py"
+    wraps: "src/jules/"
+    health_check: "python3 -c \"import importlib.util; assert importlib.util.spec_from_file_location('sdk', 'adam-os/sdk/__init__.py')\""
+    description: "Python SDK thin re-export of src/jules/"
+  ide:
+    entrypoint: "src/jules/ide/server.py"
+    cli_command: "adam-os ide"
+    health_check: "test -f src/jules/ide/server.py"
+    description: "Jules Web IDE server"
+  terminal:
+    entrypoint: "adam_os_v31_1_portal.html"
+    react_app: "analytical-os-template/"
+    skins: "assets/skins/"
+    cartridge: "assets/cartridges/finance-macro.json"
+    health_check: "test -f assets/cartridges/finance-macro.json"
+    description: "Zero-build Portal Terminal & Analytical OS React template"
+  streamlit:
+    entrypoint: "app.py"
+    explorer: "adam-os/streamlit/cartridge_explorer.py"
+    cli_command: "adam-os streamlit"
+    health_check: "test -f adam-os/streamlit/cartridge_explorer.py"
+    description: "Streamlit workbench and shared Cartridge Explorer"
+  harness:
+    entrypoint: "adam-os/harness/runner.py"
+    suite: "adam-os/harness/suite.yaml"
+    judge: "adam-os/harness/llm_judge.py"
+    health_check: "python3 adam-os/harness/runner.py --dry-run"
+    description: "YAML evaluation & red-team suite runner (RT-01..08) with PROV-O + offline judge"
+  eval:
+    entrypoint: "tests/evals/run_accuracy.py"
+    graders: "evals/graders/"
+    redteam: "tests/redteam/test_rt_matrix.py"
+    cli_command: "adam-os eval"
+    health_check: "test -f tests/evals/run_accuracy.py"
+    description: "Accuracy evaluation and adversarial red-team matrix"
