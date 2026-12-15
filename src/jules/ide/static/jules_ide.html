@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jules Agent Workbench & Web IDE - ADAM OS</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>">
     <link rel="stylesheet" href="../assets/skins/tokens.css" onerror="this.href='/assets/skins/tokens.css'">
     <link rel="stylesheet" href="../assets/skins/skins.css" onerror="this.href='/assets/skins/skins.css'">
     <style>
@@ -28,7 +29,8 @@
 
         .controls { display: flex; gap: 12px; align-items: center; }
         select, input, button { background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 6px; font-size: 0.9rem; }
-        button { background: var(--accent-color); color: #000; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        button { background: var(--accent-color); color: var(--bg-color); font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
         button:hover { background: var(--accent-hover); color: white; }
 
         .container { flex: 1; display: flex; overflow: hidden; }
@@ -53,7 +55,7 @@
         .chat-box { flex: 1; background: var(--code-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; overflow-y: auto; margin-bottom: 15px; font-family: monospace; }
         .message { margin-bottom: 12px; }
         .message.user { color: var(--accent-color); }
-        .message.assistant { color: #e2e8f0; }
+        .message.assistant { color: var(--text-color); }
 
         .input-row { display: flex; gap: 10px; }
         .input-row input { flex: 1; font-size: 1rem; }
@@ -63,7 +65,7 @@
         .plan-card h3 { font-size: 1rem; color: var(--accent-color); margin-bottom: 10px; }
 
         /* Code Editor */
-        textarea.editor { width: 100%; flex: 1; background: var(--code-bg); color: #e2e8f0; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; font-family: monospace; font-size: 0.95rem; resize: none; }
+        textarea.editor { width: 100%; flex: 1; background: var(--code-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; font-family: monospace; font-size: 0.95rem; resize: none; }
 
         .audit-entry { background: var(--code-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; margin-bottom: 8px; font-size: 0.85rem; font-family: monospace; }
         .status-ok { color: var(--success-color); }
@@ -142,8 +144,7 @@
     </div>
 
     <script>
-        const params = new URLSearchParams(window.location.search);
-        const API_BASE = params.get("api") || "";
+        const API_BASE = "";
         let STATIC_PREVIEW = false;
 
         function enterStaticPreview() {
@@ -163,7 +164,7 @@
             if (tree) {
                 tree.innerHTML = '<div class="file-item" style="color:var(--text-muted)">Offline static preview (run <code>adam ide</code> locally)</div>';
             }
-            document.querySelectorAll("button[onclick='saveCurrentFile()'], button[onclick='sendPrompt()']").forEach(btn => {
+            document.querySelectorAll("button[onclick='saveCurrentFile()'], button[onclick='sendTask()'], button[onclick='sendChat()'], button[onclick='refreshStatus()']").forEach(btn => {
                 btn.disabled = true;
                 btn.title = "Start local server with `adam ide` to enable";
             });

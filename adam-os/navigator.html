@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ADAM OS — Unified Repo & Surface Navigator</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>">
   <link rel="stylesheet" href="../assets/skins/tokens.css" onerror="this.href='/adam/assets/skins/tokens.css'">
   <link rel="stylesheet" href="../assets/skins/skins.css" onerror="this.href='/adam/assets/skins/skins.css'">
   <style>
@@ -20,7 +21,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, monospace; background: var(--bg); color: var(--fg); line-height: 1.5; min-height: 100vh; }
     header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--accent); }
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--accent); max-width: 100%; }
     .pill { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
     .pill.live { border-color: var(--ok); color: var(--ok); }
     .pill.sim { border-color: var(--warn); color: var(--warn); }
@@ -29,10 +30,10 @@
     .hero h1 { font-size: 1.6rem; margin-bottom: 6px; }
     .hero p { color: var(--muted); font-size: 0.95rem; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0; }
-    .search { flex: 1; min-width: 260px; background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.95rem; }
+    .search { flex: 1; min-width: min(260px, 100%); background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.95rem; }
     .filter-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 0.82rem; }
     .filter-btn.active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .card:hover { border-color: var(--accent); }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -40,7 +41,7 @@
     .card p { color: var(--muted); font-size: 0.86rem; flex: 1; }
     .cmd-row { display: flex; gap: 6px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-family: monospace; font-size: 0.78rem; }
     .cmd-row code { flex: 1; overflow-x: auto; white-space: nowrap; }
-    .btn { background: var(--accent); color: #04101d; border: none; border-radius: 6px; padding: 6px 10px; font-weight: 600; font-size: 0.78rem; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn { background: var(--accent); color: var(--bg); border: none; border-radius: 6px; padding: 6px 10px; font-weight: 600; font-size: 0.78rem; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--border); }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; color: var(--muted); font-size: 0.82rem; }
