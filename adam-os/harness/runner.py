@@ -33,12 +33,14 @@ def _extract_credit_waterfall(cart: dict[str, Any]) -> dict[str, Any]:
     return {
         "ebitda": float(dw.get("ebitdaMm", 185.0)),
         "capex": float(dw.get("capexMm", 28.0)),
+        "cashTaxes": float(dw.get("cashTaxesMm", 0.0)),
         "seniorDebt": float(dw.get("seniorDebtMm", 820.0)),
         "mezzDebt": float(dw.get("mezzDebtMm", 210.0)),
         "sofrPct": float(dw.get("seniorAprPct", 8.5)),
         "seniorSpreadBps": 0.0,
         "mezzCouponPct": float(dw.get("mezzAprPct", 11.5)),
         "amortPct": float(dw.get("seniorAmortPct", 5.0)),
+        "minDscrCovenant": float(dw.get("minDscrCovenant", 1.0)),
     }
 
 

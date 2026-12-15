@@ -56,16 +56,21 @@ def test_cartridge_mcp_tools():
     cw = pm.get("creditWaterfall") or {
         "ebitda": pm["dscrWaterfall"]["ebitdaMm"],
         "capex": pm["dscrWaterfall"]["capexMm"],
+        "cashTaxes": pm["dscrWaterfall"].get("cashTaxesMm", 0.0),
         "seniorDebt": pm["dscrWaterfall"]["seniorDebtMm"],
         "mezzDebt": pm["dscrWaterfall"]["mezzDebtMm"],
         "sofrPct": pm["dscrWaterfall"]["seniorAprPct"],
         "seniorSpreadBps": 0,
         "mezzCouponPct": pm["dscrWaterfall"]["mezzAprPct"],
         "amortPct": pm["dscrWaterfall"]["seniorAmortPct"],
+        "minDscrCovenant": pm["dscrWaterfall"].get("minDscrCovenant", 1.0),
     }
     wf = tools.run_deterministic_math("credit_waterfall", cw)
     assert wf["jsonLogic_version"] == "pdil_v30.next.2026-11-25"
     assert isinstance(wf["result"]["dscr"], (int, float, str))
+    if "dscrWaterfall" in pm:
+        assert wf["result"]["dscr"] == 1.504
+        assert wf["result"]["minDscrCovenant"] == 1.25
 
     bb = tools.run_deterministic_math("barbell_carry", {"preset": "65_35", "shockBps": 50})
     assert bb["result"]["durationYears"] > 0

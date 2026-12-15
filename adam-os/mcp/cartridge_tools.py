@@ -98,13 +98,15 @@ def _credit_waterfall(p: dict[str, Any]) -> dict[str, Any]:
     senior_spread_bps = float(p["seniorSpreadBps"])
     mezz_coupon_pct = float(p["mezzCouponPct"])
     amort_pct = float(p["amortPct"])
+    cash_taxes = float(p.get("cashTaxes", 0.0))
+    min_dscr_covenant = float(p.get("minDscrCovenant", 1.0))
     haircut_pct = float(p.get("ebitdaHaircutPct", 0.0))
     rate_shock_bps = float(p.get("rateShockBps", 0.0))
     spread_shock_bps = float(p.get("spreadShockBps", 0.0))
 
     stressed_ebitda = ebitda * (1.0 - haircut_pct / 100.0)
     senior_apr_pct = sofr_pct + rate_shock_bps / 100.0 + (senior_spread_bps + spread_shock_bps) / 100.0
-    cfads = stressed_ebitda - capex
+    cfads = stressed_ebitda - capex - cash_taxes
     senior_int = (senior_debt * senior_apr_pct) / 100.0
     senior_amort = (senior_debt * amort_pct) / 100.0
     mezz_int = (mezz_debt * mezz_coupon_pct) / 100.0
@@ -142,7 +144,7 @@ def _credit_waterfall(p: dict[str, Any]) -> dict[str, Any]:
     finite = math.isfinite(total_service) and math.isfinite(cfads)
     raw_dscr = (cfads / total_service) if total_service > 0 else (math.inf if cfads >= 0 else 0.0)
     dscr: float | str = 0.0 if not finite else (_round(raw_dscr, 3) if total_service > 0 else ("INF" if cfads >= 0 else 0.0))
-    breach = True if not finite else (raw_dscr < 1.0 if total_service > 0 else cfads < 0)
+    breach = True if not finite else (raw_dscr < min_dscr_covenant if total_service > 0 else cfads < 0)
 
     return {
         "cfads": _round(cfads, 2),
@@ -150,6 +152,7 @@ def _credit_waterfall(p: dict[str, Any]) -> dict[str, Any]:
         "seniorAprPct": _round(senior_apr_pct, 3),
         "totalDebtService": _round(total_service, 2),
         "dscr": dscr,
+        "minDscrCovenant": _round(min_dscr_covenant, 3),
         "leverage": _round(total_debt / stressed_ebitda, 2) if stressed_ebitda > 0 else 0.0,
         "breach": breach,
         "waterfall": waterfall,
