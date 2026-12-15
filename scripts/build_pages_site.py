@@ -203,7 +203,19 @@ def build_react_app(repo: Path, out: Path, *, skip_npm: bool) -> None:
         subprocess.run([npm_bin, "run", "build"], cwd=react_dir, check=True)
     dist_dir = react_dir / "dist"
     if not dist_dir.is_dir():
-        raise RuntimeError(f"Expected built React output at {dist_dir}")
+        if not skip_npm:
+            raise RuntimeError(f"Expected built React output at {dist_dir}")
+        fallback_dir = out / "analytical-os"
+        fallback_dir.mkdir(parents=True, exist_ok=True)
+        (fallback_dir / "index.html").write_text(
+            "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>"
+            "<title>Analytical OS (Prebuild Required)</title></head>"
+            "<body><main><h1>Analytical OS</h1>"
+            "<p>Run npm run build in analytical-os-template/ to populate dist/.</p>"
+            "</main></body></html>\n",
+            encoding="utf-8",
+        )
+        return
     _copy_tree(dist_dir, out / "analytical-os")
 
 
