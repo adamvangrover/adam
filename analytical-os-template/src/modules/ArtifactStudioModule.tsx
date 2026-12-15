@@ -1,155 +1,79 @@
-import { useMemo, useState } from 'react';
-import { useOsStore, selectActiveCartridge } from '../core/store';
-import { barbellCarry, bsm, dscrWaterfall, l0Gate } from '../core/quant';
-import { buildProvTrace } from '../core/provenance';
-import { exportDelimited, exportMarkdown, exportStandaloneHtml, triggerPrint } from '../core/export';
-import { EpistemicBadge } from '../shell/EpistemicBadge';
+import React, { useState } from "react";
+import { buildMarkdownDossier, buildProvTrace, downloadTextFile } from "../core/export";
+import { creditWaterfall } from "../core/math";
+import { useAnalyticalStore } from "../core/store";
 
-type TabId = 'memo' | 'tables' | 'provo' | 'python';
+type StudioTab = "memo" | "dossier" | "prov" | "export";
 
-export function ArtifactStudioModule() {
-  const cartridge = useOsStore(selectActiveCartridge);
-  const simParams = useOsStore((s) => s.simParams);
-  const [tab, setTab] = useState<TabId>('memo');
+export const ArtifactStudioModule: React.FC = () => {
+  const { cartridge, simParams } = useAnalyticalStore();
+  const [tab, setTab] = useState<StudioTab>("memo");
 
-  const dscr = useMemo(
-    () => dscrWaterfall(cartridge.parametricModels.dscrWaterfall, simParams.spreadShockBps),
-    [cartridge, simParams.spreadShockBps],
-  );
-  const barbells = useMemo(
-    () =>
-      cartridge.parametricModels.barbellCarry.allocations.map((a) =>
-        barbellCarry(cartridge.parametricModels.barbellCarry, a.label, a.frontWeight, a.longWeight, simParams.yieldShockBps),
-      ),
-    [cartridge, simParams.yieldShockBps],
-  );
-  const greeks = useMemo(() => bsm(cartridge.parametricModels.bsmOption), [cartridge]);
-  const gate = useMemo(
-    () =>
-      l0Gate({
-        l0Binary: simParams.l0Binary,
-        groundingG: simParams.groundingG,
-        reliabilityR: simParams.reliabilityR,
-        lineageL: simParams.lineageL,
-        autonomousMin: cartridge.parametricModels.l0Gate.autonomousMin,
-        hitlMin: cartridge.parametricModels.l0Gate.hitlMin,
-      }),
-    [cartridge, simParams],
-  );
+  const wf = creditWaterfall({
+    ...cartridge.parametricModels.creditWaterfall,
+    rateShockBps: simParams.rateShockBps,
+    spreadShockBps: simParams.spreadShockBps,
+    ebitdaHaircutPct: simParams.ebitdaHaircutPct,
+  });
+  const prov = buildProvTrace(cartridge, "artifact-studio-export", { simParams, wf });
+  const md = buildMarkdownDossier(cartridge);
+  const dossier = cartridge.dossiers[0];
 
-  const provTrace = useMemo(
-    () =>
-      buildProvTrace({
-        activity: 'artifact-studio-synthesis',
-        entity: `${cartridge.id}-deliverable`,
-        runtimeDate: cartridge.meta.runtimeDate,
-        jsonLogicVersion: cartridge.meta.jsonLogicVersion ?? 'pdil_v30.next',
-        epistemic: simParams.injectedLabel ? 'STRESS_SIM_TAIL' : 'LIVE_OBSERVED',
-        used: {
-          spreadShockBps: simParams.spreadShockBps,
-          yieldShockBps: simParams.yieldShockBps,
-          dscrTotal: Number(dscr.totalDscr.toFixed(4)),
-          bsmDelta: Number(greeks.delta.toFixed(4)),
-        },
-        generated: {
-          headline: cartridge.deliverables.executiveHeadline,
-          dscrBreach: dscr.breach,
-          barbells: barbells.map((b) => ({ label: b.label, carryBps: b.netCarryBps })),
-        },
-        l0Gate: { final: gate.final, tier: gate.tier },
-      }),
-    [cartridge, simParams, dscr, greeks, barbells, gate],
-  );
-
-  const tableHeaders = ['Metric', 'Value', 'Epistemic'];
-  const tableRows: (string | number)[][] = [
-    ...cartridge.kpis.map((k) => [k.label, k.value, k.epistemic]),
-    ['Total DSCR', `${dscr.totalDscr.toFixed(2)}x`, simParams.spreadShockBps > 0 ? 'STRESS_SIM_TAIL' : 'LIVE_OBSERVED'],
-    ['L0 Safety Gate Final', `${gate.final.toFixed(4)} (${gate.tier})`, 'LIVE_OBSERVED'],
+  const tabs: { id: StudioTab; label: string }[] = [
+    { id: "memo", label: "01 Credit Memo" },
+    { id: "dossier", label: "02 Macro Dossier" },
+    { id: "prov", label: "03 PROV-O Trace" },
+    { id: "export", label: "04 JSON Export" },
   ];
 
-  const markdownDoc = `# ${cartridge.deliverables.executiveHeadline}\n\n${cartridge.deliverables.bluf}\n\n## L0 Gate\n- Final: ${gate.final} (${gate.tier})\n- PROV-O SHA-256: \`${provTrace.sha256}\`\n`;
-
   return (
-    <section className="adam-panel p-4 space-y-4" aria-label="Artifact Studio">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-        <div>
-          <h2 className="text-base font-bold text-primary">05 // Artifact Studio — Deliverables, PROV-O Lineage & Verification</h2>
-          <p className="text-xs text-muted">Deterministic export pipeline (CSV / TSV / Markdown / Standalone HTML / Print).</p>
+    <section className="adam-surface p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--adam-border)" }}>
+        <div className="flex flex-wrap gap-1.5">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`adam-btn ${tab === t.id ? "adam-btn-primary" : ""}`}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
-        <div className="flex flex-wrap gap-1.5 no-print">
-          <button type="button" onClick={() => exportDelimited('adam-metrics.csv', tableHeaders, tableRows, ',')} className="px-2 py-1 text-xs font-mono rounded border border-border bg-elevated hover:border-accent">CSV</button>
-          <button type="button" onClick={() => exportDelimited('adam-metrics.tsv', tableHeaders, tableRows, '\t')} className="px-2 py-1 text-xs font-mono rounded border border-border bg-elevated hover:border-accent">TSV</button>
-          <button type="button" onClick={() => exportMarkdown('adam-brief.md', markdownDoc)} className="px-2 py-1 text-xs font-mono rounded border border-border bg-elevated hover:border-accent">MD</button>
-          <button
-            type="button"
-            onClick={() =>
-              exportStandaloneHtml(
-                'adam-snapshot.html',
-                cartridge.deliverables.executiveHeadline,
-                `<h1>${cartridge.deliverables.executiveHeadline}</h1><p>${cartridge.deliverables.bluf}</p><pre>${JSON.stringify(provTrace, null, 2)}</pre>`,
-              )
-            }
-            className="px-2 py-1 text-xs font-mono rounded border border-border bg-elevated hover:border-accent"
-          >
-            HTML
-          </button>
-          <button type="button" onClick={triggerPrint} className="px-2 py-1 text-xs font-mono rounded border border-accent text-accent bg-elevated">Print</button>
-        </div>
+        <button
+          type="button"
+          className="adam-btn"
+          onClick={() => downloadTextFile(`${cartridge.meta.id}-prov.json`, JSON.stringify(prov, null, 2))}
+        >
+          Download PROV-O
+        </button>
       </div>
 
-      {/* 4 Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-border pb-2">
-        {(
-          [
-            ['memo', '1. Executive Memo'],
-            ['tables', '2. Quant Tables'],
-            ['provo', '3. W3C PROV-O Lineage'],
-            ['python', '4. Python Verification'],
-          ] as [TabId, string][]
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={`px-3 py-1 text-xs font-mono rounded border ${
-              tab === id ? 'border-accent text-accent bg-elevated font-bold' : 'border-border text-muted bg-inset'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'memo' && (
-        <div className="adam-inset p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-primary">{cartridge.deliverables.executiveHeadline}</h3>
-            <EpistemicBadge tag="LIVE_OBSERVED" />
-          </div>
-          <p className="text-sm text-primary leading-relaxed">{cartridge.deliverables.bluf}</p>
-          <div className="text-xs font-mono text-muted break-words">
-            L0 Gate: <strong className="text-accent2">{gate.final.toFixed(4)} ({gate.tier})</strong> · SHA-256: <span className="text-accent break-all">{String(provTrace.sha256)}</span>
-          </div>
-        </div>
-      )}
-
-      {tab === 'tables' && (
-        <div className="adam-inset p-3 overflow-x-auto">
-          <table className="w-full text-xs font-mono">
+      {tab === "memo" && (
+        <div className="mt-4 space-y-2 font-mono text-xs">
+          <h3 className="text-sm font-bold" style={{ color: "var(--adam-accent)" }}>
+            Deterministic Credit Waterfall Memo
+          </h3>
+          <div>Stressed EBITDA: ${wf.stressedEbitda}M | CFADS: ${wf.cfads}M | DSCR: {wf.dscr === "INF" ? "∞" : `${wf.dscr}x`}</div>
+          <table className="mt-2 w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-border text-muted text-left">
-                <th className="py-2 pr-3">Metric</th>
-                <th className="py-2 pr-3">Value</th>
-                <th className="py-2">Epistemic</th>
+              <tr style={{ borderBottom: "1px solid var(--adam-border)" }}>
+                <th className="py-1">Tier</th>
+                <th className="py-1">Due ($M)</th>
+                <th className="py-1">Paid ($M)</th>
+                <th className="py-1">Shortfall ($M)</th>
               </tr>
             </thead>
             <tbody>
-              {tableRows.map(([m, v, e]) => (
-                <tr key={String(m)} className="border-b border-border/40">
-                  <td className="py-1.5 pr-3 text-primary">{m}</td>
-                  <td className="py-1.5 pr-3 text-accent">{v}</td>
-                  <td className="py-1.5"><EpistemicBadge tag={e as 'LIVE_OBSERVED' | 'STRESS_SIM_TAIL' | 'FEED_REQ' | 'API_HYDRATE'} /></td>
+              {wf.waterfall.map((s) => (
+                <tr key={s.tier} style={{ borderBottom: "1px solid var(--adam-border)" }}>
+                  <td className="py-1">{s.tier}</td>
+                  <td className="py-1">{s.due}</td>
+                  <td className="py-1">{s.paid}</td>
+                  <td className="py-1" style={{ color: s.shortfall > 0 ? "var(--adam-danger)" : "var(--adam-ok)" }}>
+                    {s.shortfall}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -157,17 +81,48 @@ export function ArtifactStudioModule() {
         </div>
       )}
 
-      {tab === 'provo' && (
-        <pre className="adam-inset p-3 text-xs font-mono text-primary overflow-x-auto leading-relaxed">
-          {JSON.stringify(provTrace, null, 2)}
+      {tab === "dossier" && dossier && (
+        <div className="mt-4 space-y-3 text-sm">
+          <h3 className="font-serif text-lg font-bold">{dossier.title}</h3>
+          <div className="font-mono text-xs" style={{ color: "var(--adam-accent)" }}>
+            {dossier.macroRegime}
+          </div>
+          <p>{dossier.bluf}</p>
+          <pre className="overflow-x-auto rounded border p-3 font-mono text-xs" style={{ borderColor: "var(--adam-border)", background: "var(--adam-bg)" }}>
+            {md}
+          </pre>
+        </div>
+      )}
+
+      {tab === "prov" && (
+        <pre className="mt-4 max-h-80 overflow-auto rounded border p-3 font-mono text-xs" style={{ borderColor: "var(--adam-border)", background: "var(--adam-bg)" }}>
+          {JSON.stringify(prov, null, 2)}
         </pre>
       )}
 
-      {tab === 'python' && (
-        <pre className="adam-inset p-3 text-xs font-mono text-accent overflow-x-auto leading-relaxed">
-          {cartridge.deliverables.pythonVerifySnippet}
-        </pre>
+      {tab === "export" && (
+        <div className="mt-4 space-y-3 font-mono text-xs">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="adam-btn adam-btn-primary"
+              onClick={() => downloadTextFile(`${cartridge.meta.id}.json`, JSON.stringify(cartridge, null, 2))}
+            >
+              Export Cartridge JSON
+            </button>
+            <button
+              type="button"
+              className="adam-btn"
+              onClick={() => downloadTextFile(`${cartridge.meta.id}-dossier.md`, md, "text/markdown")}
+            >
+              Export Dossier Markdown
+            </button>
+          </div>
+          <pre className="max-h-64 overflow-auto rounded border p-3" style={{ borderColor: "var(--adam-border)", background: "var(--adam-bg)" }}>
+            {JSON.stringify(cartridge.meta, null, 2)}
+          </pre>
+        </div>
       )}
     </section>
   );
-}
+};

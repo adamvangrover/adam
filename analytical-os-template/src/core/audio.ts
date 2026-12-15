@@ -1,28 +1,39 @@
-/* Optional tactile audio feedback via Web Audio API. Silent unless user enables audio. */
-let ctx: AudioContext | null = null;
+/**
+ * Subtle Web Audio synth cues for workspace interactions.
+ * Automatically muted unless fxPreferences.audioEnabled is true and reduced-motion is off.
+ */
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+let audioCtx: AudioContext | null = null;
+
+function getCtx(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  if (!audioCtx) audioCtx = new Ctor();
+  return audioCtx;
 }
 
-export function playCue(kind: 'click' | 'confirm' | 'alert', enabled: boolean): void {
-  if (!enabled || prefersReducedMotion() || typeof window === 'undefined') return;
+export function playTone(kind: "click" | "shock" | "confirm", enabled: boolean): void {
+  if (!enabled) return;
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+  const ctx = getCtx();
+  if (!ctx) return;
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!ctx) ctx = new AudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    const freqs = { click: 520, confirm: 740, alert: 260 };
-    osc.type = kind === 'alert' ? 'sawtooth' : 'sine';
-    osc.frequency.value = freqs[kind];
-    gain.gain.setValueAtTime(0.04, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
+    const now = ctx.currentTime;
+    const freq = kind === "shock" ? 220 : kind === "confirm" ? 660 : 440;
+    osc.type = kind === "shock" ? "sawtooth" : "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
     osc.connect(gain);
     gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.09);
+    osc.start(now);
+    osc.stop(now + 0.12);
   } catch {
-    /* ignore audio errors */
+    /* ignore autoplay restrictions */
   }
 }

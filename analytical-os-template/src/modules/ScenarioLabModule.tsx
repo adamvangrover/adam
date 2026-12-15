@@ -1,256 +1,187 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Chart,
-  LineController,
-  LineElement,
-  PointElement,
-  LinearScale,
-  CategoryScale,
-  Filler,
-  Tooltip,
-  Legend,
-} from 'chart.js';
-import { useOsStore, selectActiveCartridge } from '../core/store';
-import { monteCarloFan } from '../core/quant';
-import { EpistemicBadge } from '../shell/EpistemicBadge';
+import React, { useEffect, useMemo, useRef } from "react";
+import { Chart, registerables } from "chart.js";
+import { monteCarloFan } from "../core/math";
+import { useAnalyticalStore } from "../core/store";
 
-Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip, Legend);
+Chart.register(...registerables);
 
-function readCssVar(name: string, fallback: string): string {
-  if (typeof window === 'undefined') return fallback;
-  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return val || fallback;
-}
+export const ScenarioLabModule: React.FC = () => {
+  const { cartridge, selectedScenarioId, selectScenario, simParams, updateSimParams, skin } =
+    useAnalyticalStore();
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const chartRef = useRef<Chart | null>(null);
 
-export function ScenarioLabModule() {
-  const cartridge = useOsStore(selectActiveCartridge);
-  const activeSkin = useOsStore((s) => s.activeSkin);
-  const activeScenarioId = useOsStore((s) => s.activeScenarioId);
-  const setScenario = useOsStore((s) => s.setScenario);
-  const simParams = useOsStore((s) => s.simParams);
-  const updateSimParams = useOsStore((s) => s.updateSimParams);
-  const clearInjectedShock = useOsStore((s) => s.clearInjectedShock);
-  const [resizeTick, setResizeTick] = useState(0);
-
-  const forwardRef = useRef<HTMLCanvasElement | null>(null);
-  const fanRef = useRef<HTMLCanvasElement | null>(null);
-  const forwardChartRef = useRef<Chart | null>(null);
-  const fanChartRef = useRef<Chart | null>(null);
-
-  const scenario = useMemo(
-    () => cartridge.scenarios.find((s) => s.id === activeScenarioId) ?? cartridge.scenarios[0],
-    [cartridge, activeScenarioId],
-  );
-
-  const effectiveShocks = simParams.shockOverrides ?? scenario.shocks;
-  const effectiveEpistemic = simParams.shockOverrides ? 'STRESS_SIM_TAIL' : scenario.epistemic;
+  const activeScenario =
+    cartridge.scenarios.find((s) => s.id === selectedScenarioId) ?? cartridge.scenarios[0];
 
   const fan = useMemo(() => {
-    const startVal = simParams.shockOverrides
-      ? Math.max(1, scenario.monteCarloParams.startVal * (1 + (effectiveShocks.spxShockPct ?? 0) / 100))
-      : scenario.monteCarloParams.startVal;
-    const baseVol = simParams.shockOverrides
-      ? Math.max(0.05, (effectiveShocks.vix ?? scenario.monteCarloParams.volAnnual * 100) / 100)
-      : scenario.monteCarloParams.volAnnual;
+    const baseVol = (cartridge.parametricModels.bsmGreeks.vol || 0.22) * simParams.volMultiplier;
+    const drift = (simParams.driftPct - simParams.rateShockBps * 0.02) / 100;
     return monteCarloFan({
-      startVal,
-      driftAnnual: scenario.monteCarloParams.driftAnnual,
-      volAnnual: Math.max(0.05, baseVol * simParams.volMultiplier),
-      horizonMonths: scenario.monteCarloParams.horizonMonths,
-      paths: simParams.mcPaths,
-      seed: simParams.mcSeed,
-      mode: simParams.mcMode,
+      start: activeScenario?.spx ?? 7248.4,
+      drift,
+      vol: Math.max(0.05, baseVol),
+      steps: 12,
+      paths: 400,
+      seed: simParams.seed,
     });
-  }, [scenario, simParams.shockOverrides, effectiveShocks, simParams.volMultiplier, simParams.mcPaths, simParams.mcSeed, simParams.mcMode]);
+  }, [activeScenario, cartridge, simParams]);
 
-  /* Recreate charts on window resize (debounced) */
   useEffect(() => {
-    let timer: number | undefined;
-    const onResize = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setResizeTick((t) => t + 1), 150);
-    };
-    window.addEventListener('resize', onResize);
-    return () => {
-      window.removeEventListener('resize', onResize);
-      window.clearTimeout(timer);
-    };
-  }, []);
-
-  /* Destroy and recreate Chart.js instances on skin, cartridge, scenario, simParams, or resize */
-  useEffect(() => {
-    const accent = readCssVar('--accent-primary', '#38bdf8');
-    const accent2 = readCssVar('--accent-secondary', '#34d399');
-    const danger = readCssVar('--accent-danger', '#f87171');
-    const muted = readCssVar('--text-muted', '#9aa7bd');
-    const border = readCssVar('--border-color', '#242d40');
-
-    if (forwardChartRef.current) {
-      forwardChartRef.current.destroy();
-      forwardChartRef.current = null;
-    }
-    if (fanChartRef.current) {
-      fanChartRef.current.destroy();
-      fanChartRef.current = null;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (chartRef.current) {
+      chartRef.current.destroy();
+      chartRef.current = null;
     }
 
-    if (forwardRef.current) {
-      const shiftedValues = scenario.forwardCurve.values.map((v) =>
-        Number((v + simParams.yieldShockBps / 100).toFixed(2)),
-      );
-      forwardChartRef.current = new Chart(forwardRef.current, {
-        type: 'line',
-        data: {
-          labels: scenario.forwardCurve.labels,
-          datasets: [
-            {
-              label: `Forward Rate Curve (${effectiveEpistemic === 'LIVE_OBSERVED' ? 'LIVE' : 'SIM'}) %`,
-              data: shiftedValues,
-              borderColor: effectiveEpistemic === 'LIVE_OBSERVED' ? accent2 : danger,
-              backgroundColor: 'transparent',
-              tension: 0.25,
-              borderWidth: 2,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          plugins: { legend: { labels: { color: muted, font: { size: 11 } } } },
-          scales: {
-            x: { ticks: { color: muted }, grid: { color: border } },
-            y: { ticks: { color: muted }, grid: { color: border } },
+    const styles = getComputedStyle(document.documentElement);
+    const accent = styles.getPropertyValue("--adam-accent").trim() || "#38bdf8";
+    const ok = styles.getPropertyValue("--adam-ok").trim() || "#34d399";
+    const danger = styles.getPropertyValue("--adam-danger").trim() || "#fb7185";
+    const fgMuted = styles.getPropertyValue("--adam-fg-muted").trim() || "#94a3b8";
+
+    chartRef.current = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels: fan.map((p) => p.label),
+        datasets: [
+          {
+            label: "P95 Upside",
+            data: fan.map((p) => p.p95),
+            borderColor: ok,
+            borderDash: [4, 4],
+            fill: false,
+            tension: 0.25,
           },
-        },
-      });
-    }
-
-    if (fanRef.current) {
-      fanChartRef.current = new Chart(fanRef.current, {
-        type: 'line',
-        data: {
-          labels: fan.labels,
-          datasets: [
-            { label: 'P95 (Upper)', data: fan.p95, borderColor: accent2, borderDash: [4, 4], tension: 0.2, pointRadius: 0 },
-            { label: `P50 Median (${simParams.mcMode})`, data: fan.p50, borderColor: accent, borderWidth: 2, tension: 0.2, pointRadius: 1 },
-            { label: 'P05 (Tail)', data: fan.p05, borderColor: danger, borderDash: [4, 4], tension: 0.2, pointRadius: 0 },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          plugins: { legend: { labels: { color: muted, font: { size: 11 } } } },
-          scales: {
-            x: { ticks: { color: muted }, grid: { color: border } },
-            y: { ticks: { color: muted }, grid: { color: border } },
+          {
+            label: "P50 Median",
+            data: fan.map((p) => p.p50),
+            borderColor: accent,
+            borderWidth: 2.5,
+            fill: false,
+            tension: 0.25,
           },
+          {
+            label: "P05 Left-Tail",
+            data: fan.map((p) => p.p05),
+            borderColor: danger,
+            borderDash: [4, 4],
+            fill: false,
+            tension: 0.25,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: { labels: { color: fgMuted, font: { family: "monospace", size: 11 } } },
         },
-      });
-    }
+        scales: {
+          x: { ticks: { color: fgMuted }, grid: { color: "rgba(148,163,184,0.12)" } },
+          y: { ticks: { color: fgMuted }, grid: { color: "rgba(148,163,184,0.12)" } },
+        },
+      },
+    });
 
     return () => {
-      forwardChartRef.current?.destroy();
-      forwardChartRef.current = null;
-      fanChartRef.current?.destroy();
-      fanChartRef.current = null;
+      chartRef.current?.destroy();
+      chartRef.current = null;
     };
-  }, [activeSkin, cartridge.id, scenario, simParams.yieldShockBps, simParams.mcMode, fan, effectiveEpistemic, resizeTick]);
+  }, [fan, skin]);
+
+  const terminal = fan[fan.length - 1];
 
   return (
-    <section className="adam-panel p-4 space-y-4" aria-label="Scenario Lab">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-        <div>
-          <h2 className="text-base font-bold text-primary">02 // Scenario Lab & Monte Carlo / QMC Fan Engine</h2>
-          <p className="text-xs text-muted">{scenario.narrative}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <EpistemicBadge tag={effectiveEpistemic} />
-          {simParams.injectedLabel && (
+    <div className="space-y-4">
+      <section className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {cartridge.scenarios.map((scn) => {
+          const active = scn.id === activeScenario?.id;
+          return (
             <button
+              key={scn.id}
               type="button"
-              onClick={clearInjectedShock}
-              className="text-xs font-mono px-2 py-0.5 rounded border border-danger text-danger hover:bg-elevated"
+              onClick={() => selectScenario(scn.id)}
+              className="adam-surface p-3 text-left transition"
+              style={active ? { borderColor: "var(--adam-accent)", borderWidth: "2px" } : undefined}
             >
-              Clear Shock: {simParams.injectedLabel}
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold">{scn.name}</span>
+                <span className="adam-badge" data-epistemic={scn.epistemicTag}>
+                  {Math.round(scn.probability * 100)}%
+                </span>
+              </div>
+              <p className="mt-1 text-xs" style={{ color: "var(--adam-fg-muted)" }}>
+                {scn.narrative}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px]">
+                <span>SOFR {scn.sofr}%</span>
+                <span>10Y {scn.ust10y}%</span>
+                <span>HY {scn.hyOas}bp</span>
+                <span>DSCR {scn.dscrImpact}x</span>
+              </div>
             </button>
-          )}
-        </div>
-      </div>
+          );
+        })}
+      </section>
 
-      {/* Scenario Selector */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-        {cartridge.scenarios.map((sc) => (
-          <button
-            key={sc.id}
-            type="button"
-            onClick={() => setScenario(sc.id)}
-            className={`p-2.5 text-left rounded border font-mono text-xs transition ${
-              sc.id === scenario.id ? 'border-accent bg-elevated' : 'border-border bg-inset hover:border-muted'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-1">
-              <span className="font-bold text-primary truncate">{sc.name}</span>
-              <EpistemicBadge tag={sc.epistemic} />
-            </div>
-            <div className="mt-1 text-[11px] text-muted">
-              10Y {sc.shocks.ust10yPct}% · VIX {sc.shocks.vix} · Brent ${sc.shocks.brentUsd}
-            </div>
-          </button>
-        ))}
-      </div>
-
-      {/* Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 adam-inset p-3 text-xs font-mono">
-        <label className="block">
-          <div className="flex justify-between text-muted"><span>Credit Spread Shock</span><strong className="text-primary">+{simParams.spreadShockBps} bps</strong></div>
-          <input type="range" min={0} max={Math.max(1000, simParams.spreadShockBps)} step={1} value={simParams.spreadShockBps} onChange={(e) => updateSimParams({ spreadShockBps: Number(e.target.value) })} className="w-full" />
-        </label>
-        <label className="block">
-          <div className="flex justify-between text-muted"><span>Parallel Yield Shift</span><strong className="text-primary">{simParams.yieldShockBps} bps</strong></div>
-          <input type="range" min={-200} max={Math.max(500, simParams.yieldShockBps)} step={1} value={simParams.yieldShockBps} onChange={(e) => updateSimParams({ yieldShockBps: Number(e.target.value) })} className="w-full" />
-        </label>
-        <label className="block">
-          <div className="flex justify-between text-muted"><span>Vol Multiplier</span><strong className="text-primary">{simParams.volMultiplier.toFixed(2)}x</strong></div>
-          <input type="range" min={0.5} max={2.5} step={0.1} value={simParams.volMultiplier} onChange={(e) => updateSimParams({ volMultiplier: Number(e.target.value) })} className="w-full" />
-        </label>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-muted">Sampling:</span>
-          <div className="flex gap-1">
-            {(['QMC', 'MC'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => updateSimParams({ mcMode: m })}
-                className={`px-2 py-1 rounded border ${simParams.mcMode === m ? 'border-accent text-accent bg-elevated' : 'border-border text-muted'}`}
-              >
-                {m}
-              </button>
-            ))}
+      <section className="adam-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-mono text-sm font-bold uppercase" style={{ color: "var(--adam-accent)" }}>
+              Monte Carlo P95 / P50 / P05 Fan ({activeScenario?.name})
+            </h2>
+            <p className="font-mono text-xs" style={{ color: "var(--adam-fg-muted)" }}>
+              M12 Terminal: P95={terminal.p95} | P50={terminal.p50} | P05={terminal.p05} (Seed {simParams.seed})
+            </p>
           </div>
+          <span className="adam-badge" data-epistemic="STRESS_SIM_TAIL">
+            STRESS_SIM_TAIL
+          </span>
         </div>
-      </div>
 
-      {/* Shock Readout */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs font-mono">
-        <div className="adam-elevated p-2"><div className="text-muted text-[10px]">Brent</div><strong>${effectiveShocks.brentUsd}</strong></div>
-        <div className="adam-elevated p-2"><div className="text-muted text-[10px]">US 10Y</div><strong>{effectiveShocks.ust10yPct}%</strong></div>
-        <div className="adam-elevated p-2"><div className="text-muted text-[10px]">VIX</div><strong>{effectiveShocks.vix}</strong></div>
-        <div className="adam-elevated p-2"><div className="text-muted text-[10px]">DXY</div><strong>{effectiveShocks.dxy}</strong></div>
-        <div className="adam-elevated p-2"><div className="text-muted text-[10px]">SPX Shock</div><strong>{effectiveShocks.spxShockPct}%</strong></div>
-        <div className="adam-elevated p-2"><div className="text-muted text-[10px]">HY Spread</div><strong>{effectiveShocks.creditSpreadBps} bps</strong></div>
-      </div>
+        <div className="mt-3 grid grid-cols-1 gap-3 font-mono text-xs md:grid-cols-3">
+          <label className="flex flex-col gap-1">
+            <span>Rate Shock: {simParams.rateShockBps} bps</span>
+            <input
+              type="range"
+              min={-150}
+              max={300}
+              step={25}
+              value={simParams.rateShockBps}
+              onChange={(e) => updateSimParams({ rateShockBps: Number(e.target.value) })}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span>Vol Multiplier: {simParams.volMultiplier.toFixed(2)}x</span>
+            <input
+              type="range"
+              min={0.6}
+              max={3.0}
+              step={0.1}
+              value={simParams.volMultiplier}
+              onChange={(e) => updateSimParams({ volMultiplier: Number(e.target.value) })}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span>EBITDA Haircut: -{simParams.ebitdaHaircutPct}%</span>
+            <input
+              type="range"
+              min={0}
+              max={40}
+              step={2}
+              value={simParams.ebitdaHaircutPct}
+              onChange={(e) => updateSimParams({ ebitdaHaircutPct: Number(e.target.value) })}
+            />
+          </label>
+        </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="adam-inset p-3 h-64">
-          <canvas ref={forwardRef} aria-label="Forward Rate Curve Chart" />
+        <div className="mt-4 h-72 w-full">
+          <canvas ref={canvasRef} data-testid="monte-carlo-canvas" />
         </div>
-        <div className="adam-inset p-3 h-64">
-          <canvas ref={fanRef} aria-label="Monte Carlo QMC Fan Chart" />
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
-}
+};

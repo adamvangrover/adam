@@ -1,91 +1,109 @@
-import { useState } from 'react';
-import { useOsStore, selectActiveCartridge } from '../core/store';
-import { validateCartridge, type CartridgeConfig } from '../cartridges/schema';
-import { EpistemicBadge } from '../shell/EpistemicBadge';
+import React, { useState } from "react";
+import { barbellCarry, bsmGreeks } from "../core/math";
+import { useAnalyticalStore } from "../core/store";
 
-export function ArsenalOracleModule() {
-  const cartridge = useOsStore(selectActiveCartridge);
-  const registerCartridge = useOsStore((s) => s.registerCartridge);
-  const [jsonInput, setJsonInput] = useState(() => JSON.stringify(cartridge, null, 2));
-  const [validationMsg, setValidationMsg] = useState<{ ok: boolean; lines: string[] } | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+export const ArsenalOracleModule: React.FC = () => {
+  const { cartridge, simParams } = useAnalyticalStore();
+  const [presetIdx, setPresetIdx] = useState(0);
+  const [optionType, setOptionType] = useState<"call" | "put">("put");
 
-  function handleValidate(hydrate: boolean) {
-    try {
-      const parsed = JSON.parse(jsonInput);
-      const res = validateCartridge(parsed);
-      if (res.ok) {
-        if (hydrate) registerCartridge(parsed as CartridgeConfig);
-        setValidationMsg({ ok: true, lines: [hydrate ? `Validated & hydrated cartridge "${parsed.id}".` : 'Schema valid (CartridgeConfig.v1).'] });
-      } else {
-        setValidationMsg({ ok: false, lines: res.errors });
-      }
-    } catch (err) {
-      setValidationMsg({ ok: false, lines: [`JSON parse error: ${(err as Error).message}`] });
-    }
-  }
+  const bb = cartridge.parametricModels.barbellCarry;
+  const preset = bb.presets[presetIdx] ?? bb.presets[0];
+  const carry = barbellCarry({
+    notionalUsdM: bb.notionalUsdM,
+    frontWeight: preset.frontWeight,
+    longWeight: preset.longWeight,
+    frontYieldPct: bb.frontYieldPct,
+    longYieldPct: bb.longYieldPct,
+    frontDuration: bb.frontDuration,
+    longDuration: bb.longDuration,
+    shockBps: simParams.rateShockBps,
+  });
+
+  const greeks = bsmGreeks({
+    ...cartridge.parametricModels.bsmGreeks,
+    vol: cartridge.parametricModels.bsmGreeks.vol * simParams.volMultiplier,
+    type: optionType,
+  });
 
   return (
-    <section className="adam-panel p-4 space-y-4" aria-label="Arsenal Oracle">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-        <div>
-          <h2 className="text-base font-bold text-primary">03 // Arsenal Oracle — AOPL Prompts & Live Schema Validator</h2>
-          <p className="text-xs text-muted">Inspect institutional prompts and validate or hot-hydrate CartridgeConfig JSON payloads.</p>
-        </div>
-        <EpistemicBadge tag="LIVE_OBSERVED" />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="space-y-2">
-          <div className="text-xs font-mono uppercase text-muted">AOPL Prompt Arsenal ({cartridge.arsenal.prompts.length})</div>
-          {cartridge.arsenal.prompts.map((p) => (
-            <article key={p.id} className="adam-inset p-3 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <strong className="text-xs font-mono text-accent">{p.id} · {p.title}</strong>
-                <EpistemicBadge tag={p.epistemic} />
-              </div>
-              <p className="text-xs text-primary leading-relaxed">{p.template}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard?.writeText(p.template).catch(() => {});
-                  setCopiedId(p.id);
-                  window.setTimeout(() => setCopiedId(null), 1500);
-                }}
-                className="text-[11px] font-mono text-muted hover:text-accent underline"
-              >
-                {copiedId === p.id ? 'Copied to clipboard' : 'Copy prompt'}
-              </button>
-            </article>
-          ))}
-        </div>
-
-        <div className="adam-inset p-3 flex flex-col space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono uppercase text-muted">CartridgeConfig.v1 Live Validator & Hydrator</span>
-            <div className="flex gap-1.5">
-              <button type="button" onClick={() => handleValidate(false)} className="px-2 py-1 text-xs font-mono rounded border border-border bg-elevated hover:border-accent">
-                Validate
-              </button>
-              <button type="button" onClick={() => handleValidate(true)} className="px-2 py-1 text-xs font-mono rounded border border-accent text-accent bg-elevated">
-                Validate & Hydrate
-              </button>
+    <div className="space-y-4">
+      <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {cartridge.arsenal.map((item) => (
+          <div key={item.id} className="adam-surface p-4">
+            <div className="flex items-center justify-between gap-2">
+              <strong className="font-mono text-sm">{item.name}</strong>
+              <span className="adam-badge" data-epistemic={item.epistemicTag}>
+                {item.status}
+              </span>
+            </div>
+            <p className="mt-1 text-xs" style={{ color: "var(--adam-fg-muted)" }}>
+              {item.description}
+            </p>
+            <div className="mt-2 flex items-center justify-between font-mono text-xs">
+              <span>Trigger: {item.trigger}</span>
+              <span style={{ color: "var(--adam-accent)" }}>
+                Conviction: {Math.round(item.conviction * 100)}%
+              </span>
             </div>
           </div>
-          <textarea
-            aria-label="Cartridge JSON input"
-            value={jsonInput}
-            onChange={(e) => setJsonInput(e.target.value)}
-            rows={12}
-            className="w-full bg-app border border-border rounded p-2 font-mono text-xs text-primary outline-none focus:border-accent"
-          />
-          {validationMsg && (
-            <div className={`p-2 rounded border text-xs font-mono ${validationMsg.ok ? 'border-accent2 text-accent2' : 'border-danger text-danger'}`}>
-              {validationMsg.lines.map((l) => <div key={l}>{l}</div>)}
+        ))}
+      </section>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="adam-surface p-4 font-mono text-xs">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold uppercase" style={{ color: "var(--adam-accent)" }}>
+              Barbell Carry Kernel
+            </h3>
+            <div className="flex gap-1">
+              {bb.presets.map((p, idx) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`adam-btn ${presetIdx === idx ? "adam-btn-primary" : ""}`}
+                  onClick={() => setPresetIdx(idx)}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
-          )}
-        </div>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <div>Blended Yield: {carry.blendedYieldPct}%</div>
+            <div>Duration: {carry.durationYears}y</div>
+            <div>Annual Carry: ${carry.annualCarryUsdM}M</div>
+            <div>Shock PnL ({simParams.rateShockBps}bp): ${carry.shockPnlUsdM}M</div>
+          </div>
+        </section>
+
+        <section className="adam-surface p-4 font-mono text-xs">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold uppercase" style={{ color: "var(--adam-accent)" }}>
+              BSM Greeks Oracle
+            </h3>
+            <div className="flex gap-1">
+              {(["call", "put"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={`adam-btn ${optionType === t ? "adam-btn-primary" : ""}`}
+                  onClick={() => setOptionType(t)}
+                >
+                  {t.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <div>Price: {greeks.price}</div>
+            <div>Δ Delta: {greeks.delta}</div>
+            <div>Γ Gamma: {greeks.gamma}</div>
+            <div>ν Vega: {greeks.vega}</div>
+            <div>Θ Theta: {greeks.theta}</div>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
-}
+};

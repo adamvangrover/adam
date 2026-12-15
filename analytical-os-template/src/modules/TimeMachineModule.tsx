@@ -1,50 +1,59 @@
-import { useOsStore, selectActiveCartridge } from '../core/store';
-import { playCue } from '../core/audio';
-import { EpistemicBadge } from '../shell/EpistemicBadge';
+import React from "react";
+import { playTone } from "../core/audio";
+import { useAnalyticalStore } from "../core/store";
 
-export function TimeMachineModule() {
-  const cartridge = useOsStore(selectActiveCartridge);
-  const injectShock = useOsStore((s) => s.injectShock);
-  const audioEnabled = useOsStore((s) => s.audioEnabled);
+export const TimeMachineModule: React.FC = () => {
+  const { cartridge, injectCrisisShock, fxPreferences, injectedShockLabel } = useAnalyticalStore();
 
   return (
-    <section className="adam-panel p-4 space-y-4" aria-label="Time Machine">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-        <div>
-          <h2 className="text-base font-bold text-primary">04 // Time Machine — Historical & Synthetic Shock Injector</h2>
-          <p className="text-xs text-muted">Click "Inject Shock" on any regime to push its parameters directly into the Scenario Lab store.</p>
-        </div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-mono text-sm font-bold uppercase" style={{ color: "var(--adam-accent)" }}>
+          Historical Crisis Time-Machine (1929–2026)
+        </h2>
+        {injectedShockLabel && (
+          <span className="adam-badge" data-epistemic="STRESS_SIM_TAIL">
+            ACTIVE: {injectedShockLabel}
+          </span>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {cartridge.timeMachine.events.map((ev) => (
-          <article key={ev.id} className="adam-inset p-3 flex flex-col justify-between space-y-2">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs text-accent font-bold">{ev.date}</span>
-                <EpistemicBadge tag={ev.epistemic} />
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {cartridge.timeMachine.map((crisis) => (
+          <div key={crisis.id} className="adam-surface flex flex-col justify-between p-4">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-lg font-bold" style={{ color: "var(--adam-danger)" }}>
+                  {crisis.year}
+                </span>
+                <span className="adam-badge" data-epistemic={crisis.epistemicTag}>
+                  {crisis.epistemicTag}
+                </span>
               </div>
-              <h3 className="text-sm font-bold text-primary">{ev.title}</h3>
-              <p className="text-xs text-muted leading-relaxed">{ev.summary}</p>
-              <div className="grid grid-cols-3 gap-1 pt-1 font-mono text-[11px] text-primary">
-                <span>10Y: {ev.shocks.ust10yPct}%</span>
-                <span>VIX: {ev.shocks.vix}</span>
-                <span>Brent: ${ev.shocks.brentUsd}</span>
+              <h3 className="mt-1 font-mono text-sm font-bold">{crisis.name}</h3>
+              <p className="mt-1 text-xs" style={{ color: "var(--adam-fg-muted)" }}>
+                {crisis.narrative}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-1 font-mono text-[11px]">
+                <div>Drawdown: {crisis.peakDrawdownPct}%</div>
+                <div>HY Peak: {crisis.hyOasPeakBps} bps</div>
+                <div>VIX Peak: {crisis.vixPeak}</div>
+                <div>Policy Rate: {crisis.sofrOrFedFunds}%</div>
               </div>
             </div>
             <button
               type="button"
+              className="adam-btn adam-btn-primary mt-4 w-full"
               onClick={() => {
-                playCue('alert', audioEnabled);
-                injectShock(`${ev.date} ${ev.title}`, ev.shocks);
+                playTone("shock", fxPreferences.audioEnabled);
+                injectCrisisShock(crisis.name, crisis.shockParams);
               }}
-              className="w-full py-1.5 text-xs font-mono font-bold rounded border border-accent text-accent bg-elevated hover:bg-surface"
             >
-              Inject Shock → ScenarioLab
+              Inject Shock &rarr; Scenario Lab
             </button>
-          </article>
+          </div>
         ))}
       </div>
-    </section>
+    </div>
   );
-}
+};

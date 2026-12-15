@@ -1,153 +1,112 @@
-import { useMemo, useState } from 'react';
-import { useOsStore, selectActiveCartridge } from '../core/store';
-import { barbellCarry, bsm, dscrWaterfall } from '../core/quant';
-import { EpistemicBadge } from '../shell/EpistemicBadge';
+import React, { useEffect, useState } from "react";
+import { validateCartridge } from "../cartridges/schema";
+import { creditWaterfall } from "../core/math";
+import { useAnalyticalStore } from "../core/store";
 
-export function NeuralIdeModule() {
-  const cartridge = useOsStore(selectActiveCartridge);
-  const simParams = useOsStore((s) => s.simParams);
-  const fx = useOsStore((s) => s.fxPreferences);
-  const [selectedFile, setSelectedFile] = useState(0);
+export const NeuralIdeModule: React.FC = () => {
+  const { cartridge, simParams, setCustomCartridge } = useAnalyticalStore();
+  const [jsonInput, setJsonInput] = useState(() => JSON.stringify(cartridge, null, 2));
+  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  const files = cartridge.topology.virtualFiles;
-  const activeFile = files[selectedFile] ?? files[0];
+  useEffect(() => {
+    setJsonInput(JSON.stringify(cartridge, null, 2));
+    setStatus(null);
+  }, [cartridge]);
 
-  const dscr = useMemo(
-    () => dscrWaterfall(cartridge.parametricModels.dscrWaterfall, simParams.spreadShockBps),
-    [cartridge, simParams.spreadShockBps],
-  );
+  const wf = creditWaterfall({
+    ...cartridge.parametricModels.creditWaterfall,
+    rateShockBps: simParams.rateShockBps,
+    spreadShockBps: simParams.spreadShockBps,
+    ebitdaHaircutPct: simParams.ebitdaHaircutPct,
+  });
 
-  const barbells = useMemo(
-    () =>
-      cartridge.parametricModels.barbellCarry.allocations.map((a) =>
-        barbellCarry(cartridge.parametricModels.barbellCarry, a.label, a.frontWeight, a.longWeight, simParams.yieldShockBps),
-      ),
-    [cartridge, simParams.yieldShockBps],
-  );
-
-  const greeks = useMemo(() => bsm(cartridge.parametricModels.bsmOption), [cartridge]);
+  const handleHydrate = () => {
+    try {
+      const parsed = JSON.parse(jsonInput);
+      const check = validateCartridge(parsed);
+      if (!check.ok) {
+        setStatus({ ok: false, msg: check.errors.join("; ") });
+        return;
+      }
+      setCustomCartridge(parsed);
+      setStatus({ ok: true, msg: `Hydrated cartridge "${parsed.meta.id}" successfully.` });
+    } catch (err) {
+      setStatus({ ok: false, msg: `JSON parse error: ${(err as Error).message}` });
+    }
+  };
 
   return (
-    <section className="adam-panel p-4 space-y-4" aria-label="Neural IDE and Deterministic Quant Kernel">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-        <div>
-          <h2 className="text-base font-bold text-primary">01 // Neural IDE & Deterministic Quant Kernel</h2>
-          <p className="text-xs text-muted">Topology mesh, virtual adam:// files, DSCR/APR waterfall, 65/35 & 75/25 barbell carry, BSM Greeks</p>
-        </div>
-        <EpistemicBadge tag="LIVE_OBSERVED" />
-      </div>
-
-      {/* Topology + Virtual File Explorer */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="adam-inset p-3 space-y-2">
-          <div className="text-xs font-mono uppercase text-muted">System Topology ({cartridge.topology.nodes.length} nodes)</div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {cartridge.topology.nodes.map((n) => (
-              <div key={n.id} className="adam-elevated p-2 text-xs font-mono">
-                <div className="flex items-center justify-between gap-1">
-                  <strong className="text-primary truncate">{n.label}</strong>
-                  <EpistemicBadge tag={n.epistemic} />
-                </div>
-                <div className="mt-1 text-[11px] text-muted flex justify-between">
-                  <span>{n.layer}</span>
-                  <span className="text-accent">{n.status} ({n.latencyMs}ms)</span>
-                </div>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <section className="adam-surface p-4">
+        <h2 className="font-mono text-sm font-bold uppercase" style={{ color: "var(--adam-accent)" }}>
+          System Topology &amp; PDIL Waterfall
+        </h2>
+        <div className="mt-3 space-y-2">
+          {cartridge.topology.nodes.map((n) => (
+            <div
+              key={n.id}
+              className="flex items-center justify-between rounded border px-3 py-2 font-mono text-xs"
+              style={{ borderColor: "var(--adam-border)", background: "var(--adam-bg-subtle)" }}
+            >
+              <div>
+                <span className="font-bold">[{n.layer}] {n.label}</span>
+                <div style={{ color: "var(--adam-fg-muted)" }}>{n.role}</div>
               </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="adam-inset p-3 flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
-            <div className="flex flex-wrap gap-1">
-              {files.map((f, idx) => (
-                <button
-                  key={f.path}
-                  type="button"
-                  onClick={() => setSelectedFile(idx)}
-                  className={`px-2 py-0.5 text-[11px] font-mono rounded border ${
-                    idx === selectedFile ? 'border-accent text-accent bg-elevated' : 'border-border text-muted'
-                  }`}
-                >
-                  {f.path.split('/').pop()}
-                </button>
-              ))}
+              <span className="adam-badge" data-epistemic={n.epistemicTag}>
+                {n.epistemicTag}
+              </span>
             </div>
-            {activeFile && <EpistemicBadge tag={activeFile.epistemic} />}
-          </div>
-          <pre className="text-xs font-mono text-primary overflow-x-auto whitespace-pre-wrap leading-relaxed flex-1">
-            {activeFile?.content ?? 'No virtual files'}
-          </pre>
-        </div>
-      </div>
-
-      {/* Deterministic Math Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        {/* DSCR / APR Waterfall */}
-        <div className="adam-inset p-3 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold text-primary">DSCR / APR Waterfall</span>
-            <EpistemicBadge tag={simParams.spreadShockBps > 0 ? 'STRESS_SIM_TAIL' : cartridge.parametricModels.dscrWaterfall.epistemic} />
-          </div>
-          <div className="text-xs font-mono flex justify-between">
-            <span className="text-muted">Total DSCR ({simParams.spreadShockBps >= 0 ? `+${simParams.spreadShockBps}` : simParams.spreadShockBps}bps):</span>
-            <strong className={dscr.breach ? 'text-danger' : 'text-accent2'}>
-              {dscr.totalDscr.toFixed(2)}x {dscr.breach ? 'BREACH' : 'PASS'}
-            </strong>
-          </div>
-          <table className="w-full text-[11px] font-mono">
-            <tbody>
-              {dscr.steps.map((st) => (
-                <tr key={st.label} className="border-t border-border/50">
-                  <td className="py-1 text-muted">{st.label}</td>
-                  <td className="py-1 text-right text-primary">
-                    {fx.currency} {(st.amountMm * fx.rate).toFixed(1)}M
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          ))}
         </div>
 
-        {/* 65/35 & 75/25 Barbell Carry */}
-        <div className="adam-inset p-3 space-y-2">
+        <div className="mt-4 rounded border p-3 font-mono text-xs" style={{ borderColor: "var(--adam-border)" }}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold text-primary">Barbell Carry (65/35 vs 75/25)</span>
-            <EpistemicBadge tag={simParams.yieldShockBps !== 0 ? 'STRESS_SIM_TAIL' : cartridge.parametricModels.barbellCarry.epistemic} />
+            <strong>PDIL Credit Waterfall (Deterministic)</strong>
+            <span className="adam-badge" data-epistemic="STRESS_SIM_TAIL">
+              DSCR {wf.dscr === "INF" ? "∞" : `${wf.dscr}x`} ({wf.breach ? "BREACH" : "PASS"})
+            </span>
           </div>
-          <div className="space-y-2">
-            {barbells.map((b) => (
-              <div key={b.label} className="adam-elevated p-2 text-[11px] font-mono">
-                <div className="font-bold text-accent">{b.label}</div>
-                <div className="grid grid-cols-2 gap-1 mt-1 text-muted">
-                  <span>Net Carry: <strong className="text-primary">{b.netCarryBps} bps</strong></span>
-                  <span>Annual: <strong className="text-primary">{fx.currency} {(b.annualCarryMm * fx.rate).toFixed(2)}M</strong></span>
-                  <span>Duration: <strong className="text-primary">{b.blendedDurationYrs}y</strong></span>
-                  <span>DV01: <strong className="text-primary">${b.dv01K}K/bp</strong></span>
-                </div>
-              </div>
-            ))}
+          <div className="mt-2 grid grid-cols-2 gap-2" style={{ color: "var(--adam-fg-muted)" }}>
+            <div>CFADS: ${wf.cfads}M</div>
+            <div>Debt Service: ${wf.totalDebtService}M</div>
+            <div>Senior APR: {wf.seniorAprPct}%</div>
+            <div>Leverage: {wf.leverage}x</div>
           </div>
         </div>
+      </section>
 
-        {/* Black-Scholes-Merton Greeks */}
-        <div className="adam-inset p-3 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold text-primary">BSM Greeks (Δ / Γ / ν / Θ)</span>
-            <EpistemicBadge tag={cartridge.parametricModels.bsmOption.epistemic} />
-          </div>
-          <div className="text-[11px] font-mono text-muted">
-            {cartridge.parametricModels.bsmOption.optionType.toUpperCase()} K={cartridge.parametricModels.bsmOption.strike} · S={cartridge.parametricModels.bsmOption.spot} · σ={cartridge.parametricModels.bsmOption.volatilityPct}%
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-            <div className="adam-elevated p-2"><div className="text-muted text-[10px]">Theo Price</div><strong className="text-accent">{greeks.price.toFixed(2)}</strong></div>
-            <div className="adam-elevated p-2"><div className="text-muted text-[10px]">Delta (Δ)</div><strong className="text-primary">{greeks.delta.toFixed(4)}</strong></div>
-            <div className="adam-elevated p-2"><div className="text-muted text-[10px]">Gamma (Γ)</div><strong className="text-primary">{greeks.gamma.toFixed(6)}</strong></div>
-            <div className="adam-elevated p-2"><div className="text-muted text-[10px]">Vega (ν / 1%)</div><strong className="text-primary">{greeks.vega.toFixed(3)}</strong></div>
-            <div className="adam-elevated p-2 col-span-2"><div className="text-muted text-[10px]">Theta (Θ / day)</div><strong className="text-warn">{greeks.theta.toFixed(4)}</strong></div>
-          </div>
+      <section className="adam-surface flex flex-col p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-mono text-sm font-bold uppercase" style={{ color: "var(--adam-accent)" }}>
+            Cartridge JSON Inspector &amp; Hydrator
+          </h2>
+          <button type="button" className="adam-btn adam-btn-primary" onClick={handleHydrate}>
+            Validate &amp; Hydrate
+          </button>
         </div>
-      </div>
-    </section>
+        {status && (
+          <div
+            className="mt-2 rounded border px-3 py-1.5 font-mono text-xs"
+            style={{
+              borderColor: status.ok ? "var(--adam-ok)" : "var(--adam-danger)",
+              color: status.ok ? "var(--adam-ok)" : "var(--adam-danger)",
+            }}
+          >
+            {status.msg}
+          </div>
+        )}
+        <textarea
+          aria-label="Cartridge JSON"
+          value={jsonInput}
+          onChange={(e) => setJsonInput(e.target.value)}
+          className="mt-3 h-72 w-full rounded border p-2 font-mono text-xs"
+          style={{
+            background: "var(--adam-bg)",
+            color: "var(--adam-fg)",
+            borderColor: "var(--adam-border)",
+          }}
+        />
+      </section>
+    </div>
   );
-}
+};

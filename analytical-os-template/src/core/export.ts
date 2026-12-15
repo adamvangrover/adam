@@ -1,9 +1,10 @@
-/* Export utilities: CSV, TSV, Markdown, standalone HTML snapshot, and print. */
+import type { CartridgeConfig } from "../cartridges/schema";
+import { simpleDigest } from "./math";
 
-function downloadBlob(filename: string, content: string, mime: string) {
+export function downloadTextFile(filename: string, content: string, mime = "application/json"): void {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);
@@ -12,46 +13,58 @@ function downloadBlob(filename: string, content: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
-function escapeCell(v: unknown, sep: string): string {
-  const s = String(v ?? '');
-  if (s.includes(sep) || s.includes('"') || s.includes('\n')) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
+export function buildProvTrace(cartridge: CartridgeConfig, activity: string, outputs: unknown) {
+  const digest = simpleDigest({ id: cartridge.meta.id, activity, outputs });
+  const now = new Date().toISOString();
+  const activityId = `adam:activity/${digest}`;
+  const entityId = `adam:entity/${digest}`;
+  return {
+    "@context": {
+      prov: "http://www.w3.org/ns/prov#",
+      xsd: "http://www.w3.org/2001/XMLSchema#",
+      adam: "https://adamvangrover.github.io/adam/ns#",
+      "prov:value": { "@id": "http://www.w3.org/ns/prov#value", "@type": "@json" },
+    },
+    "@id": `adam:trace/${digest}`,
+    "adam:cartridgeId": cartridge.meta.id,
+    "adam:jsonLogicVersion": cartridge.meta.jsonLogicVersion,
+    "adam:digest": digest,
+    "@graph": [
+      {
+        "@id": activityId,
+        "@type": "prov:Activity",
+        "prov:label": activity,
+        "prov:endedAtTime": { "@value": now, "@type": "xsd:dateTime" },
+      },
+      {
+        "@id": entityId,
+        "@type": "prov:Entity",
+        "prov:wasGeneratedBy": { "@id": activityId },
+        "prov:generatedAtTime": { "@value": now, "@type": "xsd:dateTime" },
+        "prov:value": outputs,
+      },
+    ],
+  };
 }
 
-export function exportDelimited(filename: string, headers: string[], rows: (string | number)[][], sep: ',' | '\t'): void {
-  const lines = [headers.map((h) => escapeCell(h, sep)).join(sep)];
-  for (const r of rows) {
-    lines.push(r.map((c) => escapeCell(c, sep)).join(sep));
-  }
-  downloadBlob(filename, lines.join('\n') + '\n', sep === ',' ? 'text/csv;charset=utf-8' : 'text/tab-separated-values;charset=utf-8');
-}
-
-export function exportMarkdown(filename: string, md: string): void {
-  downloadBlob(filename, md, 'text/markdown;charset=utf-8');
-}
-
-export function exportStandaloneHtml(filename: string, title: string, bodyHtml: string): void {
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${title.replace(/</g, '&lt;')}</title>
-<style>
-  body{font-family:Inter,system-ui,sans-serif;background:#f8f7f4;color:#141413;max-width:960px;margin:2rem auto;padding:0 1.25rem;line-height:1.55}
-  h1,h2{font-family:Georgia,serif}
-  table{border-collapse:collapse;width:100%;margin:1rem 0}
-  th,td{border:1px solid #cbc6ba;padding:0.45rem 0.6rem;text-align:left;font-size:0.9rem}
-  pre{background:#eae7df;padding:0.85rem;overflow-x:auto;font-size:0.8rem}
-</style>
-</head>
-<body>${bodyHtml}</body>
-</html>`;
-  downloadBlob(filename, html, 'text/html;charset=utf-8');
-}
-
-export function triggerPrint(): void {
-  if (typeof window !== 'undefined') window.print();
+export function buildMarkdownDossier(cartridge: CartridgeConfig): string {
+  const d = cartridge.dossiers[0];
+  if (!d) return `# ${cartridge.meta.name}\n\nNo dossier entries available.`;
+  const pulse = d.marketPulse.map((m) => `- **${m.metric}**: ${m.reading} (${m.signal}) [${m.epistemicTag}]`).join("\n");
+  const conv = d.longShortConviction
+    .map((c) => `- **${c.side}** ${c.theme} — \`${c.instrument}\` (${Math.round(c.conviction * 100)}%) [${c.epistemicTag}]`)
+    .join("\n");
+  return [
+    `# ${d.title}`,
+    `**Date:** ${d.date} | **Regime:** ${d.macroRegime} | **PDIL:** ${cartridge.meta.jsonLogicVersion}`,
+    "",
+    "## BLUF",
+    d.bluf,
+    "",
+    "## Market Pulse",
+    pulse,
+    "",
+    "## Long / Short Conviction",
+    conv,
+  ].join("\n");
 }

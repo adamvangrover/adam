@@ -1,0 +1,181 @@
+/* ADAM OS Shared Design Tokens (PR-1 Contract)
+ * Semantic CSS variables with WCAG AA contrast guarantees and reduced-motion support.
+ */
+
+:root {
+  /* Typography */
+  --adam-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --adam-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --adam-font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+
+  /* Type scale */
+  --adam-text-xs: 0.75rem;
+  --adam-text-sm: 0.875rem;
+  --adam-text-base: 1rem;
+  --adam-text-lg: 1.125rem;
+  --adam-text-xl: 1.25rem;
+  --adam-text-2xl: 1.5rem;
+  --adam-text-3xl: 1.875rem;
+
+  /* Spacing */
+  --adam-space-1: 0.25rem;
+  --adam-space-2: 0.5rem;
+  --adam-space-3: 0.75rem;
+  --adam-space-4: 1rem;
+  --adam-space-5: 1.25rem;
+  --adam-space-6: 1.5rem;
+  --adam-space-8: 2rem;
+
+  /* Radii & borders */
+  --adam-radius-sm: 4px;
+  --adam-radius-md: 8px;
+  --adam-radius-lg: 12px;
+  --adam-radius-pill: 9999px;
+  --adam-border-width: 1px;
+
+  /* Motion */
+  --adam-duration-fast: 120ms;
+  --adam-duration-base: 220ms;
+  --adam-duration-ticker: 36s;
+  --adam-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Z-index layers */
+  --adam-z-sticky: 20;
+  --adam-z-drawer: 40;
+  --adam-z-modal: 60;
+  --adam-z-toast: 80;
+
+  /* Default semantic palette (obsidian-quant fallback) */
+  --adam-bg: #070b14;
+  --adam-bg-elevated: #0e1526;
+  --adam-bg-panel: #121c33;
+  --adam-bg-subtle: #182542;
+  --adam-fg: #f1f5f9;
+  --adam-fg-muted: #94a3b8;
+  --adam-fg-inverse: #070b14;
+  --adam-border: #253352;
+  --adam-border-strong: #3b4f7a;
+
+  /* Accent & semantic states (WCAG AA >= 4.5:1 on --adam-bg-panel) */
+  --adam-accent: #38bdf8;
+  --adam-accent-strong: #0ea5e9;
+  --adam-accent-fg: #031522;
+  --adam-ok: #34d399;
+  --adam-warn: #fbbf24;
+  --adam-danger: #fb7185;
+  --adam-info: #a78bfa;
+
+  /* Epistemic badge colors */
+  --adam-tag-live-bg: rgba(16, 185, 129, 0.16);
+  --adam-tag-live-fg: #6ee7b7;
+  --adam-tag-live-border: rgba(52, 211, 153, 0.45);
+  --adam-tag-sim-bg: rgba(245, 158, 11, 0.16);
+  --adam-tag-sim-fg: #fcd34d;
+  --adam-tag-sim-border: rgba(251, 191, 36, 0.45);
+  --adam-tag-feed-bg: rgba(56, 189, 248, 0.16);
+  --adam-tag-feed-fg: #7dd3fc;
+  --adam-tag-feed-border: rgba(56, 189, 248, 0.45);
+  --adam-tag-api-bg: rgba(167, 139, 250, 0.16);
+  --adam-tag-api-fg: #ddd6fe;
+  --adam-tag-api-border: rgba(167, 139, 250, 0.45);
+
+  /* Shadows & glass */
+  --adam-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --adam-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --adam-backdrop-blur: 0px;
+}
+
+@keyframes adam-ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.adam-ticker-track {
+  display: inline-flex;
+  gap: 2rem;
+  white-space: nowrap;
+  animation: adam-ticker-scroll var(--adam-duration-ticker) linear infinite;
+}
+
+.adam-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+/* Epistemic badges */
+.adam-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--adam-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.125rem 0.45rem;
+  border-radius: var(--adam-radius-sm);
+  border: 1px solid var(--adam-border);
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.adam-badge[data-epistemic="LIVE_OBSERVED"] {
+  background: var(--adam-tag-live-bg);
+  color: var(--adam-tag-live-fg);
+  border-color: var(--adam-tag-live-border);
+}
+
+.adam-badge[data-epistemic="STRESS_SIM_TAIL"] {
+  background: var(--adam-tag-sim-bg);
+  color: var(--adam-tag-sim-fg);
+  border-color: var(--adam-tag-sim-border);
+}
+
+.adam-badge[data-epistemic="FEED_REQ"] {
+  background: var(--adam-tag-feed-bg);
+  color: var(--adam-tag-feed-fg);
+  border-color: var(--adam-tag-feed-border);
+}
+
+.adam-badge[data-epistemic="API_HYDRATE"] {
+  background: var(--adam-tag-api-bg);
+  color: var(--adam-tag-api-fg);
+  border-color: var(--adam-tag-api-border);
+}
+
+/* Skin switcher control */
+.adam-skin-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--adam-font-mono);
+  font-size: var(--adam-text-xs);
+}
+
+.adam-skin-select {
+  background: var(--adam-bg-panel);
+  color: var(--adam-fg);
+  border: var(--adam-border-width) solid var(--adam-border-strong);
+  border-radius: var(--adam-radius-sm);
+  padding: 0.25rem 0.5rem;
+  font-family: var(--adam-font-mono);
+  font-size: var(--adam-text-xs);
+  cursor: pointer;
+}
+
+.adam-skin-select:focus-visible {
+  outline: 2px solid var(--adam-accent);
+  outline-offset: 2px;
+}
+
+/* Reduced-motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .adam-ticker-track {
+    animation: none !important;
+    animation-play-state: paused !important;
+  }
+}

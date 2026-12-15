@@ -1,245 +1,234 @@
-import { create } from 'zustand';
-import type { CartridgeConfig, ScenarioShocks } from '../cartridges/schema';
-import { financeMacroCartridge } from '../cartridges/finance-macro';
-import { blankStarterCartridge } from '../cartridges/blank-starter';
+import { create } from "zustand";
+import { FINANCE_MACRO_CARTRIDGE } from "../cartridges/finance-macro";
+import { BLANK_STARTER_CARTRIDGE } from "../cartridges/blank-starter";
+import { VALID_SKINS, type CartridgeConfig, type SkinId } from "../cartridges/schema";
 
-export type SkinId = 'obsidian-quant' | 'cyber-retro-95' | 'swiss-editorial' | 'phosphor-terminal' | 'spatial-glass';
-export type WorkspaceId = '00' | '01' | '02' | '03' | '04' | '05';
-export type FxCurrency = 'USD' | 'EUR' | 'GBP' | 'JPY';
-
-export const SKINS: { id: SkinId; label: string }[] = [
-  { id: 'obsidian-quant', label: 'Obsidian Quant' },
-  { id: 'cyber-retro-95', label: 'Cyber Retro 95' },
-  { id: 'swiss-editorial', label: 'Swiss Editorial' },
-  { id: 'phosphor-terminal', label: 'Phosphor Terminal' },
-  { id: 'spatial-glass', label: 'Spatial Glass' },
-];
-
-export const WORKSPACES: { id: WorkspaceId; label: string; short: string }[] = [
-  { id: '00', label: '00 // Split OS', short: 'Split' },
-  { id: '01', label: '01 // Neural IDE', short: 'IDE' },
-  { id: '02', label: '02 // Scenario Lab', short: 'Scenarios' },
-  { id: '03', label: '03 // Arsenal Oracle', short: 'Arsenal' },
-  { id: '04', label: '04 // Time Machine', short: 'Time' },
-  { id: '05', label: '05 // Artifact Studio', short: 'Studio' },
-];
-
-export const FX_RATES: Record<FxCurrency, number> = {
-  USD: 1.0,
-  EUR: 0.94,
-  GBP: 0.79,
-  JPY: 154.2,
-};
+export type WorkspaceId = "ide" | "scenario" | "arsenal" | "timemachine" | "artifacts";
 
 export interface SimParams {
+  rateShockBps: number;
   spreadShockBps: number;
-  yieldShockBps: number;
-  mcMode: 'QMC' | 'MC';
-  mcPaths: number;
-  mcSeed: number;
   volMultiplier: number;
-  l0Binary: number;
-  groundingG: number;
-  reliabilityR: number;
-  lineageL: number;
-  shockOverrides: Partial<ScenarioShocks> | null;
-  injectedLabel: string | null;
+  ebitdaHaircutPct: number;
+  driftPct: number;
+  seed: number;
 }
 
 export interface FxPreferences {
-  currency: FxCurrency;
-  rate: number;
+  audioEnabled: boolean;
+  reducedMotion: boolean;
+  showHud: boolean;
 }
 
-interface StoreState {
-  activeSkin: SkinId;
-  activeCartridgeId: string;
-  cartridges: Record<string, CartridgeConfig>;
-  activeWorkspace: WorkspaceId;
-  activeScenarioId: string;
+export interface AnalyticalOsState {
+  skin: SkinId;
+  cartridgeId: string;
+  cartridge: CartridgeConfig;
+  workspace: WorkspaceId;
+  selectedScenarioId: string;
   simParams: SimParams;
   fxPreferences: FxPreferences;
-  paletteOpen: boolean;
-  hudExpanded: boolean;
-  audioEnabled: boolean;
+  commandPaletteOpen: boolean;
+  injectedShockLabel: string | null;
   setSkin: (skin: SkinId) => void;
-  setCartridge: (id: string) => void;
-  registerCartridge: (c: CartridgeConfig) => void;
-  setWorkspace: (ws: WorkspaceId) => void;
-  setScenario: (id: string) => void;
+  setWorkspace: (workspace: WorkspaceId) => void;
+  setCartridgeById: (id: "finance-macro" | "blank-starter") => void;
+  setCustomCartridge: (cartridge: CartridgeConfig) => void;
+  selectScenario: (scenarioId: string) => void;
   updateSimParams: (patch: Partial<SimParams>) => void;
-  injectShock: (label: string, shocks: ScenarioShocks) => void;
-  clearInjectedShock: () => void;
-  setFxCurrency: (currency: FxCurrency) => void;
-  setPaletteOpen: (open: boolean) => void;
-  setHudExpanded: (open: boolean) => void;
-  toggleAudio: () => void;
+  injectCrisisShock: (label: string, params: Partial<SimParams>) => void;
+  toggleFx: (key: keyof FxPreferences) => void;
+  setCommandPaletteOpen: (open: boolean) => void;
 }
 
-const VALID_SKINS = new Set<string>(SKINS.map((s) => s.id));
-const VALID_WS = new Set<string>(WORKSPACES.map((w) => w.id));
+const SKIN_KEY = "adam_os_skin";
+const LEGACY_SKIN_KEY = "adam.skin";
+const STATE_KEY = "adam.analytical-os.v1";
 
-function readInitialSkin(): SkinId {
-  try {
-    const p = new URLSearchParams(window.location.search).get('skin');
-    if (p && VALID_SKINS.has(p)) return p as SkinId;
-    const saved = localStorage.getItem('adam_os_skin');
-    if (saved && VALID_SKINS.has(saved)) return saved as SkinId;
-  } catch {
-    /* ignore */
-  }
-  return 'obsidian-quant';
+function isSkin(v: string | null): v is SkinId {
+  return Boolean(v && VALID_SKINS.some((s) => s.id === v));
 }
 
-function readInitialWorkspace(): WorkspaceId {
-  try {
-    const p = new URLSearchParams(window.location.search).get('ws');
-    if (p && VALID_WS.has(p)) return p as WorkspaceId;
-    const saved = localStorage.getItem('adam_os_ws');
-    if (saved && VALID_WS.has(saved)) return saved as WorkspaceId;
-  } catch {
-    /* ignore */
-  }
-  return '00';
-}
-
-function readInitialCartridge(): string {
-  try {
-    const p = new URLSearchParams(window.location.search).get('cartridge');
-    if (p === 'finance-macro' || p === 'blank-starter') return p;
-    const saved = localStorage.getItem('adam_os_cartridge');
-    if (saved === 'finance-macro' || saved === 'blank-starter') return saved;
-  } catch {
-    /* ignore */
-  }
-  return 'finance-macro';
-}
-
-function applyDomSkin(skin: SkinId) {
-  if (typeof document !== 'undefined') {
-    document.documentElement.setAttribute('data-skin', skin);
-  }
-  try {
-    localStorage.setItem('adam_os_skin', skin);
-  } catch {
-    /* ignore */
-  }
-}
-
-const initialSkin = readInitialSkin();
-applyDomSkin(initialSkin);
-
-const initialCartridgeId = readInitialCartridge();
-const initialCartridges: Record<string, CartridgeConfig> = {
-  [financeMacroCartridge.id]: financeMacroCartridge,
-  [blankStarterCartridge.id]: blankStarterCartridge,
-};
-const activeInitCartridge = initialCartridges[initialCartridgeId] ?? financeMacroCartridge;
-const initGate = activeInitCartridge.parametricModels.l0Gate;
-
-export const useOsStore = create<StoreState>((set) => ({
-  activeSkin: initialSkin,
-  activeCartridgeId: activeInitCartridge.id,
-  cartridges: initialCartridges,
-  activeWorkspace: readInitialWorkspace(),
-  activeScenarioId: activeInitCartridge.scenarios[0]?.id ?? '',
-  simParams: {
+function hydrateInitial(): {
+  skin: SkinId;
+  workspace: WorkspaceId;
+  selectedScenarioId: string;
+  simParams: SimParams;
+  fxPreferences: FxPreferences;
+} {
+  let skin: SkinId = "obsidian-quant";
+  let workspace: WorkspaceId = "scenario";
+  let selectedScenarioId: string = FINANCE_MACRO_CARTRIDGE.scenarios[0].id;
+  let simParams: SimParams = {
+    rateShockBps: 0,
     spreadShockBps: 0,
-    yieldShockBps: 0,
-    mcMode: 'QMC',
-    mcPaths: 512,
-    mcSeed: 20261211,
     volMultiplier: 1.0,
-    l0Binary: initGate.l0Binary,
-    groundingG: initGate.groundingG,
-    reliabilityR: initGate.reliabilityR,
-    lineageL: initGate.lineageL,
-    shockOverrides: null,
-    injectedLabel: null,
-  },
-  fxPreferences: { currency: 'USD', rate: 1.0 },
-  paletteOpen: false,
-  hudExpanded: false,
-  audioEnabled: false,
+    ebitdaHaircutPct: 0,
+    driftPct: 4.5,
+    seed: 42,
+  };
+  let fxPreferences: FxPreferences = {
+    audioEnabled: false,
+    reducedMotion:
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
+    showHud: true,
+  };
+
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.simParams) simParams = { ...simParams, ...parsed.simParams };
+      if (parsed.fxPreferences) fxPreferences = { ...fxPreferences, ...parsed.fxPreferences };
+      if (parsed.workspace) workspace = parsed.workspace;
+      if (typeof parsed.selectedScenarioId === "string") selectedScenarioId = parsed.selectedScenarioId;
+    }
+    const storedSkin = localStorage.getItem(SKIN_KEY) || localStorage.getItem(LEGACY_SKIN_KEY);
+    if (isSkin(storedSkin)) skin = storedSkin;
+  } catch {
+    /* ignore private mode */
+  }
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qSkin = params.get("skin");
+    if (isSkin(qSkin)) skin = qSkin;
+    const qWs = params.get("workspace") as WorkspaceId | null;
+    if (qWs && ["ide", "scenario", "arsenal", "timemachine", "artifacts"].includes(qWs)) {
+      workspace = qWs;
+    }
+  } catch {
+    /* ignore */
+  }
+
+  applySkinDom(skin);
+  return { skin, workspace, selectedScenarioId, simParams, fxPreferences };
+}
+
+function applySkinDom(skin: SkinId): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.setAttribute("data-skin", skin);
+  const meta = VALID_SKINS.find((s) => s.id === skin);
+  if (meta) {
+    document.documentElement.classList.toggle("dark", meta.mode === "dark");
+  }
+}
+
+function persistState(partial: {
+  workspace: WorkspaceId;
+  selectedScenarioId: string;
+  simParams: SimParams;
+  fxPreferences: FxPreferences;
+}): void {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(partial));
+  } catch {
+    /* ignore */
+  }
+}
+
+const init = hydrateInitial();
+
+export const useAnalyticalStore = create<AnalyticalOsState>((set, get) => ({
+  skin: init.skin,
+  cartridgeId: FINANCE_MACRO_CARTRIDGE.meta.id,
+  cartridge: FINANCE_MACRO_CARTRIDGE,
+  workspace: init.workspace,
+  selectedScenarioId: init.selectedScenarioId,
+  simParams: init.simParams,
+  fxPreferences: init.fxPreferences,
+  commandPaletteOpen: false,
+  injectedShockLabel: null,
 
   setSkin: (skin) => {
-    applyDomSkin(skin);
-    set({ activeSkin: skin });
-  },
-
-  setCartridge: (id) =>
-    set((state) => {
-      const target = state.cartridges[id];
-      if (!target) return state;
-      try {
-        localStorage.setItem('adam_os_cartridge', id);
-      } catch {
-        /* ignore */
-      }
-      const g = target.parametricModels.l0Gate;
-      return {
-        activeCartridgeId: id,
-        activeScenarioId: target.scenarios[0]?.id ?? '',
-        simParams: {
-          ...state.simParams,
-          l0Binary: g.l0Binary,
-          groundingG: g.groundingG,
-          reliabilityR: g.reliabilityR,
-          lineageL: g.lineageL,
-          shockOverrides: null,
-          injectedLabel: null,
-        },
-      };
-    }),
-
-  registerCartridge: (c) =>
-    set((state) => ({
-      cartridges: { ...state.cartridges, [c.id]: c },
-      activeCartridgeId: c.id,
-      activeScenarioId: c.scenarios[0]?.id ?? '',
-    })),
-
-  setWorkspace: (ws) => {
+    applySkinDom(skin);
     try {
-      localStorage.setItem('adam_os_ws', ws);
+      localStorage.setItem(SKIN_KEY, skin);
     } catch {
       /* ignore */
     }
-    set({ activeWorkspace: ws });
+    set({ skin });
   },
 
-  setScenario: (id) =>
-    set((state) => ({
-      activeScenarioId: id,
-      simParams: { ...state.simParams, shockOverrides: null, injectedLabel: null },
-    })),
+  setWorkspace: (workspace) => {
+    set({ workspace });
+    const s = get();
+    persistState({
+      workspace,
+      selectedScenarioId: s.selectedScenarioId,
+      simParams: s.simParams,
+      fxPreferences: s.fxPreferences,
+    });
+  },
 
-  updateSimParams: (patch) =>
-    set((state) => ({ simParams: { ...state.simParams, ...patch } })),
+  setCartridgeById: (id) => {
+    const next = id === "blank-starter" ? BLANK_STARTER_CARTRIDGE : FINANCE_MACRO_CARTRIDGE;
+    set({
+      cartridgeId: next.meta.id,
+      cartridge: next,
+      selectedScenarioId: next.scenarios[0].id,
+    });
+  },
 
-  injectShock: (label, shocks) =>
-    set((state) => ({
-      activeWorkspace: state.activeWorkspace === '00' ? '00' : '02',
-      simParams: {
-        ...state.simParams,
-        shockOverrides: shocks,
-        injectedLabel: label,
-        spreadShockBps: Math.max(0, shocks.creditSpreadBps - 145),
-        yieldShockBps: Math.round((shocks.ust10yPct - 4.91) * 100),
-      },
-    })),
+  setCustomCartridge: (cartridge) => {
+    set({
+      cartridgeId: cartridge.meta.id,
+      cartridge,
+      selectedScenarioId: cartridge.scenarios[0]?.id ?? "",
+    });
+  },
 
-  clearInjectedShock: () =>
-    set((state) => ({
-      simParams: { ...state.simParams, shockOverrides: null, injectedLabel: null, spreadShockBps: 0, yieldShockBps: 0 },
-    })),
+  selectScenario: (scenarioId) => {
+    const scn = get().cartridge.scenarios.find((x) => x.id === scenarioId);
+    const nextSim = scn
+      ? { ...get().simParams, rateShockBps: scn.shockBps, spreadShockBps: 0 }
+      : get().simParams;
+    set({ selectedScenarioId: scenarioId, simParams: nextSim, injectedShockLabel: null });
+    const s = get();
+    persistState({
+      workspace: s.workspace,
+      selectedScenarioId: scenarioId,
+      simParams: nextSim,
+      fxPreferences: s.fxPreferences,
+    });
+  },
 
-  setFxCurrency: (currency) => set({ fxPreferences: { currency, rate: FX_RATES[currency] } }),
-  setPaletteOpen: (open) => set({ paletteOpen: open }),
-  setHudExpanded: (open) => set({ hudExpanded: open }),
-  toggleAudio: () => set((state) => ({ audioEnabled: !state.audioEnabled })),
+  updateSimParams: (patch) => {
+    const simParams = { ...get().simParams, ...patch };
+    set({ simParams });
+    const s = get();
+    persistState({
+      workspace: s.workspace,
+      selectedScenarioId: s.selectedScenarioId,
+      simParams,
+      fxPreferences: s.fxPreferences,
+    });
+  },
+
+  injectCrisisShock: (label, params) => {
+    const simParams = { ...get().simParams, ...params };
+    set({ simParams, injectedShockLabel: label, workspace: "scenario" });
+    const s = get();
+    persistState({
+      workspace: "scenario",
+      selectedScenarioId: s.selectedScenarioId,
+      simParams,
+      fxPreferences: s.fxPreferences,
+    });
+  },
+
+  toggleFx: (key) => {
+    const fxPreferences = { ...get().fxPreferences, [key]: !get().fxPreferences[key] };
+    set({ fxPreferences });
+    const s = get();
+    persistState({
+      workspace: s.workspace,
+      selectedScenarioId: s.selectedScenarioId,
+      simParams: s.simParams,
+      fxPreferences,
+    });
+  },
+
+  setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
 }));
-
-export function selectActiveCartridge(state: StoreState): CartridgeConfig {
-  return state.cartridges[state.activeCartridgeId] ?? financeMacroCartridge;
-}

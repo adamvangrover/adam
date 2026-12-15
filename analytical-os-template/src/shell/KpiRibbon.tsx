@@ -1,35 +1,40 @@
-import { useOsStore, selectActiveCartridge } from '../core/store';
-import { EpistemicBadge } from './EpistemicBadge';
+import React from "react";
+import { useAnalyticalStore } from "../core/store";
 
-export function KpiRibbon() {
-  const cartridge = useOsStore(selectActiveCartridge);
-  const fx = useOsStore((s) => s.fxPreferences);
+const STATUS_COLOR: Record<string, string> = {
+  ok: "var(--adam-ok)",
+  warn: "var(--adam-warn)",
+  danger: "var(--adam-danger)",
+  info: "var(--adam-info)",
+};
+
+export const KpiRibbon: React.FC = () => {
+  const kpis = useAnalyticalStore((s) => s.cartridge.kpis);
 
   return (
-    <section aria-label="Key Performance Indicators" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5 px-3 pt-3">
-      {cartridge.kpis.slice(0, 6).map((kpi) => {
-        const borderTone =
-          kpi.status === 'danger'
-            ? 'border-danger/70'
-            : kpi.status === 'warn'
-              ? 'border-warn/60'
-              : 'border-border';
-        return (
-          <article key={kpi.id} className={`adam-panel p-3 border ${borderTone}`}>
-            <div className="flex items-center justify-between gap-1 mb-1">
-              <span className="text-[11px] font-mono uppercase tracking-wide text-muted truncate">{kpi.label}</span>
-              <EpistemicBadge tag={kpi.epistemic} />
-            </div>
-            <div className="text-lg font-mono font-bold text-primary leading-tight">{kpi.value}</div>
-            <div className="mt-1 flex items-center justify-between text-[11px] font-mono text-muted">
-              <span className="truncate">{kpi.delta}</span>
-              {fx.currency !== 'USD' && kpi.epistemic === 'LIVE_OBSERVED' && (
-                <span className="text-accent">{fx.currency}</span>
-              )}
-            </div>
-          </article>
-        );
-      })}
+    <section
+      aria-label="Key Performance Indicators"
+      className="grid grid-cols-2 gap-3 px-4 py-3 md:grid-cols-3 lg:grid-cols-6"
+    >
+      {kpis.map((k) => (
+        <div key={k.id} className="adam-surface flex flex-col justify-between p-3" title={k.tooltip ?? k.source}>
+          <div className="flex items-center justify-between gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wide" style={{ color: "var(--adam-fg-muted)" }}>
+              {k.label}
+            </span>
+            <span className="adam-badge" data-epistemic={k.epistemicTag}>
+              {k.epistemicTag === "LIVE_OBSERVED" ? "LIVE" : k.epistemicTag === "STRESS_SIM_TAIL" ? "SIM" : k.epistemicTag}
+            </span>
+          </div>
+          <div className="mt-1 font-mono text-xl font-bold" style={{ color: STATUS_COLOR[k.status] ?? "var(--adam-fg)" }}>
+            {k.formatted}
+          </div>
+          <div className="mt-1 flex items-center justify-between font-mono text-[11px]" style={{ color: "var(--adam-fg-muted)" }}>
+            <span>{k.delta}</span>
+            <span className="truncate max-w-[110px]">{k.source}</span>
+          </div>
+        </div>
+      ))}
     </section>
   );
-}
+};
