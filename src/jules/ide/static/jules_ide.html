@@ -164,9 +164,9 @@
             if (tree) {
                 tree.innerHTML = '<div class="file-item" style="color:var(--text-muted)">Offline static preview (run <code>adam ide</code> locally)</div>';
             }
-            document.querySelectorAll("button[onclick='saveCurrentFile()'], button[onclick='sendTask()'], button[onclick='sendChat()'], button[onclick='refreshStatus()']").forEach(btn => {
-                btn.disabled = true;
-                btn.title = "Start local server with `adam ide` to enable";
+            document.querySelectorAll("button[onclick='saveCurrentFile()'], button[onclick='sendTask()'], button[onclick='sendChat()'], button[onclick='refreshStatus()'], #user-input").forEach(el => {
+                el.disabled = true;
+                el.title = "Start local server with `adam ide` to enable";
             });
         }
 
@@ -233,6 +233,7 @@
         }
 
         async function sendChat() {
+            if (STATIC_PREVIEW) return;
             const input = document.getElementById('user-input');
             const msg = input.value.trim();
             if (!msg) return;
@@ -255,6 +256,7 @@
         }
 
         async function sendTask() {
+            if (STATIC_PREVIEW) return;
             const input = document.getElementById('user-input');
             const prompt = input.value.trim();
             if (!prompt) return;
