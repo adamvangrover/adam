@@ -207,10 +207,12 @@ def _cmd_doctor(as_json: bool) -> int:
     if as_json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
-        print(f"adam doctor: {report['status']} ({report['registered_surfaces']} surfaces)")
-        print(f"  trusted_manifest_ok: {report['trusted_manifest_ok']}")
+        status_label = "PASS" if ok else "FAIL"
+        manifest_label = "ok" if not integrity_findings else "failed"
+        print(f"adam doctor: {status_label} ({len(surfaces)} surfaces)")
+        print(f"  trusted_manifest   : {manifest_label}")
         print(f"  missing_entries    : {len(missing_entries)}")
-        for k, v in report["toolchains"].items():
+        for k, v in tools.items():
             print(f"  tool.{k:10s}   : {'ok' if v else 'missing'}")
     return 0 if ok else FAIL
 

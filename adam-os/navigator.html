@@ -111,7 +111,7 @@
         return catOk && qOk;
       });
       stats.textContent = `Showing ${items.length} of ${CATALOG.length} ADAM OS surfaces & workflows`;
-      grid.innerHTML = items.map(i => `
+      grid.innerHTML = items.map((i, idx) => `
         <article class="card">
           <div class="card-top">
             <h2>${i.title}</h2>
@@ -120,13 +120,19 @@
           <p>${i.desc}</p>
           <div class="cmd-row">
             <code>${i.cmd}</code>
-            <button class="btn ghost" onclick="copyCmd(this, '${i.cmd.replace(/'/g, "\\'")}')">Copy</button>
+            <button class="btn ghost" data-copy-idx="${idx}">Copy</button>
           </div>
           <div class="actions">
             ${i.href ? `<a class="btn" href="${i.href}">Open Surface</a>` : ""}
           </div>
         </article>
       `).join("");
+      grid.querySelectorAll("button[data-copy-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = items[Number(btn.dataset.copyIdx)];
+          if (item) copyCmd(btn, item.cmd);
+        });
+      });
     }
 
     function copyCmd(btn, cmd) {
