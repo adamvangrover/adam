@@ -190,7 +190,122 @@ except KeyboardInterrupt:
     os.chmod(launcher_path, 0o700)
     print("[*] Generated Universal Launcher (run_module.py)")
 
-def main():
+
+def build_frontend_os_bundle(
+    target_dir: Path,
+    *,
+    skip_npm: bool = False,
+    include_mcp_sidecar: bool = False,
+    repo_root: Path | None = None,
+) -> Path:
+    """Build the portable ``frontend-os`` bundle: ``_site/`` + ``adam`` CLI + manifest + Dockerfile."""
+    repo = (repo_root or Path(__file__).resolve().parent.parent).resolve()
+    out = target_dir.resolve()
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("build_pages_site", repo / "scripts" / "build_pages_site.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Unable to load scripts/build_pages_site.py")
+    pages_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pages_mod)
+
+    site_dst = out / "_site"
+    pages_mod.build(repo, site_dst, skip_npm=skip_npm, deterministic=True)
+
+    for rel in ("adam-os", "adam_os", "config/trusted_manifest.json"):
+        src = repo / rel
+        dst = out / rel
+        if src.is_dir():
+            shutil.copytree(src, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+        elif src.is_file():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+
+    guard_src = repo / "deploy" / "entrypoint_guard.sh"
+    guard_dst = out / "deploy" / "entrypoint_guard.sh"
+    guard_dst.parent.mkdir(parents=True, exist_ok=True)
+    if guard_src.is_file():
+        shutil.copy2(guard_src, guard_dst)
+    else:
+        guard_dst.write_text(
+            "#!/bin/sh\n"
+            'HALT_FILE="${ADAM_HALT_FILE:-/app/.adam_halt}"\n'
+            'if [ -e "$HALT_FILE" ]; then echo "HOLD: kill latch present ($HALT_FILE)" >&2; exit 2; fi\n'
+            'exec "$@"\n',
+            encoding="utf-8",
+        )
+    os.chmod(guard_dst, 0o700)
+
+    cli_bin = out / "adam"
+    cli_bin.write_text(
+        "#!/bin/sh\n"
+        'SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\n'
+        'exec python3 "$SCRIPT_DIR/adam-os/cli.py" "$@"\n',
+        encoding="utf-8",
+    )
+    os.chmod(cli_bin, 0o700)
+
+    (out / "nginx.conf").write_text(
+        "server {\n"
+        "    listen 8080;\n"
+        "    server_name _;\n"
+        "    location = / { return 302 /adam/; }\n"
+        "    location /adam/ {\n"
+        "        alias /usr/share/nginx/html/adam/;\n"
+        "        index index.html;\n"
+        "        try_files $uri $uri/ /adam/index.html;\n"
+        "    }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+    mcp_stage = ""
+    if include_mcp_sidecar:
+        mcp_stage = (
+            "ENV ADAM_MCP_SIDECAR=1\n"
+            "EXPOSE 8765\n"
+        )
+
+    (out / "Dockerfile").write_text(
+        "FROM nginx:1.27-alpine\n"
+        "WORKDIR /app\n"
+        "COPY _site/ /usr/share/nginx/html/adam/\n"
+        "COPY nginx.conf /etc/nginx/conf.d/default.conf\n"
+        "COPY adam-os/ /app/adam-os/\n"
+        "COPY adam_os/ /app/adam_os/\n"
+        "COPY config/trusted_manifest.json /app/config/trusted_manifest.json\n"
+        "COPY adam /usr/local/bin/adam\n"
+        "COPY deploy/entrypoint_guard.sh /usr/local/bin/entrypoint_guard.sh\n"
+        "RUN chmod 755 /usr/local/bin/adam /usr/local/bin/entrypoint_guard.sh\n"
+        f"{mcp_stage}"
+        "EXPOSE 8080\n"
+        'ENTRYPOINT ["/usr/local/bin/entrypoint_guard.sh"]\n'
+        'CMD ["nginx", "-g", "daemon off;"]\n',
+        encoding="utf-8",
+    )
+    return out
+
+
+def main(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(description="ADAM Custom Environment Builder")
+    parser.add_argument("--profile", choices=["lite", "standard", "full", "frontend-os"], default=None)
+    parser.add_argument("--out", type=Path, default=None, help="Output directory for non-interactive builds")
+    parser.add_argument("--skip-npm", action="store_true", help="Reuse prebuilt analytical-os-template/dist/")
+    parser.add_argument("--mcp-sidecar", action="store_true", help="Enable optional MCP sidecar env in Dockerfile")
+    args, _ = parser.parse_known_args(argv)
+
+    if args.profile == "frontend-os":
+        target = args.out or (BUILD_DIR / "frontend-os")
+        out = build_frontend_os_bundle(target, skip_npm=args.skip_npm, include_mcp_sidecar=args.mcp_sidecar)
+        print(f"[*] Built frontend-os bundle at {out}")
+        return
+
     # Log Build Start
     SystemLogger().log_event("SERVER_BUILD", {"status": "START"})
 

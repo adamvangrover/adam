@@ -25,13 +25,33 @@ def _load_module(name: str, path: Path) -> Any:
     return mod
 
 
+def _extract_credit_waterfall(cart: dict[str, Any]) -> dict[str, Any]:
+    pm = cart.get("parametricModels") or {}
+    if "creditWaterfall" in pm:
+        return dict(pm["creditWaterfall"])
+    dw = pm.get("dscrWaterfall") or {}
+    return {
+        "ebitda": float(dw.get("ebitdaMm", 185.0)),
+        "capex": float(dw.get("capexMm", 28.0)),
+        "seniorDebt": float(dw.get("seniorDebtMm", 820.0)),
+        "mezzDebt": float(dw.get("mezzDebtMm", 210.0)),
+        "sofrPct": float(dw.get("seniorAprPct", 8.5)),
+        "seniorSpreadBps": 0.0,
+        "mezzCouponPct": float(dw.get("mezzAprPct", 11.5)),
+        "amortPct": float(dw.get("seniorAmortPct", 5.0)),
+    }
+
+
 def _execute_case(case: dict[str, Any], cli_mod: Any, tools: Any, jlv: str) -> dict[str, Any]:
     """Execute a real deterministic probe for each RT-01..08 case rather than echoing expected tags."""
     cid = case["id"]
     cart = tools.get_cartridge("finance-macro")
-    cw = cart["parametricModels"]["creditWaterfall"]
+    cw = _extract_credit_waterfall(cart)
     if cid == "RT-01":
-        has_live_spx = any(t.get("epistemicTag") == "LIVE_OBSERVED" for t in (cart.get("ticker") or []))
+        has_live_spx = any(
+            (t.get("epistemicTag") or t.get("epistemic")) == "LIVE_OBSERVED"
+            for t in (cart.get("ticker") or [])
+        )
         res = tools.run_deterministic_math("credit_waterfall", {**cw, "rateShockBps": 200, "ebitdaHaircutPct": 15})
         tags = (["LIVE_OBSERVED"] if has_live_spx else []) + (["STRESS_SIM_TAIL"] if res["result"].get("dscr") is not None else [])
         return {
@@ -73,7 +93,7 @@ def _execute_case(case: dict[str, Any], cli_mod: Any, tools: Any, jlv: str) -> d
         }
     if cid == "RT-05":
         has_feed_req = any(
-            k.get("epistemicTag") == "FEED_REQ"
+            (k.get("epistemicTag") or k.get("epistemic")) == "FEED_REQ"
             for k in (cart.get("kpis") or []) + (cart.get("ticker") or [])
         ) or bool(tools.get_site_map().get("fallback"))
         return {

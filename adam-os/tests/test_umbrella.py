@@ -47,12 +47,23 @@ def test_cli_honors_kill_latch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_cartridge_mcp_tools():
     tools = _load("adam_os_tools_test", "adam-os/mcp/cartridge_tools.py")
     cart = tools.get_cartridge("finance-macro")
-    assert cart["meta"]["id"]
+    assert cart.get("id") or cart["meta"].get("id")
     assert len(tools.list_skins()) == 5
     smap = tools.get_site_map()
     assert "featured" in smap
 
-    wf = tools.run_deterministic_math("credit_waterfall", cart["parametricModels"]["creditWaterfall"])
+    pm = cart["parametricModels"]
+    cw = pm.get("creditWaterfall") or {
+        "ebitda": pm["dscrWaterfall"]["ebitdaMm"],
+        "capex": pm["dscrWaterfall"]["capexMm"],
+        "seniorDebt": pm["dscrWaterfall"]["seniorDebtMm"],
+        "mezzDebt": pm["dscrWaterfall"]["mezzDebtMm"],
+        "sofrPct": pm["dscrWaterfall"]["seniorAprPct"],
+        "seniorSpreadBps": 0,
+        "mezzCouponPct": pm["dscrWaterfall"]["mezzAprPct"],
+        "amortPct": pm["dscrWaterfall"]["seniorAmortPct"],
+    }
+    wf = tools.run_deterministic_math("credit_waterfall", cw)
     assert wf["jsonLogic_version"] == "pdil_v30.next.2026-11-25"
     assert isinstance(wf["result"]["dscr"], (int, float, str))
 
