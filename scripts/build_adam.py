@@ -253,7 +253,7 @@ def build_frontend_os_bundle(
         shutil.copytree(staged_site, site_dst, dirs_exist_ok=True)
 
     pinned_files = _collect_trusted_manifest_paths(repo)
-    bundle_items = ["adam-os", "adam_os", "config/trusted_manifest.json", *pinned_files]
+    bundle_items = ["adam-os", "adam_os", "assets", "config/trusted_manifest.json", *pinned_files]
     copied_rel: list[str] = []
     for rel in bundle_items:
         src = repo / rel
@@ -333,6 +333,7 @@ def build_frontend_os_bundle(
         "COPY nginx.conf /etc/nginx/conf.d/default.conf\n"
         "COPY adam-os/ /app/adam-os/\n"
         "COPY adam_os/ /app/adam_os/\n"
+        "COPY assets/ /app/assets/\n"
         "COPY config/trusted_manifest.json /app/config/trusted_manifest.json\n"
         f"{extra_copies}"
         "COPY adam /usr/local/bin/adam\n"
