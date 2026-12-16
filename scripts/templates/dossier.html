@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{DOSSIER_TITLE}}</title>
+  <title>{{TITLE}}</title>
   <style>
     :root {
       --adam-bg: #f8f7f4; --adam-bg-elevated: #ffffff; --adam-bg-subtle: #efede8;
@@ -20,9 +20,11 @@
     .mono { font-family: var(--adam-font-mono); }
     .sans { font-family: var(--adam-font-sans); }
     .muted { color: var(--adam-fg-muted); }
+    .kicker { font-family: var(--adam-font-mono); font-size: 0.72rem; color: var(--adam-fg-muted); }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--adam-fg); }
     .btn { font-family: var(--adam-font-mono); font-size: 0.72rem; padding: 0.3rem 0.6rem; border: 1px solid var(--adam-border); background: var(--adam-bg-subtle); color: var(--adam-fg); cursor: pointer; text-decoration: none; }
-    .badge { font-family: var(--adam-font-mono); font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.4rem; border: 1px solid var(--adam-border); text-transform: uppercase; }
+    .badge, .adam-badge { font-family: var(--adam-font-mono); font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.4rem; border: 1px solid var(--adam-border); text-transform: uppercase; }
+    .adam-panel { border: 1px solid var(--adam-border); padding: 0.85rem; background: var(--adam-bg-elevated); }
     h1 { font-size: 2rem; margin: 0.25rem 0; line-height: 1.15; }
     h2 { font-family: var(--adam-font-sans); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--adam-accent); border-bottom: 1px solid var(--adam-border); padding-bottom: 0.25rem; margin-top: 1.5rem; }
     .bluf { background: var(--adam-bg-subtle); border-left: 4px solid var(--adam-accent); padding: 0.9rem 1.1rem; margin: 1rem 0; font-size: 1.02rem; }
@@ -45,7 +47,7 @@
   <article class="sheet">
     <div class="toolbar">
       <div class="mono" style="font-size:0.75rem;">
-        <strong>ADAM OS // INSTITUTIONAL DOSSIER</strong> · {{AS_OF}}
+        <strong>ADAM OS // INSTITUTIONAL DOSSIER</strong> · {{ISSUE_NUMBER}} · {{DATE}}
       </div>
       <div class="no-print" style="display:flex;gap:0.4rem;align-items:center;">
         <a href="../index.html" class="btn">← Launchpad</a>
@@ -54,19 +56,22 @@
       </div>
     </div>
 
-    <div class="mono muted" style="font-size:0.72rem;">PDIL {{JSONLOGIC_VERSION}} · DEFAULT SKIN: SWISS-EDITORIAL</div>
-    <h1>{{DOSSIER_TITLE}}</h1>
+    <div class="mono muted" style="font-size:0.72rem;">{{AUTHOR}} · EPISTEMIC: {{EPISTEMIC}} · PDIL {{JSONLOGIC_VERSION}} · DEFAULT SKIN: SWISS-EDITORIAL</div>
+    <h1>{{TITLE}}</h1>
+    <p class="muted" style="margin:0.25rem 0 0.75rem;font-size:1.05rem;">{{SUBTITLE}}</p>
 
     <!-- BLUF -->
     <section class="bluf" aria-label="Bottom Line Up Front">
       <div class="mono" style="font-size:0.7rem;font-weight:700;color:var(--adam-accent);margin-bottom:0.25rem;">BLUF // BOTTOM LINE UP FRONT</div>
-      <p style="margin:0;">{{BLUF_TEXT}}</p>
+      <ul style="margin:0;padding-left:1.25rem;">{{BLUF_ITEMS}}</ul>
     </section>
 
     <!-- Macro Regime -->
     <section aria-label="Macro Regime">
-      <h2>01 // Macro Regime</h2>
-      <p>{{MACRO_REGIME}}</p>
+      <h2>01 // Macro Regime — {{REGIME_LABEL}}</h2>
+      <div class="kicker" style="margin-bottom:0.35rem;">{{GLITCH_TITLE}}</div>
+      <p>{{REGIME_ANALYSIS}}</p>
+      <p class="kicker" style="border-left:3px solid var(--adam-warn);padding-left:0.65rem;margin-top:0.6rem;"><strong>STRESS_SIM_TAIL:</strong> {{STRESS_TAIL_NOTE}}</p>
     </section>
 
     <!-- Market Pulse -->
@@ -74,7 +79,7 @@
       <h2>02 // Market Pulse (Epistemic Tape)</h2>
       <table>
         <thead>
-          <tr><th>Metric</th><th>Value</th><th>Delta</th><th>Epistemic Tag</th></tr>
+          <tr><th>Instrument</th><th>Level</th><th>Change</th><th>Signal</th><th>Epistemic Tag</th></tr>
         </thead>
         <tbody>
           {{MARKET_PULSE_ROWS}}
@@ -84,26 +89,28 @@
 
     <!-- Long / Short Conviction -->
     <section aria-label="Long-Short Conviction">
-      <h2>03 // Long / Short Conviction Matrix</h2>
+      <h2>03 // Long / Short Conviction Deep Dives</h2>
       <div class="grid-2">
-        <div style="border:1px solid var(--adam-border);padding:0.85rem;">
-          <div class="mono" style="font-size:0.72rem;font-weight:700;color:var(--adam-ok);">HIGH-CONVICTION LONGS</div>
-          <ul style="margin:0.5rem 0 0;padding-left:1.2rem;">
-            {{LONG_ITEMS}}
-          </ul>
-        </div>
-        <div style="border:1px solid var(--adam-border);padding:0.85rem;">
-          <div class="mono" style="font-size:0.72rem;font-weight:700;color:var(--adam-danger);">HIGH-CONVICTION SHORTS / HEDGES</div>
-          <ul style="margin:0.5rem 0 0;padding-left:1.2rem;">
-            {{SHORT_ITEMS}}
-          </ul>
-        </div>
+        {{DEEP_DIVE_CARDS}}
       </div>
+    </section>
+
+    <!-- Sovereign & FX Tape -->
+    <section aria-label="Sovereign and FX Tape">
+      <h2>04 // Sovereign &amp; FX Tape</h2>
+      <table>
+        <thead>
+          <tr><th>Market</th><th>Metric</th><th>Regime</th><th>Epistemic Tag</th></tr>
+        </thead>
+        <tbody>
+          {{SOVEREIGN_FX_ROWS}}
+        </tbody>
+      </table>
     </section>
 
     <!-- Tape & Provenance -->
     <section aria-label="Tape and Provenance">
-      <h2>04 // Tape &amp; Deterministic Provenance</h2>
+      <h2>05 // Deterministic Provenance</h2>
       <p class="mono muted" style="font-size:0.74rem;">
         Every metric above is tagged with its epistemic source (<code>LIVE_OBSERVED</code>, <code>STRESS_SIM_TAIL</code>, <code>FEED_REQ</code>, or <code>API_HYDRATE</code>).
         Deterministic DSCR, barbell carry, and BSM Greeks execute exclusively in pure-math kernels under <code>{{JSONLOGIC_VERSION}}</code>.
