@@ -197,6 +197,15 @@ def test_malformed_forecasts_fail_on_unscorable_case():
         replay(case_set, digest, POLICY)
 
 
+def test_duplicate_forecasts_fail_on_unscorable_case():
+    case_set, digest = load_frozen_cases(DEMO)
+    oos = next(c for c in case_set["cases"] if c["as_of"] > case_set["split_as_of"] and c["kind"] == "continuous")
+    oos["target"] = "unseen_target"
+    oos["forecasts"].append(dict(oos["forecasts"][0]))
+    with pytest.raises(ReplayError, match="duplicate forecast"):
+        replay(case_set, digest, POLICY)
+
+
 def test_digest_covers_the_parsed_bytes(tmp_path, monkeypatch):
     path = _freeze(tmp_path, _demo())
     original = path.read_bytes()

@@ -281,6 +281,12 @@ Implemented in `src/iak/adam_iak_primitives.py` and `adam_iak_primitives.py`:
   (`src/adam/core/consensus.py`). Unregistered agents, missing evidence hashes and concealed tool timeouts → weight 0.
 * `tests/redteam/` holds RT-01…RT-08 (`.github/workflows/ci-redteam.yml`). Do not mock or skip them; the gate fails.
 
+### v30.next Harness v3.0 — Model-Agnostic Orchestration & Layer 0 Gates
+
+* `config/model_registry_v3.yaml` (v2026-12-11) encodes the 5-tier table (`T0` `deterministic_only`, `T1`, `T1-P`, `T2`, `T3`, `T4` `sovereign_open`) loaded via `core/config/models.py::RouterConfig`; SR 11-7 `BLOCKED_MODELS` (`gpt-6.1-astra`, `gpt-6.1-astra-unaligned`) remain hard-blocked.
+* New Layer 0 gates (`G0_PRIVACY`, `G0_CROSS_FAMILY`) and existing gate mappings live in `core/engine/harness/layer0.py` rather than modifying the protected `h_ver.py` evaluator, preserving `config/trusted_manifest.json`.
+* Delegation envelopes (`schemas/delegation_envelope.schema.json`, `core/engine/harness/delegation.py`) provision least-privilege MCP tools/skills via `h_act.ToolAccessControl`; deterministic arbitration runs `assets/rules/arbitration_decision_v30.1.2.json` through `JsonLogicKernel` with zero LLM override; `TurnTelemetry` + `core/provenance/audit_ledger.py` emit `[STATE:...]` headers and hash-chained PROV-O JSONL audit records. See [`docs/HARNESS_V3.md`](HARNESS_V3.md).
+
 ## 8. Prioritized Engineering Backlog
 
 > **Task for Agents:** Select items from this list based on Priority (P0 = Highest).

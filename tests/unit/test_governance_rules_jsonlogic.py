@@ -11,6 +11,7 @@ from pydantic import ValidationError  # noqa: E402
 from adam_os.contexts.governance.engine import DeterministicPolicyEngine, FinancialContext  # noqa: E402
 
 RULES = json.loads((Path(__file__).resolve().parents[2] / "adam_os/contexts/governance/rules.jsonLogic").read_text())
+LTV_RULES = sorted(r for r in RULES if RULES[r]["threshold"] is not None)
 
 
 @pytest.fixture(scope="module")
@@ -24,7 +25,7 @@ def test_rules_file_shape():
         assert {"logic", "threshold"} <= rule.keys(), name
 
 
-@pytest.mark.parametrize("rule", sorted(RULES))
+@pytest.mark.parametrize("rule", LTV_RULES)
 def test_pass_fail_and_exact_boundary(engine, rule):
     t = RULES[rule]["threshold"]
     assert engine.evaluate(rule, {"ltv": t - 0.01}).passed
