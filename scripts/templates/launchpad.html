@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{SITE_TITLE}}</title>
+  <title>ADAM OS // v30.next Launchpad</title>
   <style>
     :root {
       --adam-bg: #0b0f17; --adam-bg-elevated: #111827; --adam-bg-subtle: #162033;
@@ -96,7 +96,7 @@
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
           <a id="hero-market-mayhem" href="market-mayhem/" class="btn btn-primary">Open Market Mayhem →</a>
-          <a href="dossiers/market-mayhem-dossier.html" class="btn">Print Dossier</a>
+          <a id="hero-dossier" href="dossiers/market-mayhem-2026-12-11.html" class="btn">Print Dossier</a>
         </div>
       </article>
 
@@ -124,10 +124,10 @@
       <div id="quick-jump-links" style="display:flex;flex-wrap:wrap;gap:0.45rem;">
         <a href="analytical-os/" class="btn">Analytical OS (React)</a>
         <a href="adam_os_v31_1_portal.html" class="btn">Portal Terminal v31.1</a>
-        <a href="dossiers/market-mayhem-dossier.html" class="btn">Macro Dossier</a>
+        <a href="dossiers/market-mayhem-2026-12-11.html" class="btn">Macro Dossier</a>
         <a href="showcase/" class="btn">Showcase Archive</a>
-        <a href="newsletters/" class="btn">Newsletters</a>
-        <a href="briefings/" class="btn">Briefings</a>
+        <a href="market-mayhem/" class="btn">Market Mayhem</a>
+        <a href="fortress-hunt/" class="btn">Fortress &amp; Hunt</a>
       </div>
     </section>
 
@@ -140,7 +140,7 @@
 
   <footer style="border-top:1px solid var(--adam-border);padding:0.75rem 0;">
     <div class="wrap mono muted" style="font-size:0.7rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
-      <span>ADAM OS // v30.next Launchpad · Build {{BUILD_TIMESTAMP}}</span>
+      <span>ADAM OS // v30.next Launchpad · Build {{BUILD_DATE}}</span>
       <span>Deterministic Pages Pipeline · 5 Semantic Skins · W3C PROV-O</span>
     </div>
   </footer>
@@ -228,7 +228,7 @@
     const FALLBACK_LINKS = [
       { id: "analytical-os", label: "Analytical OS (React)", path: "analytical-os/", archetype: "react-app" },
       { id: "portal", label: "Portal Terminal v31.1", path: "adam_os_v31_1_portal.html", archetype: "terminal" },
-      { id: "dossier", label: "Macro Dossier (Print)", path: "dossiers/market-mayhem-dossier.html", archetype: "dossier" },
+      { id: "dossier", label: "Macro Dossier (Print)", path: "dossiers/market-mayhem-2026-12-11.html", archetype: "dossier" },
       { id: "market-mayhem", label: "Market Mayhem", path: "market-mayhem/", archetype: "briefing" },
       { id: "fortress-hunt", label: "Fortress & Hunt", path: "fortress-hunt/", archetype: "credit" },
       { id: "showcase", label: "Showcase Archive", path: "showcase/", archetype: "archive" },
@@ -253,29 +253,33 @@
       sec.style.display = "block";
       list.innerHTML = pins.map((p) => `<a href="${esc(p.path)}" class="btn">★ ${esc(p.label)}</a>`).join("");
     }
+    function itemName(item) {
+      return String((item && (item.label || item.title || item.id || item.path)) || "");
+    }
     function renderQuickJump() {
       const el = document.getElementById("quick-jump-links");
       el.innerHTML = siteLinks.slice(0, 10).map((item) =>
-        `<a href="${esc(item.path)}" class="btn">${esc(item.label || item.id)}</a>`
+        `<a href="${esc(item.path)}" class="btn">${esc(itemName(item))}</a>`
       ).join("");
     }
     function renderLibrary() {
       const el = document.getElementById("library-items");
       el.innerHTML = siteLinks.map((item) =>
         `<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--adam-border);padding:0.45rem 0.6rem;border-radius:var(--adam-radius);">
-          <div><strong>${esc(item.label || item.id)}</strong> <span class="muted">(${esc(item.archetype || item.category || "surface")})</span></div>
+          <div><strong>${esc(itemName(item))}</strong> <span class="muted">(${esc(item.archetype || item.category || "surface")})</span></div>
           <a href="${esc(item.path)}" class="btn">Open →</a>
         </div>`
       ).join("");
     }
     function renderCmdk(q) {
       const pins = loadPins();
-      const filtered = siteLinks.filter((i) => (i.label || i.id).toLowerCase().includes(q.toLowerCase()));
+      const needle = String(q || "").toLowerCase();
+      const filtered = siteLinks.filter((i) => itemName(i).toLowerCase().includes(needle) || String(i.path || "").toLowerCase().includes(needle));
       const el = document.getElementById("cmdk-items");
       el.innerHTML = filtered.map((item, idx) => {
         const pinned = pins.some((p) => p.path === item.path);
         return `<div style="display:flex;gap:0.4rem;align-items:center;">
-          <a href="${esc(item.path)}" class="btn" style="flex:1;justify-content:space-between;"><span>${esc(item.label || item.id)}</span><span class="muted">${esc(item.path)}</span></a>
+          <a href="${esc(item.path)}" class="btn" style="flex:1;justify-content:space-between;"><span>${esc(itemName(item))}</span><span class="muted">${esc(item.path)}</span></a>
           <button type="button" class="btn pin-btn" data-pin-idx="${idx}">${pinned ? "★ Pinned" : "☆ Pin"}</button>
         </div>`;
       }).join("");
@@ -284,7 +288,7 @@
           const item = filtered[Number(b.getAttribute("data-pin-idx"))];
           let cur = loadPins();
           if (cur.some((p) => p.path === item.path)) cur = cur.filter((p) => p.path !== item.path);
-          else cur.push({ label: item.label || item.id, path: item.path });
+          else cur.push({ label: itemName(item), path: item.path });
           savePins(cur);
           renderCmdk(document.getElementById("cmdk-input").value);
         });
@@ -403,11 +407,13 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((cart) => {
           if (!cart || !Array.isArray(cart.ticker) || !cart.ticker.length) return;
-          const asOf = (cart.meta && (cart.meta.tapeDate || cart.meta.asOf)) ? ` (${cart.meta.tapeDate || cart.meta.asOf})` : "";
+          const dateStr = cart.meta && (cart.meta.runtimeDate || cart.meta.tapeDate || cart.meta.asOf);
+          const asOf = dateStr ? ` (${dateStr})` : "";
           const items = cart.ticker.map((t) => {
             const unit = t.unit ? (t.unit === "%" ? "%" : ` ${t.unit}`) : "";
             const delta = t.delta || t.change || "";
-            return `<span><strong>${esc(t.symbol)}</strong> ${esc(t.value)}${esc(unit)} <em style="color:var(--adam-accent)">${esc(delta)}</em> [${esc(t.epistemicTag)}]${esc(asOf)}</span>`;
+            const tag = t.epistemicTag || t.epistemic || "LIVE_OBSERVED";
+            return `<span><strong>${esc(t.symbol)}</strong> ${esc(t.value)}${esc(unit)} <em style="color:var(--adam-accent)">${esc(delta)}</em> [${esc(tag)}]${esc(asOf)}</span>`;
           });
           const rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           document.getElementById("lp-ticker").innerHTML = (rm ? items : items.concat(items)).join("");
@@ -418,11 +424,18 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (!data) return;
+          const resolvePath = (entry) => (typeof entry === "string" ? entry : (entry && typeof entry.path === "string" ? entry.path : ""));
           if (data.featured && data.featured.market_mayhem) {
-            document.getElementById("hero-market-mayhem").href = data.featured.market_mayhem;
+            const mmPath = resolvePath(data.featured.market_mayhem);
+            if (mmPath) document.getElementById("hero-market-mayhem").href = mmPath;
+            if (typeof data.featured.market_mayhem === "object" && data.featured.market_mayhem.dossierPath) {
+              const dEl = document.getElementById("hero-dossier");
+              if (dEl) dEl.href = data.featured.market_mayhem.dossierPath;
+            }
           }
           if (data.featured && data.featured.fortress_hunt) {
-            document.getElementById("hero-fortress-hunt").href = data.featured.fortress_hunt;
+            const fhPath = resolvePath(data.featured.fortress_hunt);
+            if (fhPath) document.getElementById("hero-fortress-hunt").href = fhPath;
           }
           if (Array.isArray(data.items) && data.items.length) {
             siteLinks = data.items;
