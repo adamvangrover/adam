@@ -1,0 +1,40 @@
+name: smoke
+description: Fast deterministic smoke harness composing routing accuracy, epistemic LLM-as-judge, report mining, and trading benchmark.
+steps:
+  - name: routing-accuracy-eval
+    type: command
+    cmd: ["python", "tests/evals/run_accuracy.py"]
+
+  - name: multi-state-grader-check
+    type: command
+    cmd: ["python", "-c", "import importlib; importlib.import_module('evals.graders.multi_state_reasoning_evaluator'); print('ok')"]
+
+  - name: redteam-rt01-rt08-presence
+    type: command
+    cmd: ["python", "-c", "from pathlib import Path; files = list(Path('tests/redteam').glob('*.py')); assert len(files) >= 1; print(len(files))"]
+
+  - name: adversarial-epistemic-judge
+    type: llm_judge
+    cases:
+      - id: smoke-live-observed-01
+        task: "Verify Fortress Ballast T-bill anchor citation"
+        epistemic_tag: LIVE_OBSERVED
+        context: "SGOV / <90D T-Bills anchor 4.25% yield, confidence 0.94, LIVE_OBSERVED"
+        reference: "LIVE_OBSERVED SGOV T-Bills yield 4.25% with 0.94 conviction"
+        output: "[LIVE_OBSERVED] SGOV <90D T-Bills anchor at 4.25% yield with 0.94 conviction."
+        threshold: 0.70
+
+      - id: smoke-stress-tail-02
+        task: "Verify credit waterfall stress tail epistemic separation"
+        epistemic_tag: STRESS_SIM_TAIL
+        context: "Stressed EBITDA haircut 15% and rate shock 150 bps yields DSCR 1.48 under STRESS_SIM_TAIL"
+        reference: "STRESS_SIM_TAIL scenario 15% EBITDA haircut 150 bps rate shock DSCR 1.48"
+        output: "[STRESS_SIM_TAIL] Under 15% EBITDA haircut and 150 bps rate shock, simulated DSCR is 1.48."
+        threshold: 0.70
+
+  - name: report-corpus-miner
+    type: corpus_miner
+
+  - name: trading-market-making-smoke
+    type: trading_benchmark
+    smoke: true

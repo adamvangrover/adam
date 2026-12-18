@@ -1,4 +1,4 @@
-"""PR-1 Contract Tests: cartridge schema validation, epistemic tag enum, skin assets, JS math & PROV-O."""
+"""Contract Tests: cartridge schema validation, epistemic tag enum, skin assets, JS math & PROV-O."""
 from __future__ import annotations
 
 import json
@@ -25,10 +25,23 @@ REQUIRED_SKINS = (
 )
 
 
+def _find_node() -> str | None:
+    node = shutil.which("node")
+    if node:
+        return node
+    nvm_dir = Path.home() / ".nvm" / "versions" / "node"
+    if nvm_dir.is_dir():
+        candidates = sorted(nvm_dir.glob("*/bin/node"), reverse=True)
+        if candidates:
+            return str(candidates[0])
+    return None
+
+
 def _walk_epistemic_tags(obj, path="root"):
     if isinstance(obj, dict):
-        if "epistemicTag" in obj:
-            yield path, obj["epistemicTag"]
+        for key in ("epistemic", "epistemicTag"):
+            if key in obj:
+                yield f"{path}.{key}", obj[key]
         for k, v in obj.items():
             yield from _walk_epistemic_tags(v, f"{path}.{k}")
     elif isinstance(obj, list):
@@ -42,13 +55,13 @@ def test_finance_macro_cartridge_validates_against_schema():
     jsonschema.validate(instance=cartridge, schema=schema)
     assert len(cartridge["kpis"]) == 6
     assert len(cartridge["scenarios"]) == 6
-    assert cartridge["meta"]["tapeDate"] == "2026-12-11"
+    assert cartridge["meta"]["runtimeDate"] == "2026-12-11"
 
 
 def test_every_epistemic_tag_in_cartridge_is_valid_enum():
     cartridge = json.loads(CARTRIDGE_PATH.read_text(encoding="utf-8"))
     tags = list(_walk_epistemic_tags(cartridge))
-    assert len(tags) >= 25, "Expected every section/datum to carry an epistemicTag"
+    assert len(tags) >= 25, "Expected every section/datum to carry an epistemic tag"
     invalid = [(p, t) for p, t in tags if t not in VALID_EPISTEMIC_TAGS]
     assert invalid == [], f"Invalid epistemic tags: {invalid}"
     seen = {t for _, t in tags}
@@ -60,7 +73,7 @@ def test_schema_rejects_invalid_epistemic_tag_and_wrong_kpi_count():
     cartridge = json.loads(CARTRIDGE_PATH.read_text(encoding="utf-8"))
 
     bad_tag = json.loads(json.dumps(cartridge))
-    bad_tag["kpis"][0]["epistemicTag"] = "HALLUCINATED_GUESS"
+    bad_tag["kpis"][0]["epistemic"] = "HALLUCINATED_GUESS"
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(instance=bad_tag, schema=schema)
 
@@ -75,7 +88,7 @@ def test_skin_assets_define_five_skins_and_reduced_motion():
     skins_css = (SKINS_DIR / "skins.css").read_text(encoding="utf-8")
     engine_js = (SKINS_DIR / "skin-engine.js").read_text(encoding="utf-8")
 
-    assert "prefers-reduced-motion: reduce" in tokens_css
+    assert "prefers-reduced-motion: reduce" in tokens_css or "prefers-reduced-motion: reduce" in skins_css
     for skin in REQUIRED_SKINS:
         assert f'[data-skin="{skin}"]' in skins_css
         assert f'"{skin}"' in engine_js
@@ -88,9 +101,9 @@ def test_deterministic_math_and_prov_js_modules_execute():
     prov_path = JS_DIR / "prov.js"
     assert math_path.is_file() and prov_path.is_file()
 
-    node = shutil.which("node")
+    node = _find_node()
     if not node:
-        pytest.skip("node not on PATH")
+        pytest.skip("node not available")
 
     script = f"""
     const M = require({json.dumps(str(math_path))});

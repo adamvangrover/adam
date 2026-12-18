@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adam-os-sdk"
+version = "1.0.0"
+description = "Thin umbrella re-export of the ADAM Jules Python SDK (src.jules)."
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pydantic>=2.11.10",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+sdk = [
+    "pydantic>=2.11.10",
+    "pyyaml>=6.0",
+]
+
+[tool.setuptools]
+packages = ["adam_os_sdk"]
+
+[tool.setuptools.package-dir]
+adam_os_sdk = "."

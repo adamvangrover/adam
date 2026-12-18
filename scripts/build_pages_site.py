@@ -177,14 +177,55 @@ def _copy_legacy_showcase_root(repo: Path, out: Path) -> None:
             _copy_file(item, dst)
 
 
+def _find_npm() -> str | None:
+    npm_bin = shutil.which("npm")
+    if npm_bin:
+        return npm_bin
+    nvm = sorted((Path.home() / ".nvm" / "versions" / "node").glob("*/bin/npm"), reverse=True)
+    return str(nvm[0]) if nvm else None
+
+
+def _source_epoch(deterministic: bool) -> int | None:
+    if not deterministic:
+        return None
+    raw = os.environ.get("SOURCE_DATE_EPOCH", "1765411200")
+    return int(raw)
+
+
+def compute_site_hash(site_dir: Path) -> str:
+    """Compute a deterministic SHA-256 over every file path and byte content in ``site_dir``."""
+    import hashlib
+
+    h = hashlib.sha256()
+    for p in sorted(site_dir.rglob("*")):
+        if p.is_file():
+            rel = p.relative_to(site_dir).as_posix()
+            h.update(rel.encode("utf-8") + b"\0")
+            h.update(p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def _normalize_deterministic_tree(out: Path, epoch: int) -> None:
+    text_exts = {".html", ".htm", ".css", ".js", ".json", ".svg", ".txt", ".xml", ".md", ".yaml", ".yml"}
+    for p in sorted(out.rglob("*")):
+        if p.is_file():
+            if p.suffix.lower() in text_exts:
+                raw = p.read_bytes()
+                if b"\r\n" in raw:
+                    p.write_bytes(raw.replace(b"\r\n", b"\n"))
+            os.utime(p, (epoch, epoch))
+
+
 def build_react_app(repo: Path, out: Path, *, skip_npm: bool) -> None:
     react_dir = repo / "analytical-os-template"
     if not skip_npm:
-        npm_bin = shutil.which("npm")
+        npm_bin = _find_npm()
         if not npm_bin:
             raise RuntimeError("npm not found on PATH; pass --skip-npm if dist/ is prebuilt.")
-        subprocess.run([npm_bin, "ci", "--no-audit", "--no-fund"], cwd=react_dir, check=True)
-        subprocess.run([npm_bin, "run", "build"], cwd=react_dir, check=True)
+        env = os.environ.copy()
+        env["PATH"] = f"{Path(npm_bin).parent}{os.pathsep}{env.get('PATH', '')}"
+        subprocess.run([npm_bin, "ci", "--no-audit", "--no-fund"], cwd=react_dir, env=env, check=True)
+        subprocess.run([npm_bin, "run", "build"], cwd=react_dir, env=env, check=True)
     dist_dir = react_dir / "dist"
     if not dist_dir.is_dir():
         raise RuntimeError(f"Expected built React output at {dist_dir}")
@@ -258,9 +299,10 @@ def render_dossiers(repo: Path, out: Path, cartridge: dict) -> list[dict]:
     return rendered
 
 
-def render_launchpad(repo: Path, out: Path) -> None:
+def render_launchpad(repo: Path, out: Path, *, epoch: int | None = None) -> None:
     tmpl = (repo / "scripts" / "templates" / "launchpad.html").read_text(encoding="utf-8")
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    dt = datetime.fromtimestamp(epoch, tz=timezone.utc) if epoch is not None else datetime.now(timezone.utc)
+    now = dt.strftime("%Y-%m-%d")
     (out / "index.html").write_text(tmpl.replace("{{BUILD_DATE}}", now), encoding="utf-8")
 
 
@@ -291,14 +333,17 @@ def _extract_title(html_file: Path, fallback: str) -> str:
     return fallback
 
 
-def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
+def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | None = None) -> dict:
+    def _mtime(path: Path) -> int:
+        return epoch if epoch is not None else int(path.stat().st_mtime)
+
     items: list[dict] = [
         {
             "title": "ADAM OS // v30.next Gateway Launchpad",
             "archetype": "gateway",
             "category": "Gateway",
             "path": "index.html",
-            "mtime": int((out / "index.html").stat().st_mtime),
+            "mtime": _mtime(out / "index.html"),
             "skins": True,
             "featured": True,
         },
@@ -307,7 +352,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
             "archetype": "react-app",
             "category": "Analytical OS",
             "path": "analytical-os/",
-            "mtime": int((out / "analytical-os" / "index.html").stat().st_mtime),
+            "mtime": _mtime(out / "analytical-os" / "index.html"),
             "skins": True,
             "featured": True,
         },
@@ -316,7 +361,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
             "archetype": "single-file-terminal",
             "category": "Terminal",
             "path": "adam_os_v31_1_portal.html",
-            "mtime": int((out / "adam_os_v31_1_portal.html").stat().st_mtime),
+            "mtime": _mtime(out / "adam_os_v31_1_portal.html"),
             "skins": True,
             "featured": True,
         },
@@ -382,8 +427,39 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
                 }
             )
 
+    if (out / "ide" / "jules_ide.html").is_file():
+        items.append(
+            {
+                "title": "Jules Agent Workbench & Web IDE",
+                "archetype": "ide",
+                "category": "IDE",
+                "path": "ide/jules_ide.html",
+                "mtime": _mtime(out / "ide" / "jules_ide.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
+    if (out / "navigator" / "index.html").is_file():
+        items.append(
+            {
+                "title": "ADAM OS Unified Repo & Surface Navigator",
+                "archetype": "gateway",
+                "category": "Navigator",
+                "path": "navigator/index.html",
+                "mtime": _mtime(out / "navigator" / "index.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
+
+    if epoch is not None:
+        for it in items:
+            it["mtime"] = epoch
+        items.sort(key=lambda x: (x.get("path", ""), x.get("title", "")))
+
+    gen_dt = datetime.fromtimestamp(epoch, tz=timezone.utc) if epoch is not None else datetime.now(timezone.utc)
     payload = {
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": gen_dt.isoformat(),
         "basePath": BASE_PATH,
         "featured": {
             "market_mayhem": {
@@ -399,14 +475,15 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict]) -> dict:
         },
         "items": items,
     }
-    (out / "site_map.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    (out / "site_map.json").write_text(json.dumps(payload, indent=2, sort_keys=bool(epoch is not None)) + "\n", encoding="utf-8")
     return payload
 
 
-def generate_eval_traces(out: Path) -> None:
+def generate_eval_traces(out: Path, *, epoch: int | None = None) -> None:
+    gen_dt = datetime.fromtimestamp(epoch, tz=timezone.utc) if epoch is not None else datetime.now(timezone.utc)
     traces = {
         "schemaVersion": "1.0.0",
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": gen_dt.isoformat(),
         "formula": "Final = L0 * (0.45*G + 0.35*R + 0.20*L)",
         "records": [
             {
@@ -561,8 +638,10 @@ def build(
     skip_npm: bool = False,
     legacy_showcase_root: bool = False,
     skip_link_existence: bool = False,
+    deterministic: bool = False,
 ) -> tuple[dict, list[dict]]:
     """Assemble the GitHub Pages artifact in ``out`` and verify all links and path invariants."""
+    epoch = _source_epoch(deterministic)
     out_r = _validate_out_dir(repo, out)
     if out_r.exists():
         shutil.rmtree(out_r)
@@ -586,20 +665,33 @@ def build(
 
     public_dir = repo / "public"
     if public_dir.is_dir():
-        for asset_file in public_dir.glob("*"):
+        for asset_file in sorted(public_dir.glob("*")):
             if asset_file.is_file() and asset_file.name != "index.html":
                 _copy_file(asset_file, out_r / asset_file.name)
 
     _copy_file(repo / "adam_os_v31_1_portal.html", out_r / "adam_os_v31_1_portal.html")
     _copy_legacy_secondary_page(repo, out_r, "index_v30_1.html")
 
+    # Stage Jules Web IDE (archetype: ide, skins: true) and Unified Navigator Hub
+    ide_src = repo / "src" / "jules" / "ide" / "static" / "jules_ide.html"
+    if ide_src.is_file():
+        _copy_file(ide_src, out_r / "ide" / "jules_ide.html")
+    nav_src = repo / "adam-os" / "navigator.html"
+    if nav_src.is_file():
+        _copy_file(nav_src, out_r / "navigator" / "index.html")
+    manifest_src = repo / "adam-os" / "manifest.yaml"
+    if manifest_src.is_file():
+        _copy_file(manifest_src, out_r / "manifest.yaml")
+
     rendered_dossiers = render_dossiers(repo, out_r, cartridge)
-    render_launchpad(repo, out_r)
-    site_map = generate_site_map(out_r, rendered_dossiers)
-    generate_eval_traces(out_r)
+    render_launchpad(repo, out_r, epoch=epoch)
+    site_map = generate_site_map(out_r, rendered_dossiers, epoch=epoch)
+    generate_eval_traces(out_r, epoch=epoch)
     (out_r / ".nojekyll").write_text("", encoding="utf-8")
 
     run_path_safety_pass(out_r, site_map, check_existence=not skip_link_existence)
+    if epoch is not None:
+        _normalize_deterministic_tree(out_r, epoch)
     return site_map, rendered_dossiers
 
 
@@ -617,6 +709,16 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Keep path-escape checks enabled but skip strict target-existence verification.",
     )
+    parser.add_argument(
+        "--deterministic",
+        action="store_true",
+        help="Pin timestamps (SOURCE_DATE_EPOCH), sort walks, and normalize line endings for byte-identical builds.",
+    )
+    parser.add_argument(
+        "--verify-hash",
+        action="store_true",
+        help="Rebuild deterministically into a temp directory and assert identical SHA-256 over _site/.",
+    )
     args = parser.parse_args(argv)
 
     halt_path = _check_kill_latch(REPO_ROOT)
@@ -624,6 +726,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"HOLD: kill latch set ({halt_path})", file=sys.stderr)
         return HOLD
 
+    deterministic = args.deterministic or args.verify_hash
     try:
         site_map, rendered_dossiers = build(
             REPO_ROOT,
@@ -631,14 +734,34 @@ def main(argv: list[str] | None = None) -> int:
             skip_npm=args.skip_npm,
             legacy_showcase_root=args.legacy_showcase_root,
             skip_link_existence=args.skip_link_existence,
+            deterministic=deterministic,
         )
+        site_hash = compute_site_hash(args.out) if deterministic else None
+        if args.verify_hash:
+            import tempfile
+
+            with tempfile.TemporaryDirectory(prefix="adam_pages_verify_") as tmp:
+                verify_out = Path(tmp) / "_site"
+                build(
+                    REPO_ROOT,
+                    verify_out,
+                    skip_npm=True,
+                    legacy_showcase_root=args.legacy_showcase_root,
+                    skip_link_existence=args.skip_link_existence,
+                    deterministic=True,
+                )
+                second_hash = compute_site_hash(verify_out)
+                if second_hash != site_hash:
+                    print(f"FAIL: deterministic hash drift ({site_hash} != {second_hash})", file=sys.stderr)
+                    return FAIL
     except (ValueError, RuntimeError, FileNotFoundError, OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return FAIL
 
+    hash_msg = f" sha256={site_hash[:16]}" if site_hash else ""
     print(
         f"PASS: assembled {args.out} "
-        f"({len(site_map['items'])} indexed surfaces, {len(rendered_dossiers)} dossier(s))."
+        f"({len(site_map['items'])} indexed surfaces, {len(rendered_dossiers)} dossier(s){hash_msg})."
     )
     return PASS
 

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADAM OS — Unified Repo & Surface Navigator</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>">
+  <link rel="stylesheet" href="../assets/skins/tokens.css" onerror="this.href='/adam/assets/skins/tokens.css'">
+  <link rel="stylesheet" href="../assets/skins/skins.css" onerror="this.href='/adam/assets/skins/skins.css'">
+  <style>
+    :root {
+      --bg: var(--bg-app, #090b10);
+      --surface: var(--bg-surface, #111520);
+      --border: var(--border-color, #242d40);
+      --fg: var(--text-primary, #eef2ff);
+      --muted: var(--text-muted, #9aa7bd);
+      --accent: var(--accent-primary, #38bdf8);
+      --ok: var(--accent-secondary, #34d399);
+      --warn: var(--accent-warn, #fbbf24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, monospace; background: var(--bg); color: var(--fg); line-height: 1.5; min-height: 100vh; }
+    header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--accent); max-width: 100%; }
+    .pill { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .pill.live { border-color: var(--ok); color: var(--ok); }
+    .pill.sim { border-color: var(--warn); color: var(--warn); }
+    main { max-width: 1240px; margin: 0 auto; padding: 24px; }
+    .hero { margin-bottom: 20px; }
+    .hero h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.95rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0; }
+    .search { flex: 1; min-width: min(260px, 100%); background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.95rem; }
+    .filter-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 0.82rem; }
+    .filter-btn.active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .card:hover { border-color: var(--accent); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card h2 { font-size: 1.02rem; }
+    .card p { color: var(--muted); font-size: 0.86rem; flex: 1; }
+    .cmd-row { display: flex; gap: 6px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-family: monospace; font-size: 0.78rem; }
+    .cmd-row code { flex: 1; overflow-x: auto; white-space: nowrap; }
+    .btn { background: var(--accent); color: var(--bg); border: none; border-radius: 6px; padding: 6px 10px; font-weight: 600; font-size: 0.78rem; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; color: var(--muted); font-size: 0.82rem; }
+    @media (max-width: 720px) { main { padding: 14px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>ADAM OS // UNIFIED NAVIGATOR</span>
+      <span class="pill live">LIVE_OBSERVED</span>
+      <span class="pill sim">PDIL DETERMINISTIC</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a class="btn ghost" href="../index.html">Launchpad</a>
+      <div data-skin-switcher></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Every Surface, Report, Terminal, Harness &amp; Benchmark in One Place</h1>
+      <p>Press <code>/</code> to search across all ADAM OS runtimes, scrubbed reports, MCP servers, and trading benchmarks. Click any command to copy.</p>
+    </section>
+
+    <div class="toolbar">
+      <input id="search" class="search" type="search" placeholder="Search surfaces, reports, CLI commands, trading benchmarks..." aria-label="Search ADAM OS">
+      <button class="filter-btn active" data-cat="all">All</button>
+      <button class="filter-btn" data-cat="ui">Terminals &amp; UI</button>
+      <button class="filter-btn" data-cat="reports">Reports &amp; Dossiers</button>
+      <button class="filter-btn" data-cat="runtime">CLI, MCP &amp; SDK</button>
+      <button class="filter-btn" data-cat="evals">Evals &amp; Trading</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <script>
+    const CATALOG = [
+      { title: "Unified Launchpad", cat: "ui", tag: "GATEWAY", href: "../index.html", cmd: "adam build-site --deterministic", desc: "Root GitHub Pages launchpad with Cmd+K palette, 5 skins, and Adversarial Self-Eval drawer." },
+      { title: "ADAM OS v31.1 Portal", cat: "ui", tag: "TERMINAL", href: "../adam_os_v31_1_portal.html", cmd: "python3 -m http.server 8080", desc: "Zero-build single-file terminal with Hot-Swap JSON Cartridge Hydrator and deterministic credit math." },
+      { title: "Analytical OS (React)", cat: "ui", tag: "REACT APP", href: "../analytical-os/index.html", cmd: "cd analytical-os-template && npm run dev", desc: "Vite + React + Tailwind + Zustand + Chart.js institutional workbench." },
+      { title: "Jules Web IDE", cat: "ui", tag: "IDE", href: "../ide/jules_ide.html", cmd: "adam ide", desc: "Bundled Jules Agent Workbench & Code Editor with W3C PROV-O audit stream and 5-skin engine." },
+      { title: "Streamlit Cartridge Explorer", cat: "ui", tag: "STREAMLIT", href: null, cmd: "adam streamlit --app explorer", desc: "3rd runtime hydrating assets/cartridges/finance-macro.json with interactive DSCR/APR waterfall." },
+      { title: "Fortress & Hunt 2027 Outlook", cat: "reports", tag: "REPORT", href: "../fortress-hunt/fortress_hunt_2027_outlook.html", cmd: "adam mine-reports", desc: "Top-50 2027 & 5-Year Investor Outlook with scrubbed [V]/[E] anchors mined into training fixtures." },
+      { title: "Market Mayhem Dossiers", cat: "reports", tag: "DOSSIER", href: "../market-mayhem/index.html", cmd: "adam slice --json", desc: "Weekly macro & credit contagion briefings with PDIL v30.next acceptance kit." },
+      { title: "Unified Control Plane CLI", cat: "runtime", tag: "CLI", href: null, cmd: "adam doctor", desc: "Kill-latch-gated CLI unifying serve, mcp, ide, streamlit, eval, harness, benchmark, build-site, and bundle." },
+      { title: "Cartridge & Math MCP Server", cat: "runtime", tag: "MCP", href: null, cmd: "adam mcp --server cartridge --list-tools", desc: "Stdio JSON-RPC 2.0 MCP server with exact Python/JS deterministic math & W3C PROV-O SHA-256 parity." },
+      { title: "Jules Python SDK", cat: "runtime", tag: "SDK", href: null, cmd: "uv pip install -e '.[sdk]'", desc: "Thin re-export of JulesAgent, JulesEngine, JulesConfig, JulesMemoryManager, JulesToolRegistry." },
+      { title: "Training & Red-Team Harness", cat: "evals", tag: "HARNESS", href: null, cmd: "adam harness --suite smoke", desc: "YAML suite runner composing accuracy evals, multi-state grader, red-team RT-01..08, and epistemic LLM judge." },
+      { title: "Trading & Market-Making Bench", cat: "evals", tag: "BENCHMARK", href: null, cmd: "adam benchmark --smoke", desc: "Deterministic Avellaneda-Stoikov MM simulator, Fortress & Hunt Quarter-Kelly sizing, and BSM collar parity." },
+      { title: "Scrubbed Report Corpus Miner", cat: "evals", tag: "TRAINING", href: null, cmd: "adam mine-reports", desc: "Mines Top-50, DCF targets, and cartridge scenarios into prompt fixtures and SFT/DPO trading pairs." },
+      { title: "Self-Contained Docker Bundle", cat: "runtime", tag: "BUNDLE", href: null, cmd: "adam bundle --profile frontend-os", desc: "Builds standalone _site/ + nginx Dockerfile + adam wrapper + manifest.yaml." }
+    ];
+
+    let activeCat = "all";
+    const grid = document.getElementById("grid");
+    const search = document.getElementById("search");
+    const stats = document.getElementById("stats");
+
+    function render() {
+      const q = (search.value || "").trim().toLowerCase();
+      const items = CATALOG.filter(i => {
+        const catOk = activeCat === "all" || i.cat === activeCat;
+        const qOk = !q || (i.title + " " + i.desc + " " + i.cmd + " " + i.tag).toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+      stats.textContent = `Showing ${items.length} of ${CATALOG.length} ADAM OS surfaces & workflows`;
+      grid.innerHTML = items.map((i, idx) => `
+        <article class="card">
+          <div class="card-top">
+            <h2>${i.title}</h2>
+            <span class="pill">${i.tag}</span>
+          </div>
+          <p>${i.desc}</p>
+          <div class="cmd-row">
+            <code>${i.cmd}</code>
+            <button class="btn ghost" data-copy-idx="${idx}">Copy</button>
+          </div>
+          <div class="actions">
+            ${i.href ? `<a class="btn" href="${i.href}">Open Surface</a>` : ""}
+          </div>
+        </article>
+      `).join("");
+      grid.querySelectorAll("button[data-copy-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = items[Number(btn.dataset.copyIdx)];
+          if (item) copyCmd(btn, item.cmd);
+        });
+      });
+    }
+
+    function copyCmd(btn, cmd) {
+      if (navigator.clipboard) navigator.clipboard.writeText(cmd);
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        render();
+      });
+    });
+    search.addEventListener("input", render);
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && document.activeElement !== search) {
+        e.preventDefault();
+        search.focus();
+      }
+    });
+
+    render();
+  </script>
+  <script src="../assets/skins/skin-engine.js" defer onerror="this.src='/adam/assets/skins/skin-engine.js'"></script>
+</body>
+</html>

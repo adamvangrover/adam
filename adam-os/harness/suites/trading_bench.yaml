@@ -1,0 +1,17 @@
+name: trading_bench
+description: Full deterministic trading, market-making, report-mining, and red-team benchmark suite.
+steps:
+  - name: report-corpus-miner
+    type: corpus_miner
+
+  - name: trading-market-making-full
+    type: trading_benchmark
+    smoke: false
+
+  - name: stage-b-runner-cli-check
+    type: command
+    cmd: ["python", "-m", "evals.runner.run_benchmark", "--help"]
+
+  - name: redteam-pytest
+    type: command
+    cmd: ["python", "-m", "pytest", "tests/redteam/", "-q"]

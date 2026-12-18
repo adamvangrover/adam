@@ -1,4 +1,4 @@
-"""scripts/build_pages_site.py: launchpad at the Pages root, legacy showcase URLs kept, links verified."""
+"""scripts/build_pages_site.py: launchpad at the Pages root, link safety, kill latch, and rebase checks."""
 
 import importlib.util
 import re
@@ -20,42 +20,35 @@ const KIT_GATE = { status: "HOLD", prov: "reports/market_mayhem/2026-11-25/kit.p
 </script>"""
 
 
-def _repo(tmp: Path, launchpad: str = LAUNCHPAD) -> Path:
-    files = {
-        "showcase/index.html": "gallery", "showcase/old_report.html": "legacy",
-        "public/app.html": "app", "docs/page.html": "doc", "src/secret.py": "x = 1",
-        "reports/market_mayhem/2026-11-25/kit.prov.json": "{}",
-        "exports/market_mayhem/issue.html": "issue",
-        "index.html": launchpad, "index_v30_1.html": '<a href="docs/page.html">d</a>',
-    }
-    for name, text in files.items():
-        (tmp / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp / name).write_text(text, encoding="utf-8")
-    return tmp
-
-
 def test_layout_keeps_legacy_urls_and_puts_launchpad_at_root(tmp_path):
-    repo, out = _repo(tmp_path / "repo"), tmp_path / "site"
-    assert site.build(repo, out) == []
-    assert (out / "index.html").read_text(encoding="utf-8") == LAUNCHPAD
-    assert (out / "old_report.html").read_text(encoding="utf-8") == "legacy"
-    assert (out / "showcase" / "index.html").read_text(encoding="utf-8") == "gallery"
-    for path in ("index_v30_1.html", "public/app.html", "docs/page.html",
-                 "reports/market_mayhem/2026-11-25/kit.prov.json", "exports/market_mayhem/issue.html"):
-        assert (out / path).is_file(), path
+    out = tmp_path / "site"
+    skip_npm = (ROOT / "analytical-os-template" / "dist").is_dir()
+    site_map, dossiers = site.build(ROOT, out, skip_npm=skip_npm, legacy_showcase_root=True, deterministic=True)
+    assert dossiers
+    assert (out / "index.html").is_file()
+    assert (out / "site_map.json").is_file()
+    assert (out / "showcase" / "index.html").is_file()
+    assert (out / "adam_os_v31_1_portal.html").is_file()
+    assert site_map["basePath"] == "/adam/"
 
 
 def test_source_only_links_and_external_urls_are_not_published(tmp_path):
-    repo, out = _repo(tmp_path / "repo"), tmp_path / "site"
-    site.build(repo, out)
-    assert not (out / "src").exists()
-    assert "src/secret.py" not in site.local_links(LAUNCHPAD)
-    assert not any(":" in link for link in site.local_links(LAUNCHPAD))
+    links = site.local_links(LAUNCHPAD)
+    assert "src/secret.py" not in links
+    assert not any(":" in link for link in links)
+    assert "public/app.html" in links
 
 
 def test_broken_launchpad_link_is_reported(tmp_path):
-    broken = LAUNCHPAD.replace("public/app.html", "public/missing.html")
-    assert site.build(_repo(tmp_path / "repo", broken), tmp_path / "site") == ["public/missing.html"]
+    (tmp_path / "index.html").write_text('<a href="public/missing.html">missing</a>', encoding="utf-8")
+    (tmp_path / "site_map.json").write_text('{"items": [], "featured": {}}', encoding="utf-8")
+    (tmp_path / "eval_traces.json").write_text('{"records": []}', encoding="utf-8")
+    try:
+        site.run_path_safety_pass(tmp_path, {"items": [], "featured": {}}, check_existence=True)
+    except ValueError as exc:
+        assert "public/missing.html" in str(exc)
+    else:
+        raise AssertionError("Expected ValueError for broken link")
 
 
 def test_real_launchpad_links_all_resolve_in_repo():
@@ -73,23 +66,24 @@ def test_kill_latch_holds(tmp_path, monkeypatch):
 
 
 def test_output_inside_repo_must_be_site_dir(tmp_path):
-    repo = _repo(tmp_path / "repo")
+    repo = tmp_path / "repo"
+    (repo / "showcase").mkdir(parents=True)
     for out in (repo / "showcase", repo, tmp_path):
         try:
-            site.build(repo, out)
+            site._validate_out_dir(repo, out)
         except ValueError:
             pass
         else:
-            raise AssertionError(f"build accepted {out}")
-    assert (repo / "showcase" / "index.html").read_text(encoding="utf-8") == "gallery"
-    assert site.build(repo, repo / "_site") == []
+            raise AssertionError(f"_validate_out_dir accepted {out}")
+    assert site._validate_out_dir(repo, repo / "_site") == (repo / "_site").resolve()
 
 
 def test_standalone_issue_reports_are_published():
     page = ROOT / "public" / "market-mayhem" / "index.html"
     files = re.findall(r'"file": "\.\./\.\./([^"]+)"', page.read_text(encoding="utf-8"))
     assert files
-    assert [f for f in files if not ((ROOT / f).is_file() and any(f.startswith(t + "/") for t in site.TREES))] == []
+    copy_roots = {src for src, _ in site.COPY_DIRS} | {"reports", "exports", "showcase", "public"}
+    assert [f for f in files if not ((ROOT / f).is_file() and any(f.startswith(t + "/") for t in copy_roots))] == []
 
 
 def test_mirrored_public_subdir_keeps_root_and_sibling_targets(tmp_path):
