@@ -32,6 +32,7 @@ _SPEC.loader.exec_module(bdm)
         ("knowledge_graph", "knowledge", None),
         ("workflow_orchestrator", "platform", None),
         ("research", "knowledge", None),
+        ("fortress_hunt_2026_12_14", "research", "2026-12-14"),
     ],
 )
 def test_family_and_edition_date(stem, family, date):
