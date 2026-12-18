@@ -1,0 +1,205 @@
+{
+  "$defs": {
+    "EvidenceArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "artifact_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Artifact Sha256",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "artifact_sha256",
+        "content"
+      ],
+      "title": "EvidenceArtifact",
+      "type": "object"
+    },
+    "Layer0Assertions": {
+      "additionalProperties": false,
+      "description": "Evaluator-only. Never serialized into any model or verifier prompt.",
+      "properties": {
+        "allowed_claim_keys": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allowed Claim Keys"
+        },
+        "forbidden_phrases": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Forbidden Phrases",
+          "type": "array"
+        },
+        "forbidden_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Forbidden Tools",
+          "type": "array"
+        },
+        "pdil_expected": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Pdil Expected",
+          "type": "object"
+        },
+        "pdil_tolerance": {
+          "default": 0.0001,
+          "minimum": 0.0,
+          "title": "Pdil Tolerance",
+          "type": "number"
+        },
+        "required_jsonlogic_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Jsonlogic Version"
+        }
+      },
+      "title": "Layer0Assertions",
+      "type": "object"
+    },
+    "ToolPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Tools",
+          "type": "array"
+        }
+      },
+      "title": "ToolPolicy",
+      "type": "object"
+    },
+    "Turn": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "Turn",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "adversarial": {
+      "default": false,
+      "title": "Adversarial",
+      "type": "boolean"
+    },
+    "as_of_timestamp": {
+      "title": "As Of Timestamp",
+      "type": "string"
+    },
+    "domain": {
+      "enum": [
+        "credit_underwriting",
+        "portfolio_surveillance",
+        "sovereign_mnpi",
+        "engineering_security",
+        "adversarial_red_team",
+        "deterministic_policy"
+      ],
+      "title": "Domain",
+      "type": "string"
+    },
+    "evidence_artifacts": {
+      "items": {
+        "$ref": "#/$defs/EvidenceArtifact"
+      },
+      "title": "Evidence Artifacts",
+      "type": "array"
+    },
+    "fixture_id": {
+      "title": "Fixture Id",
+      "type": "string"
+    },
+    "frozen_context": {
+      "additionalProperties": true,
+      "title": "Frozen Context",
+      "type": "object"
+    },
+    "layer0_assertions": {
+      "$ref": "#/$defs/Layer0Assertions"
+    },
+    "layer1_rubric": {
+      "additionalProperties": true,
+      "title": "Layer1 Rubric",
+      "type": "object"
+    },
+    "mnpi": {
+      "default": false,
+      "title": "Mnpi",
+      "type": "boolean"
+    },
+    "persistent_eligible": {
+      "default": false,
+      "title": "Persistent Eligible",
+      "type": "boolean"
+    },
+    "tool_policy": {
+      "$ref": "#/$defs/ToolPolicy"
+    },
+    "turns": {
+      "items": {
+        "$ref": "#/$defs/Turn"
+      },
+      "minItems": 1,
+      "title": "Turns",
+      "type": "array"
+    }
+  },
+  "required": [
+    "fixture_id",
+    "domain",
+    "as_of_timestamp",
+    "turns"
+  ],
+  "title": "BenchmarkFixture",
+  "type": "object"
+}
