@@ -11,15 +11,17 @@ Companion docs: [README.md](README.md) (overview, diagrams, glossary) · [AGENTS
 
 | Path | Role | Status |
 |---|---|---|
-| `core/` | Canonical Python package: agents, engines, schemas, governance | **canonical** |
-| `core/agents/` | Agent implementations (`AgentBase` subclasses) | canonical |
-| `core/agents/templates/` | Reference agent templates | canonical |
-| `core/engine/` | Orchestration (`MetaOrchestrator`), graphs, consensus, simulation | canonical |
-| `core/schemas/` | Pydantic contracts (`agent_schema.py` = agent I/O) | canonical contract |
-| `core/governance/` | Policy, invariants, risk classes, approval, immutable ledger | canonical |
-| `core/provenance/` | W3C PROV-O helpers, hashing, lineage | canonical |
-| `core/config/` | Typed config models (`models.py`: `RouterConfig`, `BLOCKED_MODELS`) | canonical |
-| `core/v30_architecture/` | v30 forward path: async NeuralMesh agents + Rust core | forward path |
+| `src/adam/core/` | v30.next Path A kernel: ports, adapters, CLI, Nexus, harness, provenance | **canonical** |
+| `src/adam/domains/` | Pluggable Path A domain packs | canonical |
+| `core/` | Existing live Python runtime: agents, engines, schemas, governance | transitional Path A; harvest target is `src/adam/core/` |
+| `core/agents/` | Live agent implementations (`AgentBase` subclasses) | transitional; harvest target is `src/adam/core/` |
+| `core/agents/templates/` | Live reference agent templates | transitional; harvest target is `src/adam/core/` |
+| `core/engine/` | Live orchestration (`MetaOrchestrator`), graphs, consensus, simulation | transitional; harvest target is `src/adam/core/` |
+| `core/schemas/` | Current Pydantic contracts (`agent_schema.py` = agent I/O) | live contract; canonical location is being harvested |
+| `core/governance/` | Live policy, invariants, risk classes, approval, immutable ledger | transitional; harvest target is `src/adam/core/` |
+| `core/provenance/` | Live W3C PROV-O helpers, hashing, lineage | transitional; harvest target is `src/adam/core/` |
+| `core/config/` | Live typed config models (`models.py`: `RouterConfig`, `BLOCKED_MODELS`) | transitional; harvest target is `src/adam/core/` |
+| `core/v30_architecture/` | Live v30 forward path: async NeuralMesh agents + Rust core | transitional runtime; see canonical tree |
 | `config/` | YAML/JSON config registry (see §3) | canonical contract |
 | `schemas/` | JSON Schemas (agent, context, event, evaluation, ...) | canonical contract |
 | `assets/` | Externalized prompts and JSONLogic rule artifacts | canonical |
@@ -33,7 +35,7 @@ Companion docs: [README.md](README.md) (overview, diagrams, glossary) · [AGENTS
 | `docs/CONTINUATION_PROMPTS.md` | Copy-paste prompts for the next agent sessions (quarantine, edition backfill, terminals, showcase, PR backlog) | docs |
 | `showcase/` | All static HTML (GitHub Pages root). `showcase/dashboards/` = former root-level dashboards; catalog `showcase/dashboards/index.html` + `manifest.json` (rebuild: `scripts/build_dashboard_manifest.py`) | presentation |
 | `data/` | Seed data, ledgers, telemetry | data |
-| `core/zero_trust/` | Zero-trust ingestion gateway, schema bounds, triangulated feed consensus | canonical |
+| `core/zero_trust/` | Live zero-trust ingestion gateway, schema bounds, triangulated feed consensus | transitional Path A; harvest target is `src/adam/core/` |
 | `archive/` | Historical scripts; `archive/snapshots/` = learning snapshots (§7) | not imported |
 
 Root `index.html` is the only HTML page at the repo root. Generated "Index of" repo-browser pages are

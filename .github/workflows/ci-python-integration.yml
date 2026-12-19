@@ -61,7 +61,15 @@ jobs:
           NEO4J_URI: bolt://localhost:7687
           NEO4J_PASSWORD: testpassword
         run: |
-          pytest -m "integration"
+          mkdir -p test-results
+          pytest -m "integration" --durations=25 --junitxml="test-results/integration-${{ matrix.python-version }}.xml"
+      - name: Upload integration timing report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-report-${{ matrix.python-version }}
+          path: test-results/integration-${{ matrix.python-version }}.xml
+          if-no-files-found: ignore
       - name: Upload Logs on Failure
         if: failure()
         uses: actions/upload-artifact@v4

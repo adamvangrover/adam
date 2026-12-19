@@ -77,6 +77,20 @@ Dependencies are split into extras in `pyproject.toml`:
 > `uv sync --extra ...` over `pip install -r requirements/base.txt`, and if an import still fails,
 > install that package individually: `uv pip install <package>`.
 
+### Agent and CI environment alignment
+
+The root `uv.lock` is the reproducible dependency set for the workspace. For local agent work, sync the
+smallest required slice from the lockfile and include the development tools:
+
+```bash
+uv sync --frozen --extra data-science --extra orchestration --group dev
+```
+
+Add only the extras required by the slice (for example, `async-web` for the System 1 services). The current
+`.github/workflows/ci-python-unit.yml` and `ci-python-integration.yml` still install through `pip` and
+`requirements/base.txt`; their resolved environments are therefore not guaranteed to match `uv.lock`.
+Do not hand-edit either lockfile to work around an environment mismatch.
+
 ## Environment variables
 
 ```bash
