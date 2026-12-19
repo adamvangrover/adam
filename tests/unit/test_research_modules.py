@@ -27,6 +27,8 @@ class TestOSWM(unittest.TestCase):
         traj = prior.generate_trajectory(steps=10, start_pos=0.0)
         self.assertEqual(len(traj), 10)
         self.assertTrue(all(isinstance(x, float) for x in traj))
+        self.assertEqual(traj[0], 0.0)
+        self.assertEqual(prior.generate_trajectory(steps=3, start_pos=2.5)[0], 2.5)
 
     def test_noisy_wave_prior_generation(self):
         prior = NoisyWavePrior()
