@@ -5,6 +5,10 @@ Overview, diagrams and glossary: [`README.md`](../README.md#-system-architecture
 [`setup_guide.md`](setup_guide.md). Presentation templates (brands, newsletters, terminals, prompts):
 [`TEMPLATES.md`](TEMPLATES.md).
 
+The request path below describes the **currently live transitional runtime**. The v30.next canonical
+Path A kernel is `src/adam/core/`, as declared in `config/canonical_tree.yaml`; live `core/` modules remain
+in place while they are harvested. New core work should use the canonical tree and its ports.
+
 ```
 request ──► services/webapp/api.py (Flask)  /  scripts/run_adam.py  /  server/server.py (MCP)
                  │
@@ -50,6 +54,22 @@ request ──► services/webapp/api.py (Flask)  /  scripts/run_adam.py  /  ser
 tier 1 overrides the orchestrator default), `agent_schema.yaml` (confidence tiers),
 `default_universe_metadata.yaml` (crisis position metadata), `governance_policy.yaml`.
 Rules: `assets/` JSONLogic.
+
+## Operating cadences: pulses and supervised releases
+
+This is the intended safety boundary for live monitoring and canonical change; it does not claim that a
+complete automated release pipeline already exists.
+
+| Lane | May do | Must not do |
+|---|---|---|
+| **Live pulse** | Ingest current news/market observations, validate source and freshness, append provenance, evaluate existing deterministic rules, and emit early warnings or `RISK_ALERT` telemetry for Nexus to route. | Rewrite canonical data, policy, model weights, patterns, rubrics, evaluator seals, versions, or gates. A pulse is an observation/alert path, not an online-learning or self-promotion path. |
+| **Supervised release** | Review pulse history and reproducible evidence; prepare proposed updates to canonical data, weights, patterns, rubrics, sealed evaluations, versions, or gates; run the applicable deterministic and regression checks. | Promote its own proposals or bypass a protected-asset, Layer 0, or Tier 2 approval gate. |
+
+Pulse evidence should use the existing `Observation` / `ObservationStore` and provenance contracts
+([`PROVENANCE.md`](PROVENANCE.md)). Missing, stale, or unverified inputs remain explicitly pending or
+rejected; they must not be promoted to observed evidence. Material rule changes remain data/config changes
+with versioned deterministic evaluation, not LLM-authored calculations. A supervised release requires
+authenticated human approval for Tier 2 changes and preserves the prior version for replay.
 
 ## Tests
 
