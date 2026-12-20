@@ -57,9 +57,56 @@ curl -fsSL --retry 3 --retry-delay 2 \
   "${BLS_CPI_PDF_URL}" -o "${STAGE_DIR}/bls_cpi_nov2026.pdf"
 
 for series in DGS10 DFII10 BAMLH0A0HYM2; do
-  curl -fsSL --retry 3 --retry-delay 2 \
+  # Prefer the bounded fredgraph.csv endpoint; if FRED's Akamai WAF returns 403 on
+  # headless runners, fall back to the official fred.stlouisfed.org/data/<series>
+  # table and normalize the [FRED_COSD, FRED_COED] window into canonical CSV bytes.
+  fred_csv="${STAGE_DIR}/fred_${series}.csv"
+  fred_raw="${STAGE_DIR}/fred_${series}.raw"
+  if curl -fsSL --max-time 15 \
     "https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series}&cosd=${FRED_COSD}&coed=${FRED_COED}" \
-    -o "${STAGE_DIR}/fred_${series}.csv"
+    -o "${fred_raw}" 2>/dev/null; then
+    fred_mode="csv"
+  else
+    curl -fsSL --retry 3 --retry-delay 2 \
+      "https://fred.stlouisfed.org/data/${series}" \
+      -o "${fred_raw}"
+    fred_mode="html"
+  fi
+  python3 - "${fred_raw}" "${fred_csv}" "${series}" "${FRED_COSD}" "${FRED_COED}" "${fred_mode}" <<'PY'
+import pathlib
+import re
+import sys
+
+src, dst, series, cosd, coed, mode = sys.argv[1:7]
+text = pathlib.Path(src).read_text(encoding="utf-8", errors="replace")
+rows = []
+if mode == "csv":
+    for line in text.splitlines()[1:]:
+        parts = line.split(",", 1)
+        if len(parts) == 2:
+            d, v = parts[0].strip(), parts[1].strip()
+            if cosd <= d <= coed:
+                rows.append((d, "" if v == "." else v))
+else:
+    matches = re.findall(r"#(\d{4}-\d{2}-\d{2})\|\s*([^\s<]+)", text)
+    if not matches:
+        matches = re.findall(
+            r"<th[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*</th>\s*<td[^>]*>\s*([^<]*?)\s*</td>",
+            text,
+            flags=re.DOTALL,
+        )
+    for d, v in matches:
+        v = v.strip()
+        if cosd <= d <= coed:
+            rows.append((d, "" if v == "." else v))
+
+if not rows:
+    raise SystemExit(f"No FRED observations parsed for {series} in [{cosd}, {coed}] (mode={mode})")
+rows.sort(key=lambda item: item[0])
+out = [f"observation_date,{series}", *(f"{d},{v}" for d, v in rows)]
+pathlib.Path(dst).write_text("\n".join(out) + "\n", encoding="utf-8")
+PY
+  rm -f "${fred_raw}"
   sleep 0.2
 done
 
