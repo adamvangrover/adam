@@ -280,6 +280,8 @@ def run_assurance_gate(
     rubric = load_rubric(rubric_path, root)
     check_no_simulated_tags([ledger_path, *([dispatch_path] if dispatch_path else [])], root)
     req_paths: List[str | Path] = list(required_artifacts or ())
+    if req_paths and manifest_path is None:
+        raise AssuranceGateError("L0-PROV-01: --manifest is required when --require-artifact is specified")
     if dispatch_path is not None:
         req_paths.append(dispatch_path)
     pinned = verify_manifest_digests(manifest_path, root, required_paths=req_paths) if manifest_path is not None else {}

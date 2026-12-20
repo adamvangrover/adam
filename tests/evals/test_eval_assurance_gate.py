@@ -156,6 +156,16 @@ def test_manifest_missing_required_dispatch_or_artifact_aborts(repo_tmp):
         == 4
     )
 
+    # --require-artifact without --manifest -> hard abort
+    assert (
+        gate.main([
+            "--require-artifact", _rel(artifact),
+            "--ledger", "logs/decision_assurance_ledger.json",
+        ])
+        == gate.EXIT_HARD_ABORT
+        == 4
+    )
+
 
 def test_out_of_range_score_aborts_even_without_append():
     rc = gate.main([
