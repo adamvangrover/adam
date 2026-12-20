@@ -242,11 +242,20 @@ jobs:
       - name: Run Repository Assurance Gate Script (If Present)
         run: |
           if [ -f "scripts/eval_assurance_gate.py" ]; then
+            EVIDENCE_DIR="artifacts/evidence/ADAM-MM-V4N50-20261219-LIVE-RESEAL"
             python3 scripts/eval_assurance_gate.py \
               --ledger logs/decision_assurance_ledger.json \
               --dispatch market-mayhem/dispatches/vol4_no50_2026_12_19.md \
-              --manifest artifacts/evidence/ADAM-MM-V4N50-20261219-LIVE-RESEAL/manifest.sha256 \
-              --prov artifacts/evidence/ADAM-MM-V4N50-20261219-LIVE-RESEAL/prov_audit.jsonld
+              --manifest "${EVIDENCE_DIR}/manifest.sha256" \
+              --prov "${EVIDENCE_DIR}/prov_audit.jsonld" \
+              --require-artifact "${EVIDENCE_DIR}/fomc_2026_12_statement.pdf" \
+              --require-artifact "${EVIDENCE_DIR}/bls_cpi_nov2026.pdf" \
+              --require-artifact "${EVIDENCE_DIR}/fred_DGS10.csv" \
+              --require-artifact "${EVIDENCE_DIR}/fred_DFII10.csv" \
+              --require-artifact "${EVIDENCE_DIR}/fred_BAMLH0A0HYM2.csv" \
+              --require-artifact "${EVIDENCE_DIR}/sec_edgar_AVGO_10K_20261216.htm" \
+              --require-artifact "${EVIDENCE_DIR}/sec_edgar_LULU_10Q_20261208.htm" \
+              --require-artifact "${EVIDENCE_DIR}/sec_edgar_CRWV_10Q_20261112.htm"
           else
             echo "INFO: scripts/eval_assurance_gate.py not present; built-in Layer 0/1 checks passed."
           fi

@@ -91,16 +91,20 @@ def test_weighted_score_math_equals_4_22():
 def test_pass_appends_to_new_ledger_and_rejects_compliance_alias(repo_tmp):
     artifact = repo_tmp / "fomc.pdf"
     artifact.write_bytes(b"%PDF-1.7 warsh 12-0")
-    manifest = repo_tmp / "manifest.sha256"
-    manifest.write_text(f"{sha256(artifact)}  {_rel(artifact)}\n", encoding="utf-8")
     dispatch = repo_tmp / "dispatch.md"
     dispatch.write_text("Warsh 12-0 hike to 4.00-4.25% [OBSERVED]\n", encoding="utf-8")
+    manifest = repo_tmp / "manifest.sha256"
+    manifest.write_text(
+        f"{sha256(artifact)}  {_rel(artifact)}\n{sha256(dispatch)}  {_rel(dispatch)}\n",
+        encoding="utf-8",
+    )
     ledger = repo_tmp / "decision_assurance_ledger.json"
 
     rc = gate.main([
         "--run-id", "ADAM-MM-V4N50-TEST",
         "--manifest", _rel(manifest),
         "--dispatch", _rel(dispatch),
+        "--require-artifact", _rel(artifact),
         "--ledger", _rel(ledger),
         "--grounding", "4.0",
         "--reasoning", "4.4",
@@ -116,6 +120,41 @@ def test_pass_appends_to_new_ledger_and_rejects_compliance_alias(repo_tmp):
     entries[0]["layer1_rubric_canonical_1_to_5"]["compliance_note"] = "forbidden"
     ledger.write_text(json.dumps(entries), encoding="utf-8")
     assert gate.main(["--ledger", _rel(ledger)]) == gate.EXIT_HARD_ABORT
+
+
+def test_manifest_missing_required_dispatch_or_artifact_aborts(repo_tmp):
+    artifact = repo_tmp / "fomc.pdf"
+    artifact.write_bytes(b"%PDF-1.7 warsh 12-0")
+    missing_source = repo_tmp / "bls_cpi.pdf"
+    missing_source.write_bytes(b"%PDF-1.7 cpi")
+    dispatch = repo_tmp / "dispatch.md"
+    dispatch.write_text("Warsh 12-0 hike [OBSERVED]\n", encoding="utf-8")
+    ledger = repo_tmp / "ledger.json"
+
+    # Manifest omits dispatch -> hard abort
+    manifest = repo_tmp / "manifest.sha256"
+    manifest.write_text(f"{sha256(artifact)}  {_rel(artifact)}\n", encoding="utf-8")
+    assert (
+        gate.main(["--manifest", _rel(manifest), "--dispatch", _rel(dispatch), "--ledger", _rel(ledger)])
+        == gate.EXIT_HARD_ABORT
+        == 4
+    )
+
+    # Manifest includes dispatch but omits required primary artifact -> hard abort
+    manifest.write_text(
+        f"{sha256(artifact)}  {_rel(artifact)}\n{sha256(dispatch)}  {_rel(dispatch)}\n",
+        encoding="utf-8",
+    )
+    assert (
+        gate.main([
+            "--manifest", _rel(manifest),
+            "--dispatch", _rel(dispatch),
+            "--require-artifact", _rel(missing_source),
+            "--ledger", _rel(ledger),
+        ])
+        == gate.EXIT_HARD_ABORT
+        == 4
+    )
 
 
 def test_out_of_range_score_aborts_even_without_append():

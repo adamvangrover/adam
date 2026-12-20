@@ -90,7 +90,11 @@ def compute_layer1_score(
     return round(weighted, int(rubric.get("rounding_decimals", 2)))
 
 
-def verify_manifest_digests(manifest_path: str | Path, root: Path = REPO_ROOT) -> Dict[str, str]:
+def verify_manifest_digests(
+    manifest_path: str | Path,
+    root: Path = REPO_ROOT,
+    required_paths: Optional[Sequence[str | Path]] = None,
+) -> Dict[str, str]:
     """Verify every ``sha256sum`` entry in ``manifest_path`` matches on-disk bytes."""
     try:
         lines = [ln for ln in _resolve_path(manifest_path, root).read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -99,6 +103,7 @@ def verify_manifest_digests(manifest_path: str | Path, root: Path = REPO_ROOT) -
     if not lines:
         raise ManifestError(f"L0-PROV-01: manifest is empty: {manifest_path}")
     pinned: Dict[str, str] = {}
+    pinned_resolved: set[Path] = set()
     for line_no, line in enumerate(lines, start=1):
         parts = line.split(None, 1)
         if len(parts) != 2:
@@ -118,6 +123,14 @@ def verify_manifest_digests(manifest_path: str | Path, root: Path = REPO_ROOT) -
         if actual != expected:
             raise ManifestError(f"L0-PROV-01: digest mismatch for {raw_rel} (expected {expected}, got {actual})")
         pinned[raw_rel] = actual
+        pinned_resolved.add(target)
+    for req in required_paths or ():
+        try:
+            req_resolved = _resolve_path(req, root)
+        except AssuranceGateError as exc:
+            raise ManifestError(f"L0-PROV-01: {exc}") from exc
+        if req_resolved not in pinned_resolved:
+            raise ManifestError(f"L0-PROV-01: required artifact not pinned in manifest: {req}")
     return pinned
 
 
@@ -260,12 +273,16 @@ def run_assurance_gate(
     dispatch_path: Optional[str | Path] = None, run_id: Optional[str] = None,
     grounding: Optional[float] = None, reasoning: Optional[float] = None,
     learning_reusability: Optional[float] = None, catalysts: Optional[Sequence[Dict[str, Any]]] = None,
-    retrieval_time: Optional[str | datetime] = None, append: bool = False, root: Path = REPO_ROOT,
+    retrieval_time: Optional[str | datetime] = None, append: bool = False,
+    required_artifacts: Optional[Sequence[str | Path]] = None, root: Path = REPO_ROOT,
 ) -> Tuple[Any, Dict[str, Any]]:
     """Execute fail-closed Layer 0 + Layer 1 assurance gate."""
     rubric = load_rubric(rubric_path, root)
     check_no_simulated_tags([ledger_path, *([dispatch_path] if dispatch_path else [])], root)
-    pinned = verify_manifest_digests(manifest_path, root) if manifest_path is not None else {}
+    req_paths: List[str | Path] = list(required_artifacts or ())
+    if dispatch_path is not None:
+        req_paths.append(dispatch_path)
+    pinned = verify_manifest_digests(manifest_path, root, required_paths=req_paths) if manifest_path is not None else {}
     if prov_path is not None:
         verify_prov_audit(prov_path, root)
     ret_iso = (
@@ -328,6 +345,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("--reasoning", {"type": float, "default": None}),
         ("--learning-reusability", {"type": float, "default": None}),
         ("--retrieval-time", {"default": None}),
+        ("--require-artifact", {"action": "append", "default": []}),
         ("--append", {"action": "store_true"}),
     ):
         p.add_argument(flag, **kw)
@@ -340,7 +358,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         _, info = run_assurance_gate(
             ledger_path=a.ledger, rubric_path=a.rubric, manifest_path=a.manifest, prov_path=a.prov,
             dispatch_path=a.dispatch, run_id=a.run_id, grounding=a.grounding, reasoning=a.reasoning,
-            learning_reusability=a.learning_reusability, retrieval_time=a.retrieval_time, append=a.append,
+            learning_reusability=a.learning_reusability, retrieval_time=a.retrieval_time,
+            append=a.append, required_artifacts=a.require_artifact,
         )
     except (AssuranceGateError, ManifestError, ValueError, json.JSONDecodeError) as exc:
         print(f"HARD_ABORT: {exc}", file=sys.stderr)
