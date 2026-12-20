@@ -71,7 +71,11 @@ jobs:
         env:
           ADAM_SEAL_APPEND: "false"
         run: |
-          bash scripts/seal_vol4_no50.sh
+          if [ -z "$(find artifacts/evidence -name manifest.sha256 2>/dev/null)" ]; then
+            bash scripts/seal_vol4_no50.sh
+          else
+            echo "INFO: Submitted manifest.sha256 found under artifacts/evidence/; skipping CI regeneration so submitted evidence is verified."
+          fi
 
       - name: "L0-PROV-01: Verify SHA-256 Manifest & PROV-O Ledger Seal"
         run: |
