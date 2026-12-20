@@ -101,7 +101,8 @@ else:
             rows.append((d, "" if v == "." else v))
 
 if not rows:
-    raise SystemExit(f"No FRED observations parsed for {series} in [{cosd}, {coed}] (mode={mode})")
+    print(f"HARD_ABORT (L0-PROV-01): No FRED observations parsed for {series} in [{cosd}, {coed}] (mode={mode})", file=sys.stderr)
+    sys.exit(4)
 rows.sort(key=lambda item: item[0])
 out = [f"observation_date,{series}", *(f"{d},{v}" for d, v in rows)]
 pathlib.Path(dst).write_text("\n".join(out) + "\n", encoding="utf-8")
