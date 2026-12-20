@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Mayhem — Vol. IV, No. 50 | Year-End 2026 Dispatch (adamvangrover/adam)</title>
+  <meta name="description" content="ADAM Market Mayhem Vol. IV, No. 50 — Year-End 2026 Dispatch. Restrictive Regime, Macro & Cross-Asset Dashboard, Credit Deep Dives, and 70/30 Fortress/Hunt Barbell." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090f',
+              900: '#0d111a',
+              800: '#151c2c',
+              700: '#1e293b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & print optimization */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+
+    /* Subtle grid background for hero */
+    .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Print styling for clean PDF export */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 transition-colors duration-200">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Sticky Navigation & Telemetry Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-obsidian-950/85 border-b border-slate-200 dark:border-slate-800/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Repo Identifier -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <span class="font-mono font-bold text-white text-sm tracking-tighter">MM</span>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400 tracking-wide">adamvangrover/adam</span>
+            <span class="hidden sm:inline-block text-slate-300 dark:text-slate-700">/</span>
+            <span class="hidden sm:inline-block text-xs font-medium text-slate-500 dark:text-slate-400">Vol. IV, No. 50</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">Year-End 2026 Dispatch</p>
+        </div>
+      </div>
+
+      <!-- Quick Section Jump Links -->
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-400">
+        <a href="#executive-summary" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition">Summary</a>
+        <a href="#macro-dashboard" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition">Macro & Catalysts</a>
+        <a href="#credit-deep-dives" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition">Credit & Equity</a>
+        <a href="#ipo-reclass" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition">AI IPO Class</a>
+        <a href="#barbell-portfolio" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition">70/30 Barbell</a>
+        <a href="#assurance-signoff" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition">Assurance</a>
+      </nav>
+
+      <!-- Utility Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-copy-manifest" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Copy Dispatch JSON Metadata">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span class="hidden sm:inline">Copy JSON</span>
+        </button>
+        <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Print / Save PDF">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span class="hidden md:inline">PDF</span>
+        </button>
+        <button id="btn-theme" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 transition" aria-label="Toggle Light/Dark Mode">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- HERO / MASTHEAD SECTION -->
+    <section class="relative overflow-hidden rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 dark:shadow-black/40 p-6 sm:p-10 bg-grid-pattern">
+      <!-- Top Status Ribbon -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            REGIME: RESTRICTIVE [OBSERVED]
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+            TIER 2 HUMAN APPROVAL HOLD
+          </span>
+        </div>
+        <button id="btn-copy-runid" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500/50 text-xs font-mono text-slate-600 dark:text-slate-300 transition">
+          <span>RUN:</span>
+          <strong class="text-slate-900 dark:text-white">ADAM-MM-V4N50-20261219-LIVE-RESEAL</strong>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        </button>
+      </div>
+
+      <!-- Main Title -->
+      <div class="max-w-4xl">
+        <p class="font-mono text-xs sm:text-sm uppercase tracking-widest text-amber-600 dark:text-amber-400 font-semibold mb-2">
+          ADAM Neuro-Symbolic Financial Dispatch &bull; As-Of 2026-12-19
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+          Market Mayhem <span class="text-slate-400 dark:text-slate-500 font-light">—</span> Vol. IV, No. 50
+        </h1>
+        <p class="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+          Year-End 2026 Dispatch: Unanimous 12–0 Warsh FOMC hike to <strong class="text-slate-900 dark:text-white">4.00%–4.25%</strong>, <strong class="text-slate-900 dark:text-white">4.99%</strong> 10Y Treasury repricing, AI vendor-financing &amp; GPU-debt credit stress, <strong class="text-slate-900 dark:text-white">LULU $90.66</strong> cover-trigger breach, and proposed <strong class="text-slate-900 dark:text-white">70/30 Fortress/Hunt</strong> barbell.
+        </p>
+      </div>
+
+      <!-- Governance Hold Callout -->
+      <div class="mt-6 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-300/70 dark:border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="p-2 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <div class="text-xs sm:text-sm text-amber-950 dark:text-amber-100/90 leading-relaxed">
+            <strong class="font-semibold">Governance Status — TIER 2 HUMAN APPROVAL HOLD:</strong>
+            Layer 0 deterministic evidence seal is generated and verified in CI (and locally) via <code class="font-mono px-1.5 py-0.5 rounded bg-amber-200/60 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">scripts/seal_vol4_no50.sh</code>. No capital mutations or <code class="font-mono font-semibold">LULU</code> short-cover executions are authorized without explicit Tier 2 human sign-off.
+          </div>
+        </div>
+        <span class="shrink-0 font-mono text-xs px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-center">
+          L0: HOLD_PENDING_LOCAL_SEAL
+        </span>
+      </div>
+
+      <!-- KPI Strip (6 Headline Metrics) -->
+      <div class="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- KPI 1 -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-800/80 border border-slate-200 dark:border-slate-700/70 p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">FOMC Target</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">OBS</span>
+          </div>
+          <div class="mt-1.5 text-xl font-bold font-mono text-slate-900 dark:text-white">4.00–4.25%</div>
+          <div class="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">+25 bps (12–0 Warsh)</div>
+        </div>
+        <!-- KPI 2 -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-800/80 border border-slate-200 dark:border-slate-700/70 p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">Nov CPI YoY</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">OBS</span>
+          </div>
+          <div class="mt-1.5 text-xl font-bold font-mono text-slate-900 dark:text-white">+3.7%</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Core: <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">+2.9%</span></div>
+        </div>
+        <!-- KPI 3 -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-800/80 border border-slate-200 dark:border-slate-700/70 p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">US 10Y (DGS10)</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">OBS</span>
+          </div>
+          <div class="mt-1.5 text-xl font-bold font-mono text-slate-900 dark:text-white">4.99%</div>
+          <div class="mt-1 text-xs text-amber-600 dark:text-amber-400">Testing 5.00% barrier*</div>
+        </div>
+        <!-- KPI 4 -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-800/80 border border-slate-200 dark:border-slate-700/70 p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">10Y Real (DFII10)</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">OBS</span>
+          </div>
+          <div class="mt-1.5 text-xl font-bold font-mono text-slate-900 dark:text-white">2.86%</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Implied BEI ~2.13%</div>
+        </div>
+        <!-- KPI 5 -->
+        <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-800/80 border border-slate-200 dark:border-slate-700/70 p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">US HY OAS</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">OBS</span>
+          </div>
+          <div class="mt-1.5 text-xl font-bold font-mono text-slate-900 dark:text-white">371 bps</div>
+          <div class="mt-1 text-xs text-amber-600 dark:text-amber-400">Decompression risk</div>
+        </div>
+        <!-- KPI 6 -->
+        <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-mono uppercase text-rose-700 dark:text-rose-300">LULU Close</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300">BREACH</span>
+          </div>
+          <div class="mt-1.5 text-xl font-bold font-mono text-rose-700 dark:text-rose-300">$90.66</div>
+          <div class="mt-1 text-xs text-rose-600 dark:text-rose-400">-$4.34 vs &lt;$95 trigger</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: EXECUTIVE SUMMARY -->
+    <section id="executive-summary" class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm print-break-inside-avoid">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-5">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Executive Summary</h2>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] font-mono">
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">[OBSERVED] = Primary Data</span>
+          <span class="px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/25">[MODEL EST.] = Analytical / Proposed</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+        <div class="space-y-4">
+          <p>
+            Year-end 2026 closes under an explicitly <strong class="text-slate-900 dark:text-white">Restrictive</strong> monetary regime. Chair Kevin Warsh led a unanimous <strong class="font-mono text-slate-900 dark:text-white">12–0</strong> FOMC vote <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span> lifting the federal funds target range by <strong class="font-mono">+25 bps</strong> <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span> to <strong class="font-mono text-slate-900 dark:text-white">4.00%–4.25%</strong> <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span>, re-anchoring credibility after the <em>resolved</em> November CPI release printed <strong class="font-mono">+3.7% YoY</strong> headline and <strong class="font-mono">+2.9% YoY</strong> core <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span>.
+          </p>
+          <p>
+            Sovereign duration repriced immediately: <code class="font-mono text-xs font-semibold">DGS10</code> reached <strong class="font-mono">4.99%</strong> <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span>, <code class="font-mono text-xs font-semibold">DFII10</code> real yields climbed to <strong class="font-mono">2.86%</strong> <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span>, and <strong>ICE BofA US High Yield OAS</strong> (<code class="font-mono text-xs">BAMLH0A0HYM2</code>) stood at <strong class="font-mono">371 bps</strong> <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span>.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <p>
+            Across AI infrastructure and single-name credit, tighter funding conditions expose balance-sheet linkages. Broadcom (<code class="font-mono font-semibold">AVGO</code>) carries a vendor-financing and SPV structure linked to Anthropic (<code class="font-mono font-semibold">ANT</code>) <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span>, requiring circular-revenue and counterparty stress adjustments <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300">[MODEL EST.]</span>. CoreWeave (<code class="font-mono font-semibold">CRWV</code>) operates at <strong class="font-mono text-rose-600 dark:text-rose-400">0.24x</strong> EBIT/interest coverage <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span>, leaving minimal cushion at ~5% nominal long-end rates <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300">[MODEL EST.]</span>.
+          </p>
+          <p>
+            In consumer equities, Lululemon (<code class="font-mono font-semibold">LULU</code>) closed at <strong class="font-mono text-slate-900 dark:text-white">$90.66</strong> <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span>, breaching our <strong class="font-mono">&lt;$95.00</strong> short-cover trigger even after stripping one-time tariff-refund noise from normalized EPS <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300">[MODEL EST.]</span>; execution remains strictly held for Tier 2 confirmation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MACRO, MONETARY POLICY & CROSS-ASSET DASHBOARD -->
+    <section id="macro-dashboard" class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Macro, Monetary Policy &amp; Cross-Asset Dashboard</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Primary FRED / FOMC observations &amp; Catalyst State Machine Audit (<code class="font-mono">L0-CAT-02</code>)</p>
+          </div>
+        </div>
+        <!-- Epistemic Filter Pills -->
+        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-obsidian-800 p-1 rounded-xl no-print" id="macro-filter-bar">
+          <button data-filter="ALL" class="macro-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">All Series</button>
+          <button data-filter="OBSERVED" class="macro-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">[OBSERVED]</button>
+          <button data-filter="MODEL" class="macro-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Has [MODEL EST.]</button>
+        </div>
+      </div>
+
+      <!-- Macro Table -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-obsidian-800/80 text-xs font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <th class="py-3.5 px-4">Indicator / Series</th>
+              <th class="py-3.5 px-4 text-right">Figure</th>
+              <th class="py-3.5 px-4">Epistemic Tag</th>
+              <th class="py-3.5 px-4">Status / Notes</th>
+            </tr>
+          </thead>
+          <tbody id="macro-table-body" class="divide-y divide-slate-200 dark:divide-slate-800/80">
+            <tr data-tags="OBSERVED" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-4 font-medium text-slate-900 dark:text-white">FOMC Policy Rate Target</td>
+              <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">4.00%–4.25%</td>
+              <td class="py-3.5 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Unanimous 12–0 Warsh hike (+25 bps); catalyst <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">RESOLVED</code></td>
+            </tr>
+            <tr data-tags="OBSERVED" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-4 font-medium text-slate-900 dark:text-white">November 2026 Headline CPI (YoY)</td>
+              <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">+3.7%</td>
+              <td class="py-3.5 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Catalyst transitioned <code class="font-mono text-xs">SCHEDULED &rarr; RESOLVED</code></td>
+            </tr>
+            <tr data-tags="OBSERVED" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-4 font-medium text-slate-900 dark:text-white">November 2026 Core CPI (YoY)</td>
+              <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">+2.9%</td>
+              <td class="py-3.5 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Sticky services &amp; tariff pass-through</td>
+            </tr>
+            <tr data-tags="OBSERVED" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-4 font-medium text-slate-900 dark:text-white">US 10Y Treasury Yield (<code class="font-mono text-xs">DGS10</code>)</td>
+              <td class="py-3.5 px-4 text-right font-mono font-bold text-amber-600 dark:text-amber-400">4.99%</td>
+              <td class="py-3.5 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Approaching 5.00% psychological resistance <span class="text-xs text-slate-400">(FRED print; Fri 12/18 close 4.98%)</span></td>
+            </tr>
+            <tr data-tags="OBSERVED MODEL" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-4 font-medium text-slate-900 dark:text-white">US 10Y TIPS Real Yield (<code class="font-mono text-xs">DFII10</code>)</td>
+              <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">2.86%</td>
+              <td class="py-3.5 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Implied 10Y breakeven ~2.13% <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300">[MODEL EST.]</span></td>
+            </tr>
+            <tr data-tags="OBSERVED MODEL" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-4 font-medium text-slate-900 dark:text-white">US High Yield OAS (<code class="font-mono text-xs">BAMLH0A0HYM2</code>)</td>
+              <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">371 bps</td>
+              <td class="py-3.5 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Tight relative to 2.86% real rates; decompression risk <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300">[MODEL EST.]</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Yield Decomposition Visual + Catalyst State Machine -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+        <!-- 10Y Nominal Decomposition Bar -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-50 dark:bg-obsidian-800/60 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">10Y Sovereign Yield Decomposition</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Real rates account for 57.3% of nominal 10Y yield</p>
+
+            <div class="mt-5 space-y-3">
+              <!-- Stacked Bar -->
+              <div class="w-full h-8 rounded-xl overflow-hidden flex bg-slate-200 dark:bg-slate-700 shadow-inner">
+                <div class="bg-sky-500 h-full flex items-center justify-center text-[11px] font-mono font-bold text-white" style="width: 57.3%;" title="DFII10 Real Yield: 2.86%">
+                  2.86% Real
+                </div>
+                <div class="bg-amber-500 h-full flex items-center justify-center text-[11px] font-mono font-bold text-slate-950" style="width: 42.7%;" title="Implied Breakeven: ~2.13%">
+                  ~2.13% BEI
+                </div>
+              </div>
+              <div class="flex justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+                <span>0.00%</span>
+                <span class="font-semibold text-slate-900 dark:text-white">DGS10: 4.99%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700/70 flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">HY All-In Yield Proxy (DGS10 + OAS)</span>
+            <span class="font-mono font-bold text-rose-600 dark:text-rose-400">~8.70% [MODEL EST.]</span>
+          </div>
+        </div>
+
+        <!-- Catalyst State Machine Audit (L0-CAT-02) -->
+        <div class="lg:col-span-7 rounded-2xl bg-slate-50 dark:bg-obsidian-800/60 border border-slate-200 dark:border-slate-800 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Catalyst State Machine Audit</h3>
+            <span class="font-mono text-xs px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">L0-CAT-02</span>
+          </div>
+          <div class="space-y-3">
+            <!-- Catalyst 1 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800">
+              <div>
+                <div class="text-xs font-mono text-slate-500 dark:text-slate-400">2026-12-09 &bull; Monetary Policy</div>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">Dec 2026 FOMC Decision (+25 bps, 12–0)</div>
+              </div>
+              <span class="self-start sm:self-center font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                SCHEDULED &rarr; RESOLVED
+              </span>
+            </div>
+            <!-- Catalyst 2 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800">
+              <div>
+                <div class="text-xs font-mono text-slate-500 dark:text-slate-400">2026-12-10 &bull; Inflation Print</div>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">Nov 2026 CPI Release (+3.7% Headline / +2.9% Core)</div>
+              </div>
+              <span class="self-start sm:self-center font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                SCHEDULED &rarr; RESOLVED
+              </span>
+            </div>
+            <!-- Catalyst 3 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60">
+              <div>
+                <div class="text-xs font-mono text-rose-600 dark:text-rose-400">2026-12-18 Close &bull; Equity Trigger</div>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">LULU &lt;$95.00 Short-Cover Trigger ($90.66 Close)</div>
+              </div>
+              <span class="self-start sm:self-center font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                WATCH &rarr; TRIGGERED_PENDING_TIER2
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CREDIT, VENDOR-FINANCING & SINGLE-NAME DEEP DIVES -->
+    <section id="credit-deep-dives" class="space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Credit, Vendor-Financing &amp; Single-Name Deep Dives</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Balance-sheet linkages, debt-service stress, and normalized earnings triggers</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 3.1 AVGO-ANT -->
+        <article class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between shadow-sm print-break-inside-avoid">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">L1-AI-SPV-04</span>
+              <span class="font-mono text-xs text-slate-500 dark:text-slate-400">Cap: 6.5% Combined</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">3.1 AVGO–ANT Vendor-Financing / SPV Link</h3>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Broadcom (<code class="font-mono font-semibold">AVGO</code>) custom-silicon and networking deliveries to Anthropic (<code class="font-mono font-semibold">ANT</code>) involve off-balance-sheet SPV and vendor-financing conduits <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400">[OBSERVED]</span>. Under <code class="font-mono text-xs">L1-AI-SPV-04</code>, gross AI backlog cannot be valued at parity with cash-settled hyperscaler demand: analysts must cross-check consolidated receivables, SPV recourse language, and counterparty funding duration <span class="font-mono text-xs text-violet-600 dark:text-violet-400">[MODEL EST.]</span>.
+            </p>
+
+            <!-- Mini Flow Diagram -->
+            <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 dark:bg-obsidian-800/70 border border-slate-200 dark:border-slate-700/70">
+              <div class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 mb-2.5">Circular Funding Conduit Check</div>
+              <div class="flex items-center justify-between gap-1 text-center font-mono text-xs">
+                <div class="flex-1 p-2 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700">
+                  <div class="font-bold text-indigo-600 dark:text-indigo-400">AVGO</div>
+                  <div class="text-[10px] text-slate-500">3.5% Hunt</div>
+                </div>
+                <span class="text-slate-400">&rarr;</span>
+                <div class="flex-1 p-2 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                  <div class="font-bold text-amber-700 dark:text-amber-300">SPV</div>
+                  <div class="text-[10px] text-amber-700/80 dark:text-amber-300/80">Recourse?</div>
+                </div>
+                <span class="text-slate-400">&rarr;</span>
+                <div class="flex-1 p-2 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700">
+                  <div class="font-bold text-indigo-600 dark:text-indigo-400">ANT</div>
+                  <div class="text-[10px] text-slate-500">3.0% Hunt</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500 dark:text-slate-400">Combined Direct Sleeve Cap</span>
+            <span class="font-bold text-slate-900 dark:text-white">6.5% [MODEL EST.]</span>
+          </div>
+        </article>
+
+        <!-- 3.2 CRWV Interest Coverage Stress -->
+        <article class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between shadow-sm print-break-inside-avoid">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300">CREDIT STRESS</span>
+              <span class="font-mono text-xs text-rose-600 dark:text-rose-400 font-semibold">Target: 0.0%</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">3.2 CRWV Interest Coverage Stress</h3>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              CoreWeave (<code class="font-mono font-semibold">CRWV</code>) prints <strong class="font-mono text-rose-600 dark:text-rose-400">0.24x</strong> EBIT/interest coverage <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400">[OBSERVED]</span>, signaling operating earnings cover roughly one-quarter of cash debt service before depreciation add-backs or GPU-collateral refinancing <span class="font-mono text-xs text-violet-600 dark:text-violet-400">[MODEL EST.]</span>. With <code class="font-mono text-xs">DGS10</code> at <strong>4.99%</strong> and HY OAS at <strong>371 bps</strong>, refinancing spreads remain acutely sensitive to utilization resets.
+            </p>
+
+            <!-- Interactive Refinancing Stress Preview -->
+            <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 dark:bg-obsidian-800/70 border border-slate-200 dark:border-slate-700/70 space-y-3">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-slate-500 dark:text-slate-400">EBIT / Interest Coverage</span>
+                <span id="crwv-cov-val" class="font-bold text-rose-600 dark:text-rose-400">0.24x</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden relative">
+                <div id="crwv-cov-bar" class="h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-full transition-all duration-200" style="width: 24%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                <span>0.00x</span>
+                <span>0.50x</span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-semibold">1.00x Breakeven</span>
+              </div>
+              <div class="pt-1 no-print">
+                <label for="crwv-rate-slider" class="flex justify-between text-[11px] font-mono text-slate-600 dark:text-slate-300 mb-1">
+                  <span>Refi Spread Shock (bps):</span>
+                  <span id="crwv-shock-label" class="font-bold text-amber-600 dark:text-amber-400">+0 bps (Base)</span>
+                </label>
+                <input id="crwv-rate-slider" type="range" min="-100" max="250" step="25" value="0" class="w-full accent-rose-500 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500 dark:text-slate-400">Long Barbell Inclusion</span>
+            <span class="font-bold text-rose-600 dark:text-rose-400">EXCLUDED (0.0%)</span>
+          </div>
+        </article>
+
+        <!-- 3.3 LULU Cover Trigger Breach -->
+        <article class="rounded-3xl bg-white dark:bg-obsidian-900 border border-rose-200 dark:border-rose-900/60 p-6 flex flex-col justify-between shadow-sm print-break-inside-avoid">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">L1-EQ-NORM-05</span>
+              <span class="font-mono text-xs font-semibold text-rose-600 dark:text-rose-400">HOLD FOR TIER 2</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">3.3 LULU Tariff-Refund Strip &amp; Cover Breach</h3>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Lululemon (<code class="font-mono font-semibold">LULU</code>) benefited from a non-recurring tariff-refund windfall that inflated headline GAAP EPS <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400">[OBSERVED]</span>. Applying <code class="font-mono text-xs">L1-EQ-NORM-05</code>, we strip the one-time refund to isolate recurring earnings power <span class="font-mono text-xs text-violet-600 dark:text-violet-400">[MODEL EST.]</span>. At the Friday <code class="font-mono text-xs">2026-12-18</code> close, <code class="font-mono font-semibold">LULU</code> finished at <strong>$90.66</strong>, breaching the <strong>&lt;$95.00</strong> cover trigger by <strong>$4.34</strong>.
+            </p>
+
+            <!-- Price Trigger Ladder -->
+            <div class="mt-5 p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 space-y-2.5 font-mono text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 dark:text-slate-300">Short-Cover Trigger</span>
+                <span class="font-bold text-slate-900 dark:text-white">&lt; $95.00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-rose-700 dark:text-rose-300">Fri 12/18 Close [OBS]</span>
+                <span class="font-bold text-rose-700 dark:text-rose-300">$90.66</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-rose-200 dark:border-rose-800/60">
+                <span class="text-slate-600 dark:text-slate-300">Breach Margin [MOD]</span>
+                <span class="font-bold text-emerald-600 dark:text-emerald-400">-$4.34 (-4.57%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-500 dark:text-slate-400">Auto-Execution</span>
+            <span class="font-bold text-amber-600 dark:text-amber-400">DISABLED (PR SIGN-OFF REQ.)</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 2026 AI IPO CLASS RECLASSIFICATION -->
+    <section id="ipo-reclass" class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5 print-break-inside-avoid">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">AI IPO Class Reclassification (<code class="font-mono text-lg">L0-IPO-03</code>)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Listing status verified against primary exchange / EDGAR records prior to portfolio sizing</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-obsidian-800 p-1 rounded-xl no-print">
+          <button data-ipo-filter="ALL" class="ipo-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">All (7)</button>
+          <button data-ipo-filter="PUBLIC" class="ipo-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Public (5)</button>
+          <button data-ipo-filter="PRIVATE" class="ipo-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Pre-IPO (2)</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-obsidian-800/80 text-xs font-mono uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <th class="py-3 px-4">Entity</th>
+              <th class="py-3 px-4">Ticker</th>
+              <th class="py-3 px-4">Reclassified Status</th>
+              <th class="py-3 px-4">Epistemic Tag</th>
+            </tr>
+          </thead>
+          <tbody id="ipo-table-body" class="divide-y divide-slate-200 dark:divide-slate-800/80">
+            <tr data-status="PUBLIC" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">Anthropic</td>
+              <td class="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">ANT</td>
+              <td class="py-3 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-700 dark:text-sky-300">Public (2026 IPO class)</span></td>
+              <td class="py-3 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+            </tr>
+            <tr data-status="PUBLIC" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">SpaceX</td>
+              <td class="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">SPCX</td>
+              <td class="py-3 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-700 dark:text-sky-300">Public (2026 IPO class)</span></td>
+              <td class="py-3 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+            </tr>
+            <tr data-status="PUBLIC" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">CoreWeave</td>
+              <td class="py-3 px-4 font-mono font-bold text-rose-600 dark:text-rose-400">CRWV</td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-700 dark:text-sky-300">Public (2025 IPO class*)</span>
+              </td>
+              <td class="py-3 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+            </tr>
+            <tr data-status="PUBLIC" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">Cerebras Systems</td>
+              <td class="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">CBRS</td>
+              <td class="py-3 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-700 dark:text-sky-300">Public (2026 IPO class)</span></td>
+              <td class="py-3 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+            </tr>
+            <tr data-status="PUBLIC" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">SK Hynix (US/Global)</td>
+              <td class="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">SKHY</td>
+              <td class="py-3 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Public</span></td>
+              <td class="py-3 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+            </tr>
+            <tr data-status="PRIVATE" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">OpenAI</td>
+              <td class="py-3 px-4 font-mono text-slate-400">&mdash;</td>
+              <td class="py-3 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Pre-IPO (Private)</span></td>
+              <td class="py-3 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+            </tr>
+            <tr data-status="PRIVATE" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">Databricks</td>
+              <td class="py-3 px-4 font-mono text-slate-400">&mdash;</td>
+              <td class="py-3 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Pre-IPO (Private)</span></td>
+              <td class="py-3 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">[OBSERVED]</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 font-mono">
+        *Layer 0 Audit Footnote: CoreWeave (CRWV) completed its Nasdaq IPO in March 2025 (2025 IPO class) and is verified public alongside the 2026 AI infrastructure cohort.
+      </p>
+    </section>
+
+    <!-- SECTION 5: PROPOSED 70/30 FORTRESS / HUNT BARBELL -->
+    <section id="barbell-portfolio" class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-mono text-xs font-bold flex items-center justify-center">05</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Proposed 70/30 Fortress / Hunt Barbell</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">All target weights are proposed <span class="font-mono text-violet-600 dark:text-violet-400">[MODEL EST.]</span> totaling 100.0% &mdash; <strong>not</strong> committed capital mutations</p>
+          </div>
+        </div>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+          PENDING TIER 2 APPROVAL
+        </span>
+      </div>
+
+      <!-- Visual Barbell Proportion Bar + Interactive Donut -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- SVG Donut Chart -->
+        <div class="lg:col-span-4 flex flex-col items-center justify-center p-5 rounded-2xl bg-slate-50 dark:bg-obsidian-800/60 border border-slate-200 dark:border-slate-800">
+          <div class="relative w-52 h-52">
+            <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90" id="barbell-svg">
+              <!-- Background Track -->
+              <circle cx="100" cy="100" r="74" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="24" />
+              <!-- Fortress 70% (Circumference = 2 * pi * 74 = 464.96; 70% = 325.47) -->
+              <circle id="arc-fortress" cx="100" cy="100" r="74" fill="none" stroke="#10b981" stroke-width="24" stroke-dasharray="325.47 464.96" stroke-dashoffset="0" class="transition-all duration-300 cursor-pointer hover:opacity-90" />
+              <!-- Hunt 30% (30% = 139.49) -->
+              <circle id="arc-hunt" cx="100" cy="100" r="74" fill="none" stroke="#6366f1" stroke-width="24" stroke-dasharray="139.49 464.96" stroke-dashoffset="-325.47" class="transition-all duration-300 cursor-pointer hover:opacity-90" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span id="donut-center-label" class="text-xs font-mono uppercase text-slate-500 dark:text-slate-400">Barbell</span>
+              <span id="donut-center-value" class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">70 / 30</span>
+              <span id="donut-center-sub" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">100.0% Total</span>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center gap-4 text-xs font-mono">
+            <button type="button" data-sleeve="FORTRESS" class="sleeve-legend-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span>Fortress 70%</span>
+            </button>
+            <button type="button" data-sleeve="HUNT" class="sleeve-legend-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              <span>Hunt 30%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sleeve Tables Side-by-Side -->
+        <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Fortress Sleeve -->
+          <div id="panel-fortress" class="rounded-2xl border border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-950/10 p-5 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wide font-mono">Fortress Sleeve</h3>
+              <span class="font-mono text-sm font-extrabold text-emerald-700 dark:text-emerald-300">70.0%</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div>
+                  <span class="font-mono font-bold text-slate-900 dark:text-white">SGOV</span>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">T-bill liquidity &amp; Warsh-hike carry</p>
+                </div>
+                <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">30.0%</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div>
+                  <span class="font-mono font-bold text-slate-900 dark:text-white">JAAA</span>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">AAA CLO floating-rate spread insulation</p>
+                </div>
+                <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">25.0%</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div>
+                  <span class="font-mono font-bold text-slate-900 dark:text-white">BRK.B</span>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Cash-rich compounder &amp; insurance float</p>
+                </div>
+                <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">7.0%</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div>
+                  <span class="font-mono font-bold text-slate-900 dark:text-white">ICE</span>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Rate-volatility &amp; clearing infrastructure</p>
+                </div>
+                <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">5.0%</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div>
+                  <span class="font-mono font-bold text-slate-900 dark:text-white">VVR</span>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Senior floating-rate loan income</p>
+                </div>
+                <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">3.0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hunt Sleeve -->
+          <div id="panel-hunt" class="rounded-2xl border border-indigo-500/30 bg-indigo-50/30 dark:bg-indigo-950/10 p-5 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-indigo-800 dark:text-indigo-300 uppercase tracking-wide font-mono">Hunt Sleeve</h3>
+              <span class="font-mono text-sm font-extrabold text-indigo-700 dark:text-indigo-300">30.0%</span>
+            </div>
+            <div class="space-y-1.5 text-xs max-h-80 overflow-y-auto pr-1">
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">AVGO</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; Custom AI ASICs (SPV cap)</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">3.5%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">TSM</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; Leading-edge foundry bottleneck</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">3.5%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">GOOGL</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; Vertically integrated TPU &amp; search</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">3.5%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">GEV</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; Grid electrification &amp; gas turbines</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">3.5%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">ANT</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; Frontier-model leader (2026 IPO)</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">3.0%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">ASML</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; EUV lithography monopoly</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">2.5%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">MSFT</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; Enterprise cloud &amp; AI distribution</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">2.5%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">AMZN</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; AWS infrastructure &amp; logistics</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">2.0%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">SPCX</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; Orbital launch &amp; Starlink (2026 IPO)</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">2.0%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-obsidian-900/90 border border-slate-200/80 dark:border-slate-800">
+                <div><span class="font-mono font-bold text-slate-900 dark:text-white">MU</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">&mdash; HBM memory cycle torque</span></div>
+                <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">1.5%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/60 dark:border-amber-700/50">
+                <div><span class="font-mono font-bold text-amber-800 dark:text-amber-300">Hedges</span> <span class="text-[11px] text-amber-700/90 dark:text-amber-200/80">&mdash; Tail-risk convexity (HY/equity)</span></div>
+                <span class="font-mono font-bold text-amber-700 dark:text-amber-300">2.5%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Macro Stress Scenario Strip -->
+      <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-800/60 border border-slate-200 dark:border-slate-800 p-5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Barbell Regime Stress Preview <span class="font-mono text-xs font-normal text-violet-600 dark:text-violet-400">[MODEL EST. / ILLUSTRATIVE]</span></h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Select a 2027 Q1 macro shock to inspect expected sleeve behavior</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="scenario-buttons">
+            <button data-scenario="BASE" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition">Base (4.99% 10Y)</button>
+            <button data-scenario="BEAR_RATES" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">10Y &gt; 5.35%</button>
+            <button data-scenario="HY_WIDEN" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">HY OAS +150 bps</button>
+          </div>
+        </div>
+        <div id="scenario-output" class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: ASSURANCE, SEAL & SIGN-OFF SUMMARY -->
+    <section id="assurance-signoff" class="rounded-3xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6 print-break-inside-avoid">
+      <div class="flex items-center gap-3">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-mono text-xs font-bold flex items-center justify-center">06</span>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Assurance &amp; Sign-Off Summary</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Layer 0 deterministic evidence seal, Layer 1 rubric (<code class="font-mono">L2-RUBRIC-06</code>), and Tier 2 gate</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Layer 0 Seal Command & Tier 2 Gate -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-2xl bg-slate-50 dark:bg-obsidian-800/70 border border-slate-200 dark:border-slate-700/70 p-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-mono uppercase text-slate-500 dark:text-slate-400">Layer 0 Deterministic Evidence Seal</span>
+              <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">HOLD_PENDING_LOCAL_SEAL</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mb-3">
+              Verified in CI and locally without ledger mutation until Tier 2 human sign-off:
+            </p>
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs overflow-x-auto">
+              <code id="seal-cmd" class="whitespace-nowrap">ADAM_SEAL_APPEND=false bash scripts/seal_vol4_no50.sh</code>
+              <button id="btn-copy-seal" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition no-print">
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/50 p-5">
+            <div class="text-xs font-mono font-bold uppercase text-rose-700 dark:text-rose-300 mb-1.5">Tier 2 Human Gate (Mandatory)</div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Publishing <strong>Vol. IV, No. 50</strong>, mutating portfolio weights, or executing the <code class="font-mono font-semibold">LULU</code> short cover at <strong>$90.66</strong> <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400">[OBSERVED]</span> requires explicit human approval on the repository Pull Request.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Provisional Layer 1 Rubric Score (4.22 / 5.00) -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-50 dark:bg-obsidian-800/70 border border-slate-200 dark:border-slate-700/70 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <div class="text-xs font-mono uppercase text-slate-500 dark:text-slate-400">Provisional Layer 1 Score</div>
+                <div class="text-xs font-mono text-slate-400">Rubric ID: L2-RUBRIC-06</div>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">4.22 <span class="text-sm font-normal text-slate-400">/ 5.00</span></div>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300">[MODEL EST.]</span>
+              </div>
+            </div>
+
+            <div class="space-y-3.5 text-xs">
+              <!-- Grounding -->
+              <div>
+                <div class="flex justify-between font-mono mb-1">
+                  <span class="text-slate-700 dark:text-slate-300">Grounding (45% wt)</span>
+                  <span class="font-bold text-slate-900 dark:text-white">4.0 / 5.0 <span class="text-slate-400">(1.80)</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 80%;"></div>
+                </div>
+              </div>
+              <!-- Reasoning -->
+              <div>
+                <div class="flex justify-between font-mono mb-1">
+                  <span class="text-slate-700 dark:text-slate-300">Reasoning (35% wt)</span>
+                  <span class="font-bold text-slate-900 dark:text-white">4.4 / 5.0 <span class="text-slate-400">(1.54)</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-sky-500 rounded-full" style="width: 88%;"></div>
+                </div>
+              </div>
+              <!-- Learning & Reusability -->
+              <div>
+                <div class="flex justify-between font-mono mb-1">
+                  <span class="text-slate-700 dark:text-slate-300">Learning &amp; Reusability (20% wt)</span>
+                  <span class="font-bold text-slate-900 dark:text-white">4.4 / 5.0 <span class="text-slate-400">(0.88)</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-indigo-500 rounded-full" style="width: 88%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-200 dark:border-slate-700/70 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            Formula: 0.45(4.0) + 0.35(4.4) + 0.20(4.4) = 4.22
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div class="font-mono">
+      adamvangrover/adam &bull; Market Mayhem Vol. IV, No. 50 &bull; As-Of 2026-12-19
+    </div>
+    <div>
+      Research &amp; risk-control dispatch only. Not automated execution or investment advice.
+    </div>
+  </footer>
+
+  <!-- Self-Contained Interactive Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Structured dispatch manifest for clipboard export
+      const DISPATCH_MANIFEST = {
+        repository: 'adamvangrover/adam',
+        title: 'Market Mayhem — Vol. IV, No. 50 (Year-End 2026 Dispatch)',
+        run_id: 'ADAM-MM-V4N50-20261219-LIVE-RESEAL',
+        as_of_date: '2026-12-19',
+        regime: 'Restrictive [OBSERVED]',
+        governance_status: 'TIER 2 HUMAN APPROVAL HOLD',
+        layer0_status: 'HOLD_PENDING_LOCAL_SEAL',
+        seal_command: 'ADAM_SEAL_APPEND=false bash scripts/seal_vol4_no50.sh',
+        provisional_rubric_score: {
+          rubric_id: 'L2-RUBRIC-06',
+          total: 4.22,
+          grounding: 4.0,
+          reasoning: 4.4,
+          learning_reusability: 4.4
+        },
+        key_observations: {
+          fomc_target: '4.00%-4.25% (+25 bps, 12-0 Warsh)',
+          nov_cpi_headline_yoy: '+3.7%',
+          nov_cpi_core_yoy: '+2.9%',
+          dgs10: '4.99%',
+          dfii10: '2.86%',
+          hy_oas_bps: 371,
+          crwv_ebit_interest_coverage: '0.24x',
+          lulu_close: 90.66,
+          lulu_cover_trigger: '<95.00 (TRIGGERED_PENDING_TIER2_APPROVAL)'
+        },
+        proposed_barbell: {
+          fortress_pct: 70.0,
+          hunt_pct: 30.0
+        }
+      };
+
+      // Toast helper (never uses alert/confirm)
+      function showToast(message, tone) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const bgClass = tone === 'warn'
+          ? 'bg-amber-600 text-white'
+          : 'bg-slate-900 dark:bg-emerald-600 text-white';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-mono shadow-lg transition-all duration-300 opacity-0 translate-y-2 ${bgClass}`;
+        el.textContent = message;
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+          el.classList.remove('opacity-0', 'translate-y-2');
+        });
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 2400);
+      }
+
+      // Reliable clipboard copy using execCommand('copy') for iframe/file compatibility
+      function copyText(text, label) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast(`Copied ${label} to clipboard`);
+        } catch (err) {
+          showToast(`Unable to copy ${label}`, 'warn');
+        }
+      }
+
+      // Theme toggle (Dark / Light)
+      const btnTheme = document.getElementById('btn-theme');
+      if (btnTheme) {
+        btnTheme.addEventListener('click', () => {
+          const html = document.documentElement;
+          html.classList.toggle('dark');
+          const mode = html.classList.contains('dark') ? 'Dark Terminal' : 'Light Print';
+          showToast(`Switched to ${mode} theme`);
+        });
+      }
+
+      // Print button
+      const btnPrint = document.getElementById('btn-print');
+      if (btnPrint) {
+        btnPrint.addEventListener('click', () => window.print());
+      }
+
+      // Copy buttons
+      const btnCopyRunId = document.getElementById('btn-copy-runid');
+      if (btnCopyRunId) {
+        btnCopyRunId.addEventListener('click', () => {
+          copyText(DISPATCH_MANIFEST.run_id, 'Run ID');
+        });
+      }
+
+      const btnCopySeal = document.getElementById('btn-copy-seal');
+      if (btnCopySeal) {
+        btnCopySeal.addEventListener('click', () => {
+          copyText(DISPATCH_MANIFEST.seal_command, 'Layer 0 Seal Command');
+        });
+      }
+
+      const btnCopyManifest = document.getElementById('btn-copy-manifest');
+      if (btnCopyManifest) {
+        btnCopyManifest.addEventListener('click', () => {
+          copyText(JSON.stringify(DISPATCH_MANIFEST, null, 2), 'Dispatch JSON Manifest');
+        });
+      }
+
+      // Macro table epistemic filter
+      const macroButtons = document.querySelectorAll('.macro-filter-btn');
+      const macroRows = document.querySelectorAll('#macro-table-body tr');
+      macroButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          macroButtons.forEach((b) => {
+            b.className = 'macro-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+          });
+          btn.className = 'macro-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+
+          macroRows.forEach((row) => {
+            const tags = row.getAttribute('data-tags') || '';
+            const show = filter === 'ALL' || tags.includes(filter);
+            row.style.display = show ? '' : 'none';
+          });
+        });
+      });
+
+      // IPO table status filter
+      const ipoButtons = document.querySelectorAll('.ipo-filter-btn');
+      const ipoRows = document.querySelectorAll('#ipo-table-body tr');
+      ipoButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-ipo-filter');
+          ipoButtons.forEach((b) => {
+            b.className = 'ipo-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+          });
+          btn.className = 'ipo-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition';
+
+          ipoRows.forEach((row) => {
+            const status = row.getAttribute('data-status') || '';
+            row.style.display = (filter === 'ALL' || status === filter) ? '' : 'none';
+          });
+        });
+      });
+
+      // CRWV Interest Coverage Refinancing Slider (Illustrative sensitivity)
+      const crwvSlider = document.getElementById('crwv-rate-slider');
+      const crwvCovVal = document.getElementById('crwv-cov-val');
+      const crwvCovBar = document.getElementById('crwv-cov-bar');
+      const crwvShockLabel = document.getElementById('crwv-shock-label');
+      if (crwvSlider && crwvCovVal && crwvCovBar && crwvShockLabel) {
+        crwvSlider.addEventListener('input', () => {
+          const bps = Number(crwvSlider.value);
+          // Assume ~8.70% baseline all-in refinancing cost; coverage scales inversely with interest expense
+          const baseRate = 8.70;
+          const shockedRate = Math.max(4.0, baseRate + bps / 100);
+          const stressedCov = 0.24 * (baseRate / shockedRate);
+          crwvCovVal.textContent = `${stressedCov.toFixed(2)}x`;
+          crwvCovBar.style.width = `${Math.min(100, Math.max(6, stressedCov * 100))}%`;
+          if (bps === 0) {
+            crwvShockLabel.textContent = '+0 bps (Base)';
+          } else if (bps > 0) {
+            crwvShockLabel.textContent = `+${bps} bps (Stress)`;
+          } else {
+            crwvShockLabel.textContent = `${bps} bps (Relief)`;
+          }
+        });
+      }
+
+      // Barbell Donut & Sleeve Highlighting
+      const arcFortress = document.getElementById('arc-fortress');
+      const arcHunt = document.getElementById('arc-hunt');
+      const panelFortress = document.getElementById('panel-fortress');
+      const panelHunt = document.getElementById('panel-hunt');
+      const donutLabel = document.getElementById('donut-center-label');
+      const donutVal = document.getElementById('donut-center-value');
+      const donutSub = document.getElementById('donut-center-sub');
+
+      function highlightSleeve(sleeve) {
+        if (!panelFortress || !panelHunt) return;
+        panelFortress.classList.remove('ring-2', 'ring-emerald-500');
+        panelHunt.classList.remove('ring-2', 'ring-indigo-500');
+        if (sleeve === 'FORTRESS') {
+          panelFortress.classList.add('ring-2', 'ring-emerald-500');
+          donutLabel.textContent = 'Fortress';
+          donutVal.textContent = '70.0%';
+          donutSub.textContent = '5 Core Positions';
+        } else if (sleeve === 'HUNT') {
+          panelHunt.classList.add('ring-2', 'ring-indigo-500');
+          donutLabel.textContent = 'Hunt';
+          donutVal.textContent = '30.0%';
+          donutSub.textContent = '10 Equities + Hedges';
+        } else {
+          donutLabel.textContent = 'Barbell';
+          donutVal.textContent = '70 / 30';
+          donutSub.textContent = '100.0% Total';
+        }
+      }
+
+      if (arcFortress) arcFortress.addEventListener('click', () => highlightSleeve('FORTRESS'));
+      if (arcHunt) arcHunt.addEventListener('click', () => highlightSleeve('HUNT'));
+      document.querySelectorAll('.sleeve-legend-btn').forEach((btn) => {
+        btn.addEventListener('click', () => highlightSleeve(btn.getAttribute('data-sleeve')));
+      });
+
+      // Barbell Stress Scenario Preview
+      const SCENARIOS = {
+        BASE: [
+          { title: 'Fortress (70%)', badge: '+4.5% to +5.4% Carry', tone: 'emerald', desc: 'SGOV (30%) and JAAA (25%) harvest Warsh-hike floating rates with minimal duration drag.' },
+          { title: 'Hunt (30%)', badge: 'Selective AI Compounding', tone: 'indigo', desc: 'Foundry (TSM), EUV (ASML), and grid power (GEV) offset SPV-capped AVGO/ANT exposure.' },
+          { title: 'Hedges (2.5%)', badge: 'Low-Cost Convexity', tone: 'amber', desc: 'Maintains asymmetric tail protection while HY OAS sits tight at 371 bps.' }
+        ],
+        BEAR_RATES: [
+          { title: 'Fortress (70%)', badge: 'Duration Insulated', tone: 'emerald', desc: '58% in T-bills/floating credit (SGOV, JAAA, VVR) reprices higher; ICE benefits from rate-vol clearing.' },
+          { title: 'Hunt (30%)', badge: 'Multiple Compression', tone: 'rose', desc: 'Long-duration AI multiples face 5.35%+ discount-rate pressure; CRWV excluded at 0.0%.' },
+          { title: 'Hedges (2.5%)', badge: 'Drawdown Buffer', tone: 'amber', desc: 'Equity/credit downside convexity offsets Hunt beta drawdown during rate spikes.' }
+        ],
+        HY_WIDEN: [
+          { title: 'Fortress (70%)', badge: 'Up-in-Quality Anchor', tone: 'emerald', desc: 'SGOV & AAA CLOs (JAAA) hold par resilience; VVR (3%) faces modest mark-to-market spread widening.' },
+          { title: 'Hunt (30%)', badge: 'Balance-Sheet Divergence', tone: 'indigo', desc: 'Cash-fortress hyperscalers (GOOGL, MSFT, AMZN) outperform leveraged GPU-debt peers.' },
+          { title: 'Hedges (2.5%)', badge: 'High Payoff Convexity', tone: 'emerald', desc: 'HY OAS decompression from 371 bps toward 520+ bps directly monetizes tail hedges.' }
+        ]
+      };
+
+      const scenarioOutput = document.getElementById('scenario-output');
+      const scenarioBtns = document.querySelectorAll('.scenario-btn');
+
+      function renderScenario(key) {
+        if (!scenarioOutput || !SCENARIOS[key]) return;
+        const toneClasses = {
+          emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          indigo: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300',
+          amber: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+          rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+        };
+        scenarioOutput.innerHTML = SCENARIOS[key].map((item) => `
+          <div class="p-3.5 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-mono font-bold text-slate-900 dark:text-white">${item.title}</span>
+              <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-md ${toneClasses[item.tone]}">${item.badge}</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${item.desc}</p>
+          </div>
+        `).join('');
+      }
+
+      scenarioBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-scenario');
+          scenarioBtns.forEach((b) => {
+            b.className = 'scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+          });
+          btn.className = 'scenario-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition';
+          renderScenario(key);
+        });
+      });
+
+      // Initialize default scenario on load
+      window.addEventListener('DOMContentLoaded', () => {
+        renderScenario('BASE');
+      });
+    })();
+  </script>
+</body>
+</html>
