@@ -12,7 +12,7 @@ This root `EXPERIENCE.md` captures durable operational lessons from live Market 
 ### `L0-SIM-01` — Reject `[Simulated]` & Unhashed Artifacts
 - **Layer:** Layer 0 (Non-Compensatory Hard Abort, exit `4`)
 - **Rule:** Hard-block any dispatch, ledger entry, or evidence bundle containing a `[Simulated` marker or referencing primary evidence without a verified SHA-256 digest in `manifest.sha256` and a `PASS_LOCAL_SEALED` W3C PROV-O `prov_audit.jsonld`.
-- **Verification:** Enforced by `scripts/seal_vol4_no50.sh`, `evals/runner/eval_assurance_gate.py`, and `.github/workflows/adam_assurance_gate.yml`.
+- **Verification:** Enforced by `scripts/seal_vol4_no50.sh` (executed deterministically in CI with `ADAM_SEAL_APPEND=false` as well as locally), `evals/runner/eval_assurance_gate.py`, and `.github/workflows/adam_assurance_gate.yml`.
 
 ### `L0-CAT-02` — Catalyst Expiry State Machine
 - **Layer:** Layer 0 (Non-Compensatory Hard Abort, exit `4`)
@@ -22,7 +22,7 @@ This root `EXPERIENCE.md` captures durable operational lessons from live Market 
 ### `L0-IPO-03` — Listing-Status Verification
 - **Layer:** Layer 0 (Grounding & Entity Classification)
 - **Rule:** Verify public vs. pre-IPO listing status against primary exchange/SEC EDGAR records before sizing or classifying issuers (e.g., 2026 AI IPO class: `ANT`, `SPCX`, `CRWV`, `CBRS`, `SKHY` public; OpenAI and Databricks pre-IPO).
-- **Verification:** Cross-checked against SEC EDGAR submissions pinned in `manifest.sha256`.
+- **Verification:** Cross-checked against immutable SEC EDGAR filings pinned in `manifest.sha256`.
 
 ### `L1-AI-SPV-04` — Vendor-Financing / SPV Cross-Check
 - **Layer:** Layer 1 (Reasoning & Downside Rigor)

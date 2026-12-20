@@ -17,11 +17,17 @@ MANIFEST_PATH="${EVIDENCE_DIR}/manifest.sha256"
 PROV_PATH="${EVIDENCE_DIR}/prov_audit.jsonld"
 
 SEC_USER_AGENT="${SEC_USER_AGENT:-ADAM-OS-Assurance/30.1 (research@adam-os.local)}"
+RETRIEVAL_TIME="${ADAM_RETRIEVAL_TIME:-2026-12-19T21:00:00Z}"
+SEAL_APPEND="${ADAM_SEAL_APPEND:-true}"
+FRED_COSD="${ADAM_FRED_COSD:-2026-01-01}"
+FRED_COED="${ADAM_FRED_COED:-2026-12-19}"
+
+# Immutable primary evidence URLs (dated releases, bounded date windows, pinned SEC accession docs)
 FOMC_PDF_URL="${FOMC_PDF_URL:-https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf}"
-BLS_CPI_PDF_URL="${BLS_CPI_PDF_URL:-https://www.bls.gov/news.release/pdf/cpi.pdf}"
-AVGO_SEC_URL="${AVGO_SEC_URL:-https://data.sec.gov/submissions/CIK0001730168.json}"
-LULU_SEC_URL="${LULU_SEC_URL:-https://data.sec.gov/submissions/CIK0001397187.json}"
-CRWV_SEC_URL="${CRWV_SEC_URL:-https://data.sec.gov/submissions/CIK0001769628.json}"
+BLS_CPI_PDF_URL="${BLS_CPI_PDF_URL:-https://www.bls.gov/news.release/archives/cpi_12102026.pdf}"
+AVGO_SEC_URL="${AVGO_SEC_URL:-https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm}"
+LULU_SEC_URL="${LULU_SEC_URL:-https://www.sec.gov/Archives/edgar/data/1397187/000139718726000150/lulu-20261101.htm}"
+CRWV_SEC_URL="${CRWV_SEC_URL:-https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm}"
 
 GROUNDING_SCORE="${ADAM_GROUNDING_SCORE:-4.0}"
 REASONING_SCORE="${ADAM_REASONING_SCORE:-4.4}"
@@ -46,25 +52,28 @@ mkdir -p "${STAGE_DIR}"
 
 echo "[2/4] Fetching primary evidence into staging dir ${STAGE_DIR} ..."
 curl -fsSL --retry 3 --retry-delay 2 "${FOMC_PDF_URL}" -o "${STAGE_DIR}/fomc_2026_12_statement.pdf"
-curl -fsSL --retry 3 --retry-delay 2 "${BLS_CPI_PDF_URL}" -o "${STAGE_DIR}/bls_cpi_nov2026.pdf"
+curl -fsSL --retry 3 --retry-delay 2 \
+  -H "User-Agent: ${SEC_USER_AGENT}" \
+  "${BLS_CPI_PDF_URL}" -o "${STAGE_DIR}/bls_cpi_nov2026.pdf"
 
 for series in DGS10 DFII10 BAMLH0A0HYM2; do
   curl -fsSL --retry 3 --retry-delay 2 \
-    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series}" \
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series}&cosd=${FRED_COSD}&coed=${FRED_COED}" \
     -o "${STAGE_DIR}/fred_${series}.csv"
+  sleep 0.2
 done
 
 curl -fsSL --retry 3 --retry-delay 2 \
   -H "User-Agent: ${SEC_USER_AGENT}" -H "Accept-Encoding: gzip, deflate" --compressed \
-  "${AVGO_SEC_URL}" -o "${STAGE_DIR}/sec_edgar_AVGO_submissions.json"
+  "${AVGO_SEC_URL}" -o "${STAGE_DIR}/sec_edgar_AVGO_10K_20261216.htm"
 sleep 0.2
 curl -fsSL --retry 3 --retry-delay 2 \
   -H "User-Agent: ${SEC_USER_AGENT}" -H "Accept-Encoding: gzip, deflate" --compressed \
-  "${LULU_SEC_URL}" -o "${STAGE_DIR}/sec_edgar_LULU_submissions.json"
+  "${LULU_SEC_URL}" -o "${STAGE_DIR}/sec_edgar_LULU_10Q_20261208.htm"
 sleep 0.2
 curl -fsSL --retry 3 --retry-delay 2 \
   -H "User-Agent: ${SEC_USER_AGENT}" -H "Accept-Encoding: gzip, deflate" --compressed \
-  "${CRWV_SEC_URL}" -o "${STAGE_DIR}/sec_edgar_CRWV_submissions.json"
+  "${CRWV_SEC_URL}" -o "${STAGE_DIR}/sec_edgar_CRWV_10Q_20261112.htm"
 
 ARTIFACT_NAMES=(
   "fomc_2026_12_statement.pdf"
@@ -72,9 +81,9 @@ ARTIFACT_NAMES=(
   "fred_DGS10.csv"
   "fred_DFII10.csv"
   "fred_BAMLH0A0HYM2.csv"
-  "sec_edgar_AVGO_submissions.json"
-  "sec_edgar_LULU_submissions.json"
-  "sec_edgar_CRWV_submissions.json"
+  "sec_edgar_AVGO_10K_20261216.htm"
+  "sec_edgar_LULU_10Q_20261208.htm"
+  "sec_edgar_CRWV_10Q_20261112.htm"
 )
 
 write_manifest_and_prov() {
@@ -88,14 +97,13 @@ write_manifest_and_prov() {
   files+=("${DISPATCH_PATH}")
   sha256sum "${files[@]}" > "${manifest_file}"
 
-  python3 - "${RUN_ID}" "${manifest_file}" "${prov_file}" "${DISPATCH_PATH}" <<'PY'
+  python3 - "${RUN_ID}" "${manifest_file}" "${prov_file}" "${DISPATCH_PATH}" "${RETRIEVAL_TIME}" <<'PY'
 import hashlib
 import json
 import pathlib
 import sys
-from datetime import datetime, timezone
 
-run_id, manifest_path, prov_path, dispatch_path = sys.argv[1:5]
+run_id, manifest_path, prov_path, dispatch_path, retrieval_time = sys.argv[1:6]
 manifest_file = pathlib.Path(manifest_path)
 entities = []
 for line in manifest_file.read_text(encoding="utf-8").splitlines():
@@ -122,7 +130,7 @@ prov_doc = {
     "dispatch_path": dispatch_path,
     "layer0_status": "PASS_LOCAL_SEALED",
     "prov:wasAssociatedWith": "scripts/seal_vol4_no50.sh",
-    "prov:endedAtTime": datetime.now(timezone.utc).isoformat(),
+    "prov:endedAtTime": retrieval_time,
     "prov:used": entities,
     "adam:manifestPath": manifest_path,
     "adam:manifestSha256": hashlib.sha256(manifest_file.read_bytes()).hexdigest(),
@@ -140,26 +148,35 @@ python3 scripts/eval_assurance_gate.py \
   --dispatch "${DISPATCH_PATH}" \
   --ledger "${LEDGER_PATH}" \
   --rubric "${RUBRIC_PATH}" \
+  --retrieval-time "${RETRIEVAL_TIME}" \
   --grounding "${GROUNDING_SCORE}" \
   --reasoning "${REASONING_SCORE}" \
   --learning-reusability "${LEARNING_SCORE}"
 
-echo "[4/4] Promoting validated evidence to ${EVIDENCE_DIR} and appending ledger entry ..."
 mkdir -p "${EVIDENCE_DIR}"
 for name in "${ARTIFACT_NAMES[@]}"; do
   mv -f "${STAGE_DIR}/${name}" "${EVIDENCE_DIR}/${name}"
 done
 write_manifest_and_prov "${EVIDENCE_DIR}"
-python3 scripts/eval_assurance_gate.py \
-  --run-id "${RUN_ID}" \
-  --manifest "${MANIFEST_PATH}" \
-  --prov "${PROV_PATH}" \
-  --dispatch "${DISPATCH_PATH}" \
-  --ledger "${LEDGER_PATH}" \
-  --rubric "${RUBRIC_PATH}" \
-  --grounding "${GROUNDING_SCORE}" \
-  --reasoning "${REASONING_SCORE}" \
-  --learning-reusability "${LEARNING_SCORE}" \
-  --append
+
+gate_args=(
+  --run-id "${RUN_ID}"
+  --manifest "${MANIFEST_PATH}"
+  --prov "${PROV_PATH}"
+  --dispatch "${DISPATCH_PATH}"
+  --ledger "${LEDGER_PATH}"
+  --rubric "${RUBRIC_PATH}"
+  --retrieval-time "${RETRIEVAL_TIME}"
+  --grounding "${GROUNDING_SCORE}"
+  --reasoning "${REASONING_SCORE}"
+  --learning-reusability "${LEARNING_SCORE}"
+)
+if [[ "${SEAL_APPEND}" == "true" ]]; then
+  echo "[4/4] Promoting validated evidence to ${EVIDENCE_DIR} and appending ledger entry ..."
+  gate_args+=(--append)
+else
+  echo "[4/4] Promoting validated evidence to ${EVIDENCE_DIR} (ADAM_SEAL_APPEND=${SEAL_APPEND}; ledger not mutated) ..."
+fi
+python3 scripts/eval_assurance_gate.py "${gate_args[@]}"
 
 echo "SEAL COMPLETE: ${RUN_ID}"
