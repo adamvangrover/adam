@@ -118,6 +118,16 @@ def test_pass_appends_to_new_ledger_and_rejects_compliance_alias(repo_tmp):
     assert gate.main(["--ledger", _rel(ledger)]) == gate.EXIT_HARD_ABORT
 
 
+def test_out_of_range_score_aborts_even_without_append():
+    rc = gate.main([
+        "--ledger", "logs/decision_assurance_ledger.json",
+        "--grounding", "9.9",
+        "--reasoning", "4.4",
+        "--learning-reusability", "4.4",
+    ])
+    assert rc == gate.EXIT_HARD_ABORT == 4
+
+
 def test_seeded_ledger_and_dispatch_pass_gate():
     rc = gate.main([
         "--ledger", "logs/decision_assurance_ledger.json",

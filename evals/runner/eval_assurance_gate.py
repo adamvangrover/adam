@@ -280,13 +280,17 @@ def run_assurance_gate(
         raw_ledger = json.loads(resolved_ledger.read_text(encoding="utf-8"))
         for item in raw_ledger if isinstance(raw_ledger, list) else [raw_ledger]:
             validate_ledger_entry(item, rubric, retrieval_time=retrieval_time)
+    score: Optional[float] = None
+    if any(v is not None for v in (grounding, reasoning, learning_reusability)):
+        if grounding is None or reasoning is None or learning_reusability is None:
+            raise AssuranceGateError("L2-RUBRIC-06: grounding, reasoning, and learning_reusability scores are required")
+        score = compute_layer1_score(grounding, reasoning, learning_reusability, rubric)
     new_entry: Optional[Dict[str, Any]] = None
     if append:
         if manifest_path is None:
             raise AssuranceGateError("L0-PROV-01: --manifest is required when appending a sealed entry")
-        if grounding is None or reasoning is None or learning_reusability is None:
+        if score is None:
             raise AssuranceGateError("L2-RUBRIC-06: grounding, reasoning, and learning_reusability scores are required")
-        score = compute_layer1_score(grounding, reasoning, learning_reusability, rubric)
         keys = rubric["canonical_ledger_keys"]
         new_entry = {
             "run_id": run_id or "ADAM-ASSURANCE-RUN",
