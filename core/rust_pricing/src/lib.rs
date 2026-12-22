@@ -22,7 +22,7 @@ fn get_quotes(mid_price: f64, volatility: f64, inventory: f64, risk_aversion: f6
 }
 
 #[pymodule]
-fn rust_pricing(_py: Python, m: &PyModule) -> PyResult<()> {
+fn rust_pricing(_py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(get_quotes, m)?)?;
     m.add_class::<RustMatchingEngine>()?;
     Ok(())

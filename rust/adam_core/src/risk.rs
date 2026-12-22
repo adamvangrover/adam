@@ -1,7 +1,7 @@
 use pyo3::prelude::*;
 use crate::error::KernelError;
 
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Clone)]
 pub struct RiskResult {
     #[pyo3(get)]
@@ -18,7 +18,7 @@ pub struct RiskResult {
 
 #[pyfunction]
 pub fn calculate_var(py: Python<'_>, returns: Vec<f64>, confidence: f64, method: String) -> PyResult<RiskResult> {
-    py.allow_threads(move || {
+    py.detach(move || {
         if confidence <= 0.0 || confidence >= 1.0 {
             return Err(KernelError::InputError("Confidence must be between 0 and 1".to_string()).into());
         }
@@ -53,8 +53,8 @@ mod tests {
 
     #[test]
     fn test_calculate_var_valid() {
-        pyo3::prepare_freethreaded_python();
-        Python::with_gil(|py| {
+        Python::initialize();
+        Python::attach(|py| {
             let returns = vec![-0.05, -0.02, 0.01, 0.03, 0.04];
             let res = calculate_var(py, returns, 0.95, "historical".to_string()).unwrap();
             assert_eq!(res.method, "historical");
@@ -65,8 +65,8 @@ mod tests {
 
     #[test]
     fn test_calculate_var_invalid_confidence() {
-        pyo3::prepare_freethreaded_python();
-        Python::with_gil(|py| {
+        Python::initialize();
+        Python::attach(|py| {
             let returns = vec![-0.05, 0.01];
             let res = calculate_var(py, returns, 1.5, "historical".to_string());
             assert!(res.is_err());

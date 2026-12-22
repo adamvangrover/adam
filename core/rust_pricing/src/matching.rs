@@ -198,7 +198,7 @@ impl RustOrderBook {
         }
     }
 
-    pub fn get_l2_snapshot(&mut self, py: Python, depth: usize) -> PyResult<PyObject> {
+    pub fn get_l2_snapshot<'py>(&mut self, py: Python<'py>, depth: usize) -> PyResult<Bound<'py, PyDict>> {
         let bids = PyList::empty(py);
         let mut count = 0;
 
@@ -212,7 +212,7 @@ impl RustOrderBook {
                 }
             }
             if qty > 0.0 {
-                let tuple = pyo3::types::PyTuple::new(py, &[price_key.0, qty]);
+                let tuple = pyo3::types::PyTuple::new(py, [price_key.0, qty])?;
                 bids.append(tuple)?;
                 count += 1;
             }
@@ -230,7 +230,7 @@ impl RustOrderBook {
                 }
             }
             if qty > 0.0 {
-                let tuple = pyo3::types::PyTuple::new(py, &[price_key.0, qty]);
+                let tuple = pyo3::types::PyTuple::new(py, [price_key.0, qty])?;
                 asks.append(tuple)?;
                 count += 1;
             }
@@ -241,7 +241,7 @@ impl RustOrderBook {
         result.set_item("bids", bids)?;
         result.set_item("asks", asks)?;
 
-        Ok(result.into())
+        Ok(result)
     }
 }
 
@@ -266,24 +266,24 @@ impl RustMatchingEngine {
         false
     }
 
-    pub fn process_order<'py>(&mut self, py: Python<'py>, order_dict: &'py PyDict) -> PyResult<&'py PyDict> {
-        let order_id: String = order_dict.get_item("order_id").unwrap().extract()?;
-        let symbol: String = order_dict.get_item("symbol").unwrap().extract()?;
-        let side: String = order_dict.get_item("side").unwrap().extract()?;
-        let quantity: f64 = order_dict.get_item("quantity").unwrap().extract()?;
+    pub fn process_order<'py>(&mut self, py: Python<'py>, order_dict: &Bound<'py, PyDict>) -> PyResult<Bound<'py, PyDict>> {
+        let order_id: String = order_dict.get_item("order_id")?.unwrap().extract()?;
+        let symbol: String = order_dict.get_item("symbol")?.unwrap().extract()?;
+        let side: String = order_dict.get_item("side")?.unwrap().extract()?;
+        let quantity: f64 = order_dict.get_item("quantity")?.unwrap().extract()?;
 
-        let price_item = order_dict.get_item("price");
+        let price_item = order_dict.get_item("price")?;
         let price: Option<f64> = match price_item {
             Some(p) => if p.is_none() { None } else { Some(p.extract()?) },
             None => None,
         };
 
-        let order_type: String = order_dict.get_item("order_type").unwrap().extract()?;
+        let order_type: String = order_dict.get_item("order_type")?.unwrap().extract()?;
 
-        let status_item = order_dict.get_item("status");
+        let status_item = order_dict.get_item("status")?;
         let status: String = if let Some(s) = status_item { s.extract()? } else { "PENDING".to_string() };
 
-        let fq_item = order_dict.get_item("filled_quantity");
+        let fq_item = order_dict.get_item("filled_quantity")?;
         let filled_quantity: f64 = if let Some(fq) = fq_item { fq.extract()? } else { 0.0 };
 
         let mut incoming_order = RustOrder {
@@ -354,7 +354,7 @@ impl RustMatchingEngine {
         Ok(result_dict)
     }
 
-    pub fn get_l2_snapshot(&mut self, py: Python, symbol: &str, depth: usize) -> PyResult<PyObject> {
+    pub fn get_l2_snapshot<'py>(&mut self, py: Python<'py>, symbol: &str, depth: usize) -> PyResult<Bound<'py, PyDict>> {
         if let Some(book) = self.books.get_mut(symbol) {
             book.get_l2_snapshot(py, depth)
         } else {
@@ -362,7 +362,7 @@ impl RustMatchingEngine {
             result.set_item("symbol", symbol)?;
             result.set_item("bids", PyList::empty(py))?;
             result.set_item("asks", PyList::empty(py))?;
-            Ok(result.into())
+            Ok(result)
         }
     }
 }
