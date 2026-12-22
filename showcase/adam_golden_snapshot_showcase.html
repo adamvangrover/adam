@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en" data-adam-role="terminal" data-adam-family="other">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ADAM Golden Snapshot // afos-bitemporal-v1.0 Workbench</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #111827;
+    --panel-alt: #161f30;
+    --border: #243047;
+    --text: #e5edf8;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, #0e1624 0%, #111a2c 100%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    font-family: var(--mono);
+  }
+  .subtitle { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--panel-alt);
+  }
+  .badge.ok { color: var(--green); border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.1); }
+  .badge.warn { color: var(--amber); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+  .badge.err { color: var(--red); border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+  .badge.info { color: var(--accent); border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.1); }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+  section.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+  label { display: block; font-size: 11px; color: var(--muted); font-family: var(--mono); margin-bottom: 4px; }
+  textarea, input, select {
+    width: 100%;
+    background: #0a101b;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  textarea { resize: vertical; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .row > * { flex: 1 1 140px; }
+  .btn-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--panel-alt);
+    color: var(--text);
+  }
+  button:hover { border-color: var(--accent); color: #fff; }
+  button.primary { background: #0369a1; border-color: #38bdf8; color: #fff; }
+  button.primary:hover { background: #0284c7; }
+  button.success { background: #166534; border-color: #22c55e; color: #fff; }
+  button.warn { background: #78350f; border-color: #f59e0b; color: #fff; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  tr.row-quarantined td { background: rgba(245,158,11,0.06); }
+  tr.row-patched { background: rgba(56,189,248,0.14) !important; outline: 1px solid rgba(56,189,248,0.45); }
+  tr.row-added { background: rgba(34,197,94,0.14) !important; outline: 1px solid rgba(34,197,94,0.45); }
+  .diff-old { color: var(--red); text-decoration: line-through; margin-right: 6px; font-size: 11px; }
+  .diff-new { color: var(--green); font-weight: 700; }
+
+  .seal-box {
+    background: #090e18;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .digest {
+    word-break: break-all;
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 700;
+    margin: 4px 0 8px;
+  }
+  .status-line { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 18px; }
+  .status-line.ok { color: var(--green); }
+  .status-line.err { color: var(--red); }
+  .feedback-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; max-height: 180px; overflow-y: auto; }
+  .feedback-list li {
+    background: #0a101b;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+</style>
+<!-- adam-kit -->
+<link rel="stylesheet" href="kit/adam-kit.css">
+<script src="kit/adam-kit.js"></script>
+<!-- /adam-kit -->
+</head>
+<body>
+<header>
+  <div>
+    <h1>ADAM GOLDEN SNAPSHOT // AFOS-BITEMPORAL-V1.0</h1>
+    <div class="subtitle">Closed-Loop Capture &rarr; Operator Feedback &rarr; Pass-2 Reconcile &rarr; Cryptographic Seal</div>
+  </div>
+  <div class="badge-row">
+    <span class="badge info" id="hdr-snapshot-id">snapshot: --</span>
+    <span class="badge info" id="hdr-revision">rev: v1</span>
+    <span class="badge info" id="hdr-mode">mode: CAPTURE_PASS1</span>
+    <span class="badge warn" id="hdr-quarantine">quarantined: 0</span>
+  </div>
+</header>
+
+<main>
+  <div class="grid-2">
+    <section class="card" id="panel-ingest">
+      <div class="section-head">
+        <h2>01 // NDJSON INGEST (loadJsonlPayload)</h2>
+        <span class="subtitle">schema: schemas/afos_bitemporal_v1.0.schema.json</span>
+      </div>
+      <label for="ndjson-input">Raw NDJSON Snapshot Payload (Line 1 Header + Lines 2..N Market Feeds)</label>
+      <textarea id="ndjson-input" rows="8" spellcheck="false"></textarea>
+      <div class="btn-bar">
+        <button class="primary" id="btn-load-ndjson" type="button">Load NDJSON Payload</button>
+        <button id="btn-reset-sample" type="button">Reset Sample Pass-1</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+          <input type="file" id="file-ndjson" accept=".jsonl,.ndjson,.txt" style="width:auto;padding:4px;" />
+        </label>
+      </div>
+      <div class="status-line" id="ingest-status"></div>
+    </section>
+
+    <section class="card" id="panel-seal">
+      <div class="section-head">
+        <h2>02 // PROVENANCE SEAL (SHA-256 PARITY)</h2>
+        <span class="badge warn" id="seal-readiness">PASS-2 QUARANTINE ACTIVE</span>
+      </div>
+      <div class="seal-box">
+        <div>CANONICAL RULE: LF-normalized, trimmed, no trailing newline (UTF-8)</div>
+        <div class="digest" id="seal-sha256">computing...</div>
+        <div class="row">
+          <div><span class="subtitle">LINES:</span> <strong id="seal-lines">0</strong></div>
+          <div><span class="subtitle">BYTES:</span> <strong id="seal-bytes">0</strong></div>
+          <div><span class="subtitle">FINAL:</span> <strong id="seal-final-count">0</strong></div>
+          <div><span class="subtitle">QUARANTINED:</span> <strong id="seal-quarantined-count">0</strong></div>
+        </div>
+      </div>
+      <div class="btn-bar">
+        <button id="btn-recompute-seal" type="button">Recompute SHA-256</button>
+        <button id="btn-copy-canonical" type="button">Copy Canonical NDJSON</button>
+      </div>
+      <div class="status-line" id="seal-status"></div>
+    </section>
+  </div>
+
+  <section class="card" id="panel-ledger">
+    <div class="section-head">
+      <h2>03 // BITEMPORAL MARKET &amp; CATALYST LEDGER</h2>
+      <div class="badge-row">
+        <span class="badge ok">GREEN = ADDED</span>
+        <span class="badge info">BLUE = PATCHED DIFF</span>
+        <span class="badge warn">AMBER = PASS-2 QUARANTINED</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Asset Class</th>
+            <th>Value</th>
+            <th>ts_event (Valid)</th>
+            <th>ts_recv (System)</th>
+            <th>Settlement</th>
+            <th>Source</th>
+            <th>Tag / Notes</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="panel-llm-harness">
+    <div class="section-head">
+      <h2>06 // LLM HARNESS &mdash; OPERATOR FEEDBACK &amp; PATCH LOOP</h2>
+      <span class="subtitle">THESIS / DATA_FIX / SIGNAL_CONFIRM &rarr; adam-loop-bundle-v{N}.json</span>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="row">
+          <div>
+            <label for="fb-tag">Feedback Type</label>
+            <select id="fb-tag">
+              <option value="DATA_FIX">DATA_FIX</option>
+              <option value="THESIS">THESIS</option>
+              <option value="SIGNAL_CONFIRM">SIGNAL_CONFIRM</option>
+            </select>
+          </div>
+          <div>
+            <label for="fb-symbol">Target Symbol</label>
+            <select id="fb-symbol"></select>
+          </div>
+          <div>
+            <label for="fb-settlement">Reconciled Settlement</label>
+            <select id="fb-settlement">
+              <option value="PASS2_FINAL">PASS2_FINAL</option>
+              <option value="FINAL">FINAL</option>
+              <option value="INTRADAY_PENDING_H15">INTRADAY_PENDING_H15</option>
+              <option value="LAG_FRED_H15">LAG_FRED_H15</option>
+              <option value="LAG_FRED_T3">LAG_FRED_T3</option>
+              <option value="SETTLED_T1">SETTLED_T1</option>
+              <option value="STALE_T1">STALE_T1</option>
+              <option value="STALE_T2">STALE_T2</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <div>
+            <label for="fb-value">Patched Value</label>
+            <input id="fb-value" type="text" placeholder="e.g. 4.55" />
+          </div>
+          <div>
+            <label for="fb-ts-event">ts_event (ISO-8601)</label>
+            <input id="fb-ts-event" type="text" placeholder="2026-12-22" />
+          </div>
+          <div>
+            <label for="fb-source">Source</label>
+            <input id="fb-source" type="text" placeholder="FRED:DGS10" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label for="fb-note">Operator Rationale / Thesis Note</label>
+          <input id="fb-note" type="text" placeholder="Describe data fix, thesis update, or signal confirmation..." />
+        </div>
+        <div class="btn-bar">
+          <button class="primary" id="btn-apply-inline-patch" type="button">Apply Inline Record Patch</button>
+          <button id="btn-copy-prompt-bundle" type="button">Copy Prompt Bundle</button>
+          <button class="success" id="btn-export-loop-bundle" type="button">Export Loop Bundle</button>
+        </div>
+        <div class="status-line" id="harness-status"></div>
+        <ul class="feedback-list" id="feedback-list"></ul>
+      </div>
+
+      <div>
+        <label for="patch-input">Ingest LLM Patch (Single-Line JSONL Patches; fenced ```jsonl blocks accepted)</label>
+        <textarea id="patch-input" rows="8" spellcheck="false" placeholder='{"symbol":"DGS10","asset_class":"rates","value":4.55,"ts_event":"2026-12-22","ts_recv":"2026-12-22T22:15:00Z","settlement":"PASS2_FINAL","source":"FRED:DGS10"}'></textarea>
+        <div class="btn-bar">
+          <button class="warn" id="btn-ingest-patch" type="button">Ingest LLM Patch (mergePatchLines)</button>
+          <button id="btn-clear-diff" type="button">Clear Diff Highlights</button>
+        </div>
+        <div class="status-line" id="patch-status"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const SCHEMA_VERSION = "afos-bitemporal-v1.0";
+  const ASSET_CLASSES = new Set(["equity", "rates", "credit", "fx", "commodities", "crypto", "catalyst"]);
+  const QUARANTINED_TAGS = new Set([
+    "INTRADAY_PENDING_H15",
+    "LAG_FRED_H15",
+    "LAG_FRED_T3",
+    "SETTLED_T1",
+    "STALE_T1",
+    "STALE_T2"
+  ]);
+  const FINAL_TAGS = new Set(["PASS2_FINAL", "FINAL"]);
+  const ALL_SETTLEMENT_TAGS = new Set([...QUARANTINED_TAGS, ...FINAL_TAGS]);
+  const REQUIRED_FEED_KEYS = ["symbol", "asset_class", "value", "ts_event", "ts_recv", "settlement", "source"];
+
+  const SAMPLE_NDJSON = [
+    {"record_type":"header","schema_version":"afos-bitemporal-v1.0","snapshot_id":"gs-20261222-sample","revision":1,"mode":"CAPTURE_PASS1","ts_recv":"2026-12-22T21:00:00Z","pass_stage":"PASS1_RAW","notes":"Sample Pass-1 capture across 7 asset classes"},
+    {"record_type":"feed","symbol":"SPY","asset_class":"equity","value":598.42,"ts_event":"2026-12-22T21:00:00Z","ts_recv":"2026-12-22T21:00:00Z","settlement":"SETTLED_T1","source":"STOOQ:SPY.US","currency":"USD","unit":"price"},
+    {"record_type":"feed","symbol":"DGS10","asset_class":"rates","value":4.52,"ts_event":"2026-12-21","ts_recv":"2026-12-22T21:00:00Z","settlement":"INTRADAY_PENDING_H15","source":"FRED:DGS10","unit":"pct"},
+    {"record_type":"feed","symbol":"DGS2","asset_class":"rates","value":4.31,"ts_event":"2026-12-21","ts_recv":"2026-12-22T21:00:00Z","settlement":"LAG_FRED_H15","source":"FRED:DGS2","unit":"pct"},
+    {"record_type":"feed","symbol":"HY_OAS","asset_class":"credit","value":2.84,"ts_event":"2026-12-19","ts_recv":"2026-12-22T21:00:00Z","settlement":"LAG_FRED_T3","source":"FRED:BAMLH0A0HYM2","unit":"pct"},
+    {"record_type":"feed","symbol":"DXY_BROAD","asset_class":"fx","value":128.45,"ts_event":"2026-12-21","ts_recv":"2026-12-22T21:00:00Z","settlement":"STALE_T1","source":"FRED:DTWEXBGS","unit":"index"},
+    {"record_type":"feed","symbol":"XAUUSD","asset_class":"commodities","value":2624.8,"ts_event":"2026-12-20","ts_recv":"2026-12-22T21:00:00Z","settlement":"STALE_T2","source":"STOOQ:XAUUSD","currency":"USD","unit":"usd_per_oz"},
+    {"record_type":"feed","symbol":"BTC-USD","asset_class":"crypto","value":96420.5,"ts_event":"2026-12-22T21:00:00Z","ts_recv":"2026-12-22T21:00:00Z","settlement":"FINAL","source":"COINBASE:BTC-USD","currency":"USD","unit":"price"},
+    {"record_type":"feed","symbol":"CATALYST:FED-RSS","asset_class":"catalyst","value":"Federal Reserve issues FOMC statement","ts_event":"2026-12-22","ts_recv":"2026-12-22T21:00:00Z","settlement":"FINAL","source":"RSS:FEDERAL_RESERVE","catalyst_state":"RELEASED"}
+  ].map(r => JSON.stringify(r)).join("\n");
+
+  const state = {
+    header: null,
+    records: [],
+    diffs: new Map(),
+    feedback: [],
+    patches: [],
+    sha256: ""
+  };
+
+  function canonicalizeNdjson(rawText) {
+    return String(rawText).replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+  }
+
+  async function computeSha256Hex(rawText) {
+    const canonical = canonicalizeNdjson(rawText);
+    const bytes = new TextEncoder().encode(canonical);
+    const digestBuf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digestBuf))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function serializeStateNdjson() {
+    const all = state.header ? [state.header, ...state.records] : [...state.records];
+    return all.map(rec => JSON.stringify(rec)).join("\n");
+  }
+
+  function validateFeedRecord(rec) {
+    for (const key of REQUIRED_FEED_KEYS) {
+      if (rec[key] === undefined || rec[key] === null || rec[key] === "") {
+        throw new Error(`Feed record missing required key '${key}'`);
+      }
+    }
+    if (!ASSET_CLASSES.has(rec.asset_class)) {
+      throw new Error(`Invalid asset_class '${rec.asset_class}' for ${rec.symbol}`);
+    }
+    if (!ALL_SETTLEMENT_TAGS.has(rec.settlement)) {
+      throw new Error(`Invalid settlement '${rec.settlement}' for ${rec.symbol}`);
+    }
+  }
+
+  function validateHeaderRecord(rec) {
+    if (rec.record_type !== "header") throw new Error("Line 1 must have record_type='header'");
+    if (rec.schema_version !== SCHEMA_VERSION) {
+      throw new Error(`Unsupported schema_version '${rec.schema_version}' (expected ${SCHEMA_VERSION})`);
+    }
+    if (!rec.snapshot_id || !rec.revision || !rec.mode || !rec.ts_recv) {
+      throw new Error("Header missing required fields (snapshot_id, revision, mode, ts_recv)");
+    }
+  }
+
+  function stripCodeFences(raw) {
+    return String(raw)
+      .replace(/^\s*```[a-zA-Z0-9_-]*\s*\n?/gm, "")
+      .replace(/\n?\s*```\s*$/gm, "");
+  }
+
+  function setStatus(id, msg, cls = "") {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "status-line" + (cls ? " " + cls : "");
+  }
+
+  function escapeHtml(val) {
+    return String(val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function refreshSeal() {
+    const ndjson = serializeStateNdjson();
+    const canonical = canonicalizeNdjson(ndjson);
+    const bytes = new TextEncoder().encode(canonical).length;
+    const lines = canonical ? canonical.split("\n").length : 0;
+    const quarantinedCount = state.records.filter(r => QUARANTINED_TAGS.has(r.settlement)).length;
+    const finalCount = state.records.filter(r => FINAL_TAGS.has(r.settlement)).length;
+
+    const digest = await computeSha256Hex(canonical);
+    state.sha256 = digest;
+
+    document.getElementById("seal-sha256").textContent = digest;
+    document.getElementById("seal-lines").textContent = String(lines);
+    document.getElementById("seal-bytes").textContent = String(bytes);
+    document.getElementById("seal-final-count").textContent = String(finalCount);
+    document.getElementById("seal-quarantined-count").textContent = String(quarantinedCount);
+
+    const badge = document.getElementById("seal-readiness");
+    const qBadge = document.getElementById("hdr-quarantine");
+    qBadge.textContent = `quarantined: ${quarantinedCount}`;
+    if (quarantinedCount === 0 && state.records.length > 0) {
+      badge.textContent = "READY FOR PUBLISH_SEAL";
+      badge.className = "badge ok";
+      qBadge.className = "badge ok";
+    } else {
+      badge.textContent = `PASS-2 QUARANTINE ACTIVE (${quarantinedCount})`;
+      badge.className = "badge warn";
+      qBadge.className = "badge warn";
+    }
+
+    if (state.header) {
+      document.getElementById("hdr-snapshot-id").textContent = `snapshot: ${state.header.snapshot_id}`;
+      document.getElementById("hdr-revision").textContent = `rev: v${state.header.revision}`;
+      document.getElementById("hdr-mode").textContent = `mode: ${state.header.mode}`;
+    }
+    return digest;
+  }
+
+  function renderSymbolSelect() {
+    const sel = document.getElementById("fb-symbol");
+    const prev = sel.value;
+    sel.innerHTML = "";
+    for (const rec of state.records) {
+      const opt = document.createElement("option");
+      opt.value = rec.symbol;
+      opt.textContent = `${rec.symbol} (${rec.asset_class} | ${rec.settlement})`;
+      sel.appendChild(opt);
+    }
+    if (prev && state.records.some(r => r.symbol === prev)) {
+      sel.value = prev;
+    }
+    prefillInlineInputs();
+  }
+
+  function prefillInlineInputs() {
+    const sym = document.getElementById("fb-symbol").value;
+    const rec = state.records.find(r => r.symbol === sym);
+    if (!rec) return;
+    document.getElementById("fb-value").value = String(rec.value);
+    document.getElementById("fb-ts-event").value = String(rec.ts_event);
+    document.getElementById("fb-source").value = String(rec.source);
+    document.getElementById("fb-settlement").value = QUARANTINED_TAGS.has(rec.settlement) ? "PASS2_FINAL" : rec.settlement;
+  }
+
+  function renderCell(rec, field) {
+    const diff = state.diffs.get(rec.symbol);
+    const val = rec[field] === undefined ? "" : String(rec[field]);
+    if (diff && diff.changed && Object.prototype.hasOwnProperty.call(diff.changed, field)) {
+      const oldVal = diff.changed[field].before;
+      return `<span class="diff-old">${escapeHtml(oldVal)}</span><span class="diff-new">${escapeHtml(val)}</span>`;
+    }
+    return escapeHtml(val);
+  }
+
+  function renderLedger() {
+    const tbody = document.getElementById("ledger-tbody");
+    tbody.innerHTML = "";
+    for (const rec of state.records) {
+      const tr = document.createElement("tr");
+      const diff = state.diffs.get(rec.symbol);
+      if (diff && diff.kind === "added") tr.classList.add("row-added");
+      else if (diff && diff.kind === "patched") tr.classList.add("row-patched");
+      else if (QUARANTINED_TAGS.has(rec.settlement)) tr.classList.add("row-quarantined");
+
+      const settlementBadgeCls = FINAL_TAGS.has(rec.settlement) ? "ok" : "warn";
+      const tagNote = [rec.operator_tag, rec.notes].filter(Boolean).join(" — ");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(rec.symbol)}</strong></td>
+        <td>${renderCell(rec, "asset_class")}</td>
+        <td>${renderCell(rec, "value")}</td>
+        <td>${renderCell(rec, "ts_event")}</td>
+        <td>${renderCell(rec, "ts_recv")}</td>
+        <td><span class="badge ${settlementBadgeCls}">${renderCell(rec, "settlement")}</span></td>
+        <td>${renderCell(rec, "source")}</td>
+        <td>${escapeHtml(tagNote)}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+    renderSymbolSelect();
+  }
+
+  function renderFeedbackList() {
+    const ul = document.getElementById("feedback-list");
+    ul.innerHTML = "";
+    for (const item of state.feedback) {
+      const li = document.createElement("li");
+      li.textContent = `[${item.tag}] ${item.symbol} (${item.ts}): ${item.note}`;
+      ul.appendChild(li);
+    }
+  }
+
+  async function loadJsonlPayload(rawText) {
+    const canonical = canonicalizeNdjson(rawText);
+    if (!canonical) throw new Error("Empty NDJSON payload");
+    const lines = canonical.split("\n").filter(l => l.trim().length > 0);
+    const parsed = lines.map((line, i) => {
+      try {
+        return JSON.parse(line);
+      } catch (err) {
+        throw new Error(`Line ${i + 1} invalid JSON: ${err.message}`);
+      }
+    });
+    const header = parsed[0];
+    validateHeaderRecord(header);
+    const feeds = [];
+    const seen = new Set();
+    for (let i = 1; i < parsed.length; i++) {
+      const rec = parsed[i];
+      validateFeedRecord(rec);
+      if (seen.has(rec.symbol)) throw new Error(`Duplicate symbol '${rec.symbol}' on line ${i + 1}`);
+      seen.add(rec.symbol);
+      feeds.push(rec);
+    }
+    state.header = header;
+    state.records = feeds;
+    state.diffs.clear();
+    document.getElementById("ndjson-input").value = serializeStateNdjson();
+    renderLedger();
+    const digest = await refreshSeal();
+    setStatus("ingest-status", `Loaded ${feeds.length} feed records (rev v${header.revision}). SHA-256: ${digest.slice(0, 16)}...`, "ok");
+    return { header, records: feeds, sha256: digest };
+  }
+
+  async function mergePatchLines(patchText) {
+    const cleaned = canonicalizeNdjson(stripCodeFences(patchText));
+    if (!cleaned) throw new Error("Patch input is empty");
+    const lines = cleaned.split("\n").filter(l => l.trim().length > 0);
+    let updatedCount = 0;
+    let addedCount = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+      let obj;
+      try {
+        obj = JSON.parse(lines[i]);
+      } catch (err) {
+        throw new Error(`Patch line ${i + 1} invalid JSON: ${err.message}`);
+      }
+      if (obj.record_type === "header") {
+        validateHeaderRecord(obj);
+        state.header = obj;
+        continue;
+      }
+      if (!obj.symbol) throw new Error(`Patch line ${i + 1} missing required 'symbol' key`);
+      const idx = state.records.findIndex(r => r.symbol === obj.symbol);
+      if (idx >= 0) {
+        const before = state.records[idx];
+        const merged = { ...before, ...obj };
+        if (before.ts_recv && obj.ts_recv && obj.ts_recv !== before.ts_recv && !merged.supersedes_ts_recv) {
+          merged.supersedes_ts_recv = before.ts_recv;
+        }
+        validateFeedRecord(merged);
+        const changed = {};
+        for (const k of Object.keys(merged)) {
+          if (JSON.stringify(before[k]) !== JSON.stringify(merged[k])) {
+            changed[k] = { before: before[k] === undefined ? "" : before[k], after: merged[k] };
+          }
+        }
+        state.records[idx] = merged;
+        state.diffs.set(merged.symbol, { kind: "patched", changed });
+        state.patches.push(merged);
+        updatedCount++;
+      } else {
+        validateFeedRecord(obj);
+        state.records.push(obj);
+        state.diffs.set(obj.symbol, { kind: "added", changed: {} });
+        state.patches.push(obj);
+        addedCount++;
+      }
+    }
+
+    document.getElementById("ndjson-input").value = serializeStateNdjson();
+    renderLedger();
+    const digest = await refreshSeal();
+    setStatus("patch-status", `Merged ${updatedCount} updated + ${addedCount} added records. SHA-256: ${digest.slice(0, 16)}...`, "ok");
+    return { updatedCount, addedCount, sha256: digest };
+  }
+
+  function buildLoopBundle() {
+    const baseRev = state.header ? state.header.revision : 1;
+    const nextRev = baseRev + 1;
+    return {
+      schema_version: SCHEMA_VERSION,
+      snapshot_id: state.header ? state.header.snapshot_id : "gs-unknown",
+      base_revision: baseRev,
+      target_revision: nextRev,
+      base_sha256: state.sha256,
+      exported_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+      ndjson: serializeStateNdjson(),
+      operator_feedback: state.feedback,
+      patches: state.patches
+    };
+  }
+
+  function buildPromptBundleText() {
+    const quarantined = state.records.filter(r => QUARANTINED_TAGS.has(r.settlement)).map(r => r.symbol);
+    return [
+      "# ADAM Golden Snapshot — OPERATOR_LOOP Prompt Bundle",
+      `schema_version: ${SCHEMA_VERSION}`,
+      `snapshot_id: ${state.header ? state.header.snapshot_id : "unknown"}`,
+      `base_revision: v${state.header ? state.header.revision : 1}`,
+      `base_sha256: ${state.sha256}`,
+      `quarantined_symbols: ${quarantined.join(", ") || "none"}`,
+      "",
+      "## Operator Feedback Queue",
+      JSON.stringify(state.feedback, null, 2),
+      "",
+      "## Current Canonical NDJSON",
+      "```jsonl",
+      serializeStateNdjson(),
+      "```",
+      "",
+      "## Required Output",
+      "Return ONLY single-line JSONL patch records (keyed on symbol) promoting reconciled items to PASS2_FINAL or FINAL inside a ```jsonl fenced block."
+    ].join("\n");
+  }
+
+  // Event bindings
+  document.getElementById("btn-load-ndjson").addEventListener("click", async () => {
+    try {
+      await loadJsonlPayload(document.getElementById("ndjson-input").value);
+    } catch (err) {
+      setStatus("ingest-status", `Error: ${err.message}`, "err");
+    }
+  });
+
+  document.getElementById("btn-reset-sample").addEventListener("click", async () => {
+    state.feedback = [];
+    state.patches = [];
+    renderFeedbackList();
+    await loadJsonlPayload(SAMPLE_NDJSON);
+  });
+
+  document.getElementById("file-ndjson").addEventListener("change", async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      await loadJsonlPayload(text);
+    } catch (err) {
+      setStatus("ingest-status", `File load error: ${err.message}`, "err");
+    }
+  });
+
+  document.getElementById("btn-recompute-seal").addEventListener("click", async () => {
+    const digest = await refreshSeal();
+    setStatus("seal-status", `Verified WebCrypto SHA-256: ${digest}`, "ok");
+  });
+
+  document.getElementById("btn-copy-canonical").addEventListener("click", async () => {
+    const canonical = canonicalizeNdjson(serializeStateNdjson());
+    try {
+      await navigator.clipboard.writeText(canonical);
+      setStatus("seal-status", "Copied canonical NDJSON to clipboard.", "ok");
+    } catch {
+      setStatus("seal-status", "Clipboard unavailable; copy from NDJSON input box.", "err");
+    }
+  });
+
+  document.getElementById("fb-symbol").addEventListener("change", prefillInlineInputs);
+
+  document.getElementById("btn-apply-inline-patch").addEventListener("click", async () => {
+    try {
+      const tag = document.getElementById("fb-tag").value;
+      const sym = document.getElementById("fb-symbol").value;
+      const rec = state.records.find(r => r.symbol === sym);
+      if (!rec) throw new Error("Select a valid target symbol");
+
+      const rawVal = document.getElementById("fb-value").value.trim();
+      const parsedVal = rawVal !== "" && !Number.isNaN(Number(rawVal)) && rec.asset_class !== "catalyst"
+        ? Number(rawVal)
+        : rawVal;
+      const tsRecv = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+      const note = document.getElementById("fb-note").value.trim() || `${tag} operator update`;
+      const patchObj = {
+        ...rec,
+        value: parsedVal,
+        ts_event: document.getElementById("fb-ts-event").value.trim() || rec.ts_event,
+        ts_recv: tsRecv,
+        settlement: document.getElementById("fb-settlement").value,
+        source: document.getElementById("fb-source").value.trim() || rec.source,
+        operator_tag: tag,
+        notes: note
+      };
+      state.feedback.push({ tag, symbol: sym, note, ts: tsRecv, patch: patchObj });
+      renderFeedbackList();
+      await mergePatchLines(JSON.stringify(patchObj));
+      setStatus("harness-status", `Applied ${tag} inline patch for ${sym} (${patchObj.settlement}).`, "ok");
+    } catch (err) {
+      setStatus("harness-status", `Patch error: ${err.message}`, "err");
+    }
+  });
+
+  document.getElementById("btn-copy-prompt-bundle").addEventListener("click", async () => {
+    const promptText = buildPromptBundleText();
+    try {
+      await navigator.clipboard.writeText(promptText);
+      setStatus("harness-status", `Copied Prompt Bundle (${promptText.length} chars) to clipboard.`, "ok");
+    } catch {
+      document.getElementById("patch-input").value = promptText;
+      setStatus("harness-status", "Clipboard unavailable; Prompt Bundle placed in patch box.", "ok");
+    }
+  });
+
+  document.getElementById("btn-export-loop-bundle").addEventListener("click", () => {
+    const bundle = buildLoopBundle();
+    const filename = `adam-loop-bundle-v${bundle.target_revision}.json`;
+    const blob = new Blob([JSON.stringify(bundle, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setStatus("harness-status", `Exported ${filename} (base_sha256=${bundle.base_sha256.slice(0, 12)}...).`, "ok");
+  });
+
+  document.getElementById("btn-ingest-patch").addEventListener("click", async () => {
+    try {
+      await mergePatchLines(document.getElementById("patch-input").value);
+    } catch (err) {
+      setStatus("patch-status", `Ingest error: ${err.message}`, "err");
+    }
+  });
+
+  document.getElementById("btn-clear-diff").addEventListener("click", () => {
+    state.diffs.clear();
+    renderLedger();
+    setStatus("patch-status", "Cleared visual diff highlights.");
+  });
+
+  // Expose API globally for operators & automated parity verification
+  window.loadJsonlPayload = loadJsonlPayload;
+  window.mergePatchLines = mergePatchLines;
+  window.AdamGoldenSnapshot = {
+    loadJsonlPayload,
+    mergePatchLines,
+    canonicalizeNdjson,
+    computeSha256Hex,
+    buildLoopBundle,
+    getState: () => ({ ...state, diffs: Object.fromEntries(state.diffs) })
+  };
+
+  loadJsonlPayload(SAMPLE_NDJSON);
+})();
+</script>
+</body>
+</html>
