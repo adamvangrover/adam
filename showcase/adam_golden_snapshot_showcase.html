@@ -357,6 +357,10 @@
     diffs: new Map(),
     feedback: [],
     patches: [],
+    rawNdjson: "",
+    baseNdjson: "",
+    baseSha256: "",
+    dirty: false,
     sha256: ""
   };
 
@@ -374,6 +378,7 @@
   }
 
   function serializeStateNdjson() {
+    if (!state.dirty && state.rawNdjson) return state.rawNdjson;
     const all = state.header ? [state.header, ...state.records] : [...state.records];
     return all.map(rec => JSON.stringify(rec)).join("\n");
   }
@@ -559,9 +564,16 @@
     state.header = header;
     state.records = feeds;
     state.diffs.clear();
-    document.getElementById("ndjson-input").value = serializeStateNdjson();
+    state.feedback = [];
+    state.patches = [];
+    state.rawNdjson = canonical;
+    state.baseNdjson = canonical;
+    state.dirty = false;
+    document.getElementById("ndjson-input").value = canonical;
     renderLedger();
+    renderFeedbackList();
     const digest = await refreshSeal();
+    state.baseSha256 = digest;
     setStatus("ingest-status", `Loaded ${feeds.length} feed records (rev v${header.revision}). SHA-256: ${digest.slice(0, 16)}...`, "ok");
     return { header, records: feeds, sha256: digest };
   }
@@ -613,6 +625,7 @@
       }
     }
 
+    state.dirty = true;
     document.getElementById("ndjson-input").value = serializeStateNdjson();
     renderLedger();
     const digest = await refreshSeal();
@@ -628,9 +641,9 @@
       snapshot_id: state.header ? state.header.snapshot_id : "gs-unknown",
       base_revision: baseRev,
       target_revision: nextRev,
-      base_sha256: state.sha256,
+      base_sha256: state.baseSha256 || state.sha256,
       exported_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
-      ndjson: serializeStateNdjson(),
+      ndjson: state.baseNdjson || serializeStateNdjson(),
       operator_feedback: state.feedback,
       patches: state.patches
     };
