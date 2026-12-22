@@ -24,7 +24,8 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Run adam_core Tests
         run: |
-          PY_LIBDIR="$(python3 -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR") or "")')"
-          LD_LIBRARY_PATH="${PY_LIBDIR}:${LD_LIBRARY_PATH:-}" cargo test --manifest-path rust/Cargo.toml
+          PY_BIN="$(which python3)"
+          PY_LIBDIR="$("${PY_BIN}" -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR") or "")')"
+          PYO3_PYTHON="${PY_BIN}" LD_LIBRARY_PATH="${PY_LIBDIR}:${LD_LIBRARY_PATH:-}" cargo test --manifest-path rust/Cargo.toml
       - name: Run Experimental Kernel Tests
         run: cargo test --manifest-path core/experimental/adamos_kernel/Cargo.toml
