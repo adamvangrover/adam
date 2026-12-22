@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -25,10 +26,15 @@ if str(REPO_ROOT) not in sys.path:
 
 from evals.runner.eval_assurance_gate import (  # noqa: E402
     AssuranceGateError,
+    DEFAULT_PUBKEY,
+    DEFAULT_RULESET_VERSION,
     EXIT_HARD_ABORT,
     ManifestError,
     check_no_simulated_tags,
+    load_private_key_material,
+    sign_manifest_payload,
     verify_manifest_digests,
+    verify_manifest_signature,
 )
 
 SCHEMA_VERSION = "afos-bitemporal-v1.0"
@@ -286,9 +292,25 @@ def verify_publish_seal(
     snapshot_path: Path,
     *,
     root: Path = REPO_ROOT,
+    pubkey_path: str | Path = DEFAULT_PUBKEY,
+    schema_version: str = SCHEMA_VERSION,
+    ruleset_version: str = DEFAULT_RULESET_VERSION,
+    require_signature: bool = False,
+    sigstore: bool = False,
 ) -> Dict[str, str]:
-    """Delegate manifest digest & simulated-tag verification to ``evals/runner/eval_assurance_gate.py``."""
+    """Delegate signature (L0-SIG-07), simulated-tag, and digest verification to ``eval_assurance_gate``."""
     check_no_simulated_tags([snapshot_path, manifest_path], root=root)
+    sig_path = manifest_path.with_name(manifest_path.name + ".sig")
+    if require_signature or sigstore or sig_path.is_file():
+        verify_manifest_signature(
+            manifest_path,
+            sig_path=sig_path if sig_path.is_file() else None,
+            pubkey_path=pubkey_path,
+            schema_version=schema_version,
+            ruleset_version=ruleset_version,
+            sigstore=sigstore,
+            root=root,
+        )
     return verify_manifest_digests(manifest_path, root=root, required_paths=[snapshot_path])
 
 
@@ -305,6 +327,11 @@ def apply_loop_bundle(
     mode: str = "RECONCILE_PASS2",
     seal: bool = False,
     target_revision: Optional[int] = None,
+    seal_key: Optional[str] = None,
+    pubkey_path: str | Path = DEFAULT_PUBKEY,
+    ruleset_version: str = DEFAULT_RULESET_VERSION,
+    require_signature: bool = False,
+    sigstore: bool = False,
 ) -> Dict[str, Any]:
     """Ingest an exported loop bundle, validate, enforce firewall, write revision, and verify."""
     bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
@@ -365,7 +392,28 @@ def apply_loop_bundle(
     snapshot_path, manifest_path, digest = write_revision_and_manifest(
         target_dir, ndjson_text, root=root
     )
-    pinned = verify_publish_seal(manifest_path, snapshot_path, root=root)
+    raw_key = seal_key if seal_key is not None else os.environ.get("ADAM_SEAL_KEY")
+    sig_path: Optional[Path] = None
+    binding_digest: Optional[str] = None
+    if raw_key:
+        key_pem = load_private_key_material(raw_key)
+        sig_path, binding_digest, _ = sign_manifest_payload(
+            manifest_path,
+            key_pem,
+            schema_version=SCHEMA_VERSION,
+            ruleset_version=ruleset_version,
+            root=root,
+        )
+    pinned = verify_publish_seal(
+        manifest_path,
+        snapshot_path,
+        root=root,
+        pubkey_path=pubkey_path,
+        schema_version=SCHEMA_VERSION,
+        ruleset_version=ruleset_version,
+        require_signature=require_signature,
+        sigstore=sigstore,
+    )
     patch_block = format_fenced_patch_block([new_header, *applied_patches])
     return {
         "snapshot_id": base_header["snapshot_id"],
@@ -373,6 +421,8 @@ def apply_loop_bundle(
         "mode": effective_mode,
         "snapshot_path": snapshot_path,
         "manifest_path": manifest_path,
+        "sig_path": sig_path,
+        "binding_digest": binding_digest,
         "sha256": digest,
         "verified_files": len(pinned),
         "applied_count": len(applied_patches),
@@ -388,6 +438,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mode", choices=["RECONCILE_PASS2", "PUBLISH_SEAL"], default="RECONCILE_PASS2")
     p.add_argument("--seal", action="store_true", help="Enforce PUBLISH_SEAL (zero quarantined tags)")
     p.add_argument("--target-revision", type=int, default=None)
+    p.add_argument("--pubkey", default=DEFAULT_PUBKEY)
+    p.add_argument("--ruleset-version", default=DEFAULT_RULESET_VERSION)
+    p.add_argument("--require-signature", action="store_true")
+    p.add_argument("--sigstore", action="store_true")
     return p
 
 
@@ -401,6 +455,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             mode=args.mode,
             seal=args.seal,
             target_revision=args.target_revision,
+            pubkey_path=args.pubkey,
+            ruleset_version=args.ruleset_version,
+            require_signature=args.require_signature,
+            sigstore=args.sigstore,
         )
     except (SchemaValidationError, Pass2FirewallError, AssuranceGateError, ManifestError, OSError) as exc:
         print(f"HARD_ABORT: {exc}", file=sys.stderr)

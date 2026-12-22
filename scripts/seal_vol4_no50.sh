@@ -14,7 +14,12 @@ DISPATCH_PATH="market-mayhem/dispatches/vol4_no50_2026_12_19.md"
 LEDGER_PATH="logs/decision_assurance_ledger.json"
 RUBRIC_PATH="config/assurance_rubric.json"
 MANIFEST_PATH="${EVIDENCE_DIR}/manifest.sha256"
+SIG_PATH="${EVIDENCE_DIR}/manifest.sha256.sig"
 PROV_PATH="${EVIDENCE_DIR}/prov_audit.jsonld"
+PUBKEY_PATH="${ADAM_SEAL_PUBKEY:-config/seal_pubkey.pem}"
+SCHEMA_VERSION="${ADAM_SCHEMA_VERSION:-afos-bitemporal-v1.0}"
+RULESET_VERSION="${ADAM_RULESET_VERSION:-pdil_v30.next.2026-11-25}"
+REQUIRE_SIGNATURE="${ADAM_REQUIRE_SIGNATURE:-false}"
 
 SEC_USER_AGENT="${SEC_USER_AGENT:-ADAM-OS-Assurance/30.1 (research@adam-os.local)}"
 RETRIEVAL_TIME="${ADAM_RETRIEVAL_TIME:-$(date -u +"%Y-%m-%dT%H:%M:%SZ")}"
@@ -185,21 +190,53 @@ prov_doc = {
 }
 pathlib.Path(prov_path).write_text(json.dumps(prov_doc, indent=2) + "\n", encoding="utf-8")
 PY
+
+  if [[ -n "${ADAM_SEAL_KEY:-}" ]]; then
+    python3 - "${manifest_file}" "${target_dir}/manifest.sha256.sig" "${SCHEMA_VERSION}" "${RULESET_VERSION}" <<'PY'
+import os
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path.cwd()))
+from evals.runner.eval_assurance_gate import load_private_key_material, sign_manifest_payload
+
+manifest_path, sig_path, schema_ver, ruleset_ver = sys.argv[1:5]
+key_pem = load_private_key_material(os.environ["ADAM_SEAL_KEY"])
+sign_manifest_payload(
+    manifest_path,
+    key_pem,
+    schema_version=schema_ver,
+    ruleset_version=ruleset_ver,
+    sig_path=sig_path,
+)
+PY
+  elif [[ "${REQUIRE_SIGNATURE}" == "true" ]]; then
+    echo "HARD_ABORT (L0-SIG-07): ADAM_SEAL_KEY is required when ADAM_REQUIRE_SIGNATURE=true." >&2
+    exit "${EXIT_HARD_ABORT}"
+  fi
 }
 
 echo "[3/4] Validating staged manifest, PROV-O, and assurance gate before promotion ..."
 write_manifest_and_prov "${STAGE_DIR}"
-python3 scripts/eval_assurance_gate.py \
-  --run-id "${RUN_ID}" \
-  --manifest "${STAGE_DIR}/manifest.sha256" \
-  --prov "${STAGE_DIR}/prov_audit.jsonld" \
-  --dispatch "${DISPATCH_PATH}" \
-  --ledger "${LEDGER_PATH}" \
-  --rubric "${RUBRIC_PATH}" \
-  --retrieval-time "${RETRIEVAL_TIME}" \
-  --grounding "${GROUNDING_SCORE}" \
-  --reasoning "${REASONING_SCORE}" \
+stage_gate_args=(
+  --run-id "${RUN_ID}"
+  --manifest "${STAGE_DIR}/manifest.sha256"
+  --prov "${STAGE_DIR}/prov_audit.jsonld"
+  --dispatch "${DISPATCH_PATH}"
+  --ledger "${LEDGER_PATH}"
+  --rubric "${RUBRIC_PATH}"
+  --pubkey "${PUBKEY_PATH}"
+  --schema-version "${SCHEMA_VERSION}"
+  --ruleset-version "${RULESET_VERSION}"
+  --retrieval-time "${RETRIEVAL_TIME}"
+  --grounding "${GROUNDING_SCORE}"
+  --reasoning "${REASONING_SCORE}"
   --learning-reusability "${LEARNING_SCORE}"
+)
+if [[ -f "${STAGE_DIR}/manifest.sha256.sig" || "${REQUIRE_SIGNATURE}" == "true" ]]; then
+  stage_gate_args+=(--sig "${STAGE_DIR}/manifest.sha256.sig" --require-signature)
+fi
+python3 scripts/eval_assurance_gate.py "${stage_gate_args[@]}"
 
 mkdir -p "${EVIDENCE_DIR}"
 for name in "${ARTIFACT_NAMES[@]}"; do
@@ -214,11 +251,17 @@ gate_args=(
   --dispatch "${DISPATCH_PATH}"
   --ledger "${LEDGER_PATH}"
   --rubric "${RUBRIC_PATH}"
+  --pubkey "${PUBKEY_PATH}"
+  --schema-version "${SCHEMA_VERSION}"
+  --ruleset-version "${RULESET_VERSION}"
   --retrieval-time "${RETRIEVAL_TIME}"
   --grounding "${GROUNDING_SCORE}"
   --reasoning "${REASONING_SCORE}"
   --learning-reusability "${LEARNING_SCORE}"
 )
+if [[ -f "${SIG_PATH}" || "${REQUIRE_SIGNATURE}" == "true" ]]; then
+  gate_args+=(--sig "${SIG_PATH}" --require-signature)
+fi
 if [[ "${SEAL_APPEND}" == "true" ]]; then
   echo "[4/4] Promoting validated evidence to ${EVIDENCE_DIR} and appending ledger entry ..."
   gate_args+=(--append)

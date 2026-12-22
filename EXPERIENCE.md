@@ -38,3 +38,8 @@ This root `EXPERIENCE.md` captures durable operational lessons from live Market 
 - **Layer:** Layer 2 (Meta-Governance / Rubric Integrity)
 - **Rule:** Lock the Layer 1 assurance rubric in `config/assurance_rubric.json` to scale `1.0–5.0` and weights `{grounding: 0.45, reasoning: 0.35, learning_reusability: 0.20}` using canonical ledger keys (`grounding_evidence_45`, `reasoning_downside_35`, `learning_reusability_20`). Reject legacy or forbidden aliases (including `compliance`) and verify deterministic rounded weighted math within `0.01`.
 - **Verification:** Enforced by `load_rubric()`, `compute_layer1_score()`, and `validate_ledger_entry()` in `evals/runner/eval_assurance_gate.py`.
+
+### `L0-SIG-07` — Verified Ed25519 Manifest Signature & Tier 2 Attestation
+- **Layer:** Layer 0 (Non-Compensatory Hard Abort, exit `4`)
+- **Rule:** Tier 2 publish requires a verified Ed25519 signature (`manifest.sha256.sig`, or optional keyless Sigstore Fulcio/Rekor bundle via `--sigstore`) over `sha256(canonical_manifest || schema_version || ruleset_version)` against the pinned public key in `config/seal_pubkey.pem`, plus a cryptographically bound `tier2_approval` ledger attestation (`{approved_by, approval_sig, ts_utc, manifest_digest, schema_version, ruleset_version}`). Unsigned, tampered, wrong-key, or schema/ruleset-mismatched seals hard-abort before digest verification.
+- **Verification:** Enforced by `verify_manifest_signature()` (running before `verify_manifest_digests()`) and `verify_tier2_approval()` in `evals/runner/eval_assurance_gate.py`, `scripts/seal_vol4_no50.sh`, `scripts/apply_loop_bundle.py`, and `.github/workflows/drift_monitor.yml`.
