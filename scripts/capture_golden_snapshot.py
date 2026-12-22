@@ -17,6 +17,7 @@ import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -98,17 +99,38 @@ def _fetch_coinbase_spot(pair: str) -> tuple[float, str, str]:
         return float(data[cg_id]["usd"]), ts, f"COINGECKO:{cg_id}"
 
 
+def _parse_rss_pub_date(item: Optional[ET.Element], fallback_date: str) -> str:
+    if item is None:
+        return fallback_date
+    for tag in ("pubDate", "{http://purl.org/dc/elements/1.1/}date", "published", "updated"):
+        raw = (item.findtext(tag) or "").strip()
+        if not raw:
+            continue
+        try:
+            dt = parsedate_to_datetime(raw)
+        except (TypeError, ValueError):
+            try:
+                dt = datetime.fromisoformat(raw[:-1] + "+00:00" if raw.endswith("Z") else raw)
+            except ValueError:
+                continue
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return fallback_date
+
+
 def _fetch_rss_catalyst(feed_url: str, symbol: str, source_tag: str, ts_recv: str) -> Dict[str, Any]:
     body = _http_get_text(feed_url)
     root = ET.fromstring(body)
     item = root.find(".//item")
     title = (item.findtext("title") or "No headline").strip() if item is not None else "No headline"
+    ts_event = _parse_rss_pub_date(item, ts_recv[:10])
     return {
         "record_type": "feed",
         "symbol": symbol,
         "asset_class": "catalyst",
         "value": title[:240],
-        "ts_event": ts_recv[:10],
+        "ts_event": ts_event,
         "ts_recv": ts_recv,
         "settlement": "FINAL",
         "source": source_tag,

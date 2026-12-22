@@ -24,7 +24,11 @@ from scripts.apply_loop_bundle import (
     validate_record,
     verify_publish_seal,
 )
-from scripts.capture_golden_snapshot import build_fixture_records, capture_golden_snapshot
+from scripts.capture_golden_snapshot import (
+    _parse_rss_pub_date,
+    build_fixture_records,
+    capture_golden_snapshot,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SHOWCASE_HTML = REPO_ROOT / "showcase" / "adam_golden_snapshot_showcase.html"
@@ -312,3 +316,72 @@ def test_showcase_html_and_skill_contract_markers():
         "PASS2_FINAL",
     ):
         assert needle in skill, f"Missing required SKILL.md marker: {needle}"
+
+
+def test_chronological_patch_order_provenance_and_failed_seal_retry(tmp_path: Path):
+    """Newer pasted patches win over older feedback, provenance persists, and failed seals do not block retry."""
+    snapshots_root = tmp_path / "snapshots"
+    cap = capture_golden_snapshot("gs-reg-001", snapshots_root=snapshots_root, root=tmp_path, live=False)
+    v1_text = cap["snapshot_path"].read_text(encoding="utf-8")
+    v1_lines = [json.loads(ln) for ln in v1_text.splitlines()]
+    assert v1_lines[0]["provenance"]["synthetic"] is True
+    assert all(rec["source"].startswith("FIXTURE:") for rec in v1_lines[1:])
+
+    reconciled_base = [
+        {**rec, "ts_recv": "2026-12-22T22:00:00Z", "settlement": "PASS2_FINAL"}
+        for rec in v1_lines[1:]
+        if rec["settlement"] in QUARANTINED_SETTLEMENT_TAGS
+    ]
+    inline_dgs10 = {**reconciled_base[1], "symbol": "DGS10", "value": 4.53, "notes": "earlier inline"}
+    newer_dgs10 = {**reconciled_base[1], "symbol": "DGS10", "value": 4.57, "notes": "newer pasted"}
+
+    # 1. A failed seal containing [Simulated must abort pre-write and NOT reserve v2/
+    bad_bundle = tmp_path / "bad-bundle.json"
+    bad_bundle.write_text(
+        json.dumps(
+            {
+                "schema_version": SCHEMA_VERSION,
+                "snapshot_id": "gs-reg-001",
+                "base_revision": 1,
+                "target_revision": 2,
+                "ndjson": v1_text,
+                "patches": [*reconciled_base, {**newer_dgs10, "notes": "[Simulated note]"}],
+                "operator_feedback": [{"tag": "DATA_FIX", "patch": inline_dgs10}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(AssuranceGateError, match="L0-SIM-01"):
+        apply_loop_bundle(bad_bundle, snapshots_root=snapshots_root, root=tmp_path, seal=True)
+    assert not (snapshots_root / "gs-reg-001" / "v2").exists()
+
+    # 2. Retry on v2 succeeds; newer pasted value (4.57) wins over older inline feedback (4.53)
+    good_bundle = tmp_path / "good-bundle.json"
+    good_bundle.write_text(
+        json.dumps(
+            {
+                "schema_version": SCHEMA_VERSION,
+                "snapshot_id": "gs-reg-001",
+                "base_revision": 1,
+                "target_revision": 2,
+                "ndjson": v1_text,
+                "patches": [*reconciled_base, inline_dgs10, newer_dgs10],
+                "operator_feedback": [{"tag": "DATA_FIX", "patch": inline_dgs10}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    sealed = apply_loop_bundle(good_bundle, snapshots_root=snapshots_root, root=tmp_path, seal=True)
+    v2_lines = [json.loads(ln) for ln in sealed["snapshot_path"].read_text(encoding="utf-8").splitlines()]
+    assert v2_lines[0]["parent_sha256"] == cap["sha256"]
+    assert v2_lines[0]["provenance"]["synthetic"] is True
+    dgs10 = next(r for r in v2_lines[1:] if r["symbol"] == "DGS10")
+    assert dgs10["value"] == 4.57
+
+
+def test_rss_pubdate_parsing_preserves_publication_timestamp():
+    """RSS catalyst ts_event uses item pubDate rather than capture date."""
+    import xml.etree.ElementTree as ET
+
+    item = ET.fromstring("<item><title>FOMC</title><pubDate>Wed, 18 Dec 2026 19:00:00 GMT</pubDate></item>")
+    assert _parse_rss_pub_date(item, "2026-12-22") == "2026-12-18T19:00:00Z"
