@@ -29,7 +29,7 @@ Includes earlier hand-made generations kept as templates. Gaps are between conse
 | agents | 1 | 2025-12-12 | 2025-12-12 | 0 d (—) |
 | platform | 1 | 2026-07-18 | 2026-07-18 | 0 d (—) |
 
-Manifest: 940 pages, 19 families, 1 classified `other`.
+Manifest: 940 pages, 18 families, 0 classified `other`.
 
 ## Known gaps
 
