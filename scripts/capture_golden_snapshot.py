@@ -127,6 +127,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
         "ts_recv": ts_recv,
         "pass_stage": "PASS1_RAW",
         "notes": "Deterministic CAPTURE_PASS1 fixture (offline CI mode)",
+        "provenance": {"capture_mode": "fixture", "synthetic": True},
     }
     feeds: List[Dict[str, Any]] = [
         {
@@ -137,7 +138,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
             "ts_event": "2026-12-22T21:00:00Z",
             "ts_recv": ts_recv,
             "settlement": "SETTLED_T1",
-            "source": "STOOQ:SPY.US",
+            "source": "FIXTURE:STOOQ:SPY.US",
             "currency": "USD",
             "unit": "price",
         },
@@ -149,7 +150,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
             "ts_event": "2026-12-21",
             "ts_recv": ts_recv,
             "settlement": "INTRADAY_PENDING_H15",
-            "source": "FRED:DGS10",
+            "source": "FIXTURE:FRED:DGS10",
             "unit": "pct",
         },
         {
@@ -160,7 +161,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
             "ts_event": "2026-12-21",
             "ts_recv": ts_recv,
             "settlement": "LAG_FRED_H15",
-            "source": "FRED:DGS2",
+            "source": "FIXTURE:FRED:DGS2",
             "unit": "pct",
         },
         {
@@ -171,7 +172,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
             "ts_event": "2026-12-19",
             "ts_recv": ts_recv,
             "settlement": "LAG_FRED_T3",
-            "source": "FRED:BAMLH0A0HYM2",
+            "source": "FIXTURE:FRED:BAMLH0A0HYM2",
             "unit": "pct",
         },
         {
@@ -182,7 +183,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
             "ts_event": "2026-12-21",
             "ts_recv": ts_recv,
             "settlement": "STALE_T1",
-            "source": "FRED:DTWEXBGS",
+            "source": "FIXTURE:FRED:DTWEXBGS",
             "unit": "index",
         },
         {
@@ -193,7 +194,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
             "ts_event": "2026-12-20",
             "ts_recv": ts_recv,
             "settlement": "STALE_T2",
-            "source": "STOOQ:XAUUSD",
+            "source": "FIXTURE:STOOQ:XAUUSD",
             "currency": "USD",
             "unit": "usd_per_oz",
         },
@@ -205,7 +206,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
             "ts_event": ts_recv,
             "ts_recv": ts_recv,
             "settlement": "FINAL",
-            "source": "COINBASE:BTC-USD",
+            "source": "FIXTURE:COINBASE:BTC-USD",
             "currency": "USD",
             "unit": "price",
         },
@@ -217,7 +218,7 @@ def build_fixture_records(snapshot_id: str, ts_recv: str = "2026-12-22T21:00:00Z
             "ts_event": "2026-12-22",
             "ts_recv": ts_recv,
             "settlement": "FINAL",
-            "source": "RSS:FEDERAL_RESERVE",
+            "source": "FIXTURE:RSS:FEDERAL_RESERVE",
             "catalyst_state": "RELEASED",
         },
     ]

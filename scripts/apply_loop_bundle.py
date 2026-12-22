@@ -357,6 +357,8 @@ def apply_loop_bundle(
     }
     if bundle.get("operator"):
         new_header["operator"] = str(bundle["operator"])
+    if isinstance(base_header.get("provenance"), dict):
+        new_header["provenance"] = dict(base_header["provenance"])
 
     all_records = [new_header, *merged_feeds]
     validate_ndjson_records(all_records)
