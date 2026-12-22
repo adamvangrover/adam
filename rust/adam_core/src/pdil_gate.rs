@@ -29,7 +29,7 @@ impl RustPDILGatekeeper {
         cedar_forbid_triggered: bool,
         raw_quality_score: f64,
     ) -> PyResult<(u8, f64, String, String)> {
-        py.allow_threads(|| {
+        py.detach(|| {
             // 1. JCS / Canonical JSON Admission & W3C PROV-O SHA-256
             let parsed: Value = serde_json::from_slice(raw_json_bytes)
                 .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("JCS_REJECT: {e}")))?;
