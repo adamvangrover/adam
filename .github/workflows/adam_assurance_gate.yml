@@ -1,0 +1,273 @@
+name: ADAM OS Layer 0 & Layer 1 Assurance Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+      - release/v30.next
+    paths:
+      - "market-mayhem/**"
+      - "logs/decision_assurance_ledger.json"
+      - "artifacts/evidence/**"
+      - "EXPERIENCE.md"
+      - "scripts/seal_vol4_no50.sh"
+      - "scripts/eval_assurance_gate.py"
+      - ".github/workflows/adam_assurance_gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layer0-assurance-gate:
+    name: Layer 0 Non-Compensatory & Schema Gate
+    runs-on: ubuntu-latest
+    env:
+      ADAM_MODE: LIVE_NON_SIMULATED
+      ADAM_FAIL_CLOSED: "true"
+      ADAM_ALLOW_SIMULATED_STUBS: "false"
+      ADAM_RUBRIC_SCALE: "1.0-5.0"
+      ADAM_RUBRIC_WEIGHTS: "0.45:grounding,0.35:reasoning,0.20:learning_reusability"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: "L0-SIM-01: Hard-Block [Simulated] Stubs in Dispatches & Ledgers"
+        run: |
+          targets=()
+          [ -d "market-mayhem" ] && targets+=("market-mayhem")
+          [ -f "logs/decision_assurance_ledger.json" ] && targets+=("logs/decision_assurance_ledger.json")
+
+          if [ "${#targets[@]}" -eq 0 ]; then
+            if [ "${ADAM_FAIL_CLOSED}" = "true" ]; then
+              echo "::error::LAYER 0 FAIL (L0-SIM-01): Neither market-mayhem/ nor logs/decision_assurance_ledger.json exists (fail-closed)."
+              exit 1
+            fi
+            echo "::warning::No dispatch or ledger targets found; skipping stub scan."
+            exit 0
+          fi
+
+          set +e
+          grep -rnI -- "\[Simulated" "${targets[@]}"
+          status=$?
+          set -e
+
+          if [ "$status" -eq 0 ]; then
+            echo "::error::LAYER 0 FAIL (L0-SIM-01): [Simulated] stub detected. Production promotion blocked."
+            exit 1
+          elif [ "$status" -gt 1 ]; then
+            echo "::error::LAYER 0 FAIL (L0-SIM-01): grep failed with exit code ${status} while scanning targets."
+            exit 1
+          fi
+          echo "PASS: Zero [Simulated] stubs found."
+
+      - name: "Generate Deterministic Evidence Seal (CI)"
+        env:
+          ADAM_SEAL_APPEND: "false"
+        run: |
+          if [ ! -f "artifacts/evidence/ADAM-MM-V4N50-20261219-LIVE-RESEAL/manifest.sha256" ]; then
+            bash scripts/seal_vol4_no50.sh
+          else
+            echo "INFO: Submitted Vol. IV No. 50 manifest.sha256 found; skipping CI regeneration so submitted evidence is verified."
+          fi
+
+      - name: "L0-PROV-01: Verify SHA-256 Manifest & PROV-O Ledger Seal"
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import re
+          import sys
+
+          repo_root = pathlib.Path.cwd().resolve()
+          ev_root = pathlib.Path("artifacts/evidence")
+          manifests = sorted(ev_root.glob("**/manifest.sha256"))
+          if not manifests:
+              print("::error::LAYER 0 FAIL (L0-PROV-01): No manifest.sha256 found under artifacts/evidence/. Run scripts/seal_vol4_no50.sh (CI or locally).")
+              sys.exit(1)
+
+          sha256_re = re.compile(r"^[0-9a-fA-F]{64}$")
+          verified_files = 0
+
+          for manifest in manifests:
+              prov_file = manifest.parent / "prov_audit.jsonld"
+              if not prov_file.exists():
+                  print(f"::error::LAYER 0 FAIL (L0-PROV-01): Missing {prov_file} alongside {manifest}.")
+                  sys.exit(1)
+
+              try:
+                  prov = json.loads(prov_file.read_text(encoding="utf-8"))
+              except json.JSONDecodeError as exc:
+                  print(f"::error::LAYER 0 FAIL (L0-PROV-01): Invalid JSON in {prov_file}: {exc}")
+                  sys.exit(1)
+
+              if not isinstance(prov, dict) or prov.get("layer0_status") != "PASS_LOCAL_SEALED":
+                  print(f"::error::LAYER 0 FAIL (L0-PROV-01): {prov_file} layer0_status is not PASS_LOCAL_SEALED.")
+                  sys.exit(1)
+
+              entries = [line for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
+              if not entries:
+                  print(f"::error::LAYER 0 FAIL (L0-PROV-01): Empty manifest {manifest}.")
+                  sys.exit(1)
+
+              for line_no, line in enumerate(entries, start=1):
+                  parts = line.split(None, 1)
+                  if len(parts) != 2:
+                      print(f"::error::LAYER 0 FAIL (L0-PROV-01): Malformed entry in {manifest}:{line_no}.")
+                      sys.exit(1)
+                  expected_hash, rel_path = parts[0].lower(), parts[1].strip().lstrip("*")
+                  if not sha256_re.match(expected_hash):
+                      print(f"::error::LAYER 0 FAIL (L0-PROV-01): Invalid SHA-256 digest in {manifest}:{line_no}.")
+                      sys.exit(1)
+
+                  target = pathlib.Path(rel_path)
+                  resolved = target.resolve()
+                  if not resolved.is_relative_to(repo_root):
+                      print(f"::error::LAYER 0 FAIL (L0-PROV-01): Evidenced path escapes repository root: {rel_path}")
+                      sys.exit(1)
+                  if not resolved.is_file():
+                      print(f"::error::LAYER 0 FAIL (L0-PROV-01): Evidenced file missing: {target}")
+                      sys.exit(1)
+
+                  actual_hash = hashlib.sha256(resolved.read_bytes()).hexdigest()
+                  if actual_hash != expected_hash:
+                      print(f"::error::LAYER 0 FAIL (L0-PROV-01): SHA-256 mismatch for {target} (expected {expected_hash}, got {actual_hash})")
+                      sys.exit(1)
+                  verified_files += 1
+
+          print(f"PASS: Verified {len(manifests)} SHA-256 manifest(s) ({verified_files} file(s)) and PROV-O seal(s).")
+          PY
+
+      - name: "L0-CAT-02 & L2-RUBRIC-06: Validate Catalyst Expiry & Canonical 45/35/20 Rubric"
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import os
+          import pathlib
+          import sys
+
+          fail_closed = os.environ.get("ADAM_FAIL_CLOSED", "true").lower() == "true"
+          ledger_path = pathlib.Path("logs/decision_assurance_ledger.json")
+          if not ledger_path.exists():
+              if fail_closed:
+                  print("::error::LAYER 0 FAIL (L2-RUBRIC-06): Missing logs/decision_assurance_ledger.json (fail-closed).")
+                  sys.exit(1)
+              print("::warning::No logs/decision_assurance_ledger.json found; skipping ledger schema check.")
+              sys.exit(0)
+
+          try:
+              data = json.loads(ledger_path.read_text(encoding="utf-8"))
+          except json.JSONDecodeError as exc:
+              print(f"::error::LAYER 0 FAIL (L2-RUBRIC-06): Invalid JSON in {ledger_path}: {exc}")
+              sys.exit(1)
+
+          entries = data if isinstance(data, list) else [data]
+          if not entries:
+              print("::error::LAYER 0 FAIL (L2-RUBRIC-06): Ledger contains zero entries.")
+              sys.exit(1)
+
+          today = datetime.datetime.now(datetime.timezone.utc).date()
+
+          def parse_number(value, label, run_id):
+              if isinstance(value, bool) or not isinstance(value, (int, float)):
+                  print(f"::error::L2-RUBRIC-06 FAIL ({run_id}): {label} must be a numeric value.")
+                  sys.exit(1)
+              return float(value)
+
+          for idx, entry in enumerate(entries):
+              if not isinstance(entry, dict):
+                  print(f"::error::L2-RUBRIC-06 FAIL (entry #{idx}): Ledger entry must be a JSON object.")
+                  sys.exit(1)
+
+              run_id = entry.get("run_id", f"UNKNOWN_{idx}")
+
+              # 1. Check canonical 2LoD rubric keys (reject Compliance alias)
+              rubric = entry.get("layer1_rubric_canonical_1_to_5")
+              if not isinstance(rubric, dict):
+                  print(f"::error::L2-RUBRIC-06 FAIL ({run_id}): Missing layer1_rubric_canonical_1_to_5 block.")
+                  sys.exit(1)
+
+              if "compliance" in json.dumps(rubric).lower():
+                  print(f"::error::L2-RUBRIC-06 FAIL ({run_id}): Forbidden 'Compliance' alias detected in rubric.")
+                  sys.exit(1)
+
+              required = ("grounding_evidence_45", "reasoning_downside_35", "learning_reusability_20")
+              scores = {}
+              for key in required:
+                  val = parse_number(rubric.get(key), key, run_id)
+                  if not (1.0 <= val <= 5.0):
+                      print(f"::error::L2-RUBRIC-06 FAIL ({run_id}): {key} must be on canonical 1.0-5.0 scale.")
+                      sys.exit(1)
+                  scores[key] = val
+
+              # 2. Check deterministic weighted math (rounded to 2 decimals)
+              calc = round(
+                  0.45 * scores["grounding_evidence_45"]
+                  + 0.35 * scores["reasoning_downside_35"]
+                  + 0.20 * scores["learning_reusability_20"],
+                  2,
+              )
+              reported_raw = rubric.get("provisional_weighted_score")
+              reported = round(parse_number(reported_raw, "provisional_weighted_score", run_id), 2)
+              if abs(calc - reported) > 0.01:
+                  print(f"::error::L0-MATH FAIL ({run_id}): Weighted score mismatch (expected {calc}, got {reported}).")
+                  sys.exit(1)
+
+              # 3. Check for stale SCHEDULED catalysts
+              for cat in entry.get("catalyst_transitions", []):
+                  if not isinstance(cat, dict):
+                      print(f"::error::L0-CAT-02 FAIL ({run_id}): catalyst_transitions items must be JSON objects.")
+                      sys.exit(1)
+                  if cat.get("new_state") == "SCHEDULED" and cat.get("release_date"):
+                      try:
+                          rel = datetime.date.fromisoformat(str(cat["release_date"]))
+                      except ValueError:
+                          print(f"::error::L0-CAT-02 FAIL ({run_id}): Invalid ISO release_date '{cat.get('release_date')}' for catalyst '{cat.get('event')}'.")
+                          sys.exit(1)
+                      if rel < today:
+                          print(f"::error::L0-CAT-02 FAIL ({run_id}): Catalyst '{cat.get('event')}' ({rel}) is past-dated but still SCHEDULED.")
+                          sys.exit(1)
+
+          print(f"PASS: Validated {len(entries)} ledger entry/entries against canonical 1.0-5.0 rubric and catalyst expiry rules.")
+          PY
+
+      - name: Run Repository Assurance Gate Script (If Present)
+        run: |
+          if [ -f "scripts/eval_assurance_gate.py" ]; then
+            EVIDENCE_DIR="artifacts/evidence/ADAM-MM-V4N50-20261219-LIVE-RESEAL"
+            python3 scripts/eval_assurance_gate.py \
+              --ledger logs/decision_assurance_ledger.json \
+              --dispatch market-mayhem/dispatches/vol4_no50_2026_12_19.md \
+              --manifest "${EVIDENCE_DIR}/manifest.sha256" \
+              --prov "${EVIDENCE_DIR}/prov_audit.jsonld" \
+              --require-artifact "${EVIDENCE_DIR}/fomc_2026_12_statement.pdf" \
+              --require-artifact "${EVIDENCE_DIR}/bls_cpi_nov2026.pdf" \
+              --require-artifact "${EVIDENCE_DIR}/fred_DGS10.csv" \
+              --require-artifact "${EVIDENCE_DIR}/fred_DFII10.csv" \
+              --require-artifact "${EVIDENCE_DIR}/fred_BAMLH0A0HYM2.csv" \
+              --require-artifact "${EVIDENCE_DIR}/sec_edgar_AVGO_10K_20261216.htm" \
+              --require-artifact "${EVIDENCE_DIR}/sec_edgar_LULU_10Q_20261208.htm" \
+              --require-artifact "${EVIDENCE_DIR}/sec_edgar_CRWV_10Q_20261112.htm"
+          else
+            echo "INFO: scripts/eval_assurance_gate.py not present; built-in Layer 0/1 checks passed."
+          fi
+
+      - name: Tier 2 Human Sign-Off Reminder
+        run: |
+          echo "Layer 0 & Layer 1 automated checks complete."
+          echo "REMINDER: Publishing Vol. IV No. 50 or executing 70/30 barbell / LULU trade mutations requires explicit Tier 2 human approval on this PR."
+          {
+            echo "### Tier 2 Human Sign-Off Reminder"
+            echo "Layer 0 & Layer 1 automated checks complete."
+            echo ""
+            echo "> **REMINDER:** Publishing Vol. IV No. 50 or executing 70/30 barbell / LULU trade mutations requires explicit Tier 2 human approval on this PR."
+          } >> "${GITHUB_STEP_SUMMARY}"
+
