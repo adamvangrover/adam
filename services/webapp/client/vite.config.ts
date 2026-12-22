@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'development') },
   build: { outDir: 'build' },
-  server: { port: 3000, proxy: { '/api': 'http://localhost:5001' } },
+  server: { host: '127.0.0.1', port: 3000, proxy: { '/api': 'http://localhost:5001' } },
   test: {
     environment: 'jsdom',
     globals: true,
