@@ -27,6 +27,7 @@ from evals.runner.eval_assurance_gate import (  # noqa: E402
     AssuranceGateError,
     EXIT_HARD_ABORT,
     ManifestError,
+    SIMULATED_TAG,
     check_no_simulated_tags,
     verify_manifest_digests,
 )
@@ -369,10 +370,19 @@ def apply_loop_bundle(
     )
 
     ndjson_text = serialize_ndjson(all_records)
+    if SIMULATED_TAG in ndjson_text:
+        raise AssuranceGateError(f"L0-SIM-01: forbidden {SIMULATED_TAG!r} tag detected in revision payload")
     snapshot_path, manifest_path, digest = write_revision_and_manifest(
         target_dir, ndjson_text, root=root
     )
-    pinned = verify_publish_seal(manifest_path, snapshot_path, root=root)
+    try:
+        pinned = verify_publish_seal(manifest_path, snapshot_path, root=root)
+    except Exception:
+        snapshot_path.unlink(missing_ok=True)
+        manifest_path.unlink(missing_ok=True)
+        if target_dir.exists() and not any(target_dir.iterdir()):
+            target_dir.rmdir()
+        raise
     patch_block = format_fenced_patch_block([new_header, *applied_patches])
     return {
         "snapshot_id": base_header["snapshot_id"],
