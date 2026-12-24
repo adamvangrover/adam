@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/adamvangrover/adam/schemas/operator_decision.schema.json",
+  "title": "ADAM ADR-005 Hash-Chained W3C PROV-O Operator Decision Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "@context",
+    "@id",
+    "@type",
+    "prov:endedAtTime",
+    "prov:used",
+    "prov:wasAssociatedWith",
+    "decision_id",
+    "timestamp",
+    "audit_record_sha256",
+    "task_id",
+    "operator_id",
+    "action",
+    "rationale",
+    "failure_tags",
+    "layer0_status_at_review",
+    "prev_decision_sha256",
+    "decision_sha256"
+  ],
+  "properties": {
+    "@context": {
+      "type": "object",
+      "required": ["prov", "adam", "xsd", "prov:endedAtTime"],
+      "properties": {
+        "prov": { "type": "string" },
+        "adam": { "type": "string" },
+        "xsd": { "type": "string" },
+        "prov:endedAtTime": {
+          "type": "object",
+          "required": ["@type"],
+          "properties": {
+            "@type": { "type": "string", "const": "xsd:dateTime" }
+          }
+        }
+      }
+    },
+    "@type": {
+      "type": "string",
+      "const": "prov:Activity"
+    },
+    "@id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prov:endedAtTime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prov:used": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["@id", "@type"],
+        "properties": {
+          "@id": { "type": "string", "minLength": 1 },
+          "@type": { "type": "string", "const": "prov:Entity" },
+          "adam:sha256": { "type": "string" }
+        }
+      }
+    },
+    "prov:wasAssociatedWith": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["@id", "@type"],
+        "properties": {
+          "@id": { "type": "string", "minLength": 1 },
+          "@type": { "type": "string", "const": "prov:Person" },
+          "adam:role": { "type": "string" }
+        }
+      }
+    },
+    "decision_id": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "minLength": 1 },
+    "audit_record_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "task_id": { "type": "string", "minLength": 1 },
+    "operator_id": { "type": "string", "minLength": 1 },
+    "action": {
+      "type": "string",
+      "enum": ["APPROVE", "REJECT", "EDIT_WITH_REASON", "REQUEST_REPAIR", "PROMOTE_RULE"]
+    },
+    "rationale": { "type": "string" },
+    "failure_tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["EVG", "FIN", "DEC", "AUTH", "CAL", "ADV", "UX"]
+      }
+    },
+    "layer0_status_at_review": {
+      "type": "string",
+      "enum": ["PASS", "HOLD", "FAIL"]
+    },
+    "prev_decision_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "decision_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  }
+}

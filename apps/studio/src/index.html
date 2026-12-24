@@ -43,6 +43,27 @@
     </table>
   </section>
 
+  <section id="hitl" hidden>
+    <h2>Operator HITL Queue &amp; Staged RSI Candidates <span id="hitl-latch" class="muted"></span></h2>
+    <table aria-label="HITL approval queue">
+      <thead><tr><th>Task / Issue</th><th>Mode</th><th>Layer 0</th><th>Arbitration</th><th>Allowed Actions</th><th>Status</th></tr></thead>
+      <tbody id="hitl-rows"></tbody>
+    </table>
+    <h3>Staged RSI Candidates (<code>EXPERIENCE.md</code> §2)</h3>
+    <table aria-label="Staged experience rules">
+      <thead><tr><th>Rule ID</th><th>Layer</th><th>Title</th></tr></thead>
+      <tbody id="rsi-rules"></tbody>
+    </table>
+    <h3>OperatorDecision Draft (local JSON only)</h3>
+    <p>
+      <label>Action: <select id="op-action"></select></label>
+      <label>Operator ID: <input id="op-id" type="text" value="tier2.operator"></label>
+      <label>Rationale: <input id="op-rationale" type="text" size="36" placeholder="Required for REJECT / EDIT_WITH_REASON"></label>
+      <button id="op-draft-btn" type="button">Build JSON Draft</button>
+    </p>
+    <pre id="op-draft-out" class="muted"></pre>
+  </section>
+
   <h2>Decision packet dimensions</h2>
   <table aria-label="Decision packet dimensions">
     <thead><tr><th>Dimension</th><th>Status</th></tr></thead>

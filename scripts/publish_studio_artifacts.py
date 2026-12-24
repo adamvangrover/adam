@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -17,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "apps" / "studio" / "src" / "artifacts"
 KIT = "reports/market_mayhem/2026-11-25"
 EVIDENCE = f"{KIT}/market_mayhem_2026_11_25.prov.json"
+EXPERIENCE = "EXPERIENCE.md"
 VOLATILE = ("prov:endedAtTime",)
+RULE_HEADING_RE = re.compile(r"^###\s+`([^`]+)`\s+[—-]\s+(.+)$")
+RULE_LAYER_RE = re.compile(r"^-\s+\*\*Layer:\*\*\s+(.+)$")
 
 
 def _relative(value: object) -> object:
@@ -38,14 +42,70 @@ def _slice_report() -> dict:
     return report
 
 
+def _staged_experience_rules() -> list[dict[str, str]]:
+    rules: list[dict[str, str]] = []
+    in_staged = False
+    current: dict[str, str] | None = None
+    for line in (ROOT / EXPERIENCE).read_text(encoding="utf-8").splitlines():
+        if line.startswith("## Section 2"):
+            in_staged = True
+            continue
+        if in_staged and line.startswith("## "):
+            break
+        if not in_staged:
+            continue
+        heading = RULE_HEADING_RE.match(line.strip())
+        if heading:
+            current = {"rule_id": heading.group(1), "title": heading.group(2), "layer": "Unspecified"}
+            rules.append(current)
+            continue
+        if current is not None:
+            layer = RULE_LAYER_RE.match(line.strip())
+            if layer:
+                current["layer"] = layer.group(1)
+    return rules
+
+
+def _hitl_queue(report: dict, evidence_doc: dict) -> dict:
+    gate = evidence_doc.get("governance_gate", {})
+    l0 = str(report.get("layer0_status") or gate.get("layer0_status") or "HOLD")
+    allowed = (
+        ["REJECT", "REQUEST_REPAIR"]
+        if l0 == "FAIL"
+        else ["APPROVE", "REJECT", "EDIT_WITH_REASON", "REQUEST_REPAIR", "PROMOTE_RULE"]
+    )
+    arb = "HARD_ABORT" if l0 == "FAIL" else ("ESCALATE_HITL" if gate.get("requires_human_approval", True) else "COMMIT_AUTO")
+    return {
+        "schema_version": "operator_harness_queue.v1",
+        "kill_latch_active": (ROOT / ".adam_halt").exists(),
+        "pending_packets": [
+            {
+                "task_id": str(report.get("issue_id") or evidence_doc.get("issue_id") or "acceptance-kit"),
+                "mode": "HYBRID",
+                "layer0_status": l0,
+                "arbitration_decision": arb,
+                "allowed_actions": allowed,
+                "status": "PENDING",
+            }
+        ],
+        "staged_experience_rules": _staged_experience_rules(),
+        "recorded_decisions": [],
+    }
+
+
 def _artifacts() -> dict[str, str]:
+    report = _slice_report()
+    evidence_text = (ROOT / EVIDENCE).read_text(encoding="utf-8")
+    evidence_doc = json.loads(evidence_text)
     index = {"version": "studio_artifacts.v1", "artifacts": [
         {"id": "slice_report", "kind": "slice_report", "path": "artifacts/slice_report.json", "source": KIT},
         {"id": "evidence_header", "kind": "evidence_header", "path": "artifacts/market_mayhem_2026_11_25.prov.json",
-         "source": EVIDENCE}]}
+         "source": EVIDENCE},
+        {"id": "hitl_queue", "kind": "hitl_queue", "path": "artifacts/hitl_queue.json", "source": EXPERIENCE}]}
     dump = lambda obj: json.dumps(obj, indent=2, sort_keys=True) + "\n"  # noqa: E731
-    return {"index.json": dump(index), "slice_report.json": dump(_slice_report()),
-            "market_mayhem_2026_11_25.prov.json": (ROOT / EVIDENCE).read_text(encoding="utf-8")}
+    return {"index.json": dump(index), "slice_report.json": dump(report),
+            "market_mayhem_2026_11_25.prov.json": evidence_text,
+            "hitl_queue.json": dump(_hitl_queue(report, evidence_doc))}
 
 
 def _stable(name: str, text: str) -> object:
