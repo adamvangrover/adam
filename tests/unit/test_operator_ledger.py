@@ -156,3 +156,22 @@ def test_build_hitl_queue_joins_audit_and_operator_ledgers(tmp_path: Path):
     assert queue_after[0]["resolution"]["action"] == "APPROVE"
     assert queue_after[1]["status"] == "PENDING"
     assert fail_rec.record_sha256 == queue_after[1]["audit_record_sha256"]
+
+
+def test_publish_studio_artifacts_handles_active_kill_latch(tmp_path: Path, monkeypatch):
+    import scripts.publish_studio_artifacts as pub
+
+    (tmp_path / ".adam_halt").write_text("maintenance halt", encoding="utf-8")
+
+    class _HaltedProc:
+        returncode = 2
+        stdout = ""
+        stderr = "adam: HOLD — maintenance halt"
+
+    monkeypatch.setattr(pub, "ROOT", tmp_path)
+    monkeypatch.setattr(pub.subprocess, "run", lambda *a, **kw: _HaltedProc())
+
+    report = pub._slice_report()
+    assert report["layer0_status"] == "HOLD"
+    assert report["exit_code"] == 2
+    assert "maintenance halt" in report["error"]

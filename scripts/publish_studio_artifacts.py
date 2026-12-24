@@ -38,6 +38,17 @@ def _relative(value: object) -> object:
 def _slice_report() -> dict:
     proc = subprocess.run([sys.executable, "-m", "src.adam.core.cli", "slice", "--kit", KIT, "--json"], cwd=ROOT,
                           capture_output=True, text=True, check=False)
+    if not proc.stdout.strip() and (ROOT / ".adam_halt").exists():
+        return {
+            "issue_id": "HALTED",
+            "kit": KIT,
+            "layer0_status": "HOLD",
+            "exit_code": proc.returncode,
+            "error": proc.stderr.strip() or "kill latch active (.adam_halt)",
+            "violations": ["kill_latch_active"],
+            "integrity_findings": [],
+            "published_from": {"command": f"adam slice --kit {KIT} --json", "exit_code": proc.returncode},
+        }
     report = _relative(json.loads(proc.stdout))  # after parsing: CLI JSON escapes non-ASCII checkout paths
     report["published_from"] = {"command": f"adam slice --kit {KIT} --json", "exit_code": proc.returncode}
     return report
