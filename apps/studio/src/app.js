@@ -91,6 +91,7 @@ function renderHitlQueue(queue) {
   }
   const sel = $("op-action");
   sel.replaceChildren();
+  $("op-draft-out").textContent = "";
   const first = packets[0] || { task_id: "none", layer0_status: "HOLD", allowed_actions: ["REJECT", "REQUEST_REPAIR"] };
   for (const act of first.allowed_actions || []) {
     const opt = document.createElement("option");
