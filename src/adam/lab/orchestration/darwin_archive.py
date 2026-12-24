@@ -126,6 +126,7 @@ class DarwinArchive:
         check_halt_latch(self.halt_latch, self.halt_file)
 
         with self._locked_archive():
+            check_halt_latch(self.halt_latch, self.halt_file)
             self._load()
             if variant_id in self._by_id:
                 raise DuplicateVariantError(f"Duplicate variant_id: {variant_id}")
