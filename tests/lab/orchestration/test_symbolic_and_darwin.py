@@ -132,6 +132,28 @@ def test_darwin_archive_lineage_and_no_duplicate_promotions(tmp_path: Path) -> N
     assert len(reloaded.variants) == 2
     assert reloaded.verify_lineage() is True
 
+    # Two stale handles opened simultaneously must not persist duplicate variants
+    stale_writer = DarwinArchive(archive_path=archive_file, halt_file=tmp_path / ".adam_halt")
+    new_sha = canonical_sha256({"v": 2})
+    archive.append_variant(
+        variant_id="v2",
+        parent_id="v1",
+        sha256=new_sha,
+        benchmark_score=0.91,
+        token_cost=3000,
+        behavioral_descriptor={"verifier_density": 0.6, "parallelism": 0.3},
+    )
+    with pytest.raises(DuplicateVariantError):
+        stale_writer.append_variant(
+            variant_id="v2-stale",
+            parent_id="v1",
+            sha256=new_sha,
+            benchmark_score=0.91,
+            token_cost=3000,
+            behavioral_descriptor={"verifier_density": 0.6, "parallelism": 0.3},
+        )
+    assert DarwinArchive(archive_path=archive_file, halt_file=tmp_path / ".adam_halt").verify_lineage() is True
+
 
 def test_darwin_archive_quality_diversity_select_parent_is_not_greedy_only(tmp_path: Path) -> None:
     archive = DarwinArchive(archive_path=tmp_path / "qd.jsonl", halt_file=tmp_path / ".adam_halt")

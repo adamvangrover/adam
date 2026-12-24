@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import os
 import random
+from collections.abc import Iterator
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX fallback
+    fcntl = None  # type: ignore[assignment]
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -66,6 +73,11 @@ class DarwinArchive:
             self._load()
 
     def _load(self) -> None:
+        self._variants.clear()
+        self._by_id.clear()
+        self._by_sha.clear()
+        if not self.archive_path.is_file():
+            return
         for line_no, raw_line in enumerate(self.archive_path.read_text(encoding="utf-8").splitlines(), start=1):
             stripped = raw_line.strip()
             if not stripped:
@@ -80,6 +92,19 @@ class DarwinArchive:
             self._variants.append(variant)
             self._by_id[variant.variant_id] = variant
             self._by_sha[variant.sha256] = variant
+
+    @contextlib.contextmanager
+    def _locked_archive(self) -> Iterator[None]:
+        self.archive_path.parent.mkdir(parents=True, exist_ok=True)
+        lock_path = self.archive_path.with_suffix(self.archive_path.suffix + ".lock")
+        with lock_path.open("a+", encoding="utf-8") as lock_fh:
+            if fcntl is not None:
+                fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                if fcntl is not None:
+                    fcntl.flock(lock_fh.fileno(), fcntl.LOCK_UN)
 
     @property
     def variants(self) -> list[ArchiveVariant]:
@@ -100,44 +125,45 @@ class DarwinArchive:
         """Gate and append a new variant to the JSONL archive, rejecting duplicates or broken parents."""
         check_halt_latch(self.halt_latch, self.halt_file)
 
-        if variant_id in self._by_id:
-            raise DuplicateVariantError(f"Duplicate variant_id: {variant_id}")
-        if sha256 in self._by_sha:
-            raise DuplicateVariantError(f"Duplicate variant sha256: {sha256}")
+        with self._locked_archive():
+            self._load()
+            if variant_id in self._by_id:
+                raise DuplicateVariantError(f"Duplicate variant_id: {variant_id}")
+            if sha256 in self._by_sha:
+                raise DuplicateVariantError(f"Duplicate variant sha256: {sha256}")
 
-        parent: ArchiveVariant | None = None
-        if parent_id is not None:
-            parent = self._by_id.get(parent_id)
-            if parent is None:
-                raise LineageIntegrityError(f"Unknown parent_id: {parent_id}")
+            parent: ArchiveVariant | None = None
+            if parent_id is not None:
+                parent = self._by_id.get(parent_id)
+                if parent is None:
+                    raise LineageIntegrityError(f"Unknown parent_id: {parent_id}")
 
-        gate = evaluate_promotion_gate(
-            layer0_pass,
-            benchmark_score,
-            token_cost,
-            baseline_score=parent.benchmark_score if parent is not None else None,
-            baseline_tokens=parent.token_cost if parent is not None else None,
-        )
-        verdict: GateVerdict = gate.verdict if parent is not None else ("HOLD" if layer0_pass else "REJECT")
+            gate = evaluate_promotion_gate(
+                layer0_pass,
+                benchmark_score,
+                token_cost,
+                baseline_score=parent.benchmark_score if parent is not None else None,
+                baseline_tokens=parent.token_cost if parent is not None else None,
+            )
+            verdict: GateVerdict = gate.verdict if parent is not None else ("HOLD" if layer0_pass else "REJECT")
 
-        variant = ArchiveVariant(
-            variant_id=variant_id,
-            parent_id=parent_id,
-            sha256=sha256,
-            benchmark_score=benchmark_score,
-            token_cost=token_cost,
-            behavioral_descriptor=dict(behavioral_descriptor),
-            layer0_pass=layer0_pass,
-            gate_verdict=verdict,
-        )
+            variant = ArchiveVariant(
+                variant_id=variant_id,
+                parent_id=parent_id,
+                sha256=sha256,
+                benchmark_score=benchmark_score,
+                token_cost=token_cost,
+                behavioral_descriptor=dict(behavioral_descriptor),
+                layer0_pass=layer0_pass,
+                gate_verdict=verdict,
+            )
 
-        self.archive_path.parent.mkdir(parents=True, exist_ok=True)
-        with self.archive_path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(variant.model_dump(mode="json"), sort_keys=True) + "\n")
+            with self.archive_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(variant.model_dump(mode="json"), sort_keys=True) + "\n")
 
-        self._variants.append(variant)
-        self._by_id[variant.variant_id] = variant
-        self._by_sha[variant.sha256] = variant
+            self._variants.append(variant)
+            self._by_id[variant.variant_id] = variant
+            self._by_sha[variant.sha256] = variant
 
         self.trace_emitter.emit(
             activity="darwin_archive",
