@@ -83,6 +83,7 @@ class BudgetLedger:
     tokens_spent: int = 0
     tool_calls_spent: int = 0
     retries_spent: int = 0
+    parent: Optional["BudgetLedger"] = None
 
     @property
     def remaining_tokens(self) -> int:
@@ -91,6 +92,13 @@ class BudgetLedger:
     @property
     def elapsed_ms(self) -> float:
         return (time.monotonic() - self.started_monotonic) * 1000.0
+
+    def charge(self, tokens: int, tool_calls: int) -> None:
+        cur: Optional[BudgetLedger] = self
+        while cur is not None:
+            cur.tokens_spent += tokens
+            cur.tool_calls_spent += tool_calls
+            cur = cur.parent
 
     def child_view(self) -> "BudgetLedger":
         """Child branch inherits parent's remaining budget rather than a fresh allocation."""
@@ -102,6 +110,7 @@ class BudgetLedger:
             max_concurrency=self.max_concurrency,
             latency_deadline_ms=max(1, int(self.latency_deadline_ms - self.elapsed_ms)),
             started_monotonic=time.monotonic(),
+            parent=self,
         )
 
 
@@ -191,77 +200,73 @@ class ExecutionSupervisor:
 
         steps_since_ckpt = 0
 
-        def _run_step(step: StepSpec, active_ledger: BudgetLedger) -> Optional[tuple[str, str]]:
+        def _run_step(step: StepSpec, active_ledger: BudgetLedger, current_depth: int = 0) -> Optional[tuple[str, str]]:
             nonlocal steps_since_ckpt
             if self.halt_latch.is_halted():
                 return ("HELD", f"HALT_LATCH_ACTIVE:{self.halt_latch.reason() or 'halted'}")
-            if step.depth > active_ledger.max_recursion_depth:
-                return ("ABORTED", f"MAX_RECURSION_DEPTH_EXCEEDED:{step.depth}")
+            effective_depth = max(step.depth, current_depth)
+            if effective_depth > active_ledger.max_recursion_depth:
+                return ("ABORTED", f"MAX_RECURSION_DEPTH_EXCEEDED:{effective_depth}")
             if active_ledger.elapsed_ms > active_ledger.latency_deadline_ms:
                 return ("HELD", "WALL_CLOCK_DEADLINE_EXCEEDED")
 
-            if step.step_id in outcomes:
-                return None
+            idem_key = f"{run_id}:{ctx_hash}:{step.idempotency_key}"
+            if step.step_id not in outcomes:
+                if idem_key in self._idempotency_cache:
+                    outcomes[step.step_id] = self._idempotency_cache[idem_key]
+                else:
+                    if active_ledger.tokens_spent + step.estimated_tokens > active_ledger.token_budget:
+                        return ("HELD", "TOKEN_BUDGET_EXCEEDED")
+                    if active_ledger.tool_calls_spent + step.tool_calls > active_ledger.tool_call_budget:
+                        return ("HELD", "TOOL_CALL_BUDGET_EXCEEDED")
 
-            idem_key = f"{run_id}:{step.idempotency_key}"
-            if idem_key in self._idempotency_cache:
-                outcomes[step.step_id] = self._idempotency_cache[idem_key]
-                return None
+                    view = self.fabric.view(ctx_hash)
+                    retries = 0
+                    while True:
+                        if self.halt_latch.is_halted():
+                            return ("HELD", f"HALT_LATCH_ACTIVE:{self.halt_latch.reason() or 'halted'}")
+                        if active_ledger.elapsed_ms > active_ledger.latency_deadline_ms:
+                            return ("HELD", "WALL_CLOCK_DEADLINE_EXCEEDED")
+                        try:
+                            out_val, tok_used, tools_used = executor(step, view)
+                            break
+                        except Exception as exc:
+                            if retries >= active_ledger.retry_budget or ledger.retries_spent >= ledger.retry_budget:
+                                return ("ABORTED", f"STEP_FAILED_RETRIES_EXHAUSTED:{type(exc).__name__}:{exc}")
+                            retries += 1
+                            ledger.retries_spent += 1
 
-            if active_ledger.tokens_spent + step.estimated_tokens > active_ledger.token_budget:
-                return ("HELD", "TOKEN_BUDGET_EXCEEDED")
-            if active_ledger.tool_calls_spent + step.tool_calls > active_ledger.tool_call_budget:
-                return ("HELD", "TOOL_CALL_BUDGET_EXCEEDED")
+                    if active_ledger.elapsed_ms > active_ledger.latency_deadline_ms:
+                        return ("HELD", "WALL_CLOCK_DEADLINE_EXCEEDED")
+                    if self.fabric.verify(ctx_hash, context):
+                        return ("HELD", "CONTEXT_SNAPSHOT_DRIFT")
+                    if active_ledger.tokens_spent + tok_used > active_ledger.token_budget:
+                        return ("HELD", "TOKEN_BUDGET_EXCEEDED_POST_STEP")
+                    if active_ledger.tool_calls_spent + tools_used > active_ledger.tool_call_budget:
+                        return ("HELD", "TOOL_CALL_BUDGET_EXCEEDED_POST_STEP")
 
-            view = self.fabric.view(ctx_hash)
-            retries = 0
-            while True:
-                if self.halt_latch.is_halted():
-                    return ("HELD", f"HALT_LATCH_ACTIVE:{self.halt_latch.reason() or 'halted'}")
-                try:
-                    out_val, tok_used, tools_used = executor(step, view)
-                    break
-                except Exception as exc:
-                    if retries >= active_ledger.retry_budget or ledger.retries_spent >= ledger.retry_budget:
-                        return ("ABORTED", f"STEP_FAILED_RETRIES_EXHAUSTED:{type(exc).__name__}:{exc}")
-                    retries += 1
-                    ledger.retries_spent += 1
-
-            if self.fabric.verify(ctx_hash, context):
-                return ("HELD", "CONTEXT_SNAPSHOT_DRIFT")
-
-            if active_ledger.tokens_spent + tok_used > active_ledger.token_budget:
-                return ("HELD", "TOKEN_BUDGET_EXCEEDED_POST_STEP")
-            if active_ledger.tool_calls_spent + tools_used > active_ledger.tool_call_budget:
-                return ("HELD", "TOOL_CALL_BUDGET_EXCEEDED_POST_STEP")
-
-            active_ledger.tokens_spent += tok_used
-            active_ledger.tool_calls_spent += tools_used
-            if active_ledger is not ledger:
-                ledger.tokens_spent += tok_used
-                ledger.tool_calls_spent += tools_used
-
-            outcome = StepOutcome(
-                step_id=step.step_id,
-                agent_id=step.agent_id,
-                idempotency_key=step.idempotency_key,
-                depth=step.depth,
-                tokens_used=tok_used,
-                tool_calls_used=tools_used,
-                retries_used=retries,
-                output=out_val,
-                context_sha256=ctx_hash,
-            )
-            outcomes[step.step_id] = outcome
-            self._idempotency_cache[idem_key] = outcome
-            steps_since_ckpt += 1
-            if steps_since_ckpt >= budget.checkpoint_interval:
-                checkpoints.append(self._make_checkpoint(run_id, outcomes, ledger, ctx_hash))
-                steps_since_ckpt = 0
+                    active_ledger.charge(tok_used, tools_used)
+                    outcome = StepOutcome(
+                        step_id=step.step_id,
+                        agent_id=step.agent_id,
+                        idempotency_key=step.idempotency_key,
+                        depth=effective_depth,
+                        tokens_used=tok_used,
+                        tool_calls_used=tools_used,
+                        retries_used=retries,
+                        output=out_val,
+                        context_sha256=ctx_hash,
+                    )
+                    outcomes[step.step_id] = outcome
+                    self._idempotency_cache[idem_key] = outcome
+                    steps_since_ckpt += 1
+                    if steps_since_ckpt >= budget.checkpoint_interval:
+                        checkpoints.append(self._make_checkpoint(run_id, outcomes, ledger, ctx_hash))
+                        steps_since_ckpt = 0
 
             for child in step.children:
                 child_ledger = active_ledger.child_view()
-                err = _run_step(child, child_ledger)
+                err = _run_step(child, child_ledger, effective_depth + 1)
                 if err is not None:
                     return err
             return None

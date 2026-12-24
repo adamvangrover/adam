@@ -138,3 +138,127 @@ def test_supervisor_detects_context_drift_and_bounded_retries(tmp_path):
     )
     assert res_retry.status == "COMPLETED"
     assert res_retry.retries_spent == 1
+
+
+def test_supervisor_nested_grandchildren_budget_and_default_depth_enforcement(tmp_path):
+    sup = ExecutionSupervisor(FileHaltLatch(tmp_path / ".adam_halt"))
+    # BUG_0005: nested children using default depth=0 must still obey max_recursion_depth=0
+    nested_default = StepSpec(
+        step_id="p0",
+        agent_id="a1",
+        idempotency_key="kp0",
+        estimated_tokens=100,
+        children=(StepSpec(step_id="c0", agent_id="a1", idempotency_key="kc0", estimated_tokens=100),),
+    )
+    res_no_rec = sup.execute_plan(
+        run_id="R7",
+        steps=[nested_default],
+        context={"x": 1},
+        budget=ResourceBudget(max_recursion_depth=0),
+        executor=lambda s, v: ("ok", 100, 0),
+    )
+    assert res_no_rec.status == "ABORTED"
+    assert "MAX_RECURSION_DEPTH_EXCEEDED:1" in res_no_rec.reason
+
+    # BUG_0003: multiple grandchildren under an intermediate step share intermediate ledger budget
+    tree = StepSpec(
+        step_id="root",
+        agent_id="a1",
+        idempotency_key="kr",
+        estimated_tokens=1000,
+        children=(
+            StepSpec(
+                step_id="mid",
+                agent_id="a1",
+                idempotency_key="km",
+                estimated_tokens=1000,
+                children=(
+                    StepSpec(step_id="gc1", agent_id="a1", idempotency_key="kg1", estimated_tokens=1500),
+                    StepSpec(step_id="gc2", agent_id="a1", idempotency_key="kg2", estimated_tokens=1500),
+                ),
+            ),
+        ),
+    )
+    res_gc = sup.execute_plan(
+        run_id="R8",
+        steps=[tree],
+        context={"x": 1},
+        budget=ResourceBudget(token_budget=4000, max_recursion_depth=3),
+        executor=lambda s, v: ("ok", s.estimated_tokens, 0),
+    )
+    # 1000 + 1000 + 1500 = 3500 spent; gc2 needs 1500 -> 5000 > 4000 -> HELD
+    assert res_gc.status == "HELD"
+    assert res_gc.reason == "TOKEN_BUDGET_EXCEEDED"
+    assert "gc1" in res_gc.outcomes and "gc2" not in res_gc.outcomes
+
+
+def test_supervisor_checkpoint_resumes_children_and_scopes_idempotency_by_context(tmp_path):
+    halt = tmp_path / ".adam_halt"
+    sup = ExecutionSupervisor(FileHaltLatch(halt))
+    # BUG_0004: parent finishes & checkpoints, halt fires before child -> resume must run child
+    tree = StepSpec(
+        step_id="parent",
+        agent_id="a1",
+        idempotency_key="kp",
+        estimated_tokens=200,
+        children=(StepSpec(step_id="child", agent_id="a1", idempotency_key="kc", estimated_tokens=200),),
+    )
+
+    def halt_after_parent(step: StepSpec, view):
+        if step.step_id == "parent":
+            halt.write_text("pause before child", encoding="utf-8")
+        return {"step": step.step_id, "v": view["v"]}, 200, 0
+
+    r1 = sup.execute_plan(
+        run_id="R9",
+        steps=[tree],
+        context={"v": 1},
+        budget=ResourceBudget(checkpoint_interval=1, max_recursion_depth=2),
+        executor=halt_after_parent,
+    )
+    assert r1.status == "HELD"
+    assert "parent" in r1.outcomes and "child" not in r1.outcomes
+
+    halt.unlink()
+    r2 = sup.execute_plan(
+        run_id="R9",
+        steps=[tree],
+        context={"v": 1},
+        budget=ResourceBudget(checkpoint_interval=1, max_recursion_depth=2),
+        executor=lambda s, v: ({"step": s.step_id, "v": v["v"]}, 200, 0),
+        resume_from=r1.checkpoints[-1],
+    )
+    assert r2.status == "COMPLETED"
+    assert "child" in r2.outcomes
+
+    # BUG_0008: refreshed context must NOT reuse stale idempotency cache from previous context
+    r3 = sup.execute_plan(
+        run_id="R9",
+        steps=[StepSpec(step_id="parent", agent_id="a1", idempotency_key="kp", estimated_tokens=200)],
+        context={"v": 2},
+        budget=ResourceBudget(),
+        executor=lambda s, v: ({"step": s.step_id, "v": v["v"]}, 200, 0),
+    )
+    assert r3.status == "COMPLETED"
+    assert r3.outcomes["parent"].output["v"] == 2
+
+
+def test_supervisor_holds_when_final_step_exceeds_wall_clock_deadline(tmp_path):
+    import time
+
+    sup = ExecutionSupervisor(FileHaltLatch(tmp_path / ".adam_halt"))
+
+    def slow_exec(step: StepSpec, view):
+        time.sleep(0.03)
+        return "late", 100, 0
+
+    res = sup.execute_plan(
+        run_id="R10",
+        steps=[StepSpec(step_id="s0", agent_id="a1", idempotency_key="k0", estimated_tokens=100)],
+        context={"x": 1},
+        budget=ResourceBudget(latency_deadline_ms=10),
+        executor=slow_exec,
+    )
+    assert res.status == "HELD"
+    assert res.reason == "WALL_CLOCK_DEADLINE_EXCEEDED"
+
