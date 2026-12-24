@@ -70,7 +70,9 @@ def test_symbolic_backprop_supports_jsonlogic_threshold_patch(tmp_path: Path) ->
         proposed_threshold=1.15,
     )
     gradient, _ = backprop.generate_gradient({"rule_id": "min_dscr"}, critique)
-    assert '"min_dscr_threshold": 1.15' in gradient.proposed_patch
+    assert "@@ -1,1 +1,1 @@ jsonLogic:min_dscr" in gradient.proposed_patch
+    assert '+  "min_dscr_threshold": 1.15' in gradient.proposed_patch
+    assert "#" not in gradient.proposed_patch
     assert gradient.gate_verdict == "REJECT"
 
 

@@ -74,9 +74,9 @@ def _build_unified_patch(critique: ChallengerCritique, trace: Mapping[str, Any])
             [
                 f"--- a/{artifact}",
                 f"+++ b/{artifact}",
-                f"@@ jsonLogic:{key} @@",
-                f'-  "{key}_threshold": {old_val}',
-                f'+  "{key}_threshold": {new_val}  # {critique.suggested_direction}',
+                f"@@ -1,1 +1,1 @@ jsonLogic:{key}",
+                f'-  "{key}_threshold": {json.dumps(old_val)}',
+                f'+  "{key}_threshold": {json.dumps(new_val)}',
             ]
         )
 
@@ -84,7 +84,7 @@ def _build_unified_patch(critique: ChallengerCritique, trace: Mapping[str, Any])
         [
             f"--- a/{artifact}",
             f"+++ b/{artifact}",
-            f"@@ prompt:{key} @@",
+            f"@@ -1,1 +1,1 @@ prompt:{key}",
             f"-# failure_mode: {critique.failure_mode}",
             f"+# guardrail({critique.failure_mode}): {critique.suggested_direction}",
         ]
