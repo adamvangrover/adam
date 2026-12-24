@@ -138,33 +138,57 @@ def parallelize_nodes(graph: WorkflowGraph, node_a: str, node_b: str) -> Workflo
     if node_a not in node_map or node_b not in node_map:
         raise KeyError(f"Unknown node(s): {node_a}, {node_b}")
 
+    if node_map[node_a].is_verifier or node_map[node_b].is_verifier:
+        raise ValueError("Cannot parallelize a verifier node")
+
     group_id = f"par_{min(node_a, node_b)}_{max(node_a, node_b)}"
     updated_nodes = [
         n.model_copy(update={"parallel_group": group_id}) if n.node_id in (node_a, node_b) else n
         for n in graph.nodes
     ]
-    incoming_a = [e.source for e in graph.edges if e.target == node_a]
-    outgoing_b = [e.target for e in graph.edges if e.source == node_b]
+    incoming_a = [e for e in graph.edges if e.target == node_a]
+    outgoing_b = [e for e in graph.edges if e.source == node_b]
 
     updated_edges: list[WorkflowEdge] = []
     existing_pairs: set[tuple[str, str]] = set()
     for edge in graph.edges:
         if (edge.source == node_a and edge.target == node_b) or (edge.source == node_b and edge.target == node_a):
+            if edge.transition == "conditional":
+                raise ValueError(f"Cannot parallelize across conditional edge {edge.edge_id}")
             continue
-        transition: TransitionType = "parallel" if edge.target in (node_a, node_b) else edge.transition
-        updated_edges.append(edge.model_copy(update={"transition": transition}))
+        if edge.transition == "conditional":
+            updated_edges.append(edge)
+        else:
+            transition: TransitionType = "parallel" if edge.target in (node_a, node_b) else edge.transition
+            updated_edges.append(edge.model_copy(update={"transition": transition}))
         existing_pairs.add((edge.source, edge.target))
 
-    for src in incoming_a:
+    for in_edge in incoming_a:
+        src = in_edge.source
         if src != node_b and (src, node_b) not in existing_pairs:
+            tr: TransitionType = "conditional" if in_edge.transition == "conditional" else "parallel"
             updated_edges.append(
-                WorkflowEdge(edge_id=f"par_{src}_{node_b}", source=src, target=node_b, transition="parallel")
+                WorkflowEdge(
+                    edge_id=f"par_{src}_{node_b}",
+                    source=src,
+                    target=node_b,
+                    transition=tr,
+                    condition=in_edge.condition,
+                )
             )
             existing_pairs.add((src, node_b))
-    for dst in outgoing_b:
+    for out_edge in outgoing_b:
+        dst = out_edge.target
         if dst != node_a and (node_a, dst) not in existing_pairs:
+            tr_out: TransitionType = "conditional" if out_edge.transition == "conditional" else "parallel"
             updated_edges.append(
-                WorkflowEdge(edge_id=f"par_{node_a}_{dst}", source=node_a, target=dst, transition="parallel")
+                WorkflowEdge(
+                    edge_id=f"par_{node_a}_{dst}",
+                    source=node_a,
+                    target=dst,
+                    transition=tr_out,
+                    condition=out_edge.condition,
+                )
             )
             existing_pairs.add((node_a, dst))
 
@@ -194,17 +218,27 @@ def prune_redundant_node(graph: WorkflowGraph, node_id: str) -> WorkflowGraph:
     if target.required or len(graph.nodes) <= 1:
         raise ValueError(f"Node {node_id} cannot be pruned")
 
-    preds = [e.source for e in graph.edges if e.target == node_id]
-    succs = [e.target for e in graph.edges if e.source == node_id]
+    in_edges = [e for e in graph.edges if e.target == node_id]
+    out_edges = [e for e in graph.edges if e.source == node_id]
     kept_nodes = [n for n in graph.nodes if n.node_id != node_id]
     kept_edges = [e for e in graph.edges if e.source != node_id and e.target != node_id]
     existing_pairs = {(e.source, e.target) for e in kept_edges}
 
-    for src in preds:
-        for dst in succs:
+    for in_edge in in_edges:
+        for out_edge in out_edges:
+            src, dst = in_edge.source, out_edge.target
             if src != dst and (src, dst) not in existing_pairs:
+                is_cond = in_edge.transition == "conditional" or out_edge.transition == "conditional"
+                cond_parts = [c for c in (in_edge.condition, out_edge.condition) if c]
+                combined_cond = " and ".join(cond_parts) if cond_parts else None
                 kept_edges.append(
-                    WorkflowEdge(edge_id=f"bridge_{src}_{dst}", source=src, target=dst, transition="sequential")
+                    WorkflowEdge(
+                        edge_id=f"bridge_{src}_{dst}",
+                        source=src,
+                        target=dst,
+                        transition="conditional" if is_cond else "sequential",
+                        condition=combined_cond if is_cond else None,
+                    )
                 )
                 existing_pairs.add((src, dst))
 

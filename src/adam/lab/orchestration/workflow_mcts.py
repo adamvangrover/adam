@@ -177,6 +177,7 @@ class WorkflowMCTS:
         root.total_reward = self._reward(base_l0, base_l1, base_tokens, base_tokens)
 
         best_node = root
+        best_promotable = False
         explored_hashes: set[str] = {root_graph.sha256()}
 
         self.trace_emitter.emit(
@@ -235,11 +236,14 @@ class WorkflowMCTS:
                 },
             )
 
+            node_promotable = gate.verdict == "PROMOTE_CANDIDATE"
             if node.layer0_pass and (
                 not best_node.layer0_pass
-                or (node.layer1_score, -node.total_tokens) > (best_node.layer1_score, -best_node.total_tokens)
+                or (node_promotable, node.layer1_score, -node.total_tokens)
+                > (best_promotable, best_node.layer1_score, -best_node.total_tokens)
             ):
                 best_node = node
+                best_promotable = node_promotable
 
             curr: _MCTSNode | None = node
             while curr is not None:

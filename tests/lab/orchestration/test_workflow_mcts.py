@@ -140,3 +140,35 @@ def test_mcts_respects_adam_halt(tmp_path: Path) -> None:
     mcts = WorkflowMCTS(MockFiveCaseReplayEvaluator(), halt_file=halt_file)
     with pytest.raises(HaltLatchTriggeredError):
         mcts.search(_baseline_graph(), iterations=5)
+
+
+def test_mcts_prefers_promotable_candidate_over_costlier_non_pareto_graph(tmp_path: Path) -> None:
+    class CostlierScoreEvaluator:
+        def evaluate(self, graph: WorkflowGraph) -> tuple[bool, float, int]:
+            if any(n.is_verifier for n in graph.nodes):
+                # Higher score but MORE tokens than baseline -> NOT Pareto-dominant (HOLD)
+                return True, 0.95, 9000
+            if any(n.model_tier == "T3" for n in graph.nodes):
+                # Strictly better score AND fewer tokens than baseline -> PROMOTE_CANDIDATE
+                return True, 0.85, 4000
+            return True, 0.75, 6600
+
+    mcts = WorkflowMCTS(CostlierScoreEvaluator(), seed=42, halt_file=tmp_path / ".adam_halt")
+    res = mcts.search(_baseline_graph(), iterations=15)
+    assert res.gate_evaluation.verdict == "PROMOTE_CANDIDATE"
+    assert res.best_tokens == 4000
+
+
+def test_mutations_preserve_verifier_conditional_edges() -> None:
+    g_ver = insert_verifier(_baseline_graph(), "e1")
+    verifier_id = next(n.node_id for n in g_ver.nodes if n.is_verifier)
+
+    # Parallelizing across a verifier must be rejected
+    with pytest.raises(ValueError, match="verifier"):
+        parallelize_nodes(g_ver, verifier_id, "redundant_logger")
+
+    # Pruning a node guarded by a conditional verifier edge preserves the conditional bridge
+    g_pruned = prune_redundant_node(g_ver, "redundant_logger")
+    bridge = next(e for e in g_pruned.edges if e.source == verifier_id and e.target == "underwriter")
+    assert bridge.transition == "conditional"
+    assert bridge.condition == "layer0_pass"
