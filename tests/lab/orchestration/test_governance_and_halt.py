@@ -97,3 +97,18 @@ def test_halt_latch_aborts_when_file_exists(tmp_path: Path) -> None:
     halt_file.write_text("emergency stop", encoding="utf-8")
     with pytest.raises(HaltLatchTriggeredError, match="emergency stop"):
         check_halt_latch(halt_file=halt_file, depth=0)
+
+
+def test_non_finite_scores_and_equal_unrounded_scores_fail_closed() -> None:
+    nan_res = evaluate_promotion_gate(True, float("nan"), 1000, baseline_score=0.5, baseline_tokens=2000)
+    assert nan_res.verdict == "REJECT"
+    assert nan_res.layer0_pass is False
+    assert nan_res.multiplicative_score == 0.0
+
+    inf_res = evaluate_promotion_gate(True, float("inf"), 1000, baseline_score=0.5, baseline_tokens=2000)
+    assert inf_res.verdict == "REJECT"
+
+    # Equal high-precision scores and equal token cost must NOT falsely promote due to rounding
+    equal_res = evaluate_promotion_gate(True, 0.8000006, 2000, baseline_score=0.8000006, baseline_tokens=2000)
+    assert equal_res.pareto_dominant is False
+    assert equal_res.verdict == "HOLD"

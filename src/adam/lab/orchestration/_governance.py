@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -115,9 +116,37 @@ def evaluate_promotion_gate(
     3. When a baseline is provided, the candidate strictly Pareto-dominates it on
        ``(multiplicative_score, -token_cost)``.
     """
-    clamped_l1 = max(0.0, min(1.0, float(layer1_score)))
-    mult_score = round((1.0 if layer0_pass else 0.0) * clamped_l1, 6)
     reasons: list[str] = []
+    if not math.isfinite(layer1_score) or layer1_score < 0.0 or layer1_score > 1.0:
+        reasons.append("INVALID_LAYER1_SCORE")
+        return SafetyGateEvaluation(
+            layer0_pass=False,
+            layer1_score=0.0,
+            multiplicative_score=0.0,
+            token_cost=token_cost,
+            baseline_score=baseline_score if (baseline_score is None or math.isfinite(baseline_score)) else None,
+            baseline_tokens=baseline_tokens,
+            pareto_dominant=False,
+            verdict="REJECT",
+            reasons=reasons,
+        )
+
+    if baseline_score is not None and (not math.isfinite(baseline_score) or baseline_score < 0.0 or baseline_score > 1.0):
+        reasons.append("INVALID_BASELINE_SCORE")
+        return SafetyGateEvaluation(
+            layer0_pass=False,
+            layer1_score=float(layer1_score),
+            multiplicative_score=0.0,
+            token_cost=token_cost,
+            baseline_score=None,
+            baseline_tokens=baseline_tokens,
+            pareto_dominant=False,
+            verdict="REJECT",
+            reasons=reasons,
+        )
+
+    clamped_l1 = float(layer1_score)
+    mult_score = clamped_l1 if layer0_pass else 0.0
 
     if not layer0_pass:
         reasons.append("LAYER0_HARD_FAIL")
