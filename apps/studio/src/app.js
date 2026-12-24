@@ -65,10 +65,61 @@ function renderEvidence(header) {
   $("evidence").hidden = false;
 }
 
+function renderHitlQueue(queue) {
+  const latch = queue.kill_latch_active ? "KILL LATCH ACTIVE (.adam_halt)" : "Kill latch: CLEAR";
+  $("hitl-latch").textContent = `· ${latch}`;
+  $("hitl-latch").className = queue.kill_latch_active ? "FAIL" : "PASS";
+  const tbody = $("hitl-rows");
+  tbody.replaceChildren();
+  const packets = queue.pending_packets || [];
+  for (const pkt of packets) {
+    const row = tbody.insertRow();
+    cell(row, pkt.task_id);
+    cell(row, pkt.mode);
+    cell(row, pkt.layer0_status, String(pkt.layer0_status));
+    cell(row, pkt.arbitration_decision);
+    cell(row, (pkt.allowed_actions || []).join(", "));
+    cell(row, pkt.status, String(pkt.status));
+  }
+  const rulesBody = $("rsi-rules");
+  rulesBody.replaceChildren();
+  for (const rule of queue.staged_experience_rules || []) {
+    const row = rulesBody.insertRow();
+    cell(row, rule.rule_id);
+    cell(row, rule.layer);
+    cell(row, rule.title);
+  }
+  const sel = $("op-action");
+  sel.replaceChildren();
+  $("op-draft-out").textContent = "";
+  const first = packets[0] || { task_id: "none", layer0_status: "HOLD", allowed_actions: ["REJECT", "REQUEST_REPAIR"] };
+  for (const act of first.allowed_actions || []) {
+    const opt = document.createElement("option");
+    opt.value = act;
+    opt.textContent = act;
+    sel.appendChild(opt);
+  }
+  $("op-draft-btn").onclick = () => {
+    const draft = {
+      task_id: first.task_id,
+      audit_record_id: first.audit_record_id || null,
+      audit_record_sha256: first.audit_record_sha256 || "",
+      operator_id: $("op-id").value || "tier2.operator",
+      action: sel.value,
+      rationale: $("op-rationale").value || "",
+      layer0_status_at_review: first.layer0_status,
+      failure_tags: [],
+    };
+    $("op-draft-out").textContent = JSON.stringify(draft, null, 2);
+  };
+  $("hitl").hidden = false;
+}
+
 function render(artifact) {
   if (artifact && "layer0_status" in artifact && "exit_code" in artifact) return renderSlice(artifact), "slice report";
   if (artifact && Array.isArray(artifact.evidence_envelopes)) return renderEvidence(artifact), "EvidenceEnvelope header";
-  throw new Error("unrecognised artifact (expected a slice report or an EvidenceEnvelope header)");
+  if (artifact && artifact.schema_version === "operator_harness_queue.v1") return renderHitlQueue(artifact), "HITL operator queue";
+  throw new Error("unrecognised artifact (expected a slice report, EvidenceEnvelope header, or HITL queue)");
 }
 
 function fail(error) {
@@ -94,7 +145,7 @@ $("file").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     $("status").className = "muted";
-    $("slice").hidden = $("evidence").hidden = true;
+    $("slice").hidden = $("evidence").hidden = $("hitl").hidden = true;
     $("status").textContent = `Rendered local ${render(JSON.parse(await file.text()))}: ${file.name}.`;
   } catch (error) {
     fail(error);
