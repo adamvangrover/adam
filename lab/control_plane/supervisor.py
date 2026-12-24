@@ -213,7 +213,13 @@ class ExecutionSupervisor:
             idem_key = f"{run_id}:{ctx_hash}:{step.idempotency_key}"
             if step.step_id not in outcomes:
                 if idem_key in self._idempotency_cache:
-                    outcomes[step.step_id] = self._idempotency_cache[idem_key]
+                    cached = self._idempotency_cache[idem_key]
+                    if active_ledger.tokens_spent + cached.tokens_used > active_ledger.token_budget:
+                        return ("HELD", "TOKEN_BUDGET_EXCEEDED")
+                    if active_ledger.tool_calls_spent + cached.tool_calls_used > active_ledger.tool_call_budget:
+                        return ("HELD", "TOOL_CALL_BUDGET_EXCEEDED")
+                    active_ledger.charge(cached.tokens_used, cached.tool_calls_used)
+                    outcomes[step.step_id] = cached
                 else:
                     if active_ledger.tokens_spent + step.estimated_tokens > active_ledger.token_budget:
                         return ("HELD", "TOKEN_BUDGET_EXCEEDED")
