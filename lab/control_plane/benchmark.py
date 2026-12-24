@@ -216,7 +216,7 @@ def run_benchmark_suite(runtime: ControlPlaneRuntime | None = None) -> Benchmark
             evidence_score=case.evidence_score,
             confidence=case.confidence,
             policy_violations=("sr11_7_prohibited_action",) if case.policy_violation else (),
-            auto_approve_hitl_by="risk_officer_01" if case.auto_approve_hitl else None,
+            approval_handler=(lambda _rec: (True, "risk_officer_01")) if case.auto_approve_hitl else None,
         )
         snap = rt.run_task(spec)
         first_hashes[case.case_id] = snap.workflow_sha256
@@ -269,7 +269,7 @@ def run_benchmark_suite(runtime: ControlPlaneRuntime | None = None) -> Benchmark
             evidence_score=case.evidence_score,
             confidence=case.confidence,
             policy_violations=("sr11_7_prohibited_action",) if case.policy_violation else (),
-            auto_approve_hitl_by="risk_officer_01" if case.auto_approve_hitl else None,
+            approval_handler=(lambda _rec: (True, "risk_officer_01")) if case.auto_approve_hitl else None,
         )
         snap2 = rt.run_task(spec)
         if snap2.workflow_sha256 == first_hashes[case.case_id]:

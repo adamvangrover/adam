@@ -15,9 +15,9 @@ from lab.control_plane.allocator import AgentBid, AllocationRequest, ResourceAll
 from lab.control_plane.assurance import AssuranceEngine, OperationalInput
 from lab.control_plane.contracts import (
     ControlPolicy,
+    ControlRecord,
     ControlState,
     PortBundle,
-    ResourceBudget,
     RunContext,
     load_control_policy,
 )
@@ -88,7 +88,7 @@ class TaskExecutionSpec:
     evidence_score: float = 0.90
     confidence: float = 0.91
     policy_violations: tuple[str, ...] = ()
-    auto_approve_hitl_by: Optional[str] = None
+    approval_handler: Optional[Callable[[ControlRecord], tuple[bool, str]]] = None
     step_executor: Optional[Callable[[StepSpec, Any], tuple[Any, int, int]]] = None
 
 
@@ -196,7 +196,7 @@ class ControlPlaneRuntime:
             return self._snapshot(spec, plan_res.selected_graph, ctx_hash, kernel, abort.exit_code, (), plan_res.evaluation.hard_violations)
 
         # 3. AUTHORIZE
-        kernel.transition(
+        sub = kernel.transition(
             ControlState.AUTHORIZING,
             "SUBMIT_PLAN",
             "PLAN_FEASIBLE",
@@ -204,6 +204,9 @@ class ControlPlaneRuntime:
             selected_workflow_sha256=plan_res.workflow_sha256,
             context_sha256=ctx_hash,
         )
+        if sub.exit_code != EXIT_PASS or kernel.state != ControlState.AUTHORIZING:
+            return self._snapshot(spec, plan_res.selected_graph, ctx_hash, kernel, sub.exit_code, (), sub.record.assurance.findings)
+
         auth = kernel.authorize(
             confidence=spec.confidence,
             policy_violations=spec.policy_violations,
@@ -212,8 +215,9 @@ class ControlPlaneRuntime:
             context_sha256=ctx_hash,
         )
         if kernel.state == ControlState.WAITING_FOR_APPROVAL:
-            if spec.auto_approve_hitl_by:
-                auth = kernel.record_approval(approved=True, approver=spec.auto_approve_hitl_by, context_sha256=ctx_hash)
+            if spec.approval_handler is not None:
+                approved, approver = spec.approval_handler(auth.record)
+                auth = kernel.record_approval(approved=approved, approver=approver, context_sha256=ctx_hash)
             else:
                 return self._snapshot(spec, plan_res.selected_graph, ctx_hash, kernel, auth.exit_code, (), ("awaiting_hitl_approval",))
         if kernel.state != ControlState.EXECUTING:
@@ -235,32 +239,71 @@ class ControlPlaneRuntime:
             held = kernel.transition(ControlState.HELD, "HOLD_NO_ELIGIBLE_AGENTS", "ALLOCATION_EMPTY", context_sha256=ctx_hash)
             return self._snapshot(spec, plan_res.selected_graph, ctx_hash, kernel, held.exit_code, (), ("no_eligible_agents",))
 
-        steps = tuple(
-            StepSpec(
-                step_id=node.node_id,
-                agent_id=alloc.selected[idx % len(alloc.selected)].bid.agent_id,
-                idempotency_key=f"{spec.run.task_id}:{node.node_id}",
-                estimated_tokens=node.estimated_tokens,
-                tool_calls=1,
-                depth=0,
+        primary_agents = {alloc.selected[0].bid.agent_id}
+        verifier_bids = [s.bid for s in alloc.selected if s.bid.agent_id not in primary_agents]
+        if plan_res.selected_graph.has_role("independent_verifier") and not verifier_bids:
+            held = kernel.transition(ControlState.HELD, "HOLD_NO_INDEPENDENT_VERIFIER", "NO_INDEPENDENT_VERIFIER_AGENT", context_sha256=ctx_hash)
+            return self._snapshot(spec, plan_res.selected_graph, ctx_hash, kernel, held.exit_code, (), ("no_independent_verifier_agent",))
+
+        node_roles = {n.node_id: n.role for n in plan_res.selected_graph.nodes}
+        assigned_agents: dict[str, str] = {}
+        steps_list: list[StepSpec] = []
+        for idx, node in enumerate(plan_res.selected_graph.nodes):
+            if node.role in ("independent_verifier", "adversarial"):
+                agent_id = verifier_bids[idx % len(verifier_bids)].agent_id if verifier_bids else alloc.selected[0].bid.agent_id
+            else:
+                agent_id = alloc.selected[0].bid.agent_id
+            assigned_agents[node.node_id] = agent_id
+            steps_list.append(
+                StepSpec(
+                    step_id=node.node_id,
+                    agent_id=agent_id,
+                    idempotency_key=f"{spec.run.task_id}:{node.node_id}",
+                    estimated_tokens=node.estimated_tokens,
+                    tool_calls=1,
+                    depth=0,
+                )
             )
-            for idx, node in enumerate(plan_res.selected_graph.nodes)
-        )
-        executor = spec.step_executor or (lambda s, v: ({"step": s.step_id, "ok": True}, s.estimated_tokens, s.tool_calls))
+        steps = tuple(steps_list)
+
+        def _default_exec(s: StepSpec, v: Any) -> tuple[Any, int, int]:
+            role = node_roles.get(s.step_id, "analyst")
+            if role == "deterministic_validator":
+                return ({"step": s.step_id, "tool": "pdil_eval", "pdil_reproducible": True, "ok": True}, s.estimated_tokens, s.tool_calls)
+            if role == "independent_verifier":
+                return ({"step": s.step_id, "role": role, "verified": True, "ok": True}, s.estimated_tokens, s.tool_calls)
+            return ({"step": s.step_id, "role": role, "ok": True}, s.estimated_tokens, s.tool_calls)
+
+        executor = spec.step_executor or _default_exec
         exec_res = self.supervisor.execute_plan(
-            run_id=spec.run.run_id,
-            steps=steps,
-            context=spec.context,
-            budget=spec.planning_task.budget,
-            executor=executor,
+            run_id=spec.run.run_id, steps=steps, context=spec.context, budget=spec.planning_task.budget, executor=executor
         )
         if exec_res.status != "COMPLETED":
             target = ControlState.HELD if exec_res.status == "HELD" else ControlState.ABORTED
             out = kernel.transition(target, "EXECUTION_STOPPED", exec_res.reason, context_sha256=ctx_hash)
             return self._snapshot(spec, plan_res.selected_graph, ctx_hash, kernel, out.exit_code, (), (exec_res.reason,), exec_res.tokens_spent)
 
-        # 5. VERIFY AND LEARN
-        kernel.transition(ControlState.VERIFYING, "VERIFY", "EXECUTION_COMPLETE", context_sha256=ctx_hash)
+        # 5. VERIFY AND LEARN (derive evidence strictly from executed step outcomes)
+        ver_step = kernel.transition(ControlState.VERIFYING, "VERIFY", "EXECUTION_COMPLETE", context_sha256=ctx_hash)
+        if ver_step.exit_code != EXIT_PASS or kernel.state != ControlState.VERIFYING:
+            return self._snapshot(spec, plan_res.selected_graph, ctx_hash, kernel, ver_step.exit_code, (), ver_step.record.assurance.findings, exec_res.tokens_spent)
+
+        executed_tools: list[str] = []
+        pdil_repro = False
+        indep_ver_ok = False
+        for nid, outcome in exec_res.outcomes.items():
+            out_map = outcome.output if isinstance(outcome.output, dict) else {}
+            if out_map.get("tool"):
+                executed_tools.append(str(out_map["tool"]))
+            if node_roles.get(nid) == "deterministic_validator" and out_map.get("pdil_reproducible") is True:
+                pdil_repro = True
+            if (
+                node_roles.get(nid) == "independent_verifier"
+                and outcome.agent_id not in primary_agents
+                and out_map.get("verified") is True
+            ):
+                indep_ver_ok = True
+
         needs_ver = plan_res.selected_graph.has_role("independent_verifier")
         verdict = self.assurance.evaluate_operational(
             OperationalInput(
@@ -270,37 +313,32 @@ class ControlPlaneRuntime:
                 grounded_sources=spec.grounded_sources,
                 jsonlogic_version=self.policy.jsonlogic_version if spec.planning_task.requires_pdil_math else None,
                 requires_pdil_math=spec.planning_task.requires_pdil_math,
-                pdil_reproducible=True,
+                pdil_reproducible=pdil_repro if spec.planning_task.requires_pdil_math else True,
                 required_tools=("pdil_eval",) if spec.planning_task.requires_pdil_math else (),
-                executed_tools=("pdil_eval",) if plan_res.selected_graph.has_role("deterministic_validator") else (),
+                executed_tools=tuple(executed_tools),
                 evidence_score=spec.evidence_score,
                 policy_violations=spec.policy_violations,
                 requires_independent_verifier=needs_ver,
-                independent_verification_complete=needs_ver,
+                independent_verification_complete=indep_ver_ok,
                 provenance_sha256=context_digest({"run_id": spec.run.run_id, "workflow": plan_res.workflow_sha256}),
             )
         )
 
         # Decision Attribution + post-measurement pheromone updates
         attributions: list[AttributionRecord] = []
-        for idx, node in enumerate(plan_res.selected_graph.nodes):
-            agent_id = alloc.selected[idx % len(alloc.selected)].bid.agent_id
+        for node in plan_res.selected_graph.nodes:
+            agent_id = assigned_agents[node.node_id]
             delta_q = 0.0 if node.redundant else round(spec.evidence_score / max(1, len(plan_res.selected_graph.nodes)), 4)
             attributions.append(
                 AttributionRecord(
-                    step_id=node.node_id,
-                    agent_id=agent_id,
-                    role=node.role,
-                    tokens_used=node.estimated_tokens,
-                    marginal_quality_delta=delta_q,
+                    step_id=node.node_id, agent_id=agent_id, role=node.role,
+                    tokens_used=node.estimated_tokens, marginal_quality_delta=delta_q,
                     unnecessary_dispatch=(delta_q <= 0.0 and node.estimated_tokens > 0),
                 )
             )
             self.allocator.record_outcome(
-                agent_id=agent_id,
-                task_class=spec.run.task_class,
-                measured_quality=spec.evidence_score,
-                passed_layer0=verdict.passed,
+                agent_id=agent_id, task_class=spec.run.task_class,
+                measured_quality=spec.evidence_score, passed_layer0=verdict.passed,
             )
 
         if verdict.passed:
