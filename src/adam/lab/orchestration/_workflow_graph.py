@@ -130,6 +130,29 @@ def insert_verifier(graph: WorkflowGraph, edge_id: str, verifier_tier: ModelTier
     )
 
 
+def _merge_edge(edges: list[WorkflowEdge], candidate: WorkflowEdge) -> None:
+    """Insert ``candidate``, preserving distinct conditional routes and letting unconditional routes supersede them."""
+    same_pair = [e for e in edges if e.source == candidate.source and e.target == candidate.target]
+    if candidate.transition != "conditional":
+        if any(e.transition != "conditional" for e in same_pair):
+            return
+        edges[:] = [
+            e
+            for e in edges
+            if not (e.source == candidate.source and e.target == candidate.target and e.transition == "conditional")
+        ]
+    elif any(e.transition != "conditional" or e.condition == candidate.condition for e in same_pair):
+        return
+    existing_ids = {e.edge_id for e in edges}
+    edge_id = candidate.edge_id
+    if edge_id in existing_ids:
+        suffix = 2
+        while f"{edge_id}_{suffix}" in existing_ids:
+            suffix += 1
+        candidate = candidate.model_copy(update={"edge_id": f"{edge_id}_{suffix}"})
+    edges.append(candidate)
+
+
 def parallelize_nodes(graph: WorkflowGraph, node_a: str, node_b: str) -> WorkflowGraph:
     """Atomic mutation 2: mark ``node_a`` and ``node_b`` as parallel and drop direct sequential link."""
     if node_a == node_b:
@@ -150,52 +173,44 @@ def parallelize_nodes(graph: WorkflowGraph, node_a: str, node_b: str) -> Workflo
     outgoing_b = [e for e in graph.edges if e.source == node_b]
 
     updated_edges: list[WorkflowEdge] = []
-    pair_idx: dict[tuple[str, str], int] = {}
-
-    def _add_or_upgrade(edge: WorkflowEdge) -> None:
-        pair = (edge.source, edge.target)
-        if pair not in pair_idx:
-            pair_idx[pair] = len(updated_edges)
-            updated_edges.append(edge)
-        elif updated_edges[pair_idx[pair]].transition == "conditional" and edge.transition != "conditional":
-            updated_edges[pair_idx[pair]] = edge
-
     for edge in graph.edges:
         if (edge.source == node_a and edge.target == node_b) or (edge.source == node_b and edge.target == node_a):
             if edge.transition == "conditional":
                 raise ValueError(f"Cannot parallelize across conditional edge {edge.edge_id}")
             continue
         if edge.transition == "conditional":
-            _add_or_upgrade(edge)
+            _merge_edge(updated_edges, edge)
         else:
             transition: TransitionType = "parallel" if edge.target in (node_a, node_b) else edge.transition
-            _add_or_upgrade(edge.model_copy(update={"transition": transition}))
+            _merge_edge(updated_edges, edge.model_copy(update={"transition": transition}))
 
     for in_edge in incoming_a:
         src = in_edge.source
         if src != node_b:
             tr: TransitionType = "conditional" if in_edge.transition == "conditional" else "parallel"
-            _add_or_upgrade(
+            _merge_edge(
+                updated_edges,
                 WorkflowEdge(
                     edge_id=f"par_{src}_{node_b}",
                     source=src,
                     target=node_b,
                     transition=tr,
                     condition=in_edge.condition,
-                )
+                ),
             )
     for out_edge in outgoing_b:
         dst = out_edge.target
         if dst != node_a:
             tr_out: TransitionType = "conditional" if out_edge.transition == "conditional" else "parallel"
-            _add_or_upgrade(
+            _merge_edge(
+                updated_edges,
                 WorkflowEdge(
                     edge_id=f"par_{node_a}_{dst}",
                     source=node_a,
                     target=dst,
                     transition=tr_out,
                     condition=out_edge.condition,
-                )
+                ),
             )
 
     return WorkflowGraph(graph_id=f"{graph.graph_id}:par:{group_id}", nodes=updated_nodes, edges=updated_edges)
@@ -228,7 +243,6 @@ def prune_redundant_node(graph: WorkflowGraph, node_id: str) -> WorkflowGraph:
     out_edges = [e for e in graph.edges if e.source == node_id]
     kept_nodes = [n for n in graph.nodes if n.node_id != node_id]
     kept_edges = [e for e in graph.edges if e.source != node_id and e.target != node_id]
-    pair_idx: dict[tuple[str, str], int] = {(e.source, e.target): idx for idx, e in enumerate(kept_edges)}
 
     for in_edge in in_edges:
         for out_edge in out_edges:
@@ -238,18 +252,15 @@ def prune_redundant_node(graph: WorkflowGraph, node_id: str) -> WorkflowGraph:
             is_cond = in_edge.transition == "conditional" or out_edge.transition == "conditional"
             cond_parts = [c for c in (in_edge.condition, out_edge.condition) if c]
             combined_cond = " and ".join(cond_parts) if cond_parts else None
-            bridge = WorkflowEdge(
-                edge_id=f"bridge_{src}_{dst}",
-                source=src,
-                target=dst,
-                transition="conditional" if is_cond else "sequential",
-                condition=combined_cond if is_cond else None,
+            _merge_edge(
+                kept_edges,
+                WorkflowEdge(
+                    edge_id=f"bridge_{src}_{dst}",
+                    source=src,
+                    target=dst,
+                    transition="conditional" if is_cond else "sequential",
+                    condition=combined_cond if is_cond else None,
+                ),
             )
-            pair = (src, dst)
-            if pair not in pair_idx:
-                pair_idx[pair] = len(kept_edges)
-                kept_edges.append(bridge)
-            elif kept_edges[pair_idx[pair]].transition == "conditional" and not is_cond:
-                kept_edges[pair_idx[pair]] = bridge
 
     return WorkflowGraph(graph_id=f"{graph.graph_id}:prune:{node_id}", nodes=kept_nodes, edges=kept_edges)
