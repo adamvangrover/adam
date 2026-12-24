@@ -329,11 +329,8 @@ class StrategicPlanner:
 
         winner = best_feasible or root
         return PlanResult(
-            selected_graph=winner.graph,
-            evaluation=winner.evaluation,
-            workflow_sha256=winner.graph.graph_sha256(),
-            planner_variant_sha256=self.planner_variant_sha256,
-            iterations_run=iters,
+            selected_graph=winner.graph, evaluation=winner.evaluation, workflow_sha256=winner.graph.graph_sha256(),
+            planner_variant_sha256=self.planner_variant_sha256, iterations_run=iters,
             stopped_by_marginal_value=stopped_mv,
         )
 
