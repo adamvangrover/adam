@@ -120,3 +120,27 @@ async def test_bounded_rlm_enforces_max_depth_and_token_circuit_breaker(tmp_path
     tight = BoundedRecursiveExecutor(max_depth=3, max_total_tokens=1200, halt_file=tmp_path / ".adam_halt")
     with pytest.raises(TokenBudgetExceededError):
         await tight.execute(["a", "b", "c", "d"], _deterministic_map, branching_factor=2)
+
+    # Pre-check prevents invoking map_fn on subsequent chunks once budget is already exhausted
+    calls = 0
+
+    async def _counting_map(chunk: str, depth: int) -> LeafResult:
+        nonlocal calls
+        calls += 1
+        return await _deterministic_map(chunk, depth)
+
+    exact_cap = BoundedRecursiveExecutor(max_depth=3, max_total_tokens=1000, halt_file=tmp_path / ".adam_halt")
+    with pytest.raises(TokenBudgetExceededError):
+        await exact_cap.execute(["a", "b", "c"], _counting_map, branching_factor=2)
+    assert calls == 2  # 2 * 500 == 1000; 3rd chunk rejected before map_fn runs
+
+    # Halt triggered during single-chunk map_fn must abort instead of returning success
+    halt_file = tmp_path / ".adam_halt_mid"
+
+    async def _halting_map(chunk: str, depth: int) -> LeafResult:
+        halt_file.write_text("mid-call halt", encoding="utf-8")
+        return await _deterministic_map(chunk, depth)
+
+    halted_exec = BoundedRecursiveExecutor(max_depth=3, max_total_tokens=50_000, halt_file=halt_file)
+    with pytest.raises(HaltLatchTriggeredError):
+        await halted_exec.execute(["only_chunk"], _halting_map, branching_factor=2)

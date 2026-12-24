@@ -118,6 +118,22 @@ class BoundedRecursiveExecutor:
         self._cumulative_tokens = 0
         self._token_lock = asyncio.Lock()
 
+    async def _check_budget_available(self, depth: int, parent_run_id: str | None) -> None:
+        async with self._token_lock:
+            if self._cumulative_tokens >= self.max_total_tokens:
+                self.trace_emitter.emit(
+                    activity="rlm_step",
+                    variant_sha256=canonical_sha256({"depth": depth, "cumulative_tokens": self._cumulative_tokens}),
+                    token_cost=0,
+                    gate_verdict="REJECT",
+                    parent_run_id=parent_run_id,
+                    metadata={"depth": depth, "reason": "TOKEN_CIRCUIT_BREAKER_PRECHECK"},
+                )
+                raise TokenBudgetExceededError(
+                    f"Cumulative token budget already exhausted at depth {depth}: "
+                    f"{self._cumulative_tokens} >= {self.max_total_tokens}"
+                )
+
     async def _charge_tokens(self, tokens: int, depth: int, parent_run_id: str | None) -> int:
         async with self._token_lock:
             projected = self._cumulative_tokens + tokens
@@ -191,7 +207,9 @@ class BoundedRecursiveExecutor:
         step_run_id = f"rlm-d{depth}-{uuid4().hex[:8]}"
 
         if len(chunks) == 1:
+            await self._check_budget_available(depth=depth, parent_run_id=parent_run_id)
             leaf = await map_fn(chunks[0], depth)
+            self._guard_halt(depth=depth, parent_run_id=parent_run_id)
             await self._charge_tokens(leaf.tokens_used, depth=depth, parent_run_id=parent_run_id)
             root_sha = canonical_sha256(
                 {"depth": depth, "chunk_id": leaf.chunk_id, "leaf_sha256": leaf.sha256, "metrics": leaf.metrics}
@@ -241,6 +259,7 @@ class BoundedRecursiveExecutor:
         self._guard_halt(depth=depth, parent_run_id=parent_run_id)
         if reduce_fn is not None:
             aggregated = await reduce_fn(child_results, depth)
+            self._guard_halt(depth=depth, parent_run_id=parent_run_id)
         else:
             aggregated = default_deterministic_reduce(child_results, depth=depth, run_id=step_run_id)
 
