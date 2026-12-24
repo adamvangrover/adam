@@ -262,3 +262,31 @@ def test_supervisor_holds_when_final_step_exceeds_wall_clock_deadline(tmp_path):
     assert res.status == "HELD"
     assert res.reason == "WALL_CLOCK_DEADLINE_EXCEEDED"
 
+
+def test_supervisor_cached_checkpoint_recovery_charges_budget(tmp_path):
+    sup = ExecutionSupervisor(FileHaltLatch(tmp_path / ".adam_halt"))
+    steps = [
+        StepSpec(step_id="s0", agent_id="a1", idempotency_key="k0", estimated_tokens=600, tool_calls=1),
+        StepSpec(step_id="s1", agent_id="a1", idempotency_key="k1", estimated_tokens=600, tool_calls=1),
+    ]
+    # Run s0 once to populate idempotency cache (600 tokens, 1 tool call)
+    r1 = sup.execute_plan(
+        run_id="R11",
+        steps=[steps[0]],
+        context={"x": 1},
+        budget=ResourceBudget(token_budget=1000, tool_call_budget=5),
+        executor=lambda s, v: ("ok", 600, 1),
+    )
+    assert r1.status == "COMPLETED"
+    # Resume with tight budget (1000 tokens): s0 cached (600) + s1 (600) must exceed 1000 and HOLD
+    r2 = sup.execute_plan(
+        run_id="R11",
+        steps=steps,
+        context={"x": 1},
+        budget=ResourceBudget(token_budget=1000, tool_call_budget=5),
+        executor=lambda s, v: ("ok", 600, 1),
+    )
+    assert r2.status == "HELD"
+    assert r2.reason == "TOKEN_BUDGET_EXCEEDED"
+    assert r2.tokens_spent == 600
+

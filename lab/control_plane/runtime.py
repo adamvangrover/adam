@@ -217,7 +217,7 @@ class ControlPlaneRuntime:
         if kernel.state == ControlState.WAITING_FOR_APPROVAL:
             if spec.approval_handler is not None:
                 approved, approver = spec.approval_handler(auth.record)
-                if self.fabric.verify(ctx_hash, spec.context):
+                if approved and self.fabric.verify(ctx_hash, spec.context):
                     held = kernel.transition(ControlState.HELD, "HOLD_APPROVAL_DRIFT", "CONTEXT_DRIFT_DURING_APPROVAL", context_sha256=ctx_hash)
                     return self._snapshot(spec, plan_res.selected_graph, ctx_hash, kernel, held.exit_code, (), ("context_drift_during_approval",))
                 auth = kernel.record_approval(approved=approved, approver=approver, context_sha256=ctx_hash)

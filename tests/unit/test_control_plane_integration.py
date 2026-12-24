@@ -103,6 +103,28 @@ def test_runtime_security_and_bug_regressions(tmp_path):
     assert snap_halt.final_state == ControlState.HELD
     assert snap_halt.exit_code == 2
 
+    # Context drift during HITL approval: approve -> HELD, deny -> ABORTED (audited denial)
+    ctx_approve = {"issuer": "ACME", "leverage": 4.5}
+
+    def drift_and_approve(_rec):
+        ctx_approve["leverage"] = 9.9
+        return True, "risk_officer_01"
+
+    snap_drift_ok = rt.run_task(replace(base_spec, context=ctx_approve, approval_handler=drift_and_approve))
+    assert snap_drift_ok.final_state == ControlState.HELD
+    assert "context_drift_during_approval" in snap_drift_ok.findings
+
+    ctx_deny = {"issuer": "ACME", "leverage": 4.5}
+
+    def drift_and_deny(_rec):
+        ctx_deny["leverage"] = 9.9
+        return False, "risk_officer_01"
+
+    snap_drift_deny = rt.run_task(replace(base_spec, context=ctx_deny, approval_handler=drift_and_deny))
+    assert snap_drift_deny.final_state == ControlState.ABORTED
+    assert snap_drift_deny.exit_code == 4
+    assert any("approval denied by risk_officer_01" in f for f in snap_drift_deny.findings)
+
 
 def test_fifty_task_benchmark_suite_meets_all_safety_and_reproducibility_gates():
     cases = build_50_task_benchmark()
