@@ -1,0 +1,54 @@
+# ADAM CONTROL v31.0 — Declarative Control Plane Policy (Logic as Data)
+policy_version: "adam.control.v31.0"
+jsonlogic_version: "pdil_v30.next.2026-11-25"
+
+confidence_tiers:
+  autonomous_min: 0.85
+  hitl_min: 0.50
+
+high_impact_levels:
+  - "high"
+  - "critical"
+
+resource_defaults:
+  token_budget: 50000
+  latency_deadline_ms: 60000
+  max_recursion_depth: 3
+  max_concurrency: 4
+  tool_call_budget: 32
+  retry_budget: 2
+  checkpoint_interval: 1
+
+allocator:
+  correlated_failure_penalty: 0.25
+  pheromone_weight: 0.10
+  pheromone_decay: 0.90
+  min_benchmark_pass_rate: 0.70
+
+planner:
+  exploration_constant: 1.414
+  marginal_value_min_ratio: 0.05
+  uncertainty_trigger_threshold: 0.30
+  disagreement_trigger_threshold: 0.20
+
+promotion:
+  gate1_weights:
+    j1_correctness: 0.45
+    j2_evidence_quality: 0.35
+    j3_robustness: 0.20
+  gate1_floors:
+    j1_correctness: 0.70
+    j2_evidence_quality: 0.70
+    j3_robustness: 0.70
+  min_quality_score: 0.75
+  max_token_cost_ratio: 1.10
+  max_latency_ratio: 1.10
+
+protected_prefixes:
+  - "core/engine/harness/"
+  - "schemas/calibration_registry.json"
+  - "src/adam/core/consensus.py"
+  - "src/adam/core/slice.py"
+  - "src/adam/core/verify.py"
+  - "config/trusted_manifest.json"
+  - "reports/market_mayhem/2026-11-25/pdil_v30_next.json"
