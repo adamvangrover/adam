@@ -38,6 +38,7 @@ class OperatorDecision(BaseModel):
     type: Literal["prov:Activity"] = Field(default="prov:Activity", alias="@type")
     decision_id: str = Field(default_factory=lambda: f"opdec-{uuid.uuid4().hex[:12]}")
     timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    audit_record_id: Optional[str] = None
     audit_record_sha256: str = Field(..., pattern=r"^sha256:[a-f0-9]{64}$")
     task_id: str = Field(..., min_length=1)
     operator_id: str = Field(..., min_length=1)
@@ -63,9 +64,14 @@ class OperatorDecision(BaseModel):
         data = self.model_dump(by_alias=True, exclude_none=False)
         data["@id"] = f"adam:operator_decision/{self.decision_id}"
         data["prov:endedAtTime"] = self.timestamp
+        audit_target = (
+            f"adam:activity/{self.audit_record_id}"
+            if self.audit_record_id
+            else f"adam:activity/{self.audit_record_sha256}"
+        )
         data["prov:used"] = [
             {
-                "@id": f"adam:audit_record/{self.task_id}",
+                "@id": audit_target,
                 "@type": "prov:Entity",
                 "adam:sha256": self.audit_record_sha256,
             }
@@ -169,6 +175,7 @@ class OperatorLedger:
             queue.append(
                 {
                     "task_id": rec.get("task_id"),
+                    "audit_record_id": rec.get("record_id"),
                     "audit_record_sha256": audit_hash,
                     "mode": mode,
                     "layer0_status": l0,

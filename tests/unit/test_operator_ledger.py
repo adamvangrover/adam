@@ -138,8 +138,9 @@ def test_build_hitl_queue_joins_audit_and_operator_ledgers(tmp_path: Path):
     assert "APPROVE" in queue_before[0]["allowed_actions"]
     assert "APPROVE" not in queue_before[1]["allowed_actions"]
 
-    op_ledger.append(
+    op_decision = op_ledger.append(
         OperatorDecision(
+            audit_record_id=hold_rec.record_id,
             audit_record_sha256=hold_rec.record_sha256,
             task_id=hold_rec.task_id,
             operator_id="adam.operator",
@@ -148,7 +149,9 @@ def test_build_hitl_queue_joins_audit_and_operator_ledgers(tmp_path: Path):
             layer0_status_at_review="HOLD",
         )
     )
+    assert op_decision.to_payload()["prov:used"][0]["@id"] == hold_rec.to_payload()["@id"]
     queue_after = op_ledger.build_hitl_queue(audit_ledger.read_all())
+    assert queue_after[0]["audit_record_id"] == hold_rec.record_id
     assert queue_after[0]["status"] == "RESOLVED"
     assert queue_after[0]["resolution"]["action"] == "APPROVE"
     assert queue_after[1]["status"] == "PENDING"
