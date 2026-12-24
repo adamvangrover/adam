@@ -8,6 +8,7 @@ header verbatim. The studio never runs Path A; it only renders these files. ``--
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -66,7 +67,7 @@ def _staged_experience_rules() -> list[dict[str, str]]:
     return rules
 
 
-def _hitl_queue(report: dict, evidence_doc: dict) -> dict:
+def _hitl_queue(report: dict, evidence_doc: dict, evidence_sha256: str) -> dict:
     gate = evidence_doc.get("governance_gate", {})
     l0 = str(report.get("layer0_status") or gate.get("layer0_status") or "HOLD")
     allowed = (
@@ -75,12 +76,15 @@ def _hitl_queue(report: dict, evidence_doc: dict) -> dict:
         else ["APPROVE", "REJECT", "EDIT_WITH_REASON", "REQUEST_REPAIR", "PROMOTE_RULE"]
     )
     arb = "HARD_ABORT" if l0 == "FAIL" else ("ESCALATE_HITL" if gate.get("requires_human_approval", True) else "COMMIT_AUTO")
+    task_id = str(report.get("issue_id") or evidence_doc.get("issue_id") or "acceptance-kit")
     return {
         "schema_version": "operator_harness_queue.v1",
         "kill_latch_active": (ROOT / ".adam_halt").exists(),
         "pending_packets": [
             {
-                "task_id": str(report.get("issue_id") or evidence_doc.get("issue_id") or "acceptance-kit"),
+                "task_id": task_id,
+                "audit_record_id": task_id,
+                "audit_record_sha256": evidence_sha256,
                 "mode": "HYBRID",
                 "layer0_status": l0,
                 "arbitration_decision": arb,
@@ -97,6 +101,7 @@ def _artifacts() -> dict[str, str]:
     report = _slice_report()
     evidence_text = (ROOT / EVIDENCE).read_text(encoding="utf-8")
     evidence_doc = json.loads(evidence_text)
+    evidence_sha256 = "sha256:" + hashlib.sha256(evidence_text.encode("utf-8")).hexdigest()
     index = {"version": "studio_artifacts.v1", "artifacts": [
         {"id": "slice_report", "kind": "slice_report", "path": "artifacts/slice_report.json", "source": KIT},
         {"id": "evidence_header", "kind": "evidence_header", "path": "artifacts/market_mayhem_2026_11_25.prov.json",
@@ -105,7 +110,7 @@ def _artifacts() -> dict[str, str]:
     dump = lambda obj: json.dumps(obj, indent=2, sort_keys=True) + "\n"  # noqa: E731
     return {"index.json": dump(index), "slice_report.json": dump(report),
             "market_mayhem_2026_11_25.prov.json": evidence_text,
-            "hitl_queue.json": dump(_hitl_queue(report, evidence_doc))}
+            "hitl_queue.json": dump(_hitl_queue(report, evidence_doc, evidence_sha256))}
 
 
 def _stable(name: str, text: str) -> object:

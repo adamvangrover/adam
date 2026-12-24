@@ -101,6 +101,8 @@ function renderHitlQueue(queue) {
   $("op-draft-btn").onclick = () => {
     const draft = {
       task_id: first.task_id,
+      audit_record_id: first.audit_record_id || null,
+      audit_record_sha256: first.audit_record_sha256 || "",
       operator_id: $("op-id").value || "tier2.operator",
       action: sel.value,
       rationale: $("op-rationale").value || "",
