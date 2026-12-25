@@ -170,6 +170,13 @@ class TrackRecordLedger:
 
     def _append(self, event: dict[str, Any]) -> dict[str, Any]:
         self._sync_from_disk()
+        forecasts, outcomes = self._index()
+        rec_type = event.get("record_type")
+        fid = event.get("forecast_id")
+        if rec_type == "forecast" and fid in forecasts:
+            raise ValueError(f"duplicate forecast_id: {fid!r}")
+        if rec_type == "outcome" and fid in outcomes:
+            raise ValueError(f"forecast already resolved: {fid!r}")
         prev = self._records[-1]["record_hash"] if self._records else None
         rec = ProvenanceRecord(event=event, previous_hash=prev).as_dict()
         self._records.append(rec)
@@ -180,14 +187,27 @@ class TrackRecordLedger:
         return rec
 
     def verify(self) -> int:
-        """Verify the hash chain over every record; return record count or raise StoreIntegrityError."""
+        """Verify hash chain and uniqueness over every record; return count or raise StoreIntegrityError."""
+        self._sync_from_disk()
         prev: Optional[str] = None
+        seen_forecasts: set[str] = set()
+        seen_outcomes: set[str] = set()
         for idx, rec in enumerate(self._records):
             if rec.get("previous_hash") != prev:
                 raise StoreIntegrityError(f"record {idx}: broken previous_hash link")
-            expected = ProvenanceRecord(event=rec["event"], previous_hash=prev).digest()
+            ev = rec["event"]
+            expected = ProvenanceRecord(event=ev, previous_hash=prev).digest()
             if rec.get("record_hash") != expected:
                 raise StoreIntegrityError(f"record {idx}: record_hash mismatch")
+            rtype, fid = ev.get("record_type"), ev.get("forecast_id")
+            if rtype == "forecast":
+                if fid in seen_forecasts:
+                    raise StoreIntegrityError(f"record {idx}: duplicate forecast_id {fid!r}")
+                seen_forecasts.add(fid)
+            elif rtype == "outcome":
+                if fid in seen_outcomes:
+                    raise StoreIntegrityError(f"record {idx}: duplicate outcome for {fid!r}")
+                seen_outcomes.add(fid)
             prev = expected
         return len(self._records)
 
