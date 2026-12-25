@@ -473,7 +473,7 @@
 
     const PRESETS = {
       base: { sofr: 4.60, spread: 425, haircut: 5, shock: 25, barbell: 65, tag: "LIVE_OBSERVED", note: "Base 2027 anchor aligned to Dec 2026 FOMC 4.60% median dot." },
-      adverse: { sofr: 5.25, spread: 575, haircut: 18, shock: 85, barbell: 75, tag: "LIVE_OBSERVED", note: "Adverse Higher-for-Longer: tighter spreads, 18% EBITDA compression, defensive 75/25 barbell." },
+      adverse: { sofr: 5.25, spread: 575, haircut: 18, shock: 55, barbell: 75, tag: "LIVE_OBSERVED", note: "Adverse Higher-for-Longer: 5.50% 10Y (+55bps vs 4.95% YE26), 18% EBITDA compression, defensive 75/25 barbell." },
       tail: { sofr: 7.50, spread: 850, haircut: 35, shock: 325, barbell: 80, tag: "STRESS_SIM_TAIL", note: "SEGREGATED STRESS_SIM_TAIL envelope (Wave 8 FDIC / 8.20% 10Y shock) — never blended with LIVE_OBSERVED tape." }
     };
 
@@ -650,7 +650,7 @@
       };
       const bbInputs = {
         notionalUsdM: 250, frontWeight: frontW, longWeight: longW,
-        frontYieldPct: Math.max(3.0, sofr - 0.12), longYieldPct: Math.max(4.0, sofr + 0.31),
+        frontYieldPct: 4.10, longYieldPct: 4.95,
         frontDuration: 0.25, longDuration: 7.65, shockBps: shock
       };
       const wf = window.AdamMath.creditWaterfall(wfInputs);
