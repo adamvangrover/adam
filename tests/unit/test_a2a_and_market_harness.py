@@ -145,6 +145,7 @@ def test_seven_stage_closed_loop_logs_to_track_record(tmp_path: Path):
     s7, escalation, fid = harness.assure_and_log(
         forecast_id="fc-acme-1",
         analysis_artifact=s4,
+        verify_artifact=s5,
         challenge_artifact=s6,
         producer_card=producer,
         issued_at=_dt(1),
@@ -168,6 +169,7 @@ def test_high_dissent_escalates_to_hitl_instead_of_logging(tmp_path: Path):
         compute_fn=lambda ev: {"spread": ev["spread_bps"]["value"]},
         interpret_fn=lambda ev, comp: {"target": "widening", "kind": "binary", "probability": 0.85},
     )
+    s5 = harness.verify(s4)
     producer = AgentCard(agent_id="p1", model_family="claude").signed(SECRET)
     challenger = AgentCard(agent_id="c1", model_family="gpt").signed(SECRET)
     s6, _ = harness.challenge(
@@ -179,7 +181,7 @@ def test_high_dissent_escalates_to_hitl_instead_of_logging(tmp_path: Path):
         SECRET,
     )
     s7, escalation, fid = harness.assure_and_log(
-        "fc-hyg-1", s4, s6, producer, issued_at=_dt(1), resolution_date=_dt(10), dissent_threshold=0.20
+        "fc-hyg-1", s4, s5, s6, producer, issued_at=_dt(1), resolution_date=_dt(10), dissent_threshold=0.20
     )
     assert s7.status == "HOLD"
     assert escalation is not None
@@ -220,3 +222,29 @@ def test_research_preserves_lowercase_provider_prefix_for_fred(tmp_path: Path):
     assert s3.status == "PASS"
     assert s3.payload["instrument_id"] == "fred:DGS10"
     assert s3.payload["evidence"]["yield_pct"]["value"] == 4.35
+
+
+def test_assure_and_log_blocks_failed_layer0_verify(tmp_path: Path):
+    store = ObservationStore.open(tmp_path / "obs.jsonl")
+    ledger = TrackRecordLedger(tmp_path / "track_record.jsonl")
+    harness = MarketIntelligenceHarness(store, ledger, halt_latch_path=tmp_path / ".adam_halt")
+    harness.collect([_obs("HYG", "spread_bps", "900", day=1)])
+    s3 = harness.research("HYG", ["spread_bps"], valid_at=_dt(1), known_at=_dt(1))
+    s4 = harness.analyze_and_reason(
+        s3,
+        compute_fn=lambda ev: {"spread": ev["spread_bps"]["value"]},
+        interpret_fn=lambda ev, comp: {"target": "widening", "kind": "binary", "probability": 0.6},
+    )
+    # Policy tripwire fails Layer 0 verify
+    s5 = harness.verify(s4, policy_limits={"spread": (0.0, 500.0)})
+    assert s5.status == "FAIL"
+    producer = AgentCard(agent_id="p1", model_family="claude").signed(SECRET)
+    challenger = AgentCard(agent_id="c1", model_family="gpt").signed(SECRET)
+    s6, _ = harness.challenge("t3", s4, producer, challenger, lambda art: {"counter_probability": 0.6}, SECRET)
+    s7, escalation, fid = harness.assure_and_log(
+        "fc-blocked", s4, s5, s6, producer, issued_at=_dt(1), resolution_date=_dt(10)
+    )
+    assert s7.status == "FAIL"
+    assert escalation is None
+    assert fid is None
+    assert ledger.score()["total_forecasts"] == 0

@@ -269,13 +269,27 @@ class MarketIntelligenceHarness:
         self,
         forecast_id: str,
         analysis_artifact: StageArtifact,
+        verify_artifact: StageArtifact,
         challenge_artifact: StageArtifact,
         producer_card: AgentCard,
         issued_at: datetime,
         resolution_date: datetime,
         dissent_threshold: float = 0.20,
     ) -> tuple[StageArtifact, Optional[dict[str, Any]], Optional[str]]:
-        """Stage 7: Escalate high dissent to HITL, or log forecast to track_record.jsonl."""
+        """Stage 7: Enforce Layer 0 verify gate, escalate high dissent to HITL, or log forecast."""
+        if self.halt_latch.is_halted():
+            return _seal("assure", "HOLD", {"violations": ["kill latch .adam_halt active"]}), None, None
+        if verify_artifact.stage != "verify" or verify_artifact.status != "PASS":
+            return (
+                _seal(
+                    "assure",
+                    verify_artifact.status if verify_artifact.status in ("HOLD", "FAIL") else "FAIL",
+                    {"violations": verify_artifact.payload.get("violations", ["layer 0 verify did not PASS"])},
+                ),
+                None,
+                None,
+            )
+
         ap = analysis_artifact.payload
         critique = challenge_artifact.payload.get("critique", {})
         prod_p = ap.get("probability")
