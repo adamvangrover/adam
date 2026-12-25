@@ -120,3 +120,43 @@ def test_score_cli_holds_on_continuous_drift(tmp_path: Path):
         )
     rc = run_cli(["--ledger", str(ledger_path), "--as-of", "2026-02-20T00:00:00Z", "--fail-on-drift"])
     assert rc == HOLD
+
+
+def test_score_cli_does_not_false_alarm_on_mixed_continuous_units(tmp_path: Path):
+    ledger_path = tmp_path / "mixed.jsonl"
+    ledger = TrackRecordLedger(ledger_path)
+    # 4 yield_pct forecasts (tiny scale ~0.05 error) followed by 4 spread_bps (larger scale ~5.0 error)
+    for idx in range(4):
+        fid = f"y-{idx}"
+        ledger.log_forecast(
+            ForecastEntry(
+                forecast_id=fid,
+                agent_id="macro.v1",
+                model_family="claude",
+                instrument="fred:DGS10",
+                target="yield_pct",
+                kind="continuous",
+                ensemble=[4.0, 4.1],
+                issued_at=_dt(1),
+                resolution_date=_dt(2 + idx),
+            )
+        )
+        ledger.log_outcome(OutcomeEntry(forecast_id=fid, realized_value=4.05, resolved_at=_dt(2 + idx)))
+    for idx in range(4):
+        fid = f"s-{idx}"
+        ledger.log_forecast(
+            ForecastEntry(
+                forecast_id=fid,
+                agent_id="macro.v1",
+                model_family="claude",
+                instrument="ACME_TLB",
+                target="spread_bps",
+                kind="continuous",
+                ensemble=[400.0, 410.0],
+                issued_at=_dt(1),
+                resolution_date=_dt(6 + idx),
+            )
+        )
+        ledger.log_outcome(OutcomeEntry(forecast_id=fid, realized_value=405.0, resolved_at=_dt(6 + idx)))
+    rc = run_cli(["--ledger", str(ledger_path), "--as-of", "2026-02-20T00:00:00Z", "--fail-on-drift"])
+    assert rc == PASS

@@ -32,8 +32,9 @@ def score_resolved_pairs(
     bin_selective: list[Optional[float]] = []
     bin_all_outcomes: list[float] = []
     bin_errors: list[float] = []
-    cont_by_target: dict[str, tuple[list[list[float]], list[float]]] = defaultdict(lambda: ([], []))
-    cont_errors: list[float] = []
+    cont_by_target: dict[str, tuple[list[list[float]], list[float], list[float]]] = defaultdict(
+        lambda: ([], [], [])
+    )
     misses: list[dict[str, Any]] = []
 
     for fc, out in pairs:
@@ -66,7 +67,7 @@ def score_resolved_pairs(
             err = crps_ensemble(ens, y)
             cont_by_target[fc["target"]][0].append(ens)
             cont_by_target[fc["target"]][1].append(y)
-            cont_errors.append(err)
+            cont_by_target[fc["target"]][2].append(err)
             misses.append({
                 "forecast_id": fc["forecast_id"],
                 "agent_id": fc["agent_id"],
@@ -119,20 +120,31 @@ def score_resolved_pairs(
         }
 
     continuous_summary: dict[str, dict[str, Any]] = {}
-    for target, (ensembles, ys) in sorted(cont_by_target.items()):
+    drifted_targets: list[str] = []
+    for target, (ensembles, ys, errs) in sorted(cont_by_target.items()):
         crpss = crps_skill_score(ensembles, ys)
-        mean_c = sum(crps_ensemble(e, y) for e, y in zip(ensembles, ys)) / len(ys)
+        mean_c = sum(errs) / len(ys)
+        t_drift = page_hinkley_drift(errs, min_samples=6)
+        if t_drift["drift_detected"]:
+            drifted_targets.append(target)
         continuous_summary[target] = {
             "count": len(ys),
             "mean_crps": round(mean_c, 6),
             "crpss": round(crpss, 6) if math.isfinite(crpss) else None,
+            "drift_page_hinkley": t_drift,
         }
+
+    continuous_drift = (
+        {"drift_detected": bool(drifted_targets), "drifted_targets": drifted_targets}
+        if continuous_summary
+        else None
+    )
 
     misses.sort(key=lambda item: item["error"], reverse=True)
     return {
         "resolved_count": len(pairs),
         "binary": binary_summary,
         "continuous": continuous_summary,
-        "continuous_drift": page_hinkley_drift(cont_errors, min_samples=6) if cont_errors else None,
+        "continuous_drift": continuous_drift,
         "misses": misses,
     }
