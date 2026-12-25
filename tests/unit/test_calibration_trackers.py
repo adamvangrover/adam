@@ -273,3 +273,40 @@ def test_track_record_concurrent_writers_keep_valid_chain(tmp_path: Path):
         )
     )
     assert TrackRecordLedger(path).verify() == 3
+
+
+def test_resolve_ignores_forecast_and_synthetic_observations(tmp_path: Path):
+    ledger = TrackRecordLedger(tmp_path / "tr.jsonl")
+    store = ObservationStore.open(tmp_path / "obs.jsonl")
+    ledger.log_forecast(
+        ForecastEntry(
+            forecast_id="pred-only",
+            agent_id="a1",
+            model_family="claude",
+            instrument="HYG",
+            target="spread_bps",
+            kind="continuous",
+            ensemble=[400.0, 420.0],
+            issued_at=_dt(1),
+            resolution_date=_dt(5),
+        )
+    )
+    # Only a FORECAST observation exists -> must NOT resolve the forecast
+    store.append(
+        Observation(
+            instrument_id="HYG",
+            field="spread_bps",
+            value=Decimal("410"),
+            unit="bps",
+            kind=ValueKind.FORECAST,
+            times=TimeAxes(
+                valid_time=_dt(5),
+                issued_time=_dt(4),
+                horizon="P1D",
+                recorded_time=_dt(4),
+            ),
+            source=SourceRef(source_id="model.pred"),
+        )
+    )
+    assert ledger.resolve_from_observation_store(store, as_of=_dt(6)) == []
+    assert ledger.score()["open_forecasts"] == 1

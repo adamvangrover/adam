@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from core.provenance.ledger import ProvenanceRecord
 from evals.calibration.scorer import score_resolved_pairs
+from src.adam.core.observation import MARKET_KINDS
 from src.adam.core.observation_store import Axis, ObservationStore, StoreIntegrityError
 
 FORBIDDEN_CONFIDENCE_KEYS = frozenset(
@@ -242,6 +243,7 @@ class TrackRecordLedger:
                 valid_at=res_dt,
                 known_at=cutoff,
                 axis=axis,
+                kinds=MARKET_KINDS,
             )
             if obs is None or obs.value is None or obs.times.valid_time < res_dt:
                 continue
