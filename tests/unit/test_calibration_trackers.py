@@ -226,3 +226,50 @@ def test_track_record_end_to_end_with_bitemporal_observation_store(tmp_path: Pat
     tampered = TrackRecordLedger(ledger_path)
     with pytest.raises(StoreIntegrityError):
         tampered.verify()
+
+
+def test_track_record_concurrent_writers_keep_valid_chain(tmp_path: Path):
+    path = tmp_path / "shared.jsonl"
+    writer_a = TrackRecordLedger(path)
+    writer_a.log_forecast(
+        ForecastEntry(
+            forecast_id="c-1",
+            agent_id="a1",
+            model_family="claude",
+            instrument="HYG",
+            target="flag",
+            kind="binary",
+            probability=0.6,
+            issued_at=_dt(1),
+            resolution_date=_dt(2),
+        )
+    )
+    writer_b = TrackRecordLedger(path)
+    writer_b.log_forecast(
+        ForecastEntry(
+            forecast_id="c-2",
+            agent_id="a1",
+            model_family="claude",
+            instrument="HYG",
+            target="flag",
+            kind="binary",
+            probability=0.7,
+            issued_at=_dt(1),
+            resolution_date=_dt(3),
+        )
+    )
+    # writer_a appends again after writer_b advanced the file head
+    writer_a.log_forecast(
+        ForecastEntry(
+            forecast_id="c-3",
+            agent_id="a1",
+            model_family="claude",
+            instrument="HYG",
+            target="flag",
+            kind="binary",
+            probability=0.8,
+            issued_at=_dt(1),
+            resolution_date=_dt(4),
+        )
+    )
+    assert TrackRecordLedger(path).verify() == 3

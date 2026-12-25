@@ -163,7 +163,12 @@ class TrackRecordLedger:
                 rows.append(obj)
         return rows
 
+    def _sync_from_disk(self) -> None:
+        if self.path is not None and self.path.exists():
+            self._records = self._load_file(self.path)
+
     def _append(self, event: dict[str, Any]) -> dict[str, Any]:
+        self._sync_from_disk()
         prev = self._records[-1]["record_hash"] if self._records else None
         rec = ProvenanceRecord(event=event, previous_hash=prev).as_dict()
         self._records.append(rec)
@@ -197,12 +202,14 @@ class TrackRecordLedger:
         return forecasts, outcomes
 
     def log_forecast(self, entry: ForecastEntry) -> dict[str, Any]:
+        self._sync_from_disk()
         forecasts, _ = self._index()
         if entry.forecast_id in forecasts:
             raise ValueError(f"duplicate forecast_id: {entry.forecast_id!r}")
         return self._append(entry.to_event())
 
     def log_outcome(self, entry: OutcomeEntry) -> dict[str, Any]:
+        self._sync_from_disk()
         forecasts, outcomes = self._index()
         fc = forecasts.get(entry.forecast_id)
         if fc is None:
