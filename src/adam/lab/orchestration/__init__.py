@@ -1,0 +1,103 @@
+"""AFOS v30.next Path B Macro, Meta, and Recursive Orchestration Suite."""
+
+from __future__ import annotations
+
+from src.adam.lab.orchestration._governance import (
+    GateVerdict,
+    HaltLatchTriggeredError,
+    Layer1RubricScore,
+    ProvOTraceEmitter,
+    ProvOTraceRecord,
+    SafetyGateEvaluation,
+    canonical_sha256,
+    check_halt_latch,
+    evaluate_promotion_gate,
+)
+from src.adam.lab.orchestration.bounded_rlm_executor import (
+    AggregatedResult,
+    BoundedRecursiveExecutor,
+    LeafResult,
+    RecursionLimitError,
+    TokenBudgetExceededError,
+    default_deterministic_reduce,
+)
+from src.adam.lab.orchestration.cnp_auction_router import (
+    AuctionAward,
+    ContractNetRouter,
+    DecayingPheromoneBoard,
+    ModelSpec,
+    TaskBid,
+    TaskSpec,
+    compute_bid_utility,
+    estimate_bid_cost_usd,
+    load_model_registry,
+)
+from src.adam.lab.orchestration.darwin_archive import (
+    ArchiveVariant,
+    DarwinArchive,
+    DuplicateVariantError,
+    LineageIntegrityError,
+)
+from src.adam.lab.orchestration.symbolic_backprop import (
+    ChallengerCritique,
+    SymbolicBackpropagator,
+    TextualGradient,
+)
+from src.adam.lab.orchestration.workflow_mcts import (
+    MCTSSearchResult,
+    ModelTier,
+    OfflineTraceEvaluator,
+    WorkflowEdge,
+    WorkflowGraph,
+    WorkflowMCTS,
+    WorkflowNode,
+    insert_verifier,
+    parallelize_nodes,
+    prune_redundant_node,
+    swap_model_tier,
+)
+
+__all__ = [
+    "AggregatedResult",
+    "ArchiveVariant",
+    "AuctionAward",
+    "BoundedRecursiveExecutor",
+    "ChallengerCritique",
+    "ContractNetRouter",
+    "DarwinArchive",
+    "DecayingPheromoneBoard",
+    "DuplicateVariantError",
+    "GateVerdict",
+    "HaltLatchTriggeredError",
+    "Layer1RubricScore",
+    "LeafResult",
+    "LineageIntegrityError",
+    "MCTSSearchResult",
+    "ModelSpec",
+    "ModelTier",
+    "OfflineTraceEvaluator",
+    "ProvOTraceEmitter",
+    "ProvOTraceRecord",
+    "RecursionLimitError",
+    "SafetyGateEvaluation",
+    "SymbolicBackpropagator",
+    "TaskBid",
+    "TaskSpec",
+    "TextualGradient",
+    "TokenBudgetExceededError",
+    "WorkflowEdge",
+    "WorkflowGraph",
+    "WorkflowMCTS",
+    "WorkflowNode",
+    "canonical_sha256",
+    "check_halt_latch",
+    "compute_bid_utility",
+    "default_deterministic_reduce",
+    "estimate_bid_cost_usd",
+    "evaluate_promotion_gate",
+    "insert_verifier",
+    "load_model_registry",
+    "parallelize_nodes",
+    "prune_redundant_node",
+    "swap_model_tier",
+]
