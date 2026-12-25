@@ -749,6 +749,8 @@ def run_path_safety_pass(out: Path, site_map: dict, *, check_existence: bool = T
                 violations.append(f"index.html: launchpad link missing from site -> {link}")
 
     for jf in (out / "site_map.json", out / "eval_traces.json", out / "ag-ui.json"):
+        if jf.name == "ag-ui.json" and not jf.is_file():
+            continue
         raw = jf.read_text(encoding="utf-8")
         if "../" in raw:
             violations.append(f"{jf.name}: contains '../' escape")
