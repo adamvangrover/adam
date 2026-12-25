@@ -115,11 +115,66 @@ function renderHitlQueue(queue) {
   $("hitl").hidden = false;
 }
 
+function renderTrackRecord(tr) {
+  const overall = tr.overall || {};
+  const bin = overall.binary || {};
+  const ph = bin.drift_page_hinkley || {};
+  const roll = bin.drift_rolling || {};
+  const psi = bin.psi || {};
+  const contDrift = overall.continuous_drift || {};
+  const driftAlert = Boolean(ph.drift_detected || roll.drift_detected || psi.severity === "alert" || contDrift.drift_detected);
+  $("tr-status").textContent = driftAlert ? "· DRIFT ALERT" : "· CALIBRATED / NOMINAL";
+  $("tr-status").className = driftAlert ? "FAIL" : "PASS";
+  rows($("tr-summary"), [
+    ["Total / Resolved / Open", `${show(tr.total_forecasts)} / ${show(tr.resolved_forecasts)} / ${show(tr.open_forecasts)}`],
+    ["Chain-verified records", tr.chain_verified_records],
+    ["Binary Brier / BSS", `${show(bin.mean_brier)} / ${show(bin.bss)}`],
+    ["ECE / MCE", `${show(bin.ece)} / ${show(bin.mce)}`],
+    ["Coverage / Abstention gain", bin.abstention ? `${show(bin.abstention.coverage)} / ${show(bin.abstention.abstention_gain)}` : null],
+    ["PSI severity / Rolling drift", `${show(psi.severity)} (${show(psi.psi)}) / ${show(roll.drift_detected)}`],
+    ["Continuous targets / drift", `${overall.continuous ? Object.keys(overall.continuous).join(", ") || "none" : "none"} / ${show(contDrift.drift_detected)}`],
+  ]);
+  const agentsBody = $("tr-agents");
+  agentsBody.replaceChildren();
+  for (const [agentId, info] of Object.entries(tr.agents || {})) {
+    const row = agentsBody.insertRow();
+    const ab = info.binary || {};
+    const adrift = Boolean(
+      (ab.drift_page_hinkley && ab.drift_page_hinkley.drift_detected)
+      || (ab.drift_rolling && ab.drift_rolling.drift_detected)
+      || (info.continuous_drift && info.continuous_drift.drift_detected)
+    );
+    cell(row, agentId);
+    cell(row, info.model_family);
+    cell(row, info.resolved_count);
+    cell(row, ab.mean_brier);
+    cell(row, ab.bss);
+    cell(row, ab.ece);
+    cell(row, ab.abstention && ab.abstention.coverage);
+    cell(row, adrift ? "ALERT" : "OK", adrift ? "FAIL" : "PASS");
+  }
+  const missesBody = $("tr-misses");
+  missesBody.replaceChildren();
+  for (const miss of tr.worst_misses || []) {
+    const row = missesBody.insertRow();
+    cell(row, miss.forecast_id);
+    cell(row, miss.agent_id);
+    cell(row, miss.instrument);
+    cell(row, miss.target);
+    cell(row, miss.metric);
+    cell(row, miss.error);
+    cell(row, miss.predicted);
+    cell(row, miss.realized);
+  }
+  $("track-record").hidden = false;
+}
+
 function render(artifact) {
   if (artifact && "layer0_status" in artifact && "exit_code" in artifact) return renderSlice(artifact), "slice report";
   if (artifact && Array.isArray(artifact.evidence_envelopes)) return renderEvidence(artifact), "EvidenceEnvelope header";
   if (artifact && artifact.schema_version === "operator_harness_queue.v1") return renderHitlQueue(artifact), "HITL operator queue";
-  throw new Error("unrecognised artifact (expected a slice report, EvidenceEnvelope header, or HITL queue)");
+  if (artifact && artifact.schema_version === "track_record_telemetry.v1") return renderTrackRecord(artifact), "track record telemetry";
+  throw new Error("unrecognised artifact (expected slice report, EvidenceEnvelope header, HITL queue, or track record telemetry)");
 }
 
 function fail(error) {
@@ -145,7 +200,7 @@ $("file").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     $("status").className = "muted";
-    $("slice").hidden = $("evidence").hidden = $("hitl").hidden = true;
+    $("slice").hidden = $("evidence").hidden = $("hitl").hidden = $("track-record").hidden = true;
     $("status").textContent = `Rendered local ${render(JSON.parse(await file.text()))}: ${file.name}.`;
   } catch (error) {
     fail(error);
