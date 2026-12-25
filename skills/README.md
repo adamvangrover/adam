@@ -34,3 +34,10 @@ This directory contains deterministic, governed agent skills operating within th
 - Skills run with `authority_level: proposal_only`. No skill can directly grant canonical state admission or approve credit decisions.
 - Inputs and outputs are validated against JSON Schemas before and after process execution.
 - All executions generate traceable provenance records and idempotency hashes.
+
+## Governed Skill Specifications (`SKILL.md`)
+- `skills/adam-model-eval-router/SKILL.md` — Claude 5.6 shadow staging, fail-closed routing, and deployment-replay requirements.
+- `skills/adam-harness-v3/SKILL.md` — Anthropic client constraints (`thinking=off` ban, Pydantic v2 post-validation), `h_ver` completeness check, and `h_ctx` sanitization.
+- `skills/adam-factory-challenger/SKILL.md` — `cot_monitorability_v1` dual-pass Tier 2–3 challenger rubric and red-team probes.
+- `skills/migrate-post-quantum/SKILL.md` — PQC/cryptography routing guard excluding Claude 5.6 primaries.
+- `skills/math-proof-auditor/SKILL.md` — Pure math and number theory routing guard excluding Claude 5.6 primaries.
