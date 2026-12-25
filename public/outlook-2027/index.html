@@ -484,6 +484,7 @@
     let latestState = {};
     let latestTrace = null;
     let aguiEvents = [];
+    let aguiRunSeq = 0;
 
     function esc(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -713,8 +714,9 @@
       document.getElementById("agui-state-json").textContent = JSON.stringify(latestState, null, 2);
 
       if (emitFullAgui) {
-        const runId = "pdil-" + sha.slice(0, 8);
-        const callId = "call-" + sha.slice(0, 10);
+        aguiRunSeq += 1;
+        const runId = "pdil-" + sha.slice(0, 8) + "-" + aguiRunSeq;
+        const callId = "call-" + sha.slice(0, 10) + "-" + aguiRunSeq;
         const toolResult = { dscr: wf.dscr, barbellNetUsdM: bb.netUsdM, breach: wf.breach };
         pushAguiEvent("RUN_STARTED", { threadId: "outlook-2027", runId: runId });
         pushAguiEvent("TOOL_CALL_RESULT", { messageId: "msg-" + callId, toolCallId: callId, toolCallName: "AdamMath.creditWaterfall+barbellCarry", role: "tool", content: JSON.stringify(toolResult) });
