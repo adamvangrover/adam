@@ -127,12 +127,13 @@
     var runId = "run-" + toolName + "-" + sha.slice(0, 8);
     var callId = "call-" + sha.slice(0, 10);
 
+    var messageId = "msg-" + callId;
     var events = [
       { type: "RUN_STARTED", protocol: PROTOCOL, timestamp: ts, threadId: "adam-static-pages", runId: runId, epistemic: tag },
       { type: "TOOL_CALL_START", protocol: PROTOCOL, timestamp: ts, toolCallId: callId, toolCallName: toolName, args: input },
-      { type: "TOOL_CALL_RESULT", protocol: PROTOCOL, timestamp: ts, toolCallId: callId, toolCallName: toolName, result: result, provSha256: sha, provVerified: verified },
+      { type: "TOOL_CALL_RESULT", protocol: PROTOCOL, timestamp: ts, messageId: messageId, toolCallId: callId, toolCallName: toolName, role: "tool", content: JSON.stringify(result), result: result, provSha256: sha, provVerified: verified },
       { type: "STATE_SNAPSHOT", protocol: PROTOCOL, timestamp: ts, snapshot: { tool: toolName, epistemic: tag, jsonLogicVersion: jsonLogicVer, provSha256: sha, result: result } },
-      { type: "RUN_FINISHED", protocol: PROTOCOL, timestamp: ts, runId: runId, verdict: (result && result.breach) ? "HITL_REQUIRED" : "PASS" }
+      { type: "RUN_FINISHED", protocol: PROTOCOL, timestamp: ts, threadId: "adam-static-pages", runId: runId, verdict: (result && result.breach) ? "HITL_REQUIRED" : "PASS" }
     ];
 
     return {

@@ -617,13 +617,13 @@
       }
     }
 
-    function pushAguiEvent(type, payload) {
-      aguiEvents.push({
+    function pushAguiEvent(type, fields) {
+      aguiEvents.push(Object.assign({
         type: type,
+        protocol: "ag-ui/1.0",
         timestamp: new Date().toISOString(),
-        epistemic: activeTag,
-        payload: payload
-      });
+        epistemic: activeTag
+      }, fields || {}));
       if (aguiEvents.length > 12) aguiEvents = aguiEvents.slice(-12);
       document.getElementById("agui-event-log").textContent = JSON.stringify(aguiEvents, null, 2);
     }
@@ -713,10 +713,13 @@
       document.getElementById("agui-state-json").textContent = JSON.stringify(latestState, null, 2);
 
       if (emitFullAgui) {
-        pushAguiEvent("RUN_STARTED", { threadId: "outlook-2027", runId: "pdil-" + sha.slice(0, 8) });
-        pushAguiEvent("TOOL_CALL_RESULT", { tool: "AdamMath.creditWaterfall+barbellCarry", dscr: wf.dscr, barbellNetUsdM: bb.netUsdM });
-        pushAguiEvent("STATE_SNAPSHOT", { provSha256: trace["adam:traceSha256"], epistemic: activeTag });
-        pushAguiEvent("RUN_FINISHED", { verdict: wf.breach ? "HITL_REQUIRED" : "PASS" });
+        const runId = "pdil-" + sha.slice(0, 8);
+        const callId = "call-" + sha.slice(0, 10);
+        const toolResult = { dscr: wf.dscr, barbellNetUsdM: bb.netUsdM, breach: wf.breach };
+        pushAguiEvent("RUN_STARTED", { threadId: "outlook-2027", runId: runId });
+        pushAguiEvent("TOOL_CALL_RESULT", { messageId: "msg-" + callId, toolCallId: callId, toolCallName: "AdamMath.creditWaterfall+barbellCarry", role: "tool", content: JSON.stringify(toolResult) });
+        pushAguiEvent("STATE_SNAPSHOT", { snapshot: latestState });
+        pushAguiEvent("RUN_FINISHED", { threadId: "outlook-2027", runId: runId, verdict: wf.breach ? "HITL_REQUIRED" : "PASS" });
       }
     }
 
@@ -782,7 +785,7 @@
       document.getElementById("agui-copy-bundle").addEventListener("click", () => {
         const bundle = JSON.stringify({ state: latestState, recentEvents: aguiEvents }, null, 2);
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(bundle).catch(() => {});
-        pushAguiEvent("CUSTOM", { action: "COPIED_AGENT_CONTEXT_BUNDLE" });
+        pushAguiEvent("CUSTOM", { name: "COPIED_AGENT_CONTEXT_BUNDLE", value: { eventCount: aguiEvents.length } });
       });
 
       document.getElementById("export-scenario-json").addEventListener("click", () => {
