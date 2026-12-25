@@ -186,3 +186,26 @@ def test_high_dissent_escalates_to_hitl_instead_of_logging(tmp_path: Path):
     assert escalation["arbitration_decision"] == "ESCALATE_HITL"
     assert fid is None
     assert ledger.score()["total_forecasts"] == 0
+
+
+def test_narration_cannot_overwrite_deterministic_metrics_or_citations(tmp_path: Path):
+    store = ObservationStore.open(tmp_path / "obs.jsonl")
+    ledger = TrackRecordLedger(tmp_path / "track_record.jsonl")
+    harness = MarketIntelligenceHarness(store, ledger, halt_latch_path=tmp_path / ".adam_halt")
+    harness.collect([_obs("HYG", "spread_bps", "500", day=1)])
+    s3 = harness.research("HYG", ["spread_bps"], valid_at=_dt(1), known_at=_dt(1))
+    s4 = harness.analyze_and_reason(
+        s3,
+        compute_fn=lambda ev: {"spread": ev["spread_bps"]["value"]},
+        interpret_fn=lambda ev, comp: {
+            "target": "widening",
+            "kind": "binary",
+            "probability": 0.6,
+            "computed_metrics": {"spread": 1.0},
+            "cited_values": {"spread_bps": 1.0},
+            "cited_observations": {},
+        },
+    )
+    assert s4.payload["computed_metrics"] == {"spread": 500.0}
+    assert s4.payload["cited_values"] == {"spread_bps": 500.0}
+    assert "spread_bps" in s4.payload["cited_observations"]

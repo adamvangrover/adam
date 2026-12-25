@@ -165,13 +165,13 @@ class MarketIntelligenceHarness:
                 return _seal("analyze", "FAIL", {"error": f"non-finite computed value for {k!r}"})
         interpretation = interpret_fn(evidence, computed)
         return _seal("analyze", "PASS", {
+            **interpretation,
             "instrument_id": research_artifact.payload["instrument_id"],
             "computed_metrics": computed,
             "cited_observations": {
                 fld: info["observation_id"] for fld, info in evidence.items()
             },
             "cited_values": {fld: info["value"] for fld, info in evidence.items()},
-            **interpretation,
         })
 
     def verify(
