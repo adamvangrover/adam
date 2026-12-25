@@ -74,11 +74,14 @@ def run_cli(argv: list[str] | None = None) -> int:
     else:
         sys.stdout.write(payload)
 
-    binary = (artifact.get("overall") or {}).get("binary") or {}
+    overall = artifact.get("overall") or {}
+    binary = overall.get("binary") or {}
+    cont_drift = overall.get("continuous_drift") or {}
     drift = bool(
         (binary.get("drift_page_hinkley") or {}).get("drift_detected")
         or (binary.get("drift_rolling") or {}).get("drift_detected")
         or (binary.get("psi") or {}).get("severity") == "alert"
+        or cont_drift.get("drift_detected")
     )
     if args.fail_on_drift and drift:
         return HOLD

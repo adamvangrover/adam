@@ -116,11 +116,13 @@ function renderHitlQueue(queue) {
 }
 
 function renderTrackRecord(tr) {
-  const bin = (tr.overall && tr.overall.binary) || {};
+  const overall = tr.overall || {};
+  const bin = overall.binary || {};
   const ph = bin.drift_page_hinkley || {};
   const roll = bin.drift_rolling || {};
   const psi = bin.psi || {};
-  const driftAlert = Boolean(ph.drift_detected || roll.drift_detected || psi.severity === "alert");
+  const contDrift = overall.continuous_drift || {};
+  const driftAlert = Boolean(ph.drift_detected || roll.drift_detected || psi.severity === "alert" || contDrift.drift_detected);
   $("tr-status").textContent = driftAlert ? "· DRIFT ALERT" : "· CALIBRATED / NOMINAL";
   $("tr-status").className = driftAlert ? "FAIL" : "PASS";
   rows($("tr-summary"), [
@@ -130,14 +132,18 @@ function renderTrackRecord(tr) {
     ["ECE / MCE", `${show(bin.ece)} / ${show(bin.mce)}`],
     ["Coverage / Abstention gain", bin.abstention ? `${show(bin.abstention.coverage)} / ${show(bin.abstention.abstention_gain)}` : null],
     ["PSI severity / Rolling drift", `${show(psi.severity)} (${show(psi.psi)}) / ${show(roll.drift_detected)}`],
-    ["Continuous targets", tr.overall && tr.overall.continuous ? Object.keys(tr.overall.continuous).join(", ") || "none" : "none"],
+    ["Continuous targets / drift", `${overall.continuous ? Object.keys(overall.continuous).join(", ") || "none" : "none"} / ${show(contDrift.drift_detected)}`],
   ]);
   const agentsBody = $("tr-agents");
   agentsBody.replaceChildren();
   for (const [agentId, info] of Object.entries(tr.agents || {})) {
     const row = agentsBody.insertRow();
     const ab = info.binary || {};
-    const adrift = Boolean((ab.drift_page_hinkley && ab.drift_page_hinkley.drift_detected) || (ab.drift_rolling && ab.drift_rolling.drift_detected));
+    const adrift = Boolean(
+      (ab.drift_page_hinkley && ab.drift_page_hinkley.drift_detected)
+      || (ab.drift_rolling && ab.drift_rolling.drift_detected)
+      || (info.continuous_drift && info.continuous_drift.drift_detected)
+    );
     cell(row, agentId);
     cell(row, info.model_family);
     cell(row, info.resolved_count);

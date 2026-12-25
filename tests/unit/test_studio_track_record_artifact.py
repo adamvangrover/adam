@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from scripts.score_track_record import FAIL, PASS, run_cli
+from scripts.score_track_record import FAIL, HOLD, PASS, run_cli
 from src.adam.core.observation import (
     Observation,
     PublicationBasis,
@@ -16,7 +16,7 @@ from src.adam.core.observation import (
     ValueKind,
 )
 from src.adam.core.observation_store import ObservationStore
-from src.adam.core.track_record import ForecastEntry, TrackRecordLedger
+from src.adam.core.track_record import ForecastEntry, OutcomeEntry, TrackRecordLedger
 
 
 def _dt(day: int) -> datetime:
@@ -93,3 +93,30 @@ def test_score_cli_refuses_to_overwrite_ledger(tmp_path: Path):
     rc = run_cli(["--ledger", str(ledger_path), "--out", str(ledger_path)])
     assert rc == FAIL
     assert ledger_path.read_text(encoding="utf-8") == ""
+
+
+def test_score_cli_holds_on_continuous_drift(tmp_path: Path):
+    ledger_path = tmp_path / "cont.jsonl"
+    ledger = TrackRecordLedger(ledger_path)
+    # 6 tight forecasts followed by 6 large misses -> triggers continuous Page-Hinkley drift
+    for idx in range(12):
+        fid = f"cont-{idx}"
+        ledger.log_forecast(
+            ForecastEntry(
+                forecast_id=fid,
+                agent_id="credit.v1",
+                model_family="gpt",
+                instrument="ACME_TLB",
+                target="spread_bps",
+                kind="continuous",
+                ensemble=[100.0, 100.5],
+                issued_at=_dt(1),
+                resolution_date=_dt(2 + idx),
+            )
+        )
+        realized = 100.2 if idx < 6 else 180.0
+        ledger.log_outcome(
+            OutcomeEntry(forecast_id=fid, realized_value=realized, resolved_at=_dt(2 + idx))
+        )
+    rc = run_cli(["--ledger", str(ledger_path), "--as-of", "2026-02-20T00:00:00Z", "--fail-on-drift"])
+    assert rc == HOLD
