@@ -516,14 +516,29 @@
       document.getElementById("banner-open-agui").addEventListener("click", () => openOverlay("overlay-agui"));
       document.getElementById("agui-exec-btn").addEventListener("click", runAguiDrawerTool);
       document.getElementById("open-library").addEventListener("click", () => openOverlay("overlay-library"));
+      const LIGHTBOX_VISUALS = {
+        "assets/visuals/2026-lookback-regime-map.svg": {
+          src: "assets/visuals/2026-lookback-regime-map.svg",
+          title: "2026 Lookback: Macro & Credit Regime Map"
+        },
+        "assets/visuals/2027-quarterly-horizon-radar.svg": {
+          src: "assets/visuals/2027-quarterly-horizon-radar.svg",
+          title: "2027 Multi-Quarter Outlook & Tail Radar"
+        },
+        "assets/visuals/adam-agui-dual-surface-architecture.svg": {
+          src: "assets/visuals/adam-agui-dual-surface-architecture.svg",
+          title: "ADAM OS Human UI & Machine AG-UI Architecture"
+        }
+      };
       document.querySelectorAll("[data-lightbox-src]").forEach((card) => {
         card.addEventListener("click", () => {
-          const src = card.getAttribute("data-lightbox-src");
-          const title = card.getAttribute("data-lightbox-title") || "Evergreen Visual";
-          document.getElementById("lightbox-title").textContent = title;
-          document.getElementById("lightbox-img").src = src;
-          document.getElementById("lightbox-img").alt = title;
-          document.getElementById("lightbox-raw").href = src;
+          const key = card.getAttribute("data-lightbox-src");
+          if (!key || !Object.prototype.hasOwnProperty.call(LIGHTBOX_VISUALS, key)) return;
+          const entry = LIGHTBOX_VISUALS[key];
+          document.getElementById("lightbox-title").textContent = entry.title;
+          document.getElementById("lightbox-img").src = entry.src;
+          document.getElementById("lightbox-img").alt = entry.title;
+          document.getElementById("lightbox-raw").href = entry.src;
           openOverlay("overlay-lightbox");
         });
       });
