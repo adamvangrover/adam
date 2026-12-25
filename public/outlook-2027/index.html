@@ -482,6 +482,7 @@
     let activeSlide = 0;
     let activeTag = "LIVE_OBSERVED";
     let latestState = {};
+    let latestTrace = null;
     let aguiEvents = [];
 
     function esc(s) {
@@ -669,6 +670,7 @@
         deterministic: true
       });
       const verified = window.AdamProv.verifyTrace(trace);
+      latestTrace = trace;
       const sha = String(trace["adam:traceSha256"] || "").slice(0, 14);
 
       const dscrColor = wf.breach ? "var(--adam-danger)" : (wf.dscr < 1.20 ? "var(--adam-warn)" : "var(--adam-ok)");
@@ -784,7 +786,8 @@
       });
 
       document.getElementById("export-scenario-json").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(latestState, null, 2)], { type: "application/json" });
+        const exportDoc = latestTrace || latestState;
+        const blob = new Blob([JSON.stringify(exportDoc, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "adam-outlook-2027-prov.json";
