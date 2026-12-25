@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from scripts.score_track_record import PASS, run_cli
+from scripts.score_track_record import FAIL, PASS, run_cli
 from src.adam.core.observation import (
     Observation,
     PublicationBasis,
@@ -85,3 +85,11 @@ def test_studio_js_supports_track_record_schema():
     assert "track_record_telemetry.v1" in app_js
     assert "renderTrackRecord" in app_js
     assert 'id="track-record"' in index_html
+
+
+def test_score_cli_refuses_to_overwrite_ledger(tmp_path: Path):
+    ledger_path = tmp_path / "track_record.jsonl"
+    ledger_path.write_text("", encoding="utf-8")
+    rc = run_cli(["--ledger", str(ledger_path), "--out", str(ledger_path)])
+    assert rc == FAIL
+    assert ledger_path.read_text(encoding="utf-8") == ""

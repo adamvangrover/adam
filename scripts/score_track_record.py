@@ -47,6 +47,15 @@ def run_cli(argv: list[str] | None = None) -> int:
         print("HOLD: .adam_halt kill latch is active", file=sys.stderr)
         return HOLD
 
+    if args.out is not None:
+        out_resolved = args.out.resolve()
+        protected = [args.ledger.resolve()]
+        if args.observations is not None:
+            protected.append(args.observations.resolve())
+        if out_resolved in protected:
+            print("FAIL: --out must not overwrite --ledger or --observations", file=sys.stderr)
+            return FAIL
+
     as_of = _parse_as_of(args.as_of)
     ledger = TrackRecordLedger(args.ledger)
 
