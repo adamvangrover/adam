@@ -341,7 +341,7 @@
           <div class="wf-bar-wrap" id="sim-waterfall"></div>
           <canvas id="mc-canvas" width="760" height="190" aria-label="Deterministic 2027 Monte Carlo Fan Chart"></canvas>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-top:0.45rem;">
-            <span class="mono muted" style="font-size:0.7rem;">Deterministic Mulberry32 Monte Carlo (250 paths · Q1–Q4 2027 P10 / P50 / P90)</span>
+            <span class="mono muted" style="font-size:0.7rem;">Deterministic Mulberry32 Monte Carlo (250 paths · Q1–Q4 2027 P05 / P50 / P95)</span>
             <span id="sim-prov-badge" class="badge badge-ok">PROV-O SHA-256</span>
           </div>
         </div>
@@ -558,18 +558,22 @@
       });
     }
 
-    function drawFanChart(fan) {
+    function drawFanChart(mc) {
       const canvas = document.getElementById("mc-canvas");
       const ctx = canvas.getContext("2d");
-      if (!ctx || !fan || !Array.isArray(fan.p50)) return;
+      const series = mc && Array.isArray(mc.fan) ? mc.fan : [];
+      if (!ctx || !series.length) return;
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       const padL = 46, padR = 18, padT = 16, padB = 26;
-      const allVals = fan.p10.concat(fan.p50, fan.p90);
+      const p05 = series.map((pt) => pt.p05);
+      const p50 = series.map((pt) => pt.p50);
+      const p95 = series.map((pt) => pt.p95);
+      const allVals = p05.concat(p50, p95);
       const minV = Math.min.apply(null, allVals) * 0.96;
       const maxV = Math.max.apply(null, allVals) * 1.04;
       const span = Math.max(1e-6, maxV - minV);
-      const n = fan.p50.length;
+      const n = series.length;
       const xOf = (i) => padL + (i / Math.max(1, n - 1)) * (w - padL - padR);
       const yOf = (v) => padT + (1 - (v - minV) / span) * (h - padT - padB);
 
@@ -584,14 +588,14 @@
         ctx.fillText(lbl, 6, y + 4);
       }
 
-      // P10-P90 Band
+      // P05-P95 Band
       ctx.fillStyle = activeTag === "STRESS_SIM_TAIL" ? "rgba(248,113,113,0.20)" : "rgba(56,189,248,0.18)";
       ctx.beginPath();
       for (let i = 0; i < n; i++) {
-        if (i === 0) ctx.moveTo(xOf(i), yOf(fan.p90[i]));
-        else ctx.lineTo(xOf(i), yOf(fan.p90[i]));
+        if (i === 0) ctx.moveTo(xOf(i), yOf(p95[i]));
+        else ctx.lineTo(xOf(i), yOf(p95[i]));
       }
-      for (let i = n - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(fan.p10[i]));
+      for (let i = n - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(p05[i]));
       ctx.closePath(); ctx.fill();
 
       // P50 Line
@@ -599,8 +603,8 @@
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       for (let i = 0; i < n; i++) {
-        if (i === 0) ctx.moveTo(xOf(i), yOf(fan.p50[i]));
-        else ctx.lineTo(xOf(i), yOf(fan.p50[i]));
+        if (i === 0) ctx.moveTo(xOf(i), yOf(p50[i]));
+        else ctx.lineTo(xOf(i), yOf(p50[i]));
       }
       ctx.stroke();
 
@@ -700,7 +704,7 @@
         jsonLogicVersion: "pdil_v30.next.2026-12-11",
         selectedQuarter: selectedQuarterId,
         inputs: { sofrPct: sofr, seniorSpreadBps: spread, ebitdaHaircutPct: haircut, shockBps: shock, barbellSplit: `${frontPct}/${100 - frontPct}` },
-        outputs: { dscr: wf.dscr, seniorAprPct: wf.seniorAprPct, breach: wf.breach, barbellYieldPct: bb.blendedYieldPct, barbellNetUsdM: bb.netUsdM, mcQ4P50: fan.p50[fan.p50.length - 1] },
+        outputs: { dscr: wf.dscr, seniorAprPct: wf.seniorAprPct, breach: wf.breach, barbellYieldPct: bb.blendedYieldPct, barbellNetUsdM: bb.netUsdM, mcQ4P50: fan.fan[fan.fan.length - 1].p50 },
         provSha256: trace["adam:traceSha256"],
         provVerified: verified
       };
