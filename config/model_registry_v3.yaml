@@ -92,6 +92,40 @@ tiers:
         best_fit_workflows:
           - "ADAM-04"
           - "ADAM-08"
+      - api_model_id: "claude-opus-5-6"
+        family: "anthropic"
+        verifier_exclude_family: "anthropic"
+        status: "shadow_only"
+        mnpi_vpc_eligible: false
+        persistent_eligible: true
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 5.00
+        cost_per_1m_output_usd: 25.00
+        long_context_threshold_tokens: 200000
+        max_wall_clock_sec: 300
+        api_constraints:
+          allow_thinking_off: false
+          auto_fallback_enabled: false
+          structured_outputs_v2_strict: false
+        effort_policy:
+          default: "medium"
+          max_allowed: "high"
+          persistent_eligible_max: "xhigh"
+          ban_fast_mode: true
+        routing_exclusions:
+          - domain: "cryptography_pqc"
+          - domain: "pure_math_proofs"
+          - classification: "mnpi_private_credit"
+        shadow_tags:
+          - "[SHADOW:OVERCAUTION]"
+          - "[SHADOW:CTX_EXHAUSTION]"
+        preferred_sandbox_roles:
+          - "untrusted_browser_tool_use"
+          - "repo_vulnerability_triage"
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-03"
+          - "ADAM-06"
 
   T1-P:
     tier_id: "T1-P"
@@ -211,6 +245,42 @@ tiers:
         best_fit_workflows:
           - "ADAM-04"
           - "ADAM-08"
+      - api_model_id: "claude-sonnet-5-6"
+        family: "anthropic"
+        verifier_exclude_family: "anthropic"
+        status: "shadow_only"
+        mnpi_vpc_eligible: false
+        persistent_eligible: false
+        license_class: "proprietary_api"
+        cost_per_1m_input_usd: 3.00
+        cost_per_1m_output_usd: 15.00
+        long_context_threshold_tokens: 200000
+        max_wall_clock_sec: 180
+        api_constraints:
+          allow_thinking_off: false
+          auto_fallback_enabled: false
+          structured_outputs_v2_strict: false
+          require_system_safety_wrapper: true
+        effort_policy:
+          default: "low"
+          max_allowed: "medium"
+          ban_fast_mode: true
+        routing_exclusions:
+          - domain: "cryptography_pqc"
+          - domain: "pure_math_proofs"
+          - domain: "untrusted_web_ingestion"
+          - classification: "mnpi_private_credit"
+        shadow_tags:
+          - "[SHADOW:NOVEL_INJ]"
+          - "[SHADOW:RAW_API]"
+          - "[SHADOW:CLI_SPEND]"
+        preferred_sandbox_roles:
+          - "non_mnpi_long_doc_qc"
+          - "cost_capped_frontier_code"
+        best_fit_workflows:
+          - "ADAM-01"
+          - "ADAM-02"
+          - "ADAM-03"
 
   T3:
     tier_id: "T3"
