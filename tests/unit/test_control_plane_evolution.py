@@ -84,3 +84,18 @@ def test_evolution_promotes_valid_candidate_and_archives_failed_ones():
     assert archive.champion_sha256 == good.candidate_sha256
     assert archive.verify_chain()
     assert set(archive.diverse_elites().keys()) == {"baseline", "fast_low_cost", "high_rigor"}
+
+
+@pytest.mark.parametrize("protected_path", ["CONSTITUTION.md", ".adam_halt", "config/trusted_manifest.json"])
+def test_evolution_blocks_constitution_and_halt_targets(protected_path: str):
+    evo = EvolutionEngine(AssuranceEngine())
+    evo.seed_champion(champion_sha256="champ_0", benchmark_version="bench_v1", metrics=_metrics(0.82))
+    critique = FailureCritique(
+        critique_id="C-PROT",
+        task_id="T-PROT",
+        root_cause="governance bypass attempt",
+        target_artifact=protected_path,
+        proposed_diff="disable check",
+    )
+    with pytest.raises(ProtectedAssetMutationError):
+        evo.propose_candidate(critique=critique, benchmark_version="bench_v1")

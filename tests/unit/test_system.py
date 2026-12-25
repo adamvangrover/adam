@@ -2,41 +2,22 @@
 
 from core.system.agent_orchestrator import AgentOrchestrator
 import unittest
-import yaml
 import sys
 import asyncio
-from unittest.mock import patch, Mock, AsyncMock, MagicMock
-
-# Patch heavy dependencies globally to avoid import-time costs/errors
-sys.modules['spacy'] = MagicMock()
-sys.modules['transformers'] = MagicMock()
-sys.modules['torch'] = MagicMock()
-sys.modules['tensorflow'] = MagicMock()
-sys.modules['tweepy'] = MagicMock()
-sys.modules['textblob'] = MagicMock()
-sys.modules['semantic_kernel'] = MagicMock()
-# sys.modules['langchain'] = MagicMock()
-# sys.modules['langchain_community'] = MagicMock()
-
-# Patch all agent modules to prevent heavy imports
-agents = [
-    'query_understanding_agent', 'data_retrieval_agent', 'market_sentiment_agent',
-    'macroeconomic_analysis_agent', 'geopolitical_risk_agent', 'industry_specialist_agent',
-    'fundamental_analyst_agent', 'technical_analyst_agent', 'risk_assessment_agent',
-    'newsletter_layout_specialist_agent', 'data_verification_agent', 'lexica_agent',
-    'archive_manager_agent', 'agent_forge', 'prompt_tuner', 'code_alchemist',
-    'lingua_maestro', 'sense_weaver', 'snc_analyst_agent', 'behavioral_economics_agent',
-    'meta_cognitive_agent', 'news_bot', 'report_generator_agent', 'result_aggregation_agent'
-]
-for agent in agents:
-    sys.modules[f'core.agents.{agent}'] = MagicMock()
-sys.modules['financial_digital_twin'] = MagicMock()
-sys.modules['financial_digital_twin.nexus_agent'] = MagicMock()
+from unittest.mock import patch, AsyncMock, MagicMock
 
 
 class TestAgentOrchestrator(unittest.TestCase):
     def setUp(self):
         """Setup method to create an instance of AgentOrchestrator."""
+        self.modules_patcher = patch.dict(
+            sys.modules,
+            {
+                'core.agents.market_sentiment_agent': MagicMock(),
+                'core.agents.macroeconomic_analysis_agent': MagicMock(),
+            },
+        )
+        self.modules_patcher.start()
 
         # Patch heavy dependencies within the orchestrator class usage
         self.llm_patcher = patch('core.system.agent_orchestrator.LLMPlugin')
@@ -60,15 +41,11 @@ class TestAgentOrchestrator(unittest.TestCase):
         self.broker_patcher.stop()
         self.kernel_patcher.stop()
         self.agent_classes_patcher.stop()
+        self.modules_patcher.stop()
 
-    @patch('core.agents.market_sentiment_agent.MarketSentimentAgent.analyze_sentiment')
-    @patch('core.agents.macroeconomic_analysis_agent.MacroeconomicAnalysisAgent.analyze_macroeconomic_data')
-    def test_execute_workflow(self, mock_analyze_sentiment, mock_analyze_macroeconomic_data):
+    def test_execute_workflow(self):
         """Test executing different workflows."""
         # Test the "generate_newsletter" workflow
-        mock_analyze_sentiment.return_value = "positive"
-        mock_analyze_macroeconomic_data.return_value = {'GDP_growth': 2.5, 'inflation': 2.0}
-
         self.orchestrator.workflows = {
             "generate_newsletter": {
                 "agents": ["MarketSentimentAgent", "MacroeconomicAnalysisAgent"],

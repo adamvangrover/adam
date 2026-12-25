@@ -44,7 +44,7 @@ _FAMILIES = tuple((name, re.compile(rx)) for name, rx in (
     ("adam_os", r"adam_v\d|(^|_)os($|_)|terminal"),
     ("credit", r"credit|snc|covenant|lending|banking|distress"),
     ("scenario", r"counterfactual|crisis|scenario|wargame|war_room|simulat|monte_carlo|stress"),
-    ("research", r"report|review|outlook|thematic|tech_watch|conviction|macro_update|geopolitic|equity_research|deep_dive|sector|_cras_"),
+    ("research", r"report|review|outlook|thematic|tech_watch|conviction|macro_update|geopolitic|equity_research|deep_dive|sector|_cras_|fortress_hunt"),
     ("eval_governance", r"eval|governance|policy|adversarial|harness|audit|provenance"),
     ("agents", r"agent|swarm|neural|brain|cortex|nexus"),
     ("operations", r"mission_control|command_center|sentinel|monitor|radar|risk"),

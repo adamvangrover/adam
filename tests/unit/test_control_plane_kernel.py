@@ -135,3 +135,20 @@ def test_budget_extension_requires_fresh_authorization(tmp_path):
     reauth = kernel.authorize(confidence=0.91)
     assert reauth.exit_code == EXIT_PASS
     assert kernel.state == ControlState.EXECUTING
+
+
+def test_budget_extension_under_halt_preserves_budget(tmp_path):
+    halt_file = tmp_path / ".adam_halt"
+    kernel = ControlKernel(_run(), FileHaltLatch(halt_file), InMemoryAuditSink())
+    kernel.transition(ControlState.OBSERVING, "SENSE", "START")
+    kernel.transition(ControlState.PLANNING, "PLAN", "CTX")
+    kernel.transition(ControlState.AUTHORIZING, "SUBMIT", "PLAN")
+    kernel.authorize(confidence=0.90)
+    original_budget = kernel.budget
+
+    halt_file.write_text("halt before budget bump", encoding="utf-8")
+    out = kernel.request_budget_extension(ResourceBudget(token_budget=99999))
+    assert out.exit_code == EXIT_HOLD
+    assert kernel.state == ControlState.HELD
+    assert kernel.budget == original_budget
+    assert out.record.resources == original_budget

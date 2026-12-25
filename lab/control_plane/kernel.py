@@ -336,6 +336,9 @@ class ControlKernel:
         """Budget extension forces re-entry into AUTHORIZING; cannot extend silently inside EXECUTING."""
         if self.state != ControlState.EXECUTING:
             raise ControlTransitionError(f"budget extension requires EXECUTING state, got {self.state.value}")
+        halted = self._check_halt(ControlState.AUTHORIZING, context_sha256=context_sha256)
+        if halted is not None:
+            return halted
         self._authorized = False
         self.budget = new_budget
         return self.transition(

@@ -11,6 +11,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.adam.core.ports import HaltLatchPort
+from src.adam.core.verify import PROTECTED_ASSETS
 from src.adam.lab.orchestration._governance import (
     GateVerdict,
     Layer1RubricScore,
@@ -23,7 +24,25 @@ from src.adam.lab.orchestration._governance import (
 DEFAULT_PROMPT_TARGET = "prompt_library/top50_adam_prompts.yaml"
 DEFAULT_PATCH_OUTPUT_DIR = Path("state/proposed_patches")
 
+PROTECTED_MARKERS: tuple[str, ...] = ("h_ver", "golden", "pdil", "manifest", "constitution", "halt")
+
 CritiqueSeverity = Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+
+
+class ProtectedAssetTargetError(PermissionError):
+    """Raised when a textual gradient targets a protected evaluator or governance asset."""
+
+
+def _ensure_target_not_protected(target_artifact: str) -> None:
+    normalized = target_artifact.replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    normalized = normalized.lstrip("/")
+    lowered = normalized.lower()
+    if normalized in PROTECTED_ASSETS or any(marker in lowered for marker in PROTECTED_MARKERS):
+        raise ProtectedAssetTargetError(
+            f"Refusing to generate textual gradient for protected asset: {target_artifact}"
+        )
 
 
 class ChallengerCritique(BaseModel):
@@ -125,6 +144,7 @@ class SymbolicBackpropagator:
     ) -> tuple[TextualGradient, Path]:
         """Compute a ``TextualGradient`` and write it to ``output_dir`` without mutating targets."""
         check_halt_latch(self.halt_latch, self.halt_file)
+        _ensure_target_not_protected(critique.target_artifact)
 
         proposed_patch = _build_unified_patch(critique, trace)
         expected_delta = _estimate_expected_delta(critique)
