@@ -39,7 +39,9 @@ from src.adam.lab.orchestration.darwin_archive import (
     LineageIntegrityError,
 )
 from src.adam.lab.orchestration.symbolic_backprop import (
+    PROTECTED_MARKERS,
     ChallengerCritique,
+    ProtectedAssetTargetError,
     SymbolicBackpropagator,
     TextualGradient,
 )
@@ -76,6 +78,8 @@ __all__ = [
     "ModelSpec",
     "ModelTier",
     "OfflineTraceEvaluator",
+    "PROTECTED_MARKERS",
+    "ProtectedAssetTargetError",
     "ProvOTraceEmitter",
     "ProvOTraceRecord",
     "RecursionLimitError",

@@ -476,6 +476,7 @@ class AgentOrchestrator:
                     # Execute the agent and store the result
                     result: Any = await agent.execute(**agent_context)  # Await agent execution
                     results[agent_name] = result
+                    completed_agents.add(agent_name)
 
                     # Handle A2A communication (if any)
                     await self.handle_a2a_communication(
@@ -492,7 +493,7 @@ class AgentOrchestrator:
                 execution_queue.append(agent_name)  # Re-queue if dependencies not met
 
             # Prevent infinite loops
-            if agent_name == execution_queue[0] and len(execution_queue) > 1:
+            if execution_queue and agent_name == execution_queue[0]:
                 unmet_dependencies: List[str] = [
                     dep for dep in dependencies if dep not in completed_agents
                 ]

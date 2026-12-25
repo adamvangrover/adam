@@ -22,14 +22,14 @@ Includes earlier hand-made generations kept as templates. Gaps are between conse
 | daily_briefing | 269 | 2025-01-08 | 2026-11-24 | 20 d (2025-12-23 → 2026-01-12) |
 | market_pulse | 105 | 2025-01-03 | 2026-11-20 | 14 d (2026-06-26 → 2026-07-10) |
 | market_mayhem | 94 | 1987-10-23 | 2026-11-20 | 7637 d (1987-10-23 → 2008-09-19) |
-| research | 41 | 2025-02-24 | 2026-11-02 | 274 d (2025-03-11 → 2025-12-10) |
+| research | 42 | 2025-02-24 | 2026-12-14 | 274 d (2025-03-11 → 2025-12-10) |
 | house_view | 28 | 2025-01-01 | 2026-11-02 | 33 d (2026-07-01 → 2026-08-03) |
 | newsletter | 15 | 2025-02-07 | 2025-12-10 | 118 d (2025-03-03 → 2025-06-29) |
 | credit | 4 | 2025-03-03 | 2025-03-09 | 6 d (2025-03-03 → 2025-03-09) |
 | agents | 1 | 2025-12-12 | 2025-12-12 | 0 d (—) |
 | platform | 1 | 2026-07-18 | 2026-07-18 | 0 d (—) |
 
-Manifest: 938 pages, 18 families, 0 classified `other`.
+Manifest: 939 pages, 18 families, 0 classified `other`.
 
 ## Known gaps
 

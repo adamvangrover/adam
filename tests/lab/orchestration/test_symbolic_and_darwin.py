@@ -15,6 +15,7 @@ from src.adam.lab.orchestration import (
     HaltLatchTriggeredError,
     Layer1RubricScore,
     LineageIntegrityError,
+    ProtectedAssetTargetError,
     ProvOTraceEmitter,
     SymbolicBackpropagator,
     canonical_sha256,
@@ -74,6 +75,33 @@ def test_symbolic_backprop_supports_jsonlogic_threshold_patch(tmp_path: Path) ->
     assert '+  "min_dscr_threshold": 1.15' in gradient.proposed_patch
     assert "#" not in gradient.proposed_patch
     assert gradient.gate_verdict == "REJECT"
+
+
+@pytest.mark.parametrize(
+    "protected_target",
+    [
+        "core/engine/harness/h_ver.py",
+        "config/trusted_manifest.json",
+        "CONSTITUTION.md",
+        ".adam_halt",
+        "reports/market_mayhem/2026-11-25/pdil_v30_next.json",
+        "lab/golden/eval_fixture.json",
+    ],
+)
+def test_symbolic_backprop_blocks_protected_targets(tmp_path: Path, protected_target: str) -> None:
+    backprop = SymbolicBackpropagator(output_dir=tmp_path / "patches", halt_file=tmp_path / ".adam_halt")
+    critique = ChallengerCritique(
+        critique_id="crit-protected",
+        trace_id="trace-protected-1",
+        failure_mode="ATTEMPTED_PROTECTED_MUTATION",
+        severity="CRITICAL",
+        layer0_pass=True,
+        rubric_score=Layer1RubricScore(groundedness=0.80, rigor=0.80, compliance=0.80),
+        suggested_direction="Attempt to weaken protected governance asset.",
+        target_artifact=protected_target,
+    )
+    with pytest.raises(ProtectedAssetTargetError):
+        backprop.generate_gradient({"rule_id": "protected"}, critique)
 
 
 def test_darwin_archive_lineage_and_no_duplicate_promotions(tmp_path: Path) -> None:

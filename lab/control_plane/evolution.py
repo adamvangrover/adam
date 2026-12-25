@@ -207,7 +207,10 @@ class EvolutionEngine:
         self.evaluator_authority_id = evaluator_authority_id
 
     def is_protected_artifact(self, artifact_path: str) -> bool:
-        norm = artifact_path.lstrip("./")
+        norm = artifact_path.replace("\\", "/")
+        while norm.startswith("./"):
+            norm = norm[2:]
+        norm = norm.lstrip("/")
         if norm in PROTECTED_ASSETS:
             return True
         return any(norm.startswith(prefix) for prefix in self.policy.protected_prefixes)
