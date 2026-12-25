@@ -1,0 +1,87 @@
+"""Tests for scripts/score_track_record.py and Studio track_record_telemetry.v1 rendering."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+
+from scripts.score_track_record import PASS, run_cli
+from src.adam.core.observation import (
+    Observation,
+    PublicationBasis,
+    SourceRef,
+    TimeAxes,
+    ValueKind,
+)
+from src.adam.core.observation_store import ObservationStore
+from src.adam.core.track_record import ForecastEntry, TrackRecordLedger
+
+
+def _dt(day: int) -> datetime:
+    return datetime(2026, 2, day, 12, 0, tzinfo=timezone.utc)
+
+
+def test_score_track_record_cli_emits_studio_artifact(tmp_path: Path):
+    ledger_path = tmp_path / "track_record.jsonl"
+    obs_path = tmp_path / "obs.jsonl"
+    out_path = tmp_path / "track_record.json"
+
+    ledger = TrackRecordLedger(ledger_path)
+    ledger.log_forecast(
+        ForecastEntry(
+            forecast_id="cli-1",
+            agent_id="macro.v1",
+            model_family="claude",
+            instrument="HYG",
+            target="default_spike",
+            kind="binary",
+            probability=0.75,
+            issued_at=_dt(1),
+            resolution_date=_dt(5),
+        )
+    )
+    store = ObservationStore.open(obs_path)
+    store.append(
+        Observation(
+            instrument_id="HYG",
+            field="default_spike",
+            value=Decimal("1"),
+            unit="flag",
+            kind=ValueKind.OBSERVED,
+            times=TimeAxes(
+                valid_time=_dt(5),
+                publication_time=_dt(5),
+                publication_basis=PublicationBasis.SOURCE,
+                recorded_time=_dt(5),
+            ),
+            source=SourceRef(
+                source_id="feed.cli",
+                canonical_uri="https://example.com/hyg",
+                artifact_sha256="b" * 64,
+            ),
+        )
+    )
+
+    rc = run_cli([
+        "--ledger", str(ledger_path),
+        "--observations", str(obs_path),
+        "--as-of", "2026-02-06T00:00:00Z",
+        "--out", str(out_path),
+    ])
+    assert rc == PASS
+    data = json.loads(out_path.read_text(encoding="utf-8"))
+    assert data["schema_version"] == "track_record_telemetry.v1"
+    assert data["newly_resolved_in_run"] == 1
+    assert data["resolved_forecasts"] == 1
+    assert data["overall"]["binary"]["mean_brier"] == 0.0625
+
+
+def test_studio_js_supports_track_record_schema():
+    root = Path(__file__).resolve().parents[2]
+    app_js = (root / "apps" / "studio" / "src" / "app.js").read_text(encoding="utf-8")
+    index_html = (root / "apps" / "studio" / "src" / "index.html").read_text(encoding="utf-8")
+    assert "track_record_telemetry.v1" in app_js
+    assert "renderTrackRecord" in app_js
+    assert 'id="track-record"' in index_html

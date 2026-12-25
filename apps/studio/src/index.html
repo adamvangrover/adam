@@ -64,6 +64,23 @@
     <pre id="op-draft-out" class="muted"></pre>
   </section>
 
+  <section id="track-record" hidden>
+    <h2>Out-of-Sample Calibration &amp; Drift <span id="tr-status" class="muted"></span></h2>
+    <table aria-label="Track record summary"><tbody id="tr-summary"></tbody></table>
+    <h3>Per-Agent Calibration Leaderboard</h3>
+    <table aria-label="Per-agent calibration">
+      <thead><tr><th>Agent</th><th>Model Family</th><th>Resolved</th><th>Brier</th><th>BSS</th>
+        <th>ECE</th><th>Coverage</th><th>Drift Alarm</th></tr></thead>
+      <tbody id="tr-agents"></tbody>
+    </table>
+    <h3>Worst Misses (Feedback Queue)</h3>
+    <table aria-label="Worst calibration misses">
+      <thead><tr><th>Forecast</th><th>Agent</th><th>Instrument</th><th>Target</th><th>Metric</th>
+        <th>Error</th><th>Predicted</th><th>Realized</th></tr></thead>
+      <tbody id="tr-misses"></tbody>
+    </table>
+  </section>
+
   <h2>Decision packet dimensions</h2>
   <table aria-label="Decision packet dimensions">
     <thead><tr><th>Dimension</th><th>Status</th></tr></thead>
