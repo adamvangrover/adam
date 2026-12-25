@@ -209,3 +209,14 @@ def test_narration_cannot_overwrite_deterministic_metrics_or_citations(tmp_path:
     assert s4.payload["computed_metrics"] == {"spread": 500.0}
     assert s4.payload["cited_values"] == {"spread_bps": 500.0}
     assert "spread_bps" in s4.payload["cited_observations"]
+
+
+def test_research_preserves_lowercase_provider_prefix_for_fred(tmp_path: Path):
+    store = ObservationStore.open(tmp_path / "obs.jsonl")
+    ledger = TrackRecordLedger(tmp_path / "track_record.jsonl")
+    harness = MarketIntelligenceHarness(store, ledger, halt_latch_path=tmp_path / ".adam_halt")
+    harness.collect([_obs("fred:DGS10", "yield_pct", "4.35", day=1)])
+    s3 = harness.research("fred:DGS10", ["yield_pct"], valid_at=_dt(1), known_at=_dt(1))
+    assert s3.status == "PASS"
+    assert s3.payload["instrument_id"] == "fred:DGS10"
+    assert s3.payload["evidence"]["yield_pct"]["value"] == 4.35

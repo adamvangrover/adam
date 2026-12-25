@@ -39,6 +39,15 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def _normalize_instrument_id(raw: str) -> str:
+    """Normalize ticker/CUSIP while preserving lowercase provider prefixes (e.g. ``fred:DGS10``)."""
+    text = raw.strip()
+    if ":" in text:
+        prefix, _, symbol = text.partition(":")
+        return f"{prefix.strip().lower()}:{symbol.strip().upper()}"
+    return text.upper()
+
+
 def _seal(stage: str, status: str, payload: dict[str, Any]) -> StageArtifact:
     ts = _utc_now()
     digest = hashlib.sha256(canonical_json({"stage": stage, "status": status, "payload": payload})).hexdigest()
@@ -103,7 +112,7 @@ class MarketIntelligenceHarness:
             if missing:
                 quarantined.append({"raw": dict(raw), "reason": f"missing fields: {missing}"})
                 continue
-            norm_inst = str(raw["instrument"]).strip().upper()
+            norm_inst = _normalize_instrument_id(str(raw["instrument"]))
             claim_text = str(raw["claim"]).strip()
             key = (norm_inst, claim_text.lower())
             if key in seen:
@@ -129,7 +138,7 @@ class MarketIntelligenceHarness:
         axis: Axis = "publication",
     ) -> StageArtifact:
         """Stage 3: Point-in-time primary-source retrieval from ObservationStore."""
-        norm_inst = instrument_id.strip().upper()
+        norm_inst = _normalize_instrument_id(instrument_id)
         evidence: dict[str, dict[str, Any]] = {}
         missing: list[str] = []
         for fld in fields:
