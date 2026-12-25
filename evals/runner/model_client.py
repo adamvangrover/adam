@@ -9,10 +9,12 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional, Type, TypeVar
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+T = TypeVar("T", bound=BaseModel)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = "evals/model_registry.yaml"
@@ -54,6 +56,15 @@ class ProviderConfig(BaseModel):
     mnpi_vpc_eligible: bool = False
     verifier_exclude_family: str
     notes: str = ""
+    status: Literal["active", "shadow_only", "quarantined"] = "active"
+    allow_thinking_off: bool = True
+    auto_fallback_enabled: bool = False
+    structured_outputs_v2_strict: bool = False
+    require_system_safety_wrapper: bool = False
+    effort_policy: Optional[Dict[str, Any]] = None
+    routing_exclusions: List[Dict[str, str]] = Field(default_factory=list)
+    shadow_tags: List[str] = Field(default_factory=list)
+    preferred_sandbox_roles: List[str] = Field(default_factory=list)
 
     @field_validator("api_key_env", "endpoint_env")
     @classmethod
@@ -66,6 +77,8 @@ class ProviderConfig(BaseModel):
     def _self_exclusion(self) -> "ProviderConfig":
         if self.verifier_exclude_family != self.family:
             raise ValueError(f"{self.alias}: verifier_exclude_family must equal family ({self.family})")
+        if self.auto_fallback_enabled:
+            raise ValueError(f"{self.alias}: auto_fallback_enabled is hard-banned (fail-closed policy)")
         return self
 
 
@@ -223,6 +236,7 @@ class MultiFamilyModelClient:
                       "cached": (usage.get("input_tokens_details") or {}).get("cached_tokens", 0)}
 
     async def _call_anthropic(self, cfg, messages, system, temperature, max_output_tokens):
+        validate_anthropic_request(cfg, system=system)
         headers = {"x-api-key": self._key(cfg), "anthropic-version": "2023-06-01"}
         body = {"model": cfg.api_model_id, "system": system, "messages": list(messages),
                 "temperature": temperature, "max_tokens": max_output_tokens}
@@ -245,6 +259,22 @@ class MultiFamilyModelClient:
         return "".join(p.get("text", "") for p in parts), {
             "input": usage.get("promptTokenCount", 0), "output": usage.get("candidatesTokenCount", 0),
             "cached": usage.get("cachedContentTokenCount", 0)}
+
+
+def validate_anthropic_request(cfg: ProviderConfig, *, thinking: Optional[str] = None, system: str = "") -> None:
+    """Fail-closed guard for Claude 5.6 API constraints (no thinking=off, mandatory system safety wrapper)."""
+    if thinking == "off" and not cfg.allow_thinking_off:
+        raise ValueError(f"{cfg.alias}: thinking=off is forbidden by api_constraints")
+    if cfg.require_system_safety_wrapper and not system.strip():
+        raise ValueError(f"{cfg.alias}: system safety wrapper is required")
+
+
+def validate_structured_output_v2(raw_text: str, schema_cls: Type[T]) -> T:
+    """Deterministic Pydantic v2 post-validation for Structured Outputs v2 responses."""
+    cleaned = raw_text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE | re.DOTALL).strip()
+    return schema_cls.model_validate_json(cleaned)
 
 
 def _approx_usage(messages: List[Dict[str, str]], system: str) -> Dict[str, int]:

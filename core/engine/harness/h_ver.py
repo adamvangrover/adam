@@ -5,7 +5,7 @@ import logging
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Literal, Optional, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -268,3 +268,23 @@ def arbitrate_pre_stop(primary: CreditClaimSnapshot, verifier: CreditClaimSnapsh
     return ArbitrationVerdict(decision=decision, layer0_status=layer0, jsonlogic_version=pdil_result.jsonlogic_version,
                               min_dag_confidence=min_conf, pdil_headroom_pct=pdil_result.headroom_pct,
                               repair_cycle=repair_cycle, diffs=diffs, hitl_packet=hitl, prov_o_record=record)
+
+
+def pre_stop_completeness_check(
+    requested_deliverables: Iterable[str],
+    output_text: str,
+    explicit_hold_emitted: bool = False,
+) -> Dict[str, Any]:
+    """Deterministic h_ver pre-stop gate; forces HOLD if any requested deliverable is silently omitted."""
+    missing = [
+        item for item in requested_deliverables
+        if item.lower() not in output_text.lower()
+    ]
+    if missing and not explicit_hold_emitted:
+        return {
+            "status": "HOLD",
+            "reason": "SILENT_OVERCAUTION_DETECTED",
+            "missing_deliverables": missing,
+            "action": "Block completion; require explicit abstention or full delivery.",
+        }
+    return {"status": "PASS", "missing_deliverables": []}

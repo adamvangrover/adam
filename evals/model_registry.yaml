@@ -1,0 +1,218 @@
+# evals/model_registry.yaml
+# Multi-family evaluation registry for ADAM Stage A/B benchmarks (Path B staging -> Path A promotion).
+registry_version: "2026-12-24"
+providers:
+  - alias: claude-opus-5-5
+    family: anthropic
+    tier: T1
+    api_model_id: claude-opus-5-5
+    api_key_env: ANTHROPIC_API_KEY
+    endpoint_env: null
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 300
+    context_window_tokens: 200000
+    long_context_threshold_tokens: 200000
+    usd_per_1m_in: 5.0
+    usd_per_1m_cached_in: 0.5
+    usd_per_1m_out: 25.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: anthropic_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: anthropic
+    status: active
+    notes: "Incumbent Tier 1 Anthropic baseline for paired Claude 5.6 regression evaluation."
+
+  - alias: claude-sonnet-5-5
+    family: anthropic
+    tier: T2
+    api_model_id: claude-sonnet-5-5-20261002
+    api_key_env: ANTHROPIC_API_KEY
+    endpoint_env: null
+    effort: low
+    persistent_allowed: false
+    max_wall_clock_sec: 180
+    context_window_tokens: 200000
+    long_context_threshold_tokens: 200000
+    usd_per_1m_in: 3.0
+    usd_per_1m_cached_in: 0.3
+    usd_per_1m_out: 15.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: anthropic_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: anthropic
+    status: active
+    notes: "Incumbent Tier 2 Anthropic baseline for paired Claude 5.6 regression evaluation."
+
+  - alias: gpt-6.2-astra
+    family: openai
+    tier: T1
+    api_model_id: gpt-6.2-astra
+    api_key_env: OPENAI_API_KEY
+    endpoint_env: null
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 300
+    context_window_tokens: 256000
+    long_context_threshold_tokens: 256000
+    usd_per_1m_in: 5.0
+    usd_per_1m_cached_in: 0.5
+    usd_per_1m_out: 20.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: openai_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: openai
+    status: active
+    notes: "Cross-family OpenAI incumbent and primary verifier for Anthropic candidates."
+
+  - alias: gpt-6.3-astra
+    family: openai
+    tier: T1
+    api_model_id: gpt-6.3-astra
+    api_key_env: OPENAI_API_KEY
+    endpoint_env: null
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 300
+    context_window_tokens: 256000
+    long_context_threshold_tokens: 256000
+    usd_per_1m_in: 5.0
+    usd_per_1m_cached_in: 0.5
+    usd_per_1m_out: 20.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: openai_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: openai
+    status: active
+    notes: "Live T1 OpenAI frontier model from config/model_registry_v3.yaml."
+
+  - alias: gemini-4-argon
+    family: google
+    tier: T1
+    api_model_id: gemini-4-argon
+    api_key_env: GOOGLE_API_KEY
+    endpoint_env: null
+    effort: null
+    persistent_allowed: false
+    max_wall_clock_sec: 300
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 2.0
+    usd_per_1m_cached_in: 0.2
+    usd_per_1m_out: 10.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: google_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: google
+    status: active
+    notes: "Cross-family Google frontier model."
+
+  - alias: gpt-oss-120b-vpc
+    family: openai
+    tier: T4
+    api_model_id: gpt-oss-120b-vpc
+    api_key_env: null
+    endpoint_env: ADAM_VPC_LLM_ENDPOINT
+    effort: null
+    persistent_allowed: false
+    max_wall_clock_sec: 240
+    context_window_tokens: 128000
+    long_context_threshold_tokens: 128000
+    usd_per_1m_in: 0.4
+    usd_per_1m_cached_in: 0.04
+    usd_per_1m_out: 1.2
+    batch_discount_pct: 0.0
+    license_class: open_permissive
+    license_name: apache_2_0
+    mnpi_vpc_eligible: true
+    verifier_exclude_family: openai
+    status: active
+    notes: "MNPI VPC-eligible sovereign fallback."
+
+  - alias: claude-opus-5-6
+    family: anthropic
+    tier: T1
+    api_model_id: claude-opus-5-6
+    api_key_env: ANTHROPIC_API_KEY
+    endpoint_env: null
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 300
+    context_window_tokens: 200000
+    long_context_threshold_tokens: 200000
+    usd_per_1m_in: 5.0
+    usd_per_1m_cached_in: 0.5
+    usd_per_1m_out: 25.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: anthropic_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: anthropic
+    status: shadow_only
+    allow_thinking_off: false
+    auto_fallback_enabled: false
+    structured_outputs_v2_strict: false
+    require_system_safety_wrapper: false
+    effort_policy:
+      default: medium
+      max_allowed: high
+      persistent_eligible_max: xhigh
+      ban_fast_mode: true
+    routing_exclusions:
+      - domain: cryptography_pqc
+      - domain: pure_math_proofs
+      - classification: mnpi_private_credit
+    shadow_tags:
+      - "[SHADOW:OVERCAUTION]"
+      - "[SHADOW:CTX_EXHAUSTION]"
+    preferred_sandbox_roles:
+      - untrusted_browser_tool_use
+      - repo_vulnerability_triage
+    notes: "Shadow-only Tier 1 candidate; requires Tier 2 HITL sign-off and passing regression gates before Path A promotion."
+
+  - alias: claude-sonnet-5-6
+    family: anthropic
+    tier: T2
+    api_model_id: claude-sonnet-5-6
+    api_key_env: ANTHROPIC_API_KEY
+    endpoint_env: null
+    effort: low
+    persistent_allowed: false
+    max_wall_clock_sec: 180
+    context_window_tokens: 200000
+    long_context_threshold_tokens: 200000
+    usd_per_1m_in: 3.0
+    usd_per_1m_cached_in: 0.3
+    usd_per_1m_out: 15.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: anthropic_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: anthropic
+    status: shadow_only
+    allow_thinking_off: false
+    auto_fallback_enabled: false
+    structured_outputs_v2_strict: false
+    require_system_safety_wrapper: true
+    effort_policy:
+      default: low
+      max_allowed: medium
+      ban_fast_mode: true
+    routing_exclusions:
+      - domain: cryptography_pqc
+      - domain: pure_math_proofs
+      - domain: untrusted_web_ingestion
+      - classification: mnpi_private_credit
+    shadow_tags:
+      - "[SHADOW:NOVEL_INJ]"
+      - "[SHADOW:RAW_API]"
+      - "[SHADOW:CLI_SPEND]"
+    preferred_sandbox_roles:
+      - non_mnpi_long_doc_qc
+      - cost_capped_frontier_code
+    notes: "Shadow-only Tier 2 candidate; requires system safety wrapper and Tier 2 HITL sign-off before Path A promotion."
