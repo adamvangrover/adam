@@ -134,6 +134,10 @@ class BenchmarkBridge:
         write_review_packet: bool = True,
     ) -> BridgeRunResult:
         """Run Stage A (1 rep) or Stage B (3 reps + mandatory regression pack) and emit ReviewPacket."""
+        if Path(regression_pack_path).as_posix() != DEFAULT_REGRESSION_PACK:
+            raise ValueError(
+                f"Mandatory regression pack must be {DEFAULT_REGRESSION_PACK!r}, got {regression_pack_path!r}"
+            )
         fixtures = self._verify_and_load_fixtures(fixtures_path)
         reg_fixtures = self._verify_and_load_fixtures(regression_pack_path)
         reps = 1 if stage == "A" else 3
