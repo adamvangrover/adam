@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Sequence
 
-from evals.runner.model_client import MultiFamilyModelClient
+from evals.runner.model_client import MultiFamilyModelClient, load_registry
 from evals.runner.prompt_builder import build_blind_verifier_payload, build_model_prompt_payload
 from evals.runner.run_benchmark import DEFAULT_MANIFEST, DEFAULT_SCHEMA, ManifestError
 from evals.runner.scorer import ArmSummary, ScoredRun, VerifierJudgment, rank_arms, score_run, summarize_arm
@@ -37,7 +37,10 @@ class BenchmarkBridge:
 
     def __init__(self, boot_ctx: BootContext, router: Optional[RouterPolicy] = None) -> None:
         self._boot_ctx = boot_ctx
-        self._router = router or RouterPolicy()
+        if router is None:
+            reg_path = boot_ctx.sandbox_fs.resolve_confined("evals/model_registry.yaml")
+            router = RouterPolicy(registry=load_registry(str(reg_path)))
+        self._router = router
         self._client = MultiFamilyModelClient(self._router.registry)
 
     def _simulate_fixture_run(
