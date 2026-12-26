@@ -427,6 +427,18 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
                 }
             )
 
+    if (out / "outlook-2027" / "index.html").is_file():
+        items.append(
+            {
+                "title": "2026 Year-End Lookback & 2027 Multi-Quarter Outlook Hub",
+                "archetype": "interactive-hub",
+                "category": "Annual Outlook",
+                "path": "outlook-2027/",
+                "mtime": _mtime(out / "outlook-2027" / "index.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
     if (out / "ide" / "jules_ide.html").is_file():
         items.append(
             {
@@ -458,10 +470,19 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
         items.sort(key=lambda x: (x.get("path", ""), x.get("title", "")))
 
     gen_dt = datetime.fromtimestamp(epoch, tz=timezone.utc) if epoch is not None else datetime.now(timezone.utc)
+    outlook_dossier = next(
+        (d["path"] for d in rendered_dossiers if d.get("slug") == "year-end-2026-outlook-2027"),
+        rendered_dossiers[0]["path"] if rendered_dossiers else "outlook-2027/",
+    )
     payload = {
         "generatedAt": gen_dt.isoformat(),
         "basePath": BASE_PATH,
         "featured": {
+            "outlook_2027": {
+                "title": "2026 Lookback & 2027 Multi-Quarter Outlook",
+                "path": "outlook-2027/",
+                "dossierPath": outlook_dossier,
+            },
             "market_mayhem": {
                 "title": "Market Mayhem — Current Issue",
                 "path": "market-mayhem/",
@@ -523,6 +544,151 @@ def generate_eval_traces(out: Path, *, epoch: int | None = None) -> None:
     (out / "eval_traces.json").write_text(json.dumps(traces, indent=2) + "\n", encoding="utf-8")
 
 
+def generate_ag_ui_manifest(
+    repo: Path,
+    out: Path,
+    cartridge: dict,
+    site_map: dict,
+    rendered_dossiers: list[dict],
+    *,
+    epoch: int | None = None,
+) -> dict:
+    """Emit deterministic Machine AG-UI manifest, A2A agent card, and llms.txt mirror."""
+    gen_dt = datetime.fromtimestamp(epoch, tz=timezone.utc) if epoch is not None else datetime.now(timezone.utc)
+    meta = cartridge.get("meta", {})
+    visuals = [
+        {
+            "id": "2026-lookback-regime-map",
+            "title": "2026 Year-End Lookback: Macro & Credit Regime Map",
+            "path": "assets/visuals/2026-lookback-regime-map.svg",
+            "epistemic": "LIVE_OBSERVED",
+        },
+        {
+            "id": "2027-quarterly-horizon-radar",
+            "title": "2027 Multi-Quarter Outlook Horizon & Risk Radar",
+            "path": "assets/visuals/2027-quarterly-horizon-radar.svg",
+            "epistemic": "LIVE_OBSERVED",
+        },
+        {
+            "id": "adam-agui-dual-surface-architecture",
+            "title": "ADAM OS Human UI & Machine AG-UI Dual-Surface Architecture",
+            "path": "assets/visuals/adam-agui-dual-surface-architecture.svg",
+            "epistemic": "LIVE_OBSERVED",
+        },
+    ]
+    existing_visuals = [v for v in visuals if (out / v["path"]).is_file()]
+    ag_ui = {
+        "schemaVersion": "1.0.0",
+        "protocol": "ag-ui/1.0",
+        "generatedAt": gen_dt.isoformat(),
+        "basePath": BASE_PATH,
+        "agent": {
+            "name": "ADAM OS // v30.next Static Intelligence Surface",
+            "description": "Deterministic neuro-symbolic financial OS with dual Human UI (5 skins) and Machine AG-UI endpoints.",
+            "jsonLogicVersion": meta.get("jsonLogicVersion", "pdil_v30.next"),
+            "epistemicPolicy": meta.get("epistemicPolicy", ""),
+            "validEpistemicTags": ["LIVE_OBSERVED", "STRESS_SIM_TAIL", "FEED_REQ", "API_HYDRATE"],
+        },
+        "eventTypes": [
+            "RUN_STARTED",
+            "TOOL_CALL_START",
+            "TOOL_CALL_RESULT",
+            "STATE_SNAPSHOT",
+            "STATE_DELTA",
+            "RUN_FINISHED",
+            "CUSTOM",
+        ],
+        "tools": [
+            {
+                "name": "credit_waterfall",
+                "runtime": "assets/js/deterministic-math.js#creditWaterfall",
+                "description": "4-tier DSCR / APR leveraged-credit waterfall with covenant breach detection.",
+                "epistemicDefault": "LIVE_OBSERVED",
+            },
+            {
+                "name": "barbell_carry",
+                "runtime": "assets/js/deterministic-math.js#barbellCarry",
+                "description": "Treasury barbell carry, duration, DV01, and rate-shock breakeven calculator.",
+                "epistemicDefault": "LIVE_OBSERVED",
+            },
+            {
+                "name": "bsm_greeks",
+                "runtime": "assets/js/deterministic-math.js#bsmGreeks",
+                "description": "Deterministic Black-Scholes-Merton Greeks fallback for API_HYDRATE chains.",
+                "epistemicDefault": "API_HYDRATE",
+            },
+            {
+                "name": "verify_l0_gate",
+                "runtime": "assets/js/ag-ui-client.js#verifyL0Gate",
+                "description": "Layer-0 multiplicative confidence gate: L0 * (0.45*G + 0.35*R + 0.20*L).",
+                "epistemicDefault": "LIVE_OBSERVED",
+            },
+        ],
+        "outlook2027": {
+            "hubPath": "outlook-2027/",
+            "dossierPath": next(
+                (d["path"] for d in rendered_dossiers if d.get("slug") == "year-end-2026-outlook-2027"),
+                "outlook-2027/",
+            ),
+            "runtimeDate": meta.get("runtimeDate", "2026-12-11"),
+            "kpiCount": len(cartridge.get("kpis", [])),
+            "scenarioCount": len(cartridge.get("scenarios", [])),
+        },
+        "evergreenVisuals": existing_visuals,
+        "endpoints": {
+            "siteMap": "site_map.json",
+            "evalTraces": "eval_traces.json",
+            "cartridge": "assets/cartridges/finance-macro.json",
+            "cartridgeSchema": "assets/cartridges/schema.json",
+            "llmsTxt": "llms.txt",
+            "agentCard": ".well-known/agent.json",
+        },
+        "featuredSurfaces": site_map.get("featured", {}),
+    }
+    sort_keys = bool(epoch is not None)
+    (out / "ag-ui.json").write_text(json.dumps(ag_ui, indent=2, sort_keys=sort_keys) + "\n", encoding="utf-8")
+
+    well_known = out / ".well-known"
+    well_known.mkdir(parents=True, exist_ok=True)
+    agent_card = {
+        "schemaVersion": "1.0.0",
+        "name": "ADAM OS // v30.next",
+        "url": f"https://adamvangrover.github.io{BASE_PATH}",
+        "protocols": ["ag-ui/1.0", "w3c-prov-o", "pdil-jsonlogic"],
+        "capabilities": {
+            "streamingEvents": False,
+            "deterministicStaticTools": True,
+            "multimodalVisuals": True,
+        },
+        "manifests": {
+            "agUi": f"{BASE_PATH}ag-ui.json",
+            "siteMap": f"{BASE_PATH}site_map.json",
+            "evalTraces": f"{BASE_PATH}eval_traces.json",
+            "llmsTxt": f"{BASE_PATH}llms.txt",
+            "outlook2027": f"{BASE_PATH}outlook-2027/",
+        },
+    }
+    (well_known / "agent.json").write_text(
+        json.dumps(agent_card, indent=2, sort_keys=sort_keys) + "\n", encoding="utf-8"
+    )
+
+    llms_src = repo / "llms.txt"
+    llms_base = llms_src.read_text(encoding="utf-8").rstrip() if llms_src.is_file() else "# ADAM OS"
+    pages_addendum = (
+        "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
+        f"- AG-UI Manifest (`ag-ui/1.0`, deterministic PDIL tools): `{BASE_PATH}ag-ui.json`\n"
+        f"- A2A Agent Card: `{BASE_PATH}.well-known/agent.json`\n"
+        f"- 2026 Year-End Lookback & 2027 Multi-Quarter Outlook Hub: `{BASE_PATH}outlook-2027/`\n"
+        f"- 2026/2027 Annual Print Dossier: `{BASE_PATH}dossiers/year-end-2026-outlook-2027.html`\n"
+        f"- Site Map: `{BASE_PATH}site_map.json`\n"
+        f"- Evergreen SVG Visuals: `{BASE_PATH}assets/visuals/2026-lookback-regime-map.svg`, "
+        f"`{BASE_PATH}assets/visuals/2027-quarterly-horizon-radar.svg`, "
+        f"`{BASE_PATH}assets/visuals/adam-agui-dual-surface-architecture.svg`\n"
+    )
+    (out / "llms.txt").write_text(llms_base + pages_addendum, encoding="utf-8")
+    return ag_ui
+
+
 def _rewrite_and_check_html(out: Path, html_path: Path, *, check_existence: bool = True) -> list[str]:
     rel_file = html_path.relative_to(out).as_posix()
     rel_dir = html_path.parent.relative_to(out).as_posix()
@@ -575,6 +741,7 @@ def run_path_safety_pass(out: Path, site_map: dict, *, check_existence: bool = T
         out / "analytical-os" / "index.html",
         out / "market-mayhem" / "index.html",
         out / "fortress-hunt" / "index.html",
+        out / "outlook-2027" / "index.html",
     ]
     dossiers_dir = out / "dossiers"
     if dossiers_dir.is_dir():
@@ -592,7 +759,9 @@ def run_path_safety_pass(out: Path, site_map: dict, *, check_existence: bool = T
             if not _exists_in_site(out, link):
                 violations.append(f"index.html: launchpad link missing from site -> {link}")
 
-    for jf in (out / "site_map.json", out / "eval_traces.json"):
+    for jf in (out / "site_map.json", out / "eval_traces.json", out / "ag-ui.json"):
+        if jf.name == "ag-ui.json" and not jf.is_file():
+            continue
         raw = jf.read_text(encoding="utf-8")
         if "../" in raw:
             violations.append(f"{jf.name}: contains '../' escape")
@@ -659,7 +828,7 @@ def build(
 
     # Mirror public/market-mayhem, public/fortress-hunt, and shared root assets into out/
     # Note: public/market-mayhem takes precedence over root market-mayhem/ on filename collisions.
-    for sub in ("market-mayhem", "fortress-hunt"):
+    for sub in ("market-mayhem", "fortress-hunt", "outlook-2027"):
         _copy_tree(repo / "public" / sub, out_r / sub)
         _rebase_mirrored_public_subdir(out_r, sub)
 
@@ -687,6 +856,7 @@ def build(
     render_launchpad(repo, out_r, epoch=epoch)
     site_map = generate_site_map(out_r, rendered_dossiers, epoch=epoch)
     generate_eval_traces(out_r, epoch=epoch)
+    generate_ag_ui_manifest(repo, out_r, cartridge, site_map, rendered_dossiers, epoch=epoch)
     (out_r / ".nojekyll").write_text("", encoding="utf-8")
 
     run_path_safety_pass(out_r, site_map, check_existence=not skip_link_existence)

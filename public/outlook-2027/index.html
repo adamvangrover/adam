@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="obsidian-quant" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ADAM OS // 2026 Year-End Lookback &amp; 2027 Multi-Quarter Outlook</title>
+  <meta name="description" content="Evergreen multimodal 2026 Year-End Lookback and 2027 Multi-Quarter Strategic Outlook with interactive PDIL scenario simulation, SVG visuals, audio briefing, and Machine AG-UI protocol." />
+  <link rel="alternate" type="application/json" title="ADAM OS AG-UI Manifest" href="../../ag-ui.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>" />
+  <link rel="stylesheet" href="../../assets/skins/tokens.css" />
+  <link rel="stylesheet" href="../../assets/skins/skins.css" />
+  <script src="../../assets/skins/skin-engine.js" defer></script>
+  <script src="../../assets/js/deterministic-math.js" defer></script>
+  <script src="../../assets/js/prov.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Report",
+    "name": "ADAM OS 2026 Year-End Lookback & 2027 Multi-Quarter Strategic Outlook",
+    "author": { "@type": "Organization", "name": "ADAM OS // v30.next Desk" },
+    "datePublished": "2026-12-25",
+    "url": "https://adamvangrover.github.io/adam/outlook-2027/",
+    "about": ["Private Credit", "Leveraged Finance", "Macro Strategy", "AG-UI", "PDIL"],
+    "encodingFormat": "text/html"
+  }
+  </script>
+  <style>
+    :root, html[data-skin] {
+      --adam-bg: var(--bg-app, #080c14);
+      --adam-bg-elevated: var(--bg-surface, #101726);
+      --adam-bg-subtle: var(--bg-elevated, #162033);
+      --adam-fg: var(--text-primary, #e6edf8);
+      --adam-fg-muted: var(--text-muted, #94a3b8);
+      --adam-border: var(--border-color, #24334d);
+      --adam-accent: var(--accent-primary, #38bdf8);
+      --adam-accent-2: var(--accent-secondary, #818cf8);
+      --adam-ok: var(--accent-secondary, #34d399);
+      --adam-warn: var(--accent-warn, #fbbf24);
+      --adam-danger: var(--accent-danger, #f87171);
+      --adam-radius: var(--radius-panel, 10px);
+      --adam-font-sans: var(--font-ui, "Inter", system-ui, -apple-system, sans-serif);
+      --adam-font-mono: var(--font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, monospace);
+      --adam-font-serif: var(--font-serif, "Newsreader", Georgia, serif);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      background: var(--adam-bg); color: var(--adam-fg);
+      font-family: var(--adam-font-sans); line-height: 1.55;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    a { color: var(--adam-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: var(--adam-font-mono); }
+    .muted { color: var(--adam-fg-muted); }
+    .wrap { max-width: 1260px; margin: 0 auto; width: 100%; padding: 0 1rem; }
+    .surface {
+      background: var(--adam-bg-elevated);
+      border: 1px solid var(--adam-border);
+      border-radius: var(--adam-radius);
+    }
+    .btn {
+      font-family: var(--adam-font-mono); font-size: 0.74rem;
+      padding: 0.38rem 0.72rem; border-radius: 7px;
+      border: 1px solid var(--adam-border); background: var(--adam-bg-subtle);
+      color: var(--adam-fg); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--adam-accent); text-decoration: none; }
+    .btn-primary {
+      background: var(--adam-accent); color: #05101b;
+      border-color: var(--adam-accent); font-weight: 700;
+    }
+    html[data-skin="swiss-editorial"] .btn-primary { color: #ffffff; }
+    .btn.active {
+      border-color: var(--adam-accent);
+      box-shadow: 0 0 0 1px var(--adam-accent) inset;
+      color: var(--adam-accent);
+    }
+    .badge {
+      font-family: var(--adam-font-mono); font-size: 0.65rem; font-weight: 700;
+      padding: 0.14rem 0.5rem; border-radius: 999px;
+      border: 1px solid var(--adam-border); text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 0.25rem;
+    }
+    .badge-ok { color: var(--adam-ok); border-color: var(--adam-ok); }
+    .badge-warn { color: var(--adam-warn); border-color: var(--adam-warn); }
+    .badge-danger { color: var(--adam-danger); border-color: var(--adam-danger); }
+    .badge-accent { color: var(--adam-accent); border-color: var(--adam-accent); }
+
+    header.topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--adam-bg-elevated) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--adam-border);
+      padding: 0.65rem 0;
+    }
+    .topbar-row {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 0.6rem;
+    }
+    .hero {
+      margin-top: 1.25rem; padding: 1.5rem;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--adam-accent) 10%, var(--adam-bg-elevated)), var(--adam-bg-elevated) 60%, color-mix(in srgb, var(--adam-accent-2) 10%, var(--adam-bg-elevated)));
+    }
+    .hero h1 { margin: 0.45rem 0 0.5rem; font-size: clamp(1.45rem, 2.8vw, 2.15rem); line-height: 1.2; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.7rem; margin-top: 1rem;
+    }
+    @media (max-width: 1020px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card {
+      padding: 0.75rem; background: var(--adam-bg);
+      border: 1px solid var(--adam-border); border-radius: 8px;
+    }
+    .kpi-val { font-family: var(--adam-font-mono); font-size: 1.05rem; font-weight: 700; margin: 0.2rem 0; }
+
+    .section { margin-top: 1.35rem; padding: 1.25rem; }
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 0.65rem;
+      border-bottom: 1px solid var(--adam-border);
+      padding-bottom: 0.65rem; margin-bottom: 1rem;
+    }
+    .section-head h2 { margin: 0; font-size: 1.12rem; }
+
+    /* Quarter Explorer */
+    .quarter-rail {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem;
+    }
+    @media (max-width: 900px) { .quarter-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .quarter-rail { grid-template-columns: 1fr; } }
+    .q-card {
+      text-align: left; padding: 0.8rem; border-radius: 8px;
+      border: 1px solid var(--adam-border); background: var(--adam-bg);
+      color: var(--adam-fg); cursor: pointer; transition: border-color 0.15s ease;
+    }
+    .q-card:hover, .q-card.selected { border-color: var(--adam-accent); }
+    .q-card.selected { background: color-mix(in srgb, var(--adam-accent) 10%, var(--adam-bg)); }
+    .q-detail {
+      margin-top: 0.9rem; padding: 1rem; border-radius: 8px;
+      border: 1px solid var(--adam-border); background: var(--adam-bg);
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 1rem;
+    }
+    @media (max-width: 820px) { .q-detail { grid-template-columns: 1fr; } }
+
+    /* Visual Deck */
+    .visual-stage {
+      background: #070b12; border: 1px solid var(--adam-border);
+      border-radius: 10px; padding: 0.75rem; text-align: center;
+    }
+    .visual-stage img {
+      width: 100%; height: auto; max-height: 520px;
+      object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;
+    }
+    .visual-caption {
+      margin-top: 0.65rem; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    /* Simulator Grid */
+    .sim-grid {
+      display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 1rem;
+    }
+    @media (max-width: 920px) { .sim-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.75rem; }
+    .slider-row label {
+      display: flex; justify-content: space-between;
+      font-family: var(--adam-font-mono); font-size: 0.74rem; margin-bottom: 0.25rem;
+    }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--adam-accent); }
+    .metric-row {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem;
+    }
+    @media (max-width: 640px) { .metric-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .metric-box {
+      padding: 0.65rem; border-radius: 8px;
+      border: 1px solid var(--adam-border); background: var(--adam-bg);
+    }
+    .wf-bar-wrap { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .wf-bar-track {
+      height: 10px; border-radius: 999px; background: var(--adam-bg-subtle); overflow: hidden;
+    }
+    .wf-bar-fill { height: 100%; background: var(--adam-accent); transition: width 0.2s ease; }
+    canvas#mc-canvas {
+      width: 100%; height: 190px; display: block;
+      background: var(--adam-bg); border: 1px solid var(--adam-border);
+      border-radius: 8px; margin-top: 0.75rem;
+    }
+
+    /* Audio Bar */
+    .audio-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem;
+      padding: 0.65rem 0.85rem; border-radius: 8px;
+      border: 1px solid var(--adam-border); background: var(--adam-bg);
+      margin-top: 0.85rem;
+    }
+    pre.code-box {
+      background: var(--adam-bg); border: 1px solid var(--adam-border);
+      border-radius: 8px; padding: 0.8rem; overflow: auto;
+      font-family: var(--adam-font-mono); font-size: 0.72rem;
+      max-height: 300px; max-width: 100%; width: 100%; margin: 0;
+    }
+    .dual-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+    .dual-grid > *, .sim-grid > *, .detail-box > * { min-width: 0; max-width: 100%; }
+    @media (max-width: 820px) { .dual-grid { grid-template-columns: minmax(0, 1fr); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wf-bar-fill, .q-card { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="topbar-row">
+        <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+          <a href="../../index.html" class="btn">← Launchpad</a>
+          <strong class="mono" style="color:var(--adam-accent);font-size:0.86rem;">ADAM OS // 2026→2027 OUTLOOK HUB</strong>
+          <span class="badge badge-ok">LIVE_OBSERVED</span>
+          <span class="badge badge-warn">PDIL v30.next</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+          <button id="audio-toggle" type="button" class="btn">▶ Audio Briefing</button>
+          <a href="../../dossiers/year-end-2026-outlook-2027.html" class="btn">Print Dossier</a>
+          <a href="../../ag-ui.json" class="btn">ag-ui.json</a>
+          <div data-skin-switcher aria-label="Select skin"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="flex:1;padding-bottom:2.25rem;">
+    <!-- Hero + Evergreen KPIs -->
+    <section class="surface hero" aria-label="Executive Overview">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <span class="mono muted" style="font-size:0.72rem;">EVERGREEN MULTI-QUARTER BRIEFING · Q1 2026 LOOKBACK → Q4 2027 HORIZON</span>
+        <span class="mono" style="font-size:0.72rem;color:var(--adam-ok);">DUAL-SURFACE: HUMAN UI + MACHINE AG-UI</span>
+      </div>
+      <h1>2026 Year-End Lookback &amp; 2027 Multi-Quarter Strategic Outlook</h1>
+      <p class="muted" style="margin:0;max-width:86ch;font-size:0.93rem;">
+        Designed to stay durable across quarters: explore the 2026 macro/credit arc, inspect vector regime diagrams,
+        recalibrate 2027 refinancing-wall and barbell-carry parameters via deterministic PDIL math, and inspect live
+        W3C PROV-O &amp; Machine AG-UI state snapshots.
+      </p>
+
+      <div class="audio-bar" aria-label="Multimodal Audio Briefing">
+        <button id="audio-play-btn" type="button" class="btn btn-primary">▶ Listen (60s Brief)</button>
+        <button id="audio-stop-btn" type="button" class="btn">■ Stop</button>
+        <span id="audio-status" class="mono muted" style="font-size:0.74rem;">Multimodal Web Speech narration ready · Offline transcript synced below.</span>
+      </div>
+
+      <div id="outlook-kpis" class="kpi-grid" aria-label="Cartridge KPI Anchors"></div>
+    </section>
+
+    <!-- Section 1: Interactive 8-Quarter Explorer -->
+    <section class="surface section" aria-label="Interactive 8-Quarter Horizon Explorer">
+      <div class="section-head">
+        <div>
+          <span class="mono muted" style="font-size:0.7rem;">01 // MULTI-QUARTER TIMELINE</span>
+          <h2>2026 Lookback → 2027 Outlook Quarter Explorer</h2>
+        </div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+          <button type="button" class="btn active" data-qfilter="all">All 8 Quarters</button>
+          <button type="button" class="btn" data-qfilter="2026">2026 Lookback</button>
+          <button type="button" class="btn" data-qfilter="2027">2027 Outlook</button>
+        </div>
+      </div>
+
+      <div id="quarter-rail" class="quarter-rail"></div>
+      <div id="quarter-detail" class="q-detail" aria-live="polite"></div>
+    </section>
+
+    <!-- Section 2: Multimodal Visual Deck -->
+    <section class="surface section" aria-label="Evergreen Visual Diagram Deck">
+      <div class="section-head">
+        <div>
+          <span class="mono muted" style="font-size:0.7rem;">02 // MULTIMODAL VECTOR VISUALS</span>
+          <h2>Evergreen Visual Deck (SVG · Resolution-Independent)</h2>
+        </div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+          <button type="button" class="btn active" data-slide="0">1. 2026 Regime Map</button>
+          <button type="button" class="btn" data-slide="1">2. 2027 Horizon Radar</button>
+          <button type="button" class="btn" data-slide="2">3. Human ↔ AG-UI Arch</button>
+          <button id="slide-prev" type="button" class="btn">← Prev</button>
+          <button id="slide-next" type="button" class="btn">Next →</button>
+        </div>
+      </div>
+
+      <div class="visual-stage">
+        <img id="deck-img" src="../../assets/visuals/2026-lookback-regime-map.svg" alt="2026 Year-End Lookback Macro and Credit Regime Map" />
+      </div>
+      <div class="visual-caption">
+        <div>
+          <strong id="deck-title">2026 Year-End Lookback: The Great Bifurcation &amp; 4.6% Dot Re-Anchor</strong>
+          <div id="deck-desc" class="muted">Quarterly macro progression from Q1 AI/SaaS dispersion to Q4 unanimous +25bps FOMC hike (4.00–4.25%).</div>
+        </div>
+        <a id="deck-open-raw" href="../../assets/visuals/2026-lookback-regime-map.svg" target="_blank" rel="noopener" class="btn">Open Full SVG ↗</a>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive 2027 PDIL Scenario & Refinancing-Wall Simulator -->
+    <section class="surface section" aria-label="Interactive 2027 Deterministic PDIL Simulator">
+      <div class="section-head">
+        <div>
+          <span class="mono muted" style="font-size:0.7rem;">03 // DETERMINISTIC PDIL KERNEL (PURE JS · ZERO HALLUCINATION)</span>
+          <h2>2027 Refinancing Wall, Barbell Carry &amp; Monte Carlo Lab</h2>
+        </div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+          <button type="button" class="btn active" data-preset="base">Base 2027 (4.6% Dot)</button>
+          <button type="button" class="btn" data-preset="adverse">Adverse (5.5% 10Y)</button>
+          <button type="button" class="btn" data-preset="tail">Wave 8 Tail [STRESS_SIM_TAIL]</button>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="surface" style="padding:0.9rem;background:var(--adam-bg);">
+          <div class="mono" style="font-size:0.72rem;color:var(--adam-accent);margin-bottom:0.65rem;">PARAMETRIC INPUTS</div>
+          <div class="slider-row">
+            <label><span>2027 SOFR / Policy Rate</span><strong id="val-sofr">4.60%</strong></label>
+            <input id="sl-sofr" type="range" min="2.50" max="8.20" step="0.05" value="4.60" />
+          </div>
+          <div class="slider-row">
+            <label><span>Senior Credit Spread</span><strong id="val-spread">425 bps</strong></label>
+            <input id="sl-spread" type="range" min="225" max="900" step="25" value="425" />
+          </div>
+          <div class="slider-row">
+            <label><span>2027 EBITDA Haircut</span><strong id="val-haircut">5%</strong></label>
+            <input id="sl-haircut" type="range" min="0" max="45" step="1" value="5" />
+          </div>
+          <div class="slider-row">
+            <label><span>Treasury Curve Shock</span><strong id="val-shock">+25 bps</strong></label>
+            <input id="sl-shock" type="range" min="-100" max="325" step="5" value="25" />
+          </div>
+          <div class="slider-row">
+            <label><span>Barbell Front Weight</span><strong id="val-barbell">65 / 35</strong></label>
+            <input id="sl-barbell" type="range" min="50" max="85" step="5" value="65" />
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.85rem;">
+            <button id="export-scenario-json" type="button" class="btn btn-primary">Export PROV-O JSON</button>
+            <button id="copy-scenario-md" type="button" class="btn">Copy Markdown</button>
+          </div>
+          <div id="sim-epistemic-note" class="mono muted" style="font-size:0.68rem;margin-top:0.6rem;"></div>
+        </div>
+
+        <div>
+          <div class="metric-row" id="sim-metrics"></div>
+          <div class="wf-bar-wrap" id="sim-waterfall"></div>
+          <canvas id="mc-canvas" width="760" height="190" aria-label="Deterministic 2027 Monte Carlo Fan Chart"></canvas>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-top:0.45rem;">
+            <span class="mono muted" style="font-size:0.7rem;">Deterministic Mulberry32 Monte Carlo (250 paths · Q1–Q4 2027 P05 / P50 / P95)</span>
+            <span id="sim-prov-badge" class="badge badge-ok">PROV-O SHA-256</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Human & Machine AG-UI Dual Surface -->
+    <section class="surface section" aria-label="Human and Machine AG-UI Protocol Surface">
+      <div class="section-head">
+        <div>
+          <span class="mono muted" style="font-size:0.7rem;">04 // DUAL-SURFACE AG-UI PROTOCOL</span>
+          <h2>Machine-Readable AG-UI State &amp; Tool Stream</h2>
+        </div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+          <button id="agui-run-tool" type="button" class="btn btn-primary">▶ Emit AG-UI Run</button>
+          <button id="agui-copy-bundle" type="button" class="btn">Copy Agent Context</button>
+          <a href="../../llms.txt" class="btn">llms.txt</a>
+        </div>
+      </div>
+      <div class="dual-grid">
+        <div>
+          <div class="mono muted" style="font-size:0.72rem;margin-bottom:0.4rem;">LIVE AG-UI EVENT STREAM (RUN_STARTED → TOOL_CALL_RESULT → STATE_SNAPSHOT)</div>
+          <pre id="agui-event-log" class="code-box"></pre>
+        </div>
+        <div>
+          <div class="mono muted" style="font-size:0.72rem;margin-bottom:0.4rem;">CURRENT STATE_SNAPSHOT (JSON + W3C PROV-O)</div>
+          <pre id="agui-state-json" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid var(--adam-border);padding:0.85rem 0;">
+    <div class="wrap mono muted" style="font-size:0.7rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+      <span>ADAM OS // v30.next · 2026 Lookback &amp; 2027 Outlook Hub</span>
+      <span>Deterministic PDIL Math · 5 Semantic Skins · AG-UI + W3C PROV-O</span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+    const ROOT = window.location.pathname.indexOf("/public/outlook-2027/") !== -1 ? "../../" : "../";
+
+    const QUARTERS = [
+      {
+        id: "2026-Q1", year: "2026", label: "Q1 2026", tag: "LIVE_OBSERVED",
+        headline: "AI Capex vs. Legacy SaaS Dispersion",
+        regime: "K-Shaped Capex",
+        summary: "Hyperscaler custom ASIC and networking spend accelerated while seat-based software multiples began compressing under elevated real rates.",
+        signals: ["AI silicon & optical backlog surged", "Seat-based SaaS net-new ARR slowed", "Floating-rate leveraged loans tested coverage"],
+        playbook: "Rotate toward cash-generative AI infrastructure (AVGO) and trim commoditized workflow multiples (ADBE)."
+      },
+      {
+        id: "2026-Q2", year: "2026", label: "Q2 2026", tag: "LIVE_OBSERVED",
+        headline: "Geopolitical Volatility & Contained Energy",
+        regime: "Contained Shock",
+        summary: "Middle East transit risks pushed implied volatility higher and firmed DXY, yet physical Brent crude remained capped below $90.",
+        signals: ["Brent held <$90 despite tail headlines", "DXY strengthened above 104", "Hedging demand lifted VIX floor"],
+        playbook: "Separate physical tape (LIVE_OBSERVED) from extreme energy tails (STRESS_SIM_TAIL); preserve dollar liquidity."
+      },
+      {
+        id: "2026-Q3", year: "2026", label: "Q3 2026", tag: "LIVE_OBSERVED",
+        headline: "Private Credit Wedge & Covenant Stress",
+        regime: "Balance-Sheet Alpha",
+        summary: "PIK toggles and amend-and-extend structures rose across lower-tier private credit while net-cash compounders outperformed.",
+        signals: ["SNC Pass vs. Substandard dispersion widened", "Cov-lite documentation delayed defaults", "Cash fortresses compounded organically"],
+        playbook: "Enforce System-2 PDIL DSCR waterfalls; avoid refinancing-dependent capital structures."
+      },
+      {
+        id: "2026-Q4", year: "2026", label: "Q4 2026", tag: "LIVE_OBSERVED",
+        headline: "Dec FOMC +25bps Unanimous Re-Anchor",
+        regime: "4.6% Dot Re-Pricing",
+        summary: "FOMC hiked unanimously to 4.00-4.25% on Dec 10 and raised the 2027 median dot to 4.6%; SPX held 7,046.57 with VIX 26.23 and 10Y at 4.91%.",
+        signals: ["Fed Funds 4.00-4.25% (+25bps)", "2027 median dot lifted to 4.60%", "SPX 7,046.57 · VIX 26.23 · 10Y 4.91%"],
+        playbook: "Lock in 65/35 and 75/25 barbell carry; pair Long AVGO/CPRT with Short ADBE/LULU."
+      },
+      {
+        id: "2027-Q1", year: "2027", label: "Q1 2027", tag: "LIVE_OBSERVED",
+        headline: "Refinancing Wall & Floating-Rate Reset",
+        regime: "Coverage Discipline",
+        summary: "Floating-rate borrowers re-price off a 4.6% policy anchor (SOFR + 425bps senior). Credits with DSCR < 1.15x face acute liquidity triage.",
+        signals: ["Senior APRs test 8.85%+ all-in", "EBITDA margin durability becomes decisive", "75/25 barbell shields front-end carry"],
+        playbook: "Run deterministic DSCR waterfalls before committing capital; maintain HITL gate on <0.85 conviction."
+      },
+      {
+        id: "2027-Q2", year: "2027", label: "Q2 2027", tag: "LIVE_OBSERVED",
+        headline: "AI Infrastructure & Power Grid Bottleneck",
+        regime: "Physical Capex Cycle",
+        summary: "Capital allocation shifts from model hype to physical throughput: custom XPUs, high-radix switching, power delivery, and counter-cyclical hard assets.",
+        signals: ["Hyperscaler XPU ramp sustains margins", "Enterprise software budgets consolidate", "Counter-cyclical salvage & real assets shine"],
+        playbook: "Stay core long AVGO and CPRT; keep short hedges on margin-compressed SaaS & discretionary apparel."
+      },
+      {
+        id: "2027-Q3", year: "2027", label: "Q3 2027", tag: "LIVE_OBSERVED",
+        headline: "Sovereign Curve Steepener & Fiscal Supply",
+        regime: "Term-Premium Test",
+        summary: "Heavy sovereign issuance keeps 10Y yields pressing against 5.00% resistance while DXY remains bid, rewarding disciplined barbell duration.",
+        signals: ["2Y/10Y bear-steepener bias (+56bps+)", "Treasury auction tails drive cross-asset vol", "Barbell breakeven buffers >150bps shocks"],
+        playbook: "Dynamically shift between 65/35 (carry) and 75/25 (defensive duration) as 10Y tests 5.00%."
+      },
+      {
+        id: "2027-Q4", year: "2027", label: "Q4 2027", tag: "STRESS_SIM_TAIL",
+        headline: "Distressed LME Harvest & Tail Buffer Audit",
+        regime: "Selective Recovery",
+        summary: "Liability-management exercises peak in late 2027. Maintain segregated Wave 8 FDIC / $202 Brent / 8.20% 10Y stress buffers without polluting base positioning.",
+        signals: ["First-lien seniority drives recovery alpha", "Out-of-sample Brier Skill Score audits agents", "Wave 8 tail strictly segregated"],
+        playbook: "Deploy distressed capital only through System-2 PROV-O verified waterfalls with L0 gate clearance."
+      }
+    ];
+
+    const SLIDES = [
+      {
+        file: "assets/visuals/2026-lookback-regime-map.svg",
+        title: "2026 Year-End Lookback: The Great Bifurcation & 4.6% Dot Re-Anchor",
+        desc: "Quarterly macro progression from Q1 AI/SaaS dispersion through Q4 unanimous +25bps FOMC hike (4.00-4.25%)."
+      },
+      {
+        file: "assets/visuals/2027-quarterly-horizon-radar.svg",
+        title: "2027 Multi-Quarter Outlook: Refinancing Wall, Barbell Carry & Tail Radar",
+        desc: "Q1-Q4 2027 catalyst matrix paired with strictly segregated Base, Adverse, and Wave 8 STRESS_SIM_TAIL envelopes."
+      },
+      {
+        file: "assets/visuals/adam-agui-dual-surface-architecture.svg",
+        title: "ADAM OS Human UI & Machine AG-UI Dual-Surface Architecture",
+        desc: "Single deterministic PDIL + PROV-O spine powering both 5-skin Human UIs and machine-readable AG-UI / llms.txt endpoints."
+      }
+    ];
+
+    const PRESETS = {
+      base: { sofr: 4.60, spread: 425, haircut: 5, shock: 25, barbell: 65, tag: "LIVE_OBSERVED", note: "Base 2027 anchor aligned to Dec 2026 FOMC 4.60% median dot." },
+      adverse: { sofr: 5.25, spread: 575, haircut: 18, shock: 55, barbell: 75, tag: "LIVE_OBSERVED", note: "Adverse Higher-for-Longer: 5.50% 10Y (+55bps vs 4.95% YE26), 18% EBITDA compression, defensive 75/25 barbell." },
+      tail: { sofr: 7.50, spread: 850, haircut: 35, shock: 325, barbell: 80, tag: "STRESS_SIM_TAIL", note: "SEGREGATED STRESS_SIM_TAIL envelope (Wave 8 FDIC / 8.20% 10Y shock) — never blended with LIVE_OBSERVED tape." }
+    };
+
+    let activeFilter = "all";
+    let selectedQuarterId = "2026-Q4";
+    let activeSlide = 0;
+    let activeTag = "LIVE_OBSERVED";
+    let latestState = {};
+    let latestTrace = null;
+    let aguiEvents = [];
+    let aguiRunSeq = 0;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderKpis(kpis) {
+      const el = document.getElementById("outlook-kpis");
+      el.innerHTML = kpis.map((k) => {
+        const badgeCls = k.epistemic === "STRESS_SIM_TAIL" ? "badge-danger" : (k.epistemic === "LIVE_OBSERVED" ? "badge-ok" : "badge-warn");
+        return `<div class="kpi-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.25rem;">
+            <span class="mono muted" style="font-size:0.66rem;">${esc(k.label)}</span>
+          </div>
+          <div class="kpi-val">${esc(k.value)}</div>
+          <div class="mono muted" style="font-size:0.68rem;margin-bottom:0.3rem;">${esc(k.delta || "")}</div>
+          <span class="badge ${badgeCls}">${esc(k.epistemic)}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderQuarters() {
+      const rail = document.getElementById("quarter-rail");
+      const list = activeFilter === "all" ? QUARTERS : QUARTERS.filter((q) => q.year === activeFilter);
+      if (!list.some((q) => q.id === selectedQuarterId)) selectedQuarterId = list[0].id;
+      rail.innerHTML = list.map((q) => {
+        const sel = q.id === selectedQuarterId ? " selected" : "";
+        const bCls = q.tag === "STRESS_SIM_TAIL" ? "badge-danger" : "badge-ok";
+        return `<button type="button" class="q-card${sel}" data-qid="${esc(q.id)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.3rem;">
+            <strong class="mono" style="color:var(--adam-accent);font-size:0.78rem;">${esc(q.label)}</strong>
+            <span class="badge ${bCls}">${esc(q.tag === "STRESS_SIM_TAIL" ? "TAIL" : "BASE")}</span>
+          </div>
+          <div style="font-weight:600;font-size:0.86rem;margin-top:0.35rem;">${esc(q.headline)}</div>
+          <div class="mono muted" style="font-size:0.68rem;margin-top:0.25rem;">${esc(q.regime)}</div>
+        </button>`;
+      }).join("");
+      rail.querySelectorAll(".q-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedQuarterId = btn.getAttribute("data-qid");
+          renderQuarters();
+        });
+      });
+      const cur = QUARTERS.find((q) => q.id === selectedQuarterId) || list[0];
+      document.getElementById("quarter-detail").innerHTML = `
+        <div>
+          <div class="mono" style="font-size:0.72rem;color:var(--adam-accent);">${esc(cur.label)} // ${esc(cur.regime)} · [${esc(cur.tag)}]</div>
+          <h3 style="margin:0.3rem 0 0.45rem;font-size:1.08rem;">${esc(cur.headline)}</h3>
+          <p style="margin:0 0 0.65rem;font-size:0.9rem;">${esc(cur.summary)}</p>
+          <div class="mono" style="font-size:0.74rem;padding:0.55rem 0.7rem;border-left:3px solid var(--adam-ok);background:var(--adam-bg-elevated);">
+            <strong>PLAYBOOK:</strong> ${esc(cur.playbook)}
+          </div>
+        </div>
+        <div>
+          <div class="mono muted" style="font-size:0.72rem;margin-bottom:0.4rem;">KEY SIGNALS &amp; TRIGGERS</div>
+          <ul style="margin:0;padding-left:1.15rem;font-size:0.86rem;display:flex;flex-direction:column;gap:0.35rem;">
+            ${cur.signals.map((s) => `<li>${esc(s)}</li>`).join("")}
+          </ul>
+        </div>`;
+    }
+
+    function renderSlide(idx) {
+      activeSlide = (idx + SLIDES.length) % SLIDES.length;
+      const s = SLIDES[activeSlide];
+      const url = ROOT + s.file;
+      const img = document.getElementById("deck-img");
+      img.src = url;
+      img.alt = s.title;
+      document.getElementById("deck-title").textContent = s.title;
+      document.getElementById("deck-desc").textContent = s.desc;
+      document.getElementById("deck-open-raw").href = url;
+      document.querySelectorAll("[data-slide]").forEach((b) => {
+        b.classList.toggle("active", Number(b.getAttribute("data-slide")) === activeSlide);
+      });
+    }
+
+    function drawFanChart(mc) {
+      const canvas = document.getElementById("mc-canvas");
+      const ctx = canvas.getContext("2d");
+      const series = mc && Array.isArray(mc.fan) ? mc.fan : [];
+      if (!ctx || !series.length) return;
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const padL = 46, padR = 18, padT = 16, padB = 26;
+      const p05 = series.map((pt) => pt.p05);
+      const p50 = series.map((pt) => pt.p50);
+      const p95 = series.map((pt) => pt.p95);
+      const allVals = p05.concat(p50, p95);
+      const minV = Math.min.apply(null, allVals) * 0.96;
+      const maxV = Math.max.apply(null, allVals) * 1.04;
+      const span = Math.max(1e-6, maxV - minV);
+      const n = series.length;
+      const xOf = (i) => padL + (i / Math.max(1, n - 1)) * (w - padL - padR);
+      const yOf = (v) => padT + (1 - (v - minV) / span) * (h - padT - padB);
+
+      const cs = getComputedStyle(document.documentElement);
+      const axisColor = cs.getPropertyValue("--adam-fg-muted").trim() || "#94a3b8";
+      const gridColor = cs.getPropertyValue("--adam-border").trim() || "rgba(148,163,184,0.18)";
+      const accentColor = cs.getPropertyValue("--adam-accent").trim() || "#38bdf8";
+      const dangerColor = cs.getPropertyValue("--adam-danger").trim() || "#f87171";
+
+      // Grid
+      ctx.strokeStyle = gridColor;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (g / 3) * (h - padT - padB);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = axisColor; ctx.font = "11px monospace";
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (g / 3) * (h - padT - padB);
+        const lbl = (maxV - (g / 3) * span).toFixed(0);
+        ctx.fillText(lbl, 6, y + 4);
+      }
+
+      // P05-P95 Band
+      ctx.fillStyle = activeTag === "STRESS_SIM_TAIL" ? dangerColor : accentColor;
+      ctx.globalAlpha = 0.2;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        if (i === 0) ctx.moveTo(xOf(i), yOf(p95[i]));
+        else ctx.lineTo(xOf(i), yOf(p95[i]));
+      }
+      for (let i = n - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(p05[i]));
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // P50 Line
+      ctx.strokeStyle = activeTag === "STRESS_SIM_TAIL" ? dangerColor : accentColor;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        if (i === 0) ctx.moveTo(xOf(i), yOf(p50[i]));
+        else ctx.lineTo(xOf(i), yOf(p50[i]));
+      }
+      ctx.stroke();
+
+      // Labels
+      const qLabels = ["YE26", "Q1 27", "Q2 27", "Q3 27", "Q4 27"];
+      ctx.fillStyle = axisColor; ctx.font = "11px monospace";
+      for (let i = 0; i < Math.min(n, qLabels.length); i++) {
+        ctx.fillText(qLabels[i], xOf(i) - 16, h - 7);
+      }
+    }
+
+    function pushAguiEvent(type, fields) {
+      aguiEvents.push(Object.assign({
+        type: type,
+        protocol: "ag-ui/1.0",
+        timestamp: new Date().toISOString(),
+        epistemic: activeTag
+      }, fields || {}));
+      if (aguiEvents.length > 12) aguiEvents = aguiEvents.slice(-12);
+      document.getElementById("agui-event-log").textContent = JSON.stringify(aguiEvents, null, 2);
+    }
+
+    function runSimulation(emitFullAgui) {
+      if (!window.AdamMath || !window.AdamProv) return;
+      const sofr = Number(document.getElementById("sl-sofr").value);
+      const spread = Number(document.getElementById("sl-spread").value);
+      const haircut = Number(document.getElementById("sl-haircut").value);
+      const shock = Number(document.getElementById("sl-shock").value);
+      const frontPct = Number(document.getElementById("sl-barbell").value);
+      const frontW = frontPct / 100;
+      const longW = Number((1 - frontW).toFixed(2));
+
+      document.getElementById("val-sofr").textContent = sofr.toFixed(2) + "%";
+      document.getElementById("val-spread").textContent = spread + " bps";
+      document.getElementById("val-haircut").textContent = haircut + "%";
+      document.getElementById("val-shock").textContent = (shock >= 0 ? "+" : "") + shock + " bps";
+      document.getElementById("val-barbell").textContent = frontPct + " / " + (100 - frontPct);
+
+      const wfInputs = {
+        ebitda: 185, capex: 28, seniorDebt: 820, mezzDebt: 210,
+        sofrPct: sofr, seniorSpreadBps: spread, mezzCouponPct: 11.75,
+        amortPct: 5, ebitdaHaircutPct: haircut, rateShockBps: 0
+      };
+      const bbInputs = {
+        notionalUsdM: 250, frontWeight: frontW, longWeight: longW,
+        frontYieldPct: 4.10, longYieldPct: 4.95,
+        frontDuration: 0.25, longDuration: 7.65, shockBps: shock
+      };
+      const wf = window.AdamMath.creditWaterfall(wfInputs);
+      const bb = window.AdamMath.barbellCarry(bbInputs);
+      const drift = activeTag === "STRESS_SIM_TAIL" ? -0.18 : (0.07 - haircut * 0.004);
+      const vol = activeTag === "STRESS_SIM_TAIL" ? 0.42 : (0.16 + spread * 0.00018);
+      const fan = window.AdamMath.monteCarloFan({ start: 100, drift: drift, vol: vol, steps: 4, dt: 0.25, paths: 250, seed: 2027 });
+
+      const trace = window.AdamProv.emitTrace({
+        activity: "outlook-2027-scenario-sim",
+        agent: "adam-outlook-hub-v30.next",
+        inputs: { waterfall: wfInputs, barbell: bbInputs },
+        outputs: { dscr: wf.dscr, breach: wf.breach, blendedYieldPct: bb.blendedYieldPct, netUsdM: bb.netUsdM },
+        epistemicTag: activeTag,
+        jsonLogicVersion: "pdil_v30.next.2026-12-11",
+        deterministic: true
+      });
+      const verified = window.AdamProv.verifyTrace(trace);
+      latestTrace = trace;
+      const sha = String(trace["adam:traceSha256"] || "").slice(0, 14);
+
+      const dscrColor = wf.breach ? "var(--adam-danger)" : (wf.dscr < 1.20 ? "var(--adam-warn)" : "var(--adam-ok)");
+      document.getElementById("sim-metrics").innerHTML = `
+        <div class="metric-box"><div class="mono muted" style="font-size:0.66rem;">TOTAL DSCR</div><div class="kpi-val" style="color:${dscrColor};">${wf.dscr.toFixed(2)}x</div><div class="mono muted" style="font-size:0.66rem;">${wf.breach ? "COVENANT BREACH" : "PASS >= 1.00x"}</div></div>
+        <div class="metric-box"><div class="mono muted" style="font-size:0.66rem;">SENIOR APR / LEV</div><div class="kpi-val">${wf.seniorAprPct.toFixed(2)}%</div><div class="mono muted" style="font-size:0.66rem;">Lev ${wf.leverage.toFixed(2)}x · IC ${wf.interestCoverage.toFixed(2)}x</div></div>
+        <div class="metric-box"><div class="mono muted" style="font-size:0.66rem;">BARBELL YIELD</div><div class="kpi-val">${bb.blendedYieldPct.toFixed(2)}%</div><div class="mono muted" style="font-size:0.66rem;">Dur ${bb.durationYears.toFixed(2)}y · BE ${bb.breakevenShockBps.toFixed(0)}bps</div></div>
+        <div class="metric-box"><div class="mono muted" style="font-size:0.66rem;">NET CARRY+SHOCK</div><div class="kpi-val" style="color:${bb.netUsdM >= 0 ? "var(--adam-ok)" : "var(--adam-danger)"};">$${bb.netUsdM.toFixed(2)}M</div><div class="mono muted" style="font-size:0.66rem;">Carry $${bb.annualCarryUsdM.toFixed(2)}M</div></div>
+      `;
+
+      const maxDue = Math.max(1, wf.cfads, ...wf.waterfall.map((s) => Math.max(s.due, s.paid)));
+      document.getElementById("sim-waterfall").innerHTML = wf.waterfall.map((s) => {
+        const pct = Math.min(100, Math.round((s.paid / maxDue) * 100));
+        const col = s.shortfall > 0 ? "var(--adam-danger)" : (s.tier === "EQUITY_RESIDUAL" ? "var(--adam-ok)" : "var(--adam-accent)");
+        return `<div>
+          <div class="mono" style="display:flex;justify-content:space-between;font-size:0.7rem;margin-bottom:0.2rem;">
+            <span>${esc(s.tier)}</span>
+            <span>Paid $${s.paid.toFixed(1)}M${s.due > 0 ? " / Due $" + s.due.toFixed(1) + "M" : ""}${s.shortfall > 0 ? " · SHORTFALL $" + s.shortfall.toFixed(1) + "M" : ""}</span>
+          </div>
+          <div class="wf-bar-track"><div class="wf-bar-fill" style="width:${pct}%;background:${col};"></div></div>
+        </div>`;
+      }).join("");
+
+      drawFanChart(fan);
+      const provBadge = document.getElementById("sim-prov-badge");
+      provBadge.textContent = `PROV-O ${verified ? "VERIFIED" : "ERR"} · ${sha}`;
+      provBadge.className = "badge " + (activeTag === "STRESS_SIM_TAIL" ? "badge-danger" : "badge-ok");
+
+      latestState = {
+        protocol: "ag-ui/1.0",
+        surface: "outlook-2027",
+        epistemic: activeTag,
+        jsonLogicVersion: "pdil_v30.next.2026-12-11",
+        selectedQuarter: selectedQuarterId,
+        inputs: { sofrPct: sofr, seniorSpreadBps: spread, ebitdaHaircutPct: haircut, shockBps: shock, barbellSplit: `${frontPct}/${100 - frontPct}` },
+        outputs: { dscr: wf.dscr, seniorAprPct: wf.seniorAprPct, breach: wf.breach, barbellYieldPct: bb.blendedYieldPct, barbellNetUsdM: bb.netUsdM, mcQ4P50: fan.fan[fan.fan.length - 1].p50 },
+        provSha256: trace["adam:traceSha256"],
+        provVerified: verified
+      };
+      document.getElementById("agui-state-json").textContent = JSON.stringify(latestState, null, 2);
+
+      if (emitFullAgui) {
+        aguiRunSeq += 1;
+        const runId = "pdil-" + sha.slice(0, 8) + "-" + aguiRunSeq;
+        const callId = "call-" + sha.slice(0, 10) + "-" + aguiRunSeq;
+        const toolResult = { dscr: wf.dscr, barbellNetUsdM: bb.netUsdM, breach: wf.breach };
+        pushAguiEvent("RUN_STARTED", { threadId: "outlook-2027", runId: runId });
+        pushAguiEvent("TOOL_CALL_RESULT", { messageId: "msg-" + callId, toolCallId: callId, toolCallName: "AdamMath.creditWaterfall+barbellCarry", role: "tool", content: JSON.stringify(toolResult) });
+        pushAguiEvent("STATE_SNAPSHOT", { snapshot: latestState });
+        pushAguiEvent("RUN_FINISHED", { threadId: "outlook-2027", runId: runId, verdict: wf.breach ? "HITL_REQUIRED" : "PASS" });
+      }
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name] || PRESETS.base;
+      document.getElementById("sl-sofr").value = p.sofr;
+      document.getElementById("sl-spread").value = p.spread;
+      document.getElementById("sl-haircut").value = p.haircut;
+      document.getElementById("sl-shock").value = p.shock;
+      document.getElementById("sl-barbell").value = p.barbell;
+      activeTag = p.tag;
+      document.getElementById("sim-epistemic-note").textContent = `[${p.tag}] ${p.note}`;
+      document.querySelectorAll("[data-preset]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-preset") === name);
+      });
+      runSimulation(true);
+    }
+
+    function speakBriefing() {
+      const status = document.getElementById("audio-status");
+      const text = "ADAM OS 2026 Year-End Lookback and 2027 Multi-Quarter Outlook. " +
+        "In 2026, markets navigated AI capex dispersion, contained geopolitical energy volatility below ninety dollars Brent, and widening private credit covenants, culminating in December's unanimous twenty-five basis point FOMC hike to four to four point two five percent and a four point six percent 2027 median dot. " +
+        "For 2027, focus on refinancing-wall DSCR discipline, sixty-five thirty-five and seventy-five twenty-five barbell carry, and cash-fortress longs Broadcom and Copart paired against Adobe and Lululemon shorts, while keeping Wave 8 tail shocks strictly segregated.";
+      if (!("speechSynthesis" in window)) {
+        status.textContent = "SpeechSynthesis unavailable in this browser — executive transcript active in Print Dossier.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.02;
+      utter.onstart = () => { status.textContent = "Playing 2026→2027 Executive Audio Briefing..."; };
+      utter.onend = () => { status.textContent = "Audio Briefing finished."; };
+      utter.onerror = () => { status.textContent = "Audio playback unavailable — transcript ready in Print Dossier."; };
+      window.speechSynthesis.speak(utter);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderQuarters();
+      renderSlide(0);
+
+      document.querySelectorAll("[data-qfilter]").forEach((b) => {
+        b.addEventListener("click", () => {
+          activeFilter = b.getAttribute("data-qfilter");
+          document.querySelectorAll("[data-qfilter]").forEach((x) => x.classList.toggle("active", x === b));
+          renderQuarters();
+        });
+      });
+
+      document.querySelectorAll("[data-slide]").forEach((b) => {
+        b.addEventListener("click", () => renderSlide(Number(b.getAttribute("data-slide"))));
+      });
+      document.getElementById("slide-prev").addEventListener("click", () => renderSlide(activeSlide - 1));
+      document.getElementById("slide-next").addEventListener("click", () => renderSlide(activeSlide + 1));
+
+      document.querySelectorAll("[data-preset]").forEach((b) => {
+        b.addEventListener("click", () => applyPreset(b.getAttribute("data-preset")));
+      });
+      ["sl-sofr", "sl-spread", "sl-haircut", "sl-shock", "sl-barbell"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => runSimulation(false));
+      });
+
+      document.getElementById("agui-run-tool").addEventListener("click", () => runSimulation(true));
+      document.getElementById("agui-copy-bundle").addEventListener("click", () => {
+        const bundle = JSON.stringify({ state: latestState, recentEvents: aguiEvents }, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(bundle).catch(() => {});
+        pushAguiEvent("CUSTOM", { name: "COPIED_AGENT_CONTEXT_BUNDLE", value: { eventCount: aguiEvents.length } });
+      });
+
+      document.getElementById("export-scenario-json").addEventListener("click", () => {
+        const exportDoc = latestTrace || latestState;
+        const blob = new Blob([JSON.stringify(exportDoc, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "adam-outlook-2027-prov.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById("copy-scenario-md").addEventListener("click", () => {
+        const s = latestState;
+        const md = `## ADAM OS 2027 Scenario (${s.epistemic})\n- SOFR: ${s.inputs.sofrPct}% | Spread: ${s.inputs.seniorSpreadBps}bps | Haircut: ${s.inputs.ebitdaHaircutPct}%\n- DSCR: ${s.outputs.dscr}x (Breach: ${s.outputs.breach}) | Barbell (${s.inputs.barbellSplit}): ${s.outputs.barbellYieldPct}% ($${s.outputs.barbellNetUsdM}M net)\n- PROV-O SHA-256: \`${s.provSha256}\``;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).catch(() => {});
+        document.getElementById("sim-epistemic-note").textContent = "Copied Markdown scenario summary to clipboard.";
+      });
+
+      document.getElementById("audio-play-btn").addEventListener("click", speakBriefing);
+      document.getElementById("audio-toggle").addEventListener("click", speakBriefing);
+      document.getElementById("audio-stop-btn").addEventListener("click", () => {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        document.getElementById("audio-status").textContent = "Audio Briefing stopped.";
+      });
+
+      fetch(ROOT + "assets/cartridges/finance-macro.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((cart) => {
+          if (cart && Array.isArray(cart.kpis)) renderKpis(cart.kpis);
+        })
+        .catch(() => {});
+
+      applyPreset("base");
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(() => runSimulation(false)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin"] });
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

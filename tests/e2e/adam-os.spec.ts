@@ -68,4 +68,39 @@ test.describe("ADAM OS Unified Frontend E2E (/adam/)", () => {
     const reduced = await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     expect(reduced).toBe(true);
   });
+
+  test("2026/2027 Outlook Hub loads with zero 404s, interactive simulator, and zero mobile overflow", async ({ page }) => {
+    const failed404: string[] = [];
+    page.on("response", (res) => {
+      if (res.status() === 404) failed404.push(res.url());
+    });
+    await page.goto("outlook-2027/");
+    await expect(page).toHaveTitle(/2026.*2027/i);
+    expect(failed404).toEqual([]);
+
+    // Switch preset to Wave 8 Tail and verify PROV-O badge updates
+    await page.locator("button[data-preset='tail']").click();
+    await expect(page.locator("#sim-prov-badge")).toContainText("PROV-O VERIFIED");
+
+    // Verify mobile viewport has zero horizontal overflow
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(4);
+  });
+
+  test("Machine AG-UI manifest, agent card, and Launchpad AG-UI inspector work", async ({ page, request }) => {
+    const aguiRes = await request.get("ag-ui.json");
+    expect(aguiRes.ok()).toBeTruthy();
+    const agui = await aguiRes.json();
+    expect(agui.protocol).toBe("ag-ui/1.0");
+    expect(Array.isArray(agui.tools) && agui.tools.length >= 4).toBeTruthy();
+
+    const cardRes = await request.get(".well-known/agent.json");
+    expect(cardRes.ok()).toBeTruthy();
+
+    await page.goto("./");
+    await page.locator("#open-agui").click();
+    await expect(page.locator("#agui-drawer-output")).toContainText("RUN_STARTED");
+    await expect(page.locator("#agui-drawer-output")).toContainText("TOOL_CALL_RESULT");
+  });
 });

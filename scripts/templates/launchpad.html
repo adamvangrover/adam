@@ -4,19 +4,42 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ADAM OS // v30.next Gateway Launchpad</title>
+  <link rel="alternate" type="application/json" title="ADAM OS AG-UI Manifest" href="ag-ui.json" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>" />
   <link rel="stylesheet" href="assets/skins/tokens.css" />
   <link rel="stylesheet" href="assets/skins/skins.css" />
-  <script src="assets/skins/skin-engine.js"></script>
+  <script src="assets/skins/skin-engine.js" defer></script>
+  <script src="assets/js/deterministic-math.js" defer></script>
+  <script src="assets/js/prov.js" defer></script>
+  <script src="assets/js/ag-ui-client.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ADAM OS // v30.next Gateway Launchpad",
+    "url": "https://adamvangrover.github.io/adam/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "description": "Dual Human UI (5 semantic skins) and Machine AG-UI static intelligence portal for macro strategy, private credit underwriting, and 2026/2027 multi-quarter outlook."
+  }
+  </script>
   <style>
-    :root {
-      --adam-bg: #0b0f17; --adam-bg-elevated: #111827; --adam-bg-subtle: #162033;
-      --adam-fg: #e5edf8; --adam-fg-muted: #94a3b8; --adam-border: #24324a;
-      --adam-accent: #38bdf8; --adam-accent-2: #818cf8; --adam-ok: #34d399;
-      --adam-warn: #fbbf24; --adam-danger: #f87171; --adam-radius: 6px;
-      --adam-font-sans: "Inter", system-ui, sans-serif;
-      --adam-font-mono: "JetBrains Mono", ui-monospace, monospace;
-      --adam-font-serif: "Newsreader", Georgia, serif;
+    :root, html[data-skin] {
+      --adam-bg: var(--bg-app, #0b0f17);
+      --adam-bg-elevated: var(--bg-surface, #111827);
+      --adam-bg-subtle: var(--bg-elevated, #162033);
+      --adam-fg: var(--text-primary, #e5edf8);
+      --adam-fg-muted: var(--text-muted, #94a3b8);
+      --adam-border: var(--border-color, #24324a);
+      --adam-accent: var(--accent-primary, #38bdf8);
+      --adam-accent-2: var(--accent-secondary, #818cf8);
+      --adam-ok: var(--accent-secondary, #34d399);
+      --adam-warn: var(--accent-warn, #fbbf24);
+      --adam-danger: var(--accent-danger, #f87171);
+      --adam-radius: var(--radius-panel, 6px);
+      --adam-font-sans: var(--font-ui, "Inter", system-ui, sans-serif);
+      --adam-font-mono: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+      --adam-font-serif: var(--font-serif, "Newsreader", Georgia, serif);
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--adam-bg); color: var(--adam-fg); font-family: var(--adam-font-sans); min-height: 100vh; display: flex; flex-direction: column; }
@@ -26,6 +49,7 @@
     .btn { font-family: var(--adam-font-mono); font-size: 0.75rem; padding: 0.35rem 0.65rem; border-radius: var(--adam-radius); border: 1px solid var(--adam-border); background: var(--adam-bg-subtle); color: var(--adam-fg); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
     .btn:hover { border-color: var(--adam-accent); }
     .btn-primary { background: var(--adam-accent); color: #06101a; border-color: var(--adam-accent); font-weight: 700; }
+    html[data-skin="swiss-editorial"] .btn-primary { color: #ffffff; }
     .badge { font-family: var(--adam-font-mono); font-size: 0.65rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 999px; border: 1px solid var(--adam-border); text-transform: uppercase; }
     .badge-ok { color: var(--adam-ok); border-color: var(--adam-ok); }
     .badge-warn { color: var(--adam-warn); border-color: var(--adam-warn); }
@@ -51,10 +75,27 @@
     .input { width: 100%; background: var(--adam-bg); color: var(--adam-fg); border: 1px solid var(--adam-border); border-radius: var(--adam-radius); padding: 0.4rem 0.6rem; font-family: var(--adam-font-mono); font-size: 0.78rem; }
     .muted { color: var(--adam-fg-muted); }
     .mono { font-family: var(--adam-font-mono); }
+    .outlook-banner {
+      margin-top: 1.25rem; padding: 1.35rem 1.5rem;
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.1rem; align-items: center;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--adam-accent) 12%, var(--adam-bg-elevated)), var(--adam-bg-elevated) 55%, color-mix(in srgb, var(--adam-accent-2) 12%, var(--adam-bg-elevated)));
+    }
+    @media (max-width: 860px) { .outlook-banner { grid-template-columns: 1fr; } }
+    .visual-gallery {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem; margin-top: 1rem;
+    }
+    @media (max-width: 860px) { .visual-gallery { grid-template-columns: 1fr; } }
+    .visual-card {
+      padding: 0.7rem; display: flex; flex-direction: column; gap: 0.45rem;
+      cursor: pointer; transition: border-color 0.15s ease;
+    }
+    .visual-card:hover { border-color: var(--adam-accent); }
+    .visual-card img {
+      width: 100%; height: 156px; object-fit: cover;
+      border-radius: 6px; border: 1px solid var(--adam-border); background: #070b12;
+    }
   </style>
-  <link rel="stylesheet" href="assets/skins/tokens.css" />
-  <link rel="stylesheet" href="assets/skins/skins.css" />
-  <script src="assets/skins/skin-engine.js" defer></script>
 </head>
 <body>
   <!-- Sticky Topbar -->
@@ -68,6 +109,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
           <button id="open-cmdk" type="button" class="btn">⌘K Palette</button>
+          <button id="open-agui" type="button" class="btn">AG-UI</button>
           <button id="open-library" type="button" class="btn">Library</button>
           <button id="open-eval" type="button" class="btn">7-Stage + Eval</button>
           <button id="open-runtime" type="button" class="btn">Runtime</button>
@@ -85,6 +127,30 @@
   </header>
 
   <main class="wrap" style="flex:1;padding-bottom:2rem;">
+    <!-- Evergreen Annual Flagship: 2026 Year-End Lookback & 2027 Outlook -->
+    <section class="surface outlook-banner" aria-label="2026 Year-End Lookback and 2027 Outlook">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <span class="mono muted" style="font-size:0.7rem;">EVERGREEN COMPENDIUM // Q1 2026 → Q4 2027</span>
+          <span class="badge badge-ok">LIVE_OBSERVED</span>
+          <span class="badge" style="color:var(--adam-accent);border-color:var(--adam-accent);">MULTIMODAL + AG-UI</span>
+        </div>
+        <h1 style="margin:0.45rem 0 0.4rem;font-size:1.55rem;line-height:1.2;">2026 Year-End Lookback &amp; 2027 Multi-Quarter Outlook</h1>
+        <p class="muted" style="margin:0 0 0.85rem;font-size:0.88rem;line-height:1.5;">
+          Built to stay relevant across quarters: interactive 8-quarter timeline, vector regime maps, live deterministic PDIL refinancing-wall &amp; barbell-carry lab, audio briefing, and machine-readable AG-UI endpoints.
+        </p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a id="hero-outlook-2027" href="outlook-2027/" class="btn btn-primary">Open 2026/2027 Outlook Hub →</a>
+          <a id="hero-outlook-dossier" href="dossiers/year-end-2026-outlook-2027.html" class="btn">Print Annual Dossier</a>
+          <button id="banner-open-agui" type="button" class="btn">Inspect AG-UI Stream</button>
+          <a href="ag-ui.json" class="btn">ag-ui.json</a>
+        </div>
+      </div>
+      <a href="outlook-2027/" aria-label="Preview 2027 Multi-Quarter Outlook Horizon Radar" style="display:block;">
+        <img src="assets/visuals/2027-quarterly-horizon-radar.svg" alt="2027 Multi-Quarter Outlook Horizon and Risk Radar" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--adam-border);display:block;background:#070b12;" />
+      </a>
+    </section>
+
     <!-- 2-Card Hero -->
     <section class="hero-grid" aria-label="Featured Intelligence Surfaces">
       <article class="surface hero-card">
@@ -93,7 +159,7 @@
             <span class="mono muted" style="font-size:0.7rem;">FLAGSHIP BRIEFING // MACRO</span>
             <span class="badge badge-ok">LIVE_OBSERVED</span>
           </div>
-          <h1 style="margin:0.5rem 0 0.35rem;font-size:1.45rem;">Market Mayhem</h1>
+          <h2 style="margin:0.5rem 0 0.35rem;font-size:1.45rem;">Market Mayhem</h2>
           <p class="muted" style="margin:0;font-size:0.88rem;line-height:1.45;">
             Institutional macro tape, scenario decompression curves, barbell carry, and frontier AI capex contagion briefings.
           </p>
@@ -126,13 +192,34 @@
     <section class="surface ribbon" aria-label="Quick-Jump Ribbon">
       <span class="mono muted" style="font-size:0.72rem;align-self:center;margin-right:0.25rem;">QUICK JUMP:</span>
       <div id="quick-jump-links" style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <a href="outlook-2027/" class="btn">2026/2027 Outlook Hub</a>
         <a href="analytical-os/" class="btn">Analytical OS (React)</a>
         <a href="adam_os_v31_1_portal.html" class="btn">Portal Terminal v31.1</a>
+        <a href="dossiers/year-end-2026-outlook-2027.html" class="btn">Annual Dossier</a>
         <a href="dossiers/market-mayhem-2026-12-11.html" class="btn">Macro Dossier</a>
         <a href="showcase/" class="btn">Showcase Archive</a>
         <a href="market-mayhem/" class="btn">Market Mayhem</a>
         <a href="fortress-hunt/" class="btn">Fortress &amp; Hunt</a>
       </div>
+    </section>
+
+    <!-- Evergreen Visual Gallery Strip -->
+    <section aria-label="Evergreen Visual Gallery" class="visual-gallery">
+      <article class="surface visual-card" data-lightbox-src="assets/visuals/2026-lookback-regime-map.svg" data-lightbox-title="2026 Year-End Lookback: Macro & Credit Regime Map">
+        <img src="assets/visuals/2026-lookback-regime-map.svg" alt="2026 Year-End Lookback Macro and Credit Regime Map" loading="lazy" />
+        <div class="mono" style="font-size:0.72rem;color:var(--adam-accent);">VISUAL 01 // 2026 LOOKBACK</div>
+        <div style="font-size:0.84rem;font-weight:600;">Macro &amp; Credit Regime Map (Q1–Q4 2026)</div>
+      </article>
+      <article class="surface visual-card" data-lightbox-src="assets/visuals/2027-quarterly-horizon-radar.svg" data-lightbox-title="2027 Multi-Quarter Outlook Horizon & Risk Radar">
+        <img src="assets/visuals/2027-quarterly-horizon-radar.svg" alt="2027 Multi-Quarter Outlook Horizon and Risk Radar" loading="lazy" />
+        <div class="mono" style="font-size:0.72rem;color:var(--adam-accent-2);">VISUAL 02 // 2027 OUTLOOK</div>
+        <div style="font-size:0.84rem;font-weight:600;">Refinancing Wall, Barbell Carry &amp; Tail Radar</div>
+      </article>
+      <article class="surface visual-card" data-lightbox-src="assets/visuals/adam-agui-dual-surface-architecture.svg" data-lightbox-title="ADAM OS Human UI & Machine AG-UI Dual-Surface Architecture">
+        <img src="assets/visuals/adam-agui-dual-surface-architecture.svg" alt="ADAM OS Human UI and Machine AG-UI Dual-Surface Architecture" loading="lazy" />
+        <div class="mono" style="font-size:0.72rem;color:var(--adam-ok);">VISUAL 03 // AG-UI + PDIL</div>
+        <div style="font-size:0.84rem;font-weight:600;">Human 5-Skin UI ↔ Machine AG-UI Architecture</div>
+      </article>
     </section>
 
     <!-- Pinned Shortcuts (localStorage) -->
@@ -225,13 +312,56 @@
     </div>
   </div>
 
+  <!-- Lazy Overlay 6: Human & Machine AG-UI Protocol Inspector -->
+  <div id="overlay-agui" data-agui-drawer class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Human and Machine AG-UI Inspector">
+    <div class="surface drawer" style="max-width:820px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;gap:0.5rem;flex-wrap:wrap;">
+        <strong class="mono" style="color:var(--adam-accent);">HUMAN ↔ MACHINE AG-UI PROTOCOL INSPECTOR</strong>
+        <button type="button" class="btn close-overlay">Close</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.7rem;">
+        <a href="ag-ui.json" class="btn">ag-ui.json</a>
+        <a href=".well-known/agent.json" class="btn">.well-known/agent.json</a>
+        <a href="llms.txt" class="btn">llms.txt</a>
+        <a href="site_map.json" class="btn">site_map.json</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin-bottom:0.7rem;">
+        <select id="agui-tool-select" class="input" style="max-width:260px;" aria-label="Select deterministic AG-UI tool">
+          <option value="credit_waterfall">credit_waterfall (PDIL DSCR)</option>
+          <option value="barbell_carry">barbell_carry (65/35 Carry)</option>
+          <option value="bsm_greeks">bsm_greeks (OPRA Fallback)</option>
+          <option value="verify_l0_gate">verify_l0_gate (L0xL1 Gate)</option>
+        </select>
+        <button id="agui-exec-btn" type="button" class="btn btn-primary">▶ Run Deterministic Tool</button>
+        <span id="agui-prov-status" class="badge badge-ok">PROV-O READY</span>
+      </div>
+      <pre id="agui-drawer-output" class="mono" style="font-size:0.72rem;background:var(--adam-bg);padding:0.75rem;border:1px solid var(--adam-border);overflow:auto;max-height:360px;margin:0;"></pre>
+    </div>
+  </div>
+
+  <!-- Lazy Overlay 7: Visual Lightbox -->
+  <div id="overlay-lightbox" class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Visual Diagram Lightbox">
+    <div class="surface drawer" style="max-width:1040px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;gap:0.5rem;">
+        <strong id="lightbox-title" class="mono" style="color:var(--adam-accent);">EVERGREEN VISUAL</strong>
+        <div style="display:flex;gap:0.4rem;">
+          <a id="lightbox-raw" href="#" target="_blank" rel="noopener" class="btn">Open Raw SVG ↗</a>
+          <button type="button" class="btn close-overlay">ESC</button>
+        </div>
+      </div>
+      <img id="lightbox-img" src="" alt="" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--adam-border);background:#070b12;display:block;" />
+    </div>
+  </div>
+
   <script>
   (function () {
     "use strict";
     const PIN_KEY = "adam.launchpad.pins.v1";
     const FALLBACK_LINKS = [
+      { id: "outlook-2027", label: "2026/2027 Outlook Hub", path: "outlook-2027/", archetype: "interactive-hub" },
       { id: "analytical-os", label: "Analytical OS (React)", path: "analytical-os/", archetype: "react-app" },
       { id: "portal", label: "Portal Terminal v31.1", path: "adam_os_v31_1_portal.html", archetype: "terminal" },
+      { id: "outlook-dossier", label: "2026/2027 Annual Dossier", path: "dossiers/year-end-2026-outlook-2027.html", archetype: "dossier" },
       { id: "dossier", label: "Macro Dossier (Print)", path: "dossiers/market-mayhem-2026-12-11.html", archetype: "dossier" },
       { id: "market-mayhem", label: "Market Mayhem", path: "market-mayhem/", archetype: "briefing" },
       { id: "fortress-hunt", label: "Fortress & Hunt", path: "fortress-hunt/", archetype: "credit" },
@@ -304,17 +434,24 @@
       fetch("eval_traces.json")
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          const traces = data && Array.isArray(data.traces) ? data.traces : [];
+          const traces = data && Array.isArray(data.records) ? data.records : (data && Array.isArray(data.traces) ? data.traces : []);
           if (!traces.length) {
             body.innerHTML = `<div style="border:1px solid var(--adam-border);padding:0.6rem;border-radius:var(--adam-radius);">No eval traces recorded yet (empty-state fallback). Run <code>adam-os harness</code> to populate <code>eval_traces.json</code>.</div>`;
             return;
           }
-          body.innerHTML = traces.map((t) =>
-            `<div style="border:1px solid var(--adam-border);padding:0.5rem;margin-bottom:0.4rem;border-radius:var(--adam-radius);display:flex;justify-content:space-between;gap:0.5rem;">
-              <span><strong>${esc(t.case_id || t.id)}</strong> · ${esc(t.category || t.mode || "eval")}</span>
-              <span class="badge ${t.passed ? "badge-ok" : "badge-warn"}">${t.passed ? "PASS" : "HOLD"} (${esc(t.score ?? 1.0)})</span>
-            </div>`
-          ).join("");
+          body.innerHTML = traces.map((t) => {
+            const verdict = String(t.verdict || (t.passed ? "PASS" : "HOLD"));
+            const score = t.l0GateScore !== undefined ? t.l0GateScore : (t.score ?? 1.0);
+            const badgeCls = verdict === "PASS" ? "badge-ok" : "badge-warn";
+            const summary = t.generatorSummary || t.category || t.mode || "eval";
+            return `<div style="border:1px solid var(--adam-border);padding:0.55rem;margin-bottom:0.45rem;border-radius:var(--adam-radius);display:flex;flex-direction:column;gap:0.25rem;">
+              <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:center;">
+                <strong>${esc(t.case_id || t.id)}</strong>
+                <span class="badge ${badgeCls}">${esc(verdict)} (${esc(score)})</span>
+              </div>
+              <div class="muted" style="font-size:0.72rem;">${esc(summary)}</div>
+            </div>`;
+          }).join("");
         })
         .catch(() => {
           body.innerHTML = `<div style="border:1px solid var(--adam-border);padding:0.6rem;border-radius:var(--adam-radius);">Offline / empty-state fallback: <code>eval_traces.json</code> not found.</div>`;
@@ -358,6 +495,24 @@
         document.getElementById("runtime-dump").textContent = JSON.stringify(dump, null, 2);
       } else if (id === "overlay-feedback") {
         updateFeedbackLinks();
+      } else if (id === "overlay-agui") {
+        runAguiDrawerTool();
+      }
+    }
+    function runAguiDrawerTool() {
+      const out = document.getElementById("agui-drawer-output");
+      const sel = document.getElementById("agui-tool-select");
+      const badge = document.getElementById("agui-prov-status");
+      if (!window.AdamAGUI) {
+        out.textContent = "AdamAGUI client module loading...";
+        return;
+      }
+      try {
+        const res = window.AdamAGUI.runTool(sel.value, null, { deterministic: false });
+        badge.textContent = res.verified ? "PROV-O VERIFIED" : "PROV-O UNVERIFIED";
+        out.textContent = JSON.stringify({ protocol: res.protocol, tool: res.tool, epistemic: res.epistemic, events: res.events }, null, 2);
+      } catch (err) {
+        out.textContent = "AG-UI error: " + String(err && err.message ? err.message : err);
       }
     }
     function closeAllOverlays() {
@@ -366,7 +521,36 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("open-cmdk").addEventListener("click", () => openOverlay("overlay-cmdk"));
+      document.getElementById("open-agui").addEventListener("click", () => openOverlay("overlay-agui"));
+      document.getElementById("banner-open-agui").addEventListener("click", () => openOverlay("overlay-agui"));
+      document.getElementById("agui-exec-btn").addEventListener("click", runAguiDrawerTool);
       document.getElementById("open-library").addEventListener("click", () => openOverlay("overlay-library"));
+      const LIGHTBOX_VISUALS = {
+        "assets/visuals/2026-lookback-regime-map.svg": {
+          src: "assets/visuals/2026-lookback-regime-map.svg",
+          title: "2026 Lookback: Macro & Credit Regime Map"
+        },
+        "assets/visuals/2027-quarterly-horizon-radar.svg": {
+          src: "assets/visuals/2027-quarterly-horizon-radar.svg",
+          title: "2027 Multi-Quarter Outlook & Tail Radar"
+        },
+        "assets/visuals/adam-agui-dual-surface-architecture.svg": {
+          src: "assets/visuals/adam-agui-dual-surface-architecture.svg",
+          title: "ADAM OS Human UI & Machine AG-UI Architecture"
+        }
+      };
+      document.querySelectorAll("[data-lightbox-src]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const key = card.getAttribute("data-lightbox-src");
+          if (!key || !Object.prototype.hasOwnProperty.call(LIGHTBOX_VISUALS, key)) return;
+          const entry = LIGHTBOX_VISUALS[key];
+          document.getElementById("lightbox-title").textContent = entry.title;
+          document.getElementById("lightbox-img").src = entry.src;
+          document.getElementById("lightbox-img").alt = entry.title;
+          document.getElementById("lightbox-raw").href = entry.src;
+          openOverlay("overlay-lightbox");
+        });
+      });
       document.getElementById("open-eval").addEventListener("click", () => openOverlay("overlay-eval"));
       document.getElementById("open-runtime").addEventListener("click", () => openOverlay("overlay-runtime"));
       document.getElementById("open-feedback").addEventListener("click", () => openOverlay("overlay-feedback"));
@@ -429,6 +613,14 @@
         .then((data) => {
           if (!data) return;
           const resolvePath = (entry) => (typeof entry === "string" ? entry : (entry && typeof entry.path === "string" ? entry.path : ""));
+          if (data.featured && data.featured.outlook_2027) {
+            const olPath = resolvePath(data.featured.outlook_2027);
+            if (olPath) document.getElementById("hero-outlook-2027").href = olPath;
+            if (typeof data.featured.outlook_2027 === "object" && data.featured.outlook_2027.dossierPath) {
+              const odEl = document.getElementById("hero-outlook-dossier");
+              if (odEl) odEl.href = data.featured.outlook_2027.dossierPath;
+            }
+          }
           if (data.featured && data.featured.market_mayhem) {
             const mmPath = resolvePath(data.featured.market_mayhem);
             if (mmPath) document.getElementById("hero-market-mayhem").href = mmPath;
