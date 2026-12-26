@@ -199,10 +199,10 @@ class CreditKernelRPC:
             if ds <= 0.0:
                 raise RPCContractError("debt_service must be positive (divide-by-zero blocked).")
             min_dscr = _require_finite_float(params, "min_dscr") if "min_dscr" in params else 1.25
-            dscr = round(noi / ds, 4)
+            raw_dscr = noi / ds
             dscr_pass = bool(jsonLogic({">=": [{"var": "dscr"}, {"var": "min_dscr"}]},
-                                       {"dscr": dscr, "min_dscr": min_dscr}))
-            result["dscr"] = dscr
+                                       {"dscr": raw_dscr, "min_dscr": min_dscr}))
+            result["dscr"] = round(raw_dscr, 4)
             result["dscr_breached"] = not dscr_pass
             refs.extend(["params.net_operating_income", "params.debt_service"])
 

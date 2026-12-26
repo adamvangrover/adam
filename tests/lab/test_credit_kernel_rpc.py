@@ -74,6 +74,23 @@ def test_covenant_headroom_dscr_boundary_and_divide_by_zero(booted_ctx) -> None:
     assert ok.result["dscr"] == 1.25
     assert ok.result["dscr_breached"] is False
 
+    # Sub-minimum DSCR that rounds up to 1.25 at 4 decimals must still report a breach
+    sub_min = booted_ctx.rpc.dispatch(
+        _req(
+            booted_ctx,
+            "covenant_headroom_calculator",
+            {
+                "actual_leverage": 3.5,
+                "max_leverage": 5.0,
+                "net_operating_income": 124.996,
+                "debt_service": 100.0,
+                "min_dscr": 1.25,
+            },
+        )
+    )
+    assert sub_min.result["dscr"] == 1.25
+    assert sub_min.result["dscr_breached"] is True
+
     with pytest.raises(RPCContractError, match="divide-by-zero"):
         booted_ctx.rpc.dispatch(
             _req(
