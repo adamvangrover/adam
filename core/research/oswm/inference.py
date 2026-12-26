@@ -13,7 +13,7 @@ class OSWMInference:
     Uses Prior-Fitted Networks (PFNs) trained on synthetic priors to adapt to real contexts.
     Combines high-capacity architecture (Feature Branch) with robust meta-learning priors (Main Branch).
     """
-    def __init__(self):
+    def __init__(self, model_path=None):
         # Configuration:
         # Using expanded capacity from Feature Branch (512 dims) for complex regime modeling,
         # but retaining Dropout and Prior structures from Main Branch for generalization.
@@ -26,6 +26,13 @@ class OSWMInference:
         )
         self.optimizer = optim.Adam(self.model.parameters(), lr=0.001)
         self.criterion = nn.MSELoss()
+        self.checkpoint_loaded = False
+        if model_path is not None:
+            state = torch.load(model_path, map_location="cpu", weights_only=True)
+            state_dict = state.get("model_state_dict", state) if isinstance(state, dict) else state
+            self.model.load_state_dict(state_dict)
+            self.model.eval()
+            self.checkpoint_loaded = True
         
         # Real-world Data Source (Feature Branch)
         self.data_fetcher = DataFetcher()

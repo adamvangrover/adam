@@ -181,8 +181,14 @@ def _match_catalyst(pred: Dict[str, Any], catalysts: Sequence[Dict[str, Any]]) -
 
 def _derive_snapshot_direction(
     records: Sequence[Dict[str, Any]],
+    pred_ts: str = "",
 ) -> Optional[Tuple[str, str]]:
-    """Derive realized direction from canonical timestamped `value` observations."""
+    """Derive realized direction from canonical timestamped `value` observations.
+
+    Deduplicates identical ``(timestamp, value)`` prints across snapshot revisions and
+    requires at least one observation strictly after ``pred_ts`` when ``pred_ts`` is set.
+    """
+    seen: set[Tuple[str, float]] = set()
     numeric_obs: List[Tuple[str, float, str]] = []
     for rec in records:
         val = rec.get("value")
@@ -193,10 +199,16 @@ def _derive_snapshot_direction(
         except (TypeError, ValueError):
             continue
         ts = str(rec.get("ts_recv") or rec.get("timestamp") or rec.get("ts") or "")
+        key = (ts, fval)
+        if key in seen:
+            continue
+        seen.add(key)
         label = str(rec.get("snapshot_id") or rec.get("symbol") or rec.get("ticker") or "")
         numeric_obs.append((ts, fval, label))
     if len(numeric_obs) >= 2:
         numeric_obs.sort(key=lambda item: item[0])
+        if pred_ts and not any(obs_ts > pred_ts for obs_ts, _, _ in numeric_obs if obs_ts):
+            return None
         delta = numeric_obs[-1][1] - numeric_obs[0][1]
         return ("bullish" if delta >= 0 else "bearish"), numeric_obs[-1][2]
     return None
@@ -233,6 +245,8 @@ def _match_snapshot(pred: Dict[str, Any], snapshots: Sequence[Dict[str, Any]]) -
             return (1 if pred_dir == realized_dir else 0), rec_snap or rec_sym
         return None
 
+    pred_ts = str(pred.get("ts_recv") or "").strip()
+
     # Pass 1: exact state_hash
     if state_hash:
         for rec in snapshots:
@@ -252,7 +266,7 @@ def _match_snapshot(pred: Dict[str, Any], snapshots: Sequence[Dict[str, Any]]) -
             scored = _score_record(rec)
             if scored is not None:
                 return scored
-        derived = _derive_snapshot_direction(scoped)
+        derived = _derive_snapshot_direction(scoped, pred_ts=pred_ts)
         if derived is not None and pred_dir is not None:
             realized_dir, matched_id = derived
             return (1 if pred_dir == realized_dir else 0), matched_id or snap_id
@@ -265,7 +279,7 @@ def _match_snapshot(pred: Dict[str, Any], snapshots: Sequence[Dict[str, Any]]) -
             scored = _score_record(rec)
             if scored is not None:
                 return scored
-        derived = _derive_snapshot_direction(target_recs)
+        derived = _derive_snapshot_direction(target_recs, pred_ts=pred_ts)
         if derived is not None and pred_dir is not None:
             realized_dir, matched_id = derived
             return (1 if pred_dir == realized_dir else 0), matched_id or target
@@ -280,6 +294,10 @@ def reconcile_predictions(
     """Join prediction records with resolved catalysts or sealed golden snapshots."""
     labeled: List[Dict[str, Any]] = []
     for pred in predictions:
+        if pred.get("mock_mode") is True or (
+            isinstance(pred.get("prediction"), dict) and pred["prediction"].get("mock_mode") is True
+        ):
+            continue
         match = _match_catalyst(pred, catalysts)
         join_source = "catalyst"
         if match is None:

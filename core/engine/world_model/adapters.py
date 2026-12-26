@@ -176,6 +176,7 @@ class L1PFNAdapter:
             "trajectory": trajectory,
             "direction": direction,
             "terminal_value": trajectory[-1] if trajectory else None,
+            "mock_mode": used_mock,
         }
         return prediction, 0.55, {"adapter": adapter_name, "mock_mode": used_mock, "calibrated": False}
 
