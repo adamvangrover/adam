@@ -43,3 +43,20 @@ item needs its own Tier 2 approved PR (Sprint 1+).
 Generated dashboards `showcase/dashboards/index_all.html` and `adam_neural_browser_index.html` still link the
 old `docs/adr/ADR-000*` paths; they are generated artifacts and will be refreshed by their generators in Sprint 1.
 
+## Sprint 1 — World Model Consolidation Audit (2026-12-26)
+
+Audit of legacy simulation modules against the unified `core/engine/world_model/` (`AdamWorldModel`)
+fidelity tiers (`L0_DETERMINISTIC`, `L1_PFN`, `L2_SWARM`, `L3_FULL`). Per ledger policy, nothing is
+deleted without a deprecation entry and Tier 2 sign-off; items below remain in place so existing
+imports and unit tests stay non-breaking.
+
+| # | Item | Classification | Status | Replacement / target | Notes |
+|:-:|:-----|:---------------|:-------|:---------------------|:------|
+| D-008 | `core/simulations/` — deterministic domain & stress modules (`Stress_Testing_Simulation.py`, `crisis_generator.py`, `world_model.py`, `comprehensive_credit_simulation.py`, `distressed_credit_pricing_simulation.py`, `Credit_Rating_Assessment_Simulation.py`, `Portfolio_Optimization_Simulation.py`, `Regulatory_Compliance_Simulation.py`, `Fraud_Detection_Simulation.py`, `Merger_Acquisition_Simulation.py`, `Investment_Committee_Simulation.py`) | (a) Absorbed into `L0_DETERMINISTIC` | DEPRECATED (kept) | `core/engine/world_model/` (`Fidelity.L0_DETERMINISTIC`) | Deterministic scenario & credit stress runs route through `AdamWorldModel.simulate(..., fidelity=Fidelity.L0_DETERMINISTIC)`. |
+| D-009 | `core/simulations/` — multi-agent wargame / macro modules (`financial_wargame_engine.py`, `sovereign_conflict.py`, `unified_banking_sim.py`) | (a) Absorbed into `L2_SWARM` / `L3_FULL` | DEPRECATED (kept) | `core/engine/world_model/` (`Fidelity.L2_SWARM`, `Fidelity.L3_FULL`) | Emergent multi-actor dynamics consolidate behind `MiroFishSwarmEngine` adapters in `AdamWorldModel`. |
+| D-010 | `core/simulations/` — experimental quantum, RL & UI-builder prototypes (`adam_van_grover_search.py`, `avg_search.py`, `market_oracle.py`, `quantum_monte_carlo.py`, `align_future_simulator.py`, `alpha_finance.py`, `client_simulation_builder.py`) | (b) Archive to `archive/` | DEPRECATED (slated for `archive/simulations/`) | `archive/simulations/` (Tier 2 `git mv`) | Referenced by existing showcase scripts and unit tests (`test_avg_search.py`, `test_adam_van_grover_search.py`); keep in place until import migration. |
+| D-011 | `core/experimental/quantum_swarm_poc.py` | (b) Archive to `archive/` | DEPRECATED (slated for `archive/snapshots/experimental/`) | `core/engine/world_model/` (`Fidelity.L2_SWARM` / `L3_FULL` with seeded state) | Path B lab POC combining QMC + MiroFish; kept in place for `tests/unit/test_quantum_swarm_poc.py` until Tier 2 archive move. |
+| D-012 | `tests/simulation_panic_room.py` (referred to as `simulation_panic_room.py`) | (a) Absorbed into `L0_DETERMINISTIC` test coverage | RETAINED (test suite) | `tests/simulation_panic_room.py` + `tests/unit/test_world_model.py` | Lives under `tests/`, not repo root; active pytest stress harness for `MarketSentimentAgent` credit-dominance overrides. |
+| D-013 | `core/engine/swarm/hive_mind.py` (`HiveMind`) | (a) Absorbed into `L2_SWARM` / `L3_FULL` | DEPRECATED (kept) | `core/engine/world_model/` (`MiroFishSwarmEngine` via `AdamWorldModel`) | Superseded by `AdamWorldModel` + `MiroFishSwarmEngine` for swarm orchestration; retained for `MetaOrchestrator.hive_mind` and `tests/unit/test_swarm_architecture.py` backward compatibility. |
+
+

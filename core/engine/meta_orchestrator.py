@@ -60,6 +60,14 @@ from core.engine.states import (
 from core.engine.surveillance_graph import surveillance_graph_app
 from core.engine.swarm.hive_mind import HiveMind
 from core.engine.swarm.mirofish_engine import MiroFishSwarmEngine
+from core.engine.world_model import (
+    AdamWorldModel,
+    Fidelity,
+    L0DeterministicAdapter,
+    L2SwarmAdapter,
+    L3FullAdapter,
+    SimulationBudget,
+)
 from core.llm_plugin import LLMPlugin
 from core.market_data.service import MarketDataService
 from core.mcp.registry import MCPRegistry
@@ -237,6 +245,18 @@ class MetaOrchestrator:
         self.code_alchemist = CodeAlchemist()
         self.hive_mind = HiveMind(worker_count=self.config.hive_workers)
         self.mirofish_engine = MiroFishSwarmEngine(agent_count=self.config.mirofish_agents)
+        self.world_model = AdamWorldModel(
+            adapters={
+                Fidelity.L0_DETERMINISTIC: L0DeterministicAdapter(
+                    crisis_graph_runner=self._execute_crisis_graph_state
+                ),
+                Fidelity.L2_SWARM: L2SwarmAdapter(swarm_engine=self.mirofish_engine),
+                Fidelity.L3_FULL: L3FullAdapter(
+                    swarm_engine=self.mirofish_engine,
+                    validator=self._reflect_on_result,
+                ),
+            }
+        )
         self.semantic_router = SemanticRouter()
         self._background_tasks: set = set()
 
@@ -632,45 +652,41 @@ class MetaOrchestrator:
 
     async def _run_swarm_flow(self, query: str, context: Dict[str, Any]):
         """
-        Engages the massive parallelized Swarm Intelligence (MiroFish Integration).
-        Replaces simple HiveMind task dispersion with a full cyclical reasoning workflow.
+        Routes swarm simulation through AdamWorldModel with explicit fidelity
+        (default L3_FULL) and graceful degradation (L3 -> L2 -> L0).
         """
-        logger.info("Engaging Massive Parallelized Swarm Intelligence (MiroFish)...")
+        logger.info("Engaging AdamWorldModel Swarm Flow...")
 
         target = query.replace("swarm", "").strip()
-
-        try:
-            # Phase 1: Environment Init (GraphRAG Extraction)
-            await self.mirofish_engine.initialize_environment(
-                seed_parameters={"target": target, "sentiment": "Bearish", "context": context}
-            )
-
-            # Phase 2: Agent Decoupling via Event Bus with dynamic wind-down
-            # Allows the simulation to halt early if consensus is reached, saving tokens.
-            simulation_data = await self.mirofish_engine.run_simulation_cycles(cycles=5)
-            halt = getattr(self.mirofish_engine, "halt_record", None)
-            if halt:
-                return {**halt, "raw_simulation_log": simulation_data}
-
-            # Phase 3: Reporting Agent Tool Calling
-            final_synthesis = await self.mirofish_engine.synthesize_report()
-
-            # Phase 4: Embedded Neuro-Symbolic Validation
-            # The Risk Officer (Planner/Reflector) critiques the emergent finding
-            validation = await self._reflect_on_result(final_synthesis, f"Validate swarm output for: {target}")
-
-            return {
-                "status": "MiroFish Swarm Execution Complete",
-                "active_personas": self.mirofish_engine.agent_count,
-                "emergent_dynamics": final_synthesis,
-                "raw_simulation_log": simulation_data,
-                "neuro_symbolic_signoff": validation.get("meta_reflection", {}).get("score", 10) >= 8
-            }
-
-        except Exception as e:
-            logger.error(f"MiroFish Swarm Failed: {e}. Gracefully falling back to Classical Crisis Engine.", exc_info=True)
-            # Graceful Degradation: Fallback to the purely deterministic, linear CrisisSimulationEngine
-            return await self._run_crisis_flow(query, context)
+        fidelity = context.get("fidelity", Fidelity.L3_FULL)
+        depth = int(context.get("depth", 5))
+        budget = SimulationBudget(
+            agent_count=int(context.get("agent_count", self.config.mirofish_agents)),
+            max_cycles=depth,
+            mock_mode=bool(context.get("mock_mode", False)),
+        )
+        state = {
+            "query": query,
+            "target": target,
+            "sentiment": context.get("sentiment", "Bearish"),
+            "context": context,
+            "seed_parameters": {"target": target, "sentiment": "Bearish", "context": context},
+        }
+        result = await self.world_model.simulate(
+            state=state,
+            depth=depth,
+            fidelity=fidelity,
+            budget=budget,
+            allow_degradation=True,
+        )
+        payload = dict(result.prediction) if isinstance(result.prediction, dict) else {"result": result.prediction}
+        payload["world_model"] = {
+            **result.downstream_metadata(),
+            "requested_fidelity": result.requested_fidelity.value,
+            "degraded": result.degraded,
+            "degradation_path": result.degradation_path,
+        }
+        return payload
 
     async def _run_code_gen_flow(self, query: str, context: Dict[str, Any]):
         logger.info("Engaging Code Alchemist...")
@@ -727,12 +743,32 @@ class MetaOrchestrator:
             return dict(CLARIFICATION_NO_ENTITY)
         return await self._generic_graph_run(compliance_graph_app, init_compliance_state(entity, "US"), "Compliance")
 
-    async def _run_crisis_flow(self, query: str, context: Dict[str, Any]):
+    async def _execute_crisis_graph_state(self, state: Dict[str, Any]):
+        """L0 deterministic crisis graph runner invoked by AdamWorldModel."""
+        query = str(state.get("query", ""))
+        context = state.get("context") or {}
         portfolio = context.get("portfolio") or await self._construct_default_portfolio(context)
         if "allocation" in portfolio and "positions" not in portfolio:
             portfolio = self._positions_from_allocation(portfolio)
-        return await self._generic_graph_run(crisis_simulation_app,
-            init_crisis_state(query, portfolio), "Crisis Simulation")
+        return await self._generic_graph_run(
+            crisis_simulation_app,
+            init_crisis_state(query, portfolio),
+            "Crisis Simulation",
+        )
+
+    async def _run_crisis_flow(self, query: str, context: Dict[str, Any]):
+        """Routes crisis simulation through AdamWorldModel at explicit L0_DETERMINISTIC fidelity."""
+        depth = int(context.get("depth", 1))
+        result = await self.world_model.simulate(
+            state={"query": query, "target": context.get("target") or query, "context": context},
+            depth=depth,
+            fidelity=Fidelity.L0_DETERMINISTIC,
+            budget=SimulationBudget(mock_mode=bool(context.get("mock_mode", False))),
+            allow_degradation=False,
+        )
+        payload = dict(result.prediction) if isinstance(result.prediction, dict) else {"result": result.prediction}
+        payload["world_model"] = result.downstream_metadata()
+        return payload
 
     async def _run_surveillance_flow(self, query: str, context: Dict[str, Any]):
         return await self._generic_graph_run(surveillance_graph_app,

@@ -3,7 +3,8 @@ import importlib
 import inspect
 import logging
 import pkgutil
-from typing import Any, Dict, List
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Protocol
 
 from core.agents.agent_base import AgentBase
 from core.engine.harness import h_ctrl
@@ -20,15 +21,79 @@ from core.llm_plugin import LLMPlugin
 
 logger = logging.getLogger(__name__)
 
+
+@dataclass(frozen=True)
+class ScoredOutcome:
+    """Normalized sentiment/confidence output from a ConfidenceScorer."""
+
+    sentiment: str
+    confidence: float
+    calibrated: bool = False
+    rationale: str = "Executed analytical task based on swarm state."
+    action_type: str = "ANALYZE"
+
+
+class ConfidenceScorer(Protocol):
+    """Pluggable interface for scoring/calibrating agent outputs."""
+
+    @property
+    def is_calibrated(self) -> bool: ...
+
+    def score(self, raw_result: Any, context: Optional[Dict[str, Any]] = None) -> ScoredOutcome: ...
+
+
+class PassthroughConfidenceScorer:
+    """Default uncalibrated scorer passing through agent-reported confidence."""
+
+    is_calibrated: bool = False
+
+    def __init__(self, default_confidence: float = 0.5, default_sentiment: str = "Neutral"):
+        self.default_confidence = default_confidence
+        self.default_sentiment = default_sentiment
+
+    def score(self, raw_result: Any, context: Optional[Dict[str, Any]] = None) -> ScoredOutcome:
+        sentiment = self.default_sentiment
+        confidence = self.default_confidence
+        rationale = "Executed analytical task based on swarm state."
+        action_type = "ANALYZE"
+
+        if isinstance(raw_result, dict):
+            sentiment = str(raw_result.get("sentiment") or sentiment)
+            if raw_result.get("confidence") is not None:
+                confidence = float(raw_result["confidence"])
+            rationale = str(raw_result.get("rationale") or rationale)
+            action_type = str(raw_result.get("action_type") or action_type)
+        elif hasattr(raw_result, "confidence"):
+            confidence = float(getattr(raw_result, "confidence", confidence))
+            metadata = getattr(raw_result, "metadata", {}) or {}
+            sentiment = str(getattr(raw_result, "sentiment", None) or metadata.get("sentiment") or sentiment)
+            rationale = str(getattr(raw_result, "rationale", None) or getattr(raw_result, "answer", None) or rationale)
+
+        clamped = max(0.0, min(1.0, float(confidence)))
+        return ScoredOutcome(
+            sentiment=sentiment,
+            confidence=clamped,
+            calibrated=self.is_calibrated,
+            rationale=rationale,
+            action_type=action_type,
+        )
+
+
 class AgentPersonaAdapter(BasePersona):
     """
     Wraps standard AgentBase instances to function as Personas
     within the MiroFish Swarm simulation, ensuring they adhere
     to the required `act` interface.
     """
-    def __init__(self, agent: AgentBase, board: PheromoneBoard):
+    def __init__(
+        self,
+        agent: AgentBase,
+        board: PheromoneBoard,
+        scorer: Optional[ConfidenceScorer] = None,
+    ):
         super().__init__(agent.name, board)
         self.agent = agent
+        self.scorer: ConfidenceScorer = scorer if scorer is not None else PassthroughConfidenceScorer()
 
     def _determine_action(self, cycle: int, global_events: list, agent_actions: list) -> PersonaAction | None:
         # We can't actually await execute inside this synchronous function,
@@ -49,42 +114,21 @@ class AgentPersonaAdapter(BasePersona):
         }
 
         try:
-            # We call the wrapped agent's execute method and parse the output
-            # A fallback is used since the full implementation varies by agent.
             result = await self.agent.execute(**context)
-
-            # Simple heuristic mapping since each agent's format differs
-            sentiment = "Neutral"
-            action_type = "ANALYZE"
-            confidence = 0.5
-            rationale = "Executed analytical task based on swarm state."
-
-            if isinstance(result, dict):
-                r_str = str(result).lower()
-                if "bullish" in r_str:
-                    sentiment = "Bullish"
-                if "bearish" in r_str:
-                    sentiment = "Bearish"
-                confidence = result.get("confidence", 0.7)
-                rationale = result.get("rationale", rationale)
-            elif isinstance(result, str):
-                if "bullish" in result.lower():
-                    sentiment = "Bullish"
-                if "bearish" in result.lower():
-                    sentiment = "Bearish"
+            scored = self.scorer.score(result, context)
 
             action = PersonaAction(
                 agent_id=self.agent_id,
-                action_type=action_type,
-                sentiment=sentiment,
-                rationale=rationale,
-                confidence=float(confidence)
+                action_type=scored.action_type,
+                sentiment=scored.sentiment,
+                rationale=scored.rationale,
+                confidence=scored.confidence,
             )
 
             self.memory.append(action.model_dump())
             await self.board.deposit(
                 signal_type="simulation.actions.agent",
-                data={"cycle": cycle, **action.model_dump()},
+                data={"cycle": cycle, "calibrated": scored.calibrated, **action.model_dump()},
                 intensity=action.confidence * 10,
                 source=self.agent_id
             )
@@ -104,12 +148,21 @@ class MiroFishSwarmEngine:
     Gracefully degrades to classical simulation (CrisisEngine) on failure or budget exhaustion.
     """
 
-    def __init__(self, agent_count: int = 100, max_cycles: int = 5, consensus_threshold: float = 0.85):
+    def __init__(
+        self,
+        agent_count: int = 100,
+        max_cycles: int = 5,
+        consensus_threshold: float = 0.85,
+        confidence_scorer: Optional[ConfidenceScorer] = None,
+    ):
         self.board = PheromoneBoard()
         self.kg = UnifiedKnowledgeGraph()
         self.agent_count = agent_count
         self.max_cycles = max_cycles
         self.consensus_threshold = consensus_threshold
+        self.confidence_scorer: ConfidenceScorer = (
+            confidence_scorer if confidence_scorer is not None else PassthroughConfidenceScorer()
+        )
         self.active_agents = []
         self.is_running = False
         self.halt_record: Dict[str, Any] | None = None
@@ -119,7 +172,7 @@ class MiroFishSwarmEngine:
             "gemini_model_name": "gemini-3-pro"
         })
 
-    async def initialize_environment(self, seed_parameters: Dict[str, Any]):
+    async def initialize_environment(self, seed_parameters: Dict[str, Any], load_dynamic_agents: bool = True):
         """
         Wind-up Phase:
         Extracts entities from seed parameters and constructs the foundational digital sandbox reality.
@@ -148,7 +201,8 @@ class MiroFishSwarmEngine:
         self.active_agents.extend([RegulatorPersona(f"Reg_{i}", self.board) for i in range(reg_count)])
 
         # 3. Load Dynamic Core Agents into Swarm
-        self._load_dynamic_agents()
+        if load_dynamic_agents:
+            self._load_dynamic_agents()
 
         self.is_running = True
 
@@ -179,7 +233,9 @@ class MiroFishSwarmEngine:
                         if issubclass(obj, AgentBase) and obj is not AgentBase and not name.startswith("Pydantic"):
                             # Instantiate the agent
                             agent_instance = obj(config={"agent_id": f"Dynamic_{name}_{loaded_count}"})
-                            adapter = AgentPersonaAdapter(agent_instance, self.board)
+                            adapter = AgentPersonaAdapter(
+                                agent_instance, self.board, scorer=self.confidence_scorer
+                            )
                             self.active_agents.append(adapter)
                             loaded_count += 1
                 except Exception:

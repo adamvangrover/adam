@@ -2,7 +2,12 @@ import asyncio
 import pytest
 from typing import Any, Dict
 
-from core.engine.swarm.mirofish_engine import MiroFishSwarmEngine, AgentPersonaAdapter
+from core.engine.swarm.mirofish_engine import (
+    AgentPersonaAdapter,
+    MiroFishSwarmEngine,
+    PassthroughConfidenceScorer,
+    ScoredOutcome,
+)
 from core.engine.swarm.personas import RetailInvestorPersona, InstitutionalTraderPersona, RegulatorPersona
 from core.agents.agent_base import AgentBase
 from core.engine.meta_orchestrator import MetaOrchestrator
@@ -136,3 +141,37 @@ async def test_mirofish_engine_graceful_degradation():
     result = await orchestrator._run_swarm_flow("test query", {})
     # Gracefully falls back to CrisisSimulationEngine which returns "Crisis Simulation Complete"
     assert result.get("status", "") == "Crisis Simulation Complete" or "error" in result
+
+
+@pytest.mark.asyncio
+async def test_agent_persona_adapter_uses_confidence_scorer():
+    engine = MiroFishSwarmEngine(agent_count=1)
+    mock_agent = MockAgent(config={"agent_id": "scored_agent"})
+
+    # Default passthrough scorer reports uncalibrated agent-reported confidence
+    adapter = AgentPersonaAdapter(mock_agent, engine.board)
+    assert isinstance(adapter.scorer, PassthroughConfidenceScorer)
+    assert adapter.scorer.is_calibrated is False
+    action = await adapter.act(cycle=0)
+    assert action is not None
+    assert action.sentiment == "Bullish"
+    assert action.confidence == pytest.approx(0.9)
+
+    # Custom calibrated scorer plugs into AgentPersonaAdapter
+    class CalibratedStubScorer:
+        is_calibrated = True
+
+        def score(self, raw_result, context=None):
+            return ScoredOutcome(
+                sentiment="Bearish",
+                confidence=0.62,
+                calibrated=True,
+                rationale="calibrated score",
+            )
+
+    cal_adapter = AgentPersonaAdapter(mock_agent, engine.board, scorer=CalibratedStubScorer())
+    cal_action = await cal_adapter.act(cycle=1)
+    assert cal_action is not None
+    assert cal_action.sentiment == "Bearish"
+    assert cal_action.confidence == pytest.approx(0.62)
+
