@@ -350,5 +350,11 @@ class L3FullAdapter:
         return (
             prediction,
             confidence,
-            {"adapter": "MiroFishSwarmEngine+L3", "cycles": cycles, "validation": validation, "calibrated": False},
+            {
+                "adapter": "MiroFishSwarmEngine+L3",
+                "cycles": cycles,
+                "validation": validation,
+                "mock_mode": budget.mock_mode,
+                "calibrated": False,
+            },
         )

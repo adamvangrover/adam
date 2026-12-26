@@ -175,6 +175,7 @@ class AdamWorldModel:
                     "confidence": final_confidence,
                     "raw_confidence": raw_conf_clamped,
                     "calibrated": calibrated,
+                    "mock_mode": bool(extra_meta.get("mock_mode") or sim_budget.mock_mode),
                     "confidence_label": confidence_label,
                 }
                 if errors:
