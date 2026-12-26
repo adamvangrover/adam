@@ -2,15 +2,15 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
+import sys
 from pathlib import Path
 from typing import Any, Dict, Tuple
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from core.engine import meta_orchestrator as mo
-from core.engine.meta_orchestrator import MetaOrchestrator
 from core.engine.world_model import (
     UNCALIBRATED_LABEL,
     AdamWorldModel,
@@ -162,7 +162,14 @@ async def test_no_degradation_raises_when_tier_fails(tmp_path: Path):
 
 
 @pytest.mark.asyncio
-async def test_meta_orchestrator_routes_swarm_and_crisis_through_world_model(tmp_path: Path):
+async def test_meta_orchestrator_routes_swarm_and_crisis_through_world_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # Guard against earlier unit tests that leave core.engine.meta_orchestrator mocked in sys.modules
+    monkeypatch.delitem(sys.modules, "core.engine.meta_orchestrator", raising=False)
+    mo = importlib.import_module("core.engine.meta_orchestrator")
+    MetaOrchestrator = mo.MetaOrchestrator
+
     with patch.object(mo, "LLMPlugin"):
         orch = MetaOrchestrator(legacy_orchestrator=MagicMock())
 
