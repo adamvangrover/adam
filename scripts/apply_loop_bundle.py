@@ -30,6 +30,7 @@ from evals.runner.eval_assurance_gate import (  # noqa: E402
     DEFAULT_RULESET_VERSION,
     EXIT_HARD_ABORT,
     ManifestError,
+    SIMULATED_TAG,
     check_no_simulated_tags,
     load_private_key_material,
     sign_manifest_payload,
@@ -335,15 +336,21 @@ def apply_loop_bundle(
 ) -> Dict[str, Any]:
     """Ingest an exported loop bundle, validate, enforce firewall, write revision, and verify."""
     bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    raw_ndjson: Optional[str] = None
     if "ndjson" in bundle and isinstance(bundle["ndjson"], str):
-        base_records = parse_ndjson(bundle["ndjson"])
+        raw_ndjson = bundle["ndjson"]
+        base_records = parse_ndjson(raw_ndjson)
     elif "records" in bundle and isinstance(bundle["records"], list):
         base_records = bundle["records"]
     else:
         raise SchemaValidationError("Loop bundle must include 'ndjson' string or 'records' list")
 
     base_header, base_feeds = validate_ndjson_records(base_records)
-    base_sha256 = sha256_canonical(serialize_ndjson([base_header, *base_feeds]))
+    base_sha256 = (
+        sha256_canonical(raw_ndjson)
+        if raw_ndjson is not None
+        else sha256_canonical(serialize_ndjson([base_header, *base_feeds]))
+    )
 
     raw_patches: List[Dict[str, Any]] = []
     for item in bundle.get("patches", []):
@@ -351,12 +358,13 @@ def apply_loop_bundle(
             raw_patches.extend(parse_ndjson(item))
         elif isinstance(item, dict):
             raw_patches.append(item)
-    for fb in bundle.get("operator_feedback", []):
-        if isinstance(fb, dict) and isinstance(fb.get("patch"), dict):
-            patch_obj = dict(fb["patch"])
-            if fb.get("tag") in VALID_OPERATOR_TAGS and "operator_tag" not in patch_obj:
-                patch_obj["operator_tag"] = fb["tag"]
-            raw_patches.append(patch_obj)
+    if not raw_patches:
+        for fb in bundle.get("operator_feedback", []):
+            if isinstance(fb, dict) and isinstance(fb.get("patch"), dict):
+                patch_obj = dict(fb["patch"])
+                if fb.get("tag") in VALID_OPERATOR_TAGS and "operator_tag" not in patch_obj:
+                    patch_obj["operator_tag"] = fb["tag"]
+                raw_patches.append(patch_obj)
 
     merged_feeds, applied_patches = merge_patch_records(base_feeds, raw_patches)
     next_rev = target_revision or int(bundle.get("target_revision") or (base_header["revision"] + 1))
@@ -376,6 +384,8 @@ def apply_loop_bundle(
     }
     if bundle.get("operator"):
         new_header["operator"] = str(bundle["operator"])
+    if isinstance(base_header.get("provenance"), dict):
+        new_header["provenance"] = dict(base_header["provenance"])
 
     all_records = [new_header, *merged_feeds]
     validate_ndjson_records(all_records)
@@ -389,31 +399,42 @@ def apply_loop_bundle(
     )
 
     ndjson_text = serialize_ndjson(all_records)
+    if SIMULATED_TAG in ndjson_text:
+        raise AssuranceGateError(f"L0-SIM-01: forbidden {SIMULATED_TAG!r} tag detected in revision payload")
     snapshot_path, manifest_path, digest = write_revision_and_manifest(
         target_dir, ndjson_text, root=root
     )
     raw_key = seal_key if seal_key is not None else os.environ.get("ADAM_SEAL_KEY")
     sig_path: Optional[Path] = None
     binding_digest: Optional[str] = None
-    if raw_key:
-        key_pem = load_private_key_material(raw_key)
-        sig_path, binding_digest, _ = sign_manifest_payload(
+    try:
+        if raw_key:
+            key_pem = load_private_key_material(raw_key)
+            sig_path, binding_digest, _ = sign_manifest_payload(
+                manifest_path,
+                key_pem,
+                schema_version=SCHEMA_VERSION,
+                ruleset_version=ruleset_version,
+                root=root,
+            )
+        pinned = verify_publish_seal(
             manifest_path,
-            key_pem,
+            snapshot_path,
+            root=root,
+            pubkey_path=pubkey_path,
             schema_version=SCHEMA_VERSION,
             ruleset_version=ruleset_version,
-            root=root,
+            require_signature=require_signature,
+            sigstore=sigstore,
         )
-    pinned = verify_publish_seal(
-        manifest_path,
-        snapshot_path,
-        root=root,
-        pubkey_path=pubkey_path,
-        schema_version=SCHEMA_VERSION,
-        ruleset_version=ruleset_version,
-        require_signature=require_signature,
-        sigstore=sigstore,
-    )
+    except Exception:
+        snapshot_path.unlink(missing_ok=True)
+        manifest_path.unlink(missing_ok=True)
+        if sig_path is not None:
+            sig_path.unlink(missing_ok=True)
+        if target_dir.exists() and not any(target_dir.iterdir()):
+            target_dir.rmdir()
+        raise
     patch_block = format_fenced_patch_block([new_header, *applied_patches])
     return {
         "snapshot_id": base_header["snapshot_id"],
