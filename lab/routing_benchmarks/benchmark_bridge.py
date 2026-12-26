@@ -103,6 +103,8 @@ class BenchmarkBridge:
     def _verify_and_load_fixtures(self, fixtures_path: str) -> List[BenchmarkFixture]:
         """Verify manifest digests and load fixtures strictly from the booted sandbox checkout."""
         sandbox = self._boot_ctx.sandbox_fs
+        if sandbox.sha256_file(DEFAULT_MANIFEST) != self._boot_ctx.manifest.fixture_manifest_sha256:
+            raise ManifestError(f"manifest drifted since verified boot: {DEFAULT_MANIFEST}")
         pinned: Dict[str, str] = {}
         for line in sandbox.read_text(DEFAULT_MANIFEST).splitlines():
             if not line.strip():
