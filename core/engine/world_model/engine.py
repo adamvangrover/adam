@@ -15,6 +15,10 @@ from core.engine.world_model.adapters import (
     L2SwarmAdapter,
     L3FullAdapter,
 )
+from core.engine.world_model.calibration import (
+    CalibratedConfidenceScorer,
+    CalibrationModel,
+)
 from core.engine.world_model.types import (
     CALIBRATED_LABEL,
     DEGRADATION_CHAIN,
@@ -58,6 +62,7 @@ class AdamWorldModel:
         predictions_log: Path | str = DEFAULT_PREDICTIONS_LOG,
         emit_predictions: bool = True,
         mock_mode: bool = False,
+        calibrator: Optional[CalibrationModel | CalibratedConfidenceScorer | Path | str] = None,
     ):
         default_adapters: Dict[Fidelity, FidelityAdapter] = {
             Fidelity.L0_DETERMINISTIC: L0DeterministicAdapter(),
@@ -71,6 +76,19 @@ class AdamWorldModel:
         self.predictions_log = Path(predictions_log)
         self.emit_predictions = emit_predictions
         self.mock_mode = mock_mode
+        self.calibrator: Optional[CalibratedConfidenceScorer] = self._coerce_calibrator(calibrator)
+
+    @staticmethod
+    def _coerce_calibrator(
+        calibrator: Optional[CalibrationModel | CalibratedConfidenceScorer | Path | str],
+    ) -> Optional[CalibratedConfidenceScorer]:
+        if calibrator is None:
+            return None
+        if isinstance(calibrator, CalibratedConfidenceScorer):
+            return calibrator
+        if isinstance(calibrator, CalibrationModel):
+            return CalibratedConfidenceScorer(model=calibrator)
+        return CalibratedConfidenceScorer.from_path_or_passthrough(calibrator)
 
     @staticmethod
     def _coerce_fidelity(fidelity: Fidelity | str) -> Fidelity:
@@ -136,14 +154,24 @@ class AdamWorldModel:
                 errors[tier.value] = f"No adapter registered for {tier.value}"
                 continue
             try:
-                prediction, confidence, extra_meta = await adapter.run(state, depth, sim_budget)
+                prediction, raw_confidence, extra_meta = await adapter.run(state, depth, sim_budget)
+                raw_conf_clamped = max(0.0, min(1.0, float(raw_confidence)))
                 calibrated = bool(extra_meta.get("calibrated", False))
+                final_confidence = raw_conf_clamped
+
+                if self.calibrator is not None and not calibrated:
+                    cal_conf, cal_flag = self.calibrator.calibrate_value(raw_conf_clamped, fidelity=tier.value)
+                    if cal_flag:
+                        final_confidence = cal_conf
+                        calibrated = True
+
                 confidence_label = CALIBRATED_LABEL if calibrated else UNCALIBRATED_LABEL
                 meta = {
                     **extra_meta,
                     "fidelity": tier.value,
                     "depth": depth,
-                    "confidence": float(confidence),
+                    "confidence": final_confidence,
+                    "raw_confidence": raw_conf_clamped,
                     "calibrated": calibrated,
                     "confidence_label": confidence_label,
                 }
@@ -155,7 +183,7 @@ class AdamWorldModel:
                     requested_fidelity=requested,
                     depth=depth,
                     prediction=prediction,
-                    confidence=max(0.0, min(1.0, float(confidence))),
+                    confidence=final_confidence,
                     calibrated=calibrated,
                     confidence_label=confidence_label,
                     degraded=(tier != requested),

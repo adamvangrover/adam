@@ -6,6 +6,12 @@ from core.engine.world_model.adapters import (
     L2SwarmAdapter,
     L3FullAdapter,
 )
+from core.engine.world_model.calibration import (
+    DEFAULT_CALIBRATION_ARTIFACT,
+    CalibratedConfidenceScorer,
+    CalibrationBin,
+    CalibrationModel,
+)
 from core.engine.world_model.engine import (
     DEFAULT_PREDICTIONS_LOG,
     AdamWorldModel,
@@ -24,7 +30,11 @@ from core.engine.world_model.types import (
 __all__ = [
     "AdamWorldModel",
     "CALIBRATED_LABEL",
+    "CalibratedConfidenceScorer",
+    "CalibrationBin",
+    "CalibrationModel",
     "DEGRADATION_CHAIN",
+    "DEFAULT_CALIBRATION_ARTIFACT",
     "DEFAULT_PREDICTIONS_LOG",
     "Fidelity",
     "FidelityAdapter",

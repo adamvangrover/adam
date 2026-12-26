@@ -61,7 +61,9 @@ from core.engine.surveillance_graph import surveillance_graph_app
 from core.engine.swarm.hive_mind import HiveMind
 from core.engine.swarm.mirofish_engine import MiroFishSwarmEngine
 from core.engine.world_model import (
+    DEFAULT_CALIBRATION_ARTIFACT,
     AdamWorldModel,
+    CalibratedConfidenceScorer,
     Fidelity,
     L0DeterministicAdapter,
     L2SwarmAdapter,
@@ -244,7 +246,13 @@ class MetaOrchestrator:
         self.planner = NeuroSymbolicPlanner()
         self.code_alchemist = CodeAlchemist()
         self.hive_mind = HiveMind(worker_count=self.config.hive_workers)
-        self.mirofish_engine = MiroFishSwarmEngine(agent_count=self.config.mirofish_agents)
+        self.confidence_scorer = CalibratedConfidenceScorer.from_path_or_passthrough(
+            DEFAULT_CALIBRATION_ARTIFACT
+        )
+        self.mirofish_engine = MiroFishSwarmEngine(
+            agent_count=self.config.mirofish_agents,
+            confidence_scorer=self.confidence_scorer,
+        )
         self.world_model = AdamWorldModel(
             adapters={
                 Fidelity.L0_DETERMINISTIC: L0DeterministicAdapter(
@@ -255,7 +263,8 @@ class MetaOrchestrator:
                     swarm_engine=self.mirofish_engine,
                     validator=self._reflect_on_result,
                 ),
-            }
+            },
+            calibrator=self.confidence_scorer,
         )
         self.semantic_router = SemanticRouter()
         self._background_tasks: set = set()

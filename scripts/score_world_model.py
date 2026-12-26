@@ -18,6 +18,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from core.engine.world_model.calibration import CalibrationModel
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PREDICTIONS = REPO_ROOT / "logs" / "world_model_predictions.jsonl"
 DEFAULT_LEDGER = REPO_ROOT / "logs" / "decision_assurance_ledger.json"
@@ -44,12 +46,27 @@ def load_resolved_catalysts(ledger_path: Path) -> List[Dict[str, Any]]:
     if not ledger_path.is_file():
         return []
     raw = json.loads(ledger_path.read_text(encoding="utf-8"))
-    entries = raw if isinstance(raw, list) else [raw]
+    if isinstance(raw, list):
+        entries = raw
+    elif isinstance(raw, dict) and isinstance(raw.get("entries"), list):
+        entries = raw["entries"]
+    else:
+        entries = [raw]
     resolved: List[Dict[str, Any]] = []
     for entry in entries:
         if not isinstance(entry, dict):
             continue
         run_id = entry.get("run_id", "UNKNOWN")
+        # Direct state_hash -> resolved_outcome ledger entries
+        if entry.get("state_hash") is not None and entry.get("resolved_outcome") is not None:
+            resolved.append(
+                {
+                    "run_id": run_id,
+                    "state_hash": str(entry["state_hash"]),
+                    "outcome_label": 1 if bool(entry["resolved_outcome"]) else 0,
+                    "event": str(entry.get("event") or entry["state_hash"]),
+                }
+            )
         for cat in entry.get("catalyst_transitions", []):
             if not isinstance(cat, dict):
                 continue
@@ -123,6 +140,7 @@ def infer_direction(payload: Any) -> Optional[str]:
 
 
 def _match_catalyst(pred: Dict[str, Any], catalysts: Sequence[Dict[str, Any]]) -> Optional[Tuple[int, str]]:
+    state_hash = str(pred.get("state_hash") or "").strip()
     catalyst_id = str(pred.get("catalyst_id") or "").strip().lower()
     target = str(pred.get("target") or "").strip().lower()
     pred_dir = infer_direction(pred.get("prediction"))
@@ -130,11 +148,16 @@ def _match_catalyst(pred: Dict[str, Any], catalysts: Sequence[Dict[str, Any]]) -
     for cat in catalysts:
         event_name = str(cat.get("event") or "").strip()
         event_l = event_name.lower()
-        matched = (catalyst_id and catalyst_id in event_l) or (target and target in event_l)
+        cat_hash = str(cat.get("state_hash") or "").strip()
+        matched = (
+            (state_hash and cat_hash and state_hash == cat_hash)
+            or (catalyst_id and catalyst_id in event_l)
+            or (target and target in event_l)
+        )
         if not matched:
             continue
         if "outcome_label" in cat and cat["outcome_label"] in (0, 1):
-            return int(cat["outcome_label"]), event_name
+            return int(cat["outcome_label"]), event_name or cat_hash
         realized_dir = infer_direction(cat)
         if pred_dir is not None and realized_dir is not None:
             return (1 if pred_dir == realized_dir else 0), event_name
@@ -267,12 +290,30 @@ def build_calibration_report(
     }
 
 
+def fit_and_save_calibration(
+    labeled: Sequence[Dict[str, Any]],
+    output_path: Path,
+    num_bins: int = 10,
+    min_samples: int = 10,
+) -> CalibrationModel:
+    """Fit a CalibrationModel from labeled reconciliation records and persist it as JSON."""
+    model = CalibrationModel.fit(
+        labeled_records=labeled,
+        num_bins=num_bins,
+        min_samples_for_calibration=min_samples,
+    )
+    model.save(output_path)
+    return model
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Score and calibrate AdamWorldModel predictions.")
     parser.add_argument("--predictions", type=Path, default=DEFAULT_PREDICTIONS)
     parser.add_argument("--ledger", type=Path, default=DEFAULT_LEDGER)
     parser.add_argument("--snapshots-dir", type=Path, default=DEFAULT_SNAPSHOTS_DIR)
     parser.add_argument("--bins", type=int, default=10)
+    parser.add_argument("--min-samples", type=int, default=10)
+    parser.add_argument("--fit-calibration", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args(argv)
 
@@ -281,6 +322,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     snapshots = load_sealed_snapshots(args.snapshots_dir)
     labeled = reconcile_predictions(predictions, catalysts, snapshots)
     report = build_calibration_report(predictions, labeled, num_bins=args.bins)
+
+    if args.fit_calibration is not None:
+        model = fit_and_save_calibration(
+            labeled=labeled,
+            output_path=args.fit_calibration,
+            num_bins=args.bins,
+            min_samples=args.min_samples,
+        )
+        report["calibration_artifact"] = {
+            "path": str(args.fit_calibration),
+            "is_fitted": model.is_fitted,
+            "sample_count": model.sample_count,
+            "brier_before": model.brier_before,
+            "brier_after": model.brier_after,
+            "ece_before": model.ece_before,
+            "ece_after": model.ece_after,
+        }
 
     serialized = json.dumps(report, indent=2, sort_keys=True)
     if args.output is not None:
