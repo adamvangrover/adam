@@ -589,19 +589,31 @@
       const xOf = (i) => padL + (i / Math.max(1, n - 1)) * (w - padL - padR);
       const yOf = (v) => padT + (1 - (v - minV) / span) * (h - padT - padB);
 
+      const cs = getComputedStyle(document.documentElement);
+      const axisColor = cs.getPropertyValue("--adam-fg-muted").trim() || "#94a3b8";
+      const gridColor = cs.getPropertyValue("--adam-border").trim() || "rgba(148,163,184,0.18)";
+      const accentColor = cs.getPropertyValue("--adam-accent").trim() || "#38bdf8";
+      const dangerColor = cs.getPropertyValue("--adam-danger").trim() || "#f87171";
+
       // Grid
-      ctx.strokeStyle = "rgba(148,163,184,0.18)";
+      ctx.strokeStyle = gridColor;
+      ctx.globalAlpha = 0.45;
       ctx.lineWidth = 1;
       for (let g = 0; g <= 3; g++) {
         const y = padT + (g / 3) * (h - padT - padB);
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = axisColor; ctx.font = "11px monospace";
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (g / 3) * (h - padT - padB);
         const lbl = (maxV - (g / 3) * span).toFixed(0);
-        ctx.fillStyle = "#94a3b8"; ctx.font = "11px monospace";
         ctx.fillText(lbl, 6, y + 4);
       }
 
       // P05-P95 Band
-      ctx.fillStyle = activeTag === "STRESS_SIM_TAIL" ? "rgba(248,113,113,0.20)" : "rgba(56,189,248,0.18)";
+      ctx.fillStyle = activeTag === "STRESS_SIM_TAIL" ? dangerColor : accentColor;
+      ctx.globalAlpha = 0.2;
       ctx.beginPath();
       for (let i = 0; i < n; i++) {
         if (i === 0) ctx.moveTo(xOf(i), yOf(p95[i]));
@@ -609,9 +621,10 @@
       }
       for (let i = n - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(p05[i]));
       ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
 
       // P50 Line
-      ctx.strokeStyle = activeTag === "STRESS_SIM_TAIL" ? "#f87171" : "#38bdf8";
+      ctx.strokeStyle = activeTag === "STRESS_SIM_TAIL" ? dangerColor : accentColor;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       for (let i = 0; i < n; i++) {
@@ -622,7 +635,7 @@
 
       // Labels
       const qLabels = ["YE26", "Q1 27", "Q2 27", "Q3 27", "Q4 27"];
-      ctx.fillStyle = "#94a3b8"; ctx.font = "11px monospace";
+      ctx.fillStyle = axisColor; ctx.font = "11px monospace";
       for (let i = 0; i < Math.min(n, qLabels.length); i++) {
         ctx.fillText(qLabels[i], xOf(i) - 16, h - 7);
       }
@@ -832,6 +845,9 @@
         .catch(() => {});
 
       applyPreset("base");
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(() => runSimulation(false)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin"] });
+      }
     });
   })();
   </script>
