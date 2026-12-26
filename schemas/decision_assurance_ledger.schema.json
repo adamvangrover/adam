@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/adamvangrover/adam/schemas/decision_assurance_ledger.schema.json",
+  "title": "ADAM OS Decision Assurance Ledger Schema",
+  "description": "Schema for logs/decision_assurance_ledger.json entries including L0-SIG-07 cryptographically bound tier2_approval attestations.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "run_id",
+      "retrieval_time",
+      "layer0_status",
+      "layer1_rubric_canonical_1_to_5",
+      "tier2_human_approval_required",
+      "capital_mutation_authorized"
+    ],
+    "properties": {
+      "run_id": { "type": "string", "minLength": 1 },
+      "dispatch_path": { "type": ["string", "null"] },
+      "manifest_path": { "type": ["string", "null"] },
+      "verified_artifact_count": { "type": "integer", "minimum": 0 },
+      "retrieval_time": { "type": "string", "format": "date-time" },
+      "layer0_status": {
+        "type": "string",
+        "enum": ["HOLD_PENDING_LOCAL_SEAL", "PASS_LOCAL_SEALED", "PASS_TIER2_SIGNED"]
+      },
+      "layer0_notes": { "type": "string" },
+      "layer1_rubric_canonical_1_to_5": {
+        "type": "object",
+        "required": [
+          "scale",
+          "grounding_evidence_45",
+          "reasoning_downside_35",
+          "learning_reusability_20",
+          "provisional_weighted_score"
+        ],
+        "properties": {
+          "scale": { "const": "1.0-5.0" },
+          "grounding_evidence_45": { "type": "number", "minimum": 1.0, "maximum": 5.0 },
+          "reasoning_downside_35": { "type": "number", "minimum": 1.0, "maximum": 5.0 },
+          "learning_reusability_20": { "type": "number", "minimum": 1.0, "maximum": 5.0 },
+          "provisional_weighted_score": { "type": "number", "minimum": 1.0, "maximum": 5.0 }
+        },
+        "additionalProperties": false
+      },
+      "catalyst_transitions": {
+        "type": "array",
+        "items": { "type": "object" }
+      },
+      "tier2_approval": {
+        "type": "object",
+        "description": "Cryptographically bound human Tier 2 approval signing sha256(canonical_manifest || schema_version || ruleset_version).",
+        "required": [
+          "approved_by",
+          "approval_sig",
+          "ts_utc",
+          "manifest_digest",
+          "schema_version",
+          "ruleset_version"
+        ],
+        "properties": {
+          "approved_by": { "type": "string", "minLength": 1 },
+          "approval_sig": { "type": "string", "minLength": 64 },
+          "ts_utc": { "type": "string", "format": "date-time" },
+          "manifest_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "schema_version": { "type": "string", "minLength": 1 },
+          "ruleset_version": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "tier2_human_approval_required": { "type": "boolean" },
+      "capital_mutation_authorized": { "type": "boolean" }
+    }
+  }
+}

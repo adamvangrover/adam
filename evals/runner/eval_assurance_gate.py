@@ -15,6 +15,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from evals.runner.manifest_crypto import (
+    DEFAULT_PUBKEY,
+    DEFAULT_RULESET_VERSION,
+    DEFAULT_SCHEMA_VERSION,
+    ManifestSignatureError,
+    canonicalize_manifest_bytes,
+    compute_manifest_binding_digest,
+    load_private_key_material,
+    sign_digest_ed25519,
+    sign_manifest_file,
+    verify_ed25519_signature,
+    verify_sigstore_bundle,
+    verify_tier2_approval_block,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RUBRIC = "config/assurance_rubric.json"
 DEFAULT_LEDGER = "logs/decision_assurance_ledger.json"
@@ -88,6 +103,112 @@ def compute_layer1_score(
         + float(w["learning_reusability"]) * float(learning_reusability)
     )
     return round(weighted, int(rubric.get("rounding_decimals", 2)))
+
+
+def sign_manifest_payload(
+    manifest_path: str | Path,
+    private_key_pem: bytes | str,
+    *,
+    schema_version: str = DEFAULT_SCHEMA_VERSION,
+    ruleset_version: str = DEFAULT_RULESET_VERSION,
+    sig_path: Optional[str | Path] = None,
+    root: Path = REPO_ROOT,
+) -> Tuple[Path, str, str]:
+    """Sign ``sha256(canonical_manifest || schema_version || ruleset_version)`` -> ``manifest.sha256.sig``."""
+    manifest_resolved = _resolve_path(manifest_path, root)
+    if not manifest_resolved.is_file():
+        raise AssuranceGateError(f"L0-SIG-07: manifest missing for signing: {manifest_path}")
+    sig_resolved = _resolve_path(sig_path, root) if sig_path is not None else None
+    try:
+        return sign_manifest_file(
+            manifest_resolved,
+            private_key_pem,
+            schema_version=schema_version,
+            ruleset_version=ruleset_version,
+            sig_resolved=sig_resolved,
+        )
+    except ManifestSignatureError as exc:
+        raise AssuranceGateError(str(exc)) from exc
+
+
+def verify_manifest_signature(
+    manifest_path: str | Path,
+    *,
+    sig_path: Optional[str | Path] = None,
+    pubkey_path: str | Path = DEFAULT_PUBKEY,
+    schema_version: str = DEFAULT_SCHEMA_VERSION,
+    ruleset_version: str = DEFAULT_RULESET_VERSION,
+    sigstore: bool = False,
+    sigstore_identity: Optional[str] = None,
+    sigstore_issuer: Optional[str] = None,
+    root: Path = REPO_ROOT,
+) -> str:
+    """L0-SIG-07: Verify Ed25519 (or optional Sigstore) signature over bound manifest digest.
+
+    Bound payload: ``sha256(canonical_manifest || schema_version || ruleset_version)``.
+    Fails closed (``AssuranceGateError``, exit 4). Runs BEFORE ``verify_manifest_digests``.
+    """
+    manifest_resolved = _resolve_path(manifest_path, root)
+    if not manifest_resolved.is_file():
+        raise AssuranceGateError(f"L0-SIG-07: manifest missing: {manifest_path}")
+    try:
+        digest_bytes = compute_manifest_binding_digest(
+            manifest_resolved.read_bytes(),
+            schema_version=schema_version,
+            ruleset_version=ruleset_version,
+        )
+    except (OSError, ManifestSignatureError) as exc:
+        raise AssuranceGateError(f"L0-SIG-07: cannot compute binding digest: {exc}") from exc
+
+    if sigstore:
+        try:
+            verify_sigstore_bundle(
+                manifest_resolved,
+                digest_bytes,
+                sigstore_identity=sigstore_identity,
+                sigstore_issuer=sigstore_issuer,
+            )
+        except ManifestSignatureError as exc:
+            raise AssuranceGateError(str(exc)) from exc
+        return digest_bytes.hex()
+
+    sig_target = (
+        _resolve_path(sig_path, root)
+        if sig_path is not None
+        else manifest_resolved.with_name(manifest_resolved.name + ".sig")
+    )
+    if not sig_target.is_file():
+        raise AssuranceGateError(f"L0-SIG-07: missing manifest signature file: {sig_target.name}")
+    pub_resolved = _resolve_path(pubkey_path, root)
+    if not pub_resolved.is_file():
+        raise AssuranceGateError(f"L0-SIG-07: pinned public key missing: {pubkey_path}")
+    try:
+        verify_ed25519_signature(digest_bytes, sig_target.read_bytes(), pub_resolved.read_bytes())
+    except (OSError, ManifestSignatureError) as exc:
+        raise AssuranceGateError(str(exc)) from exc
+    return digest_bytes.hex()
+
+
+def verify_tier2_approval(
+    approval: Dict[str, Any],
+    *,
+    pubkey_path: str | Path = DEFAULT_PUBKEY,
+    expected_manifest_digest: Optional[str] = None,
+    root: Path = REPO_ROOT,
+) -> str:
+    """L0-SIG-07: Verify a ledger ``tier2_approval`` signed attestation against pinned pubkey."""
+    pub_resolved = _resolve_path(pubkey_path, root)
+    if not pub_resolved.is_file():
+        raise AssuranceGateError(f"L0-SIG-07: pinned public key missing: {pubkey_path}")
+    try:
+        return verify_tier2_approval_block(
+            approval,
+            pub_resolved.read_bytes(),
+            expected_manifest_digest=expected_manifest_digest,
+            parse_iso_fn=_parse_iso_timestamp,
+        )
+    except (OSError, ManifestSignatureError) as exc:
+        raise AssuranceGateError(str(exc)) from exc
 
 
 def verify_manifest_digests(
@@ -209,6 +330,9 @@ def validate_ledger_entry(
     entry: Dict[str, Any],
     rubric: Dict[str, Any],
     retrieval_time: Optional[str | datetime] = None,
+    *,
+    pubkey_path: str | Path = DEFAULT_PUBKEY,
+    root: Path = REPO_ROOT,
 ) -> float:
     """Validate one ledger entry against L2-RUBRIC-06 and L0-CAT-02; return computed Layer 1 score."""
     if not isinstance(entry, dict):
@@ -238,6 +362,12 @@ def validate_ledger_entry(
         entry.get("catalyst_transitions", []),
         retrieval_time or entry.get("retrieval_time") or datetime.now(timezone.utc),
     )
+    if "tier2_approval" in entry and entry["tier2_approval"] is not None:
+        verify_tier2_approval(entry["tier2_approval"], pubkey_path=pubkey_path, root=root)
+    elif entry.get("tier2_human_approval_required") is False:
+        raise AssuranceGateError(
+            f"L0-SIG-07 ({run_id}): tier2_human_approval_required is false without verified tier2_approval block"
+        )
     return calc
 
 
@@ -275,6 +405,10 @@ def run_assurance_gate(
     learning_reusability: Optional[float] = None, catalysts: Optional[Sequence[Dict[str, Any]]] = None,
     retrieval_time: Optional[str | datetime] = None, append: bool = False,
     required_artifacts: Optional[Sequence[str | Path]] = None, root: Path = REPO_ROOT,
+    sig_path: Optional[str | Path] = None, pubkey_path: str | Path = DEFAULT_PUBKEY,
+    schema_version: str = DEFAULT_SCHEMA_VERSION, ruleset_version: str = DEFAULT_RULESET_VERSION,
+    require_signature: bool = False, sigstore: bool = False,
+    sigstore_identity: Optional[str] = None, sigstore_issuer: Optional[str] = None,
 ) -> Tuple[Any, Dict[str, Any]]:
     """Execute fail-closed Layer 0 + Layer 1 assurance gate."""
     rubric = load_rubric(rubric_path, root)
@@ -282,8 +416,26 @@ def run_assurance_gate(
     req_paths: List[str | Path] = list(required_artifacts or ())
     if req_paths and manifest_path is None:
         raise AssuranceGateError("L0-PROV-01: --manifest is required when --require-artifact is specified")
+    if (require_signature or sig_path is not None or sigstore) and manifest_path is None:
+        raise AssuranceGateError("L0-SIG-07: --manifest is required when signature verification is requested")
     if dispatch_path is not None:
         req_paths.append(dispatch_path)
+    verified_binding_digest: Optional[str] = None
+    if manifest_path is not None:
+        default_sig = _resolve_path(manifest_path, root).with_name(_resolve_path(manifest_path, root).name + ".sig")
+        if require_signature or sig_path is not None or sigstore or default_sig.is_file():
+            # L0-SIG-07: signature verification MUST run BEFORE verify_manifest_digests
+            verified_binding_digest = verify_manifest_signature(
+                manifest_path,
+                sig_path=sig_path,
+                pubkey_path=pubkey_path,
+                schema_version=schema_version,
+                ruleset_version=ruleset_version,
+                sigstore=sigstore,
+                sigstore_identity=sigstore_identity,
+                sigstore_issuer=sigstore_issuer,
+                root=root,
+            )
     pinned = verify_manifest_digests(manifest_path, root, required_paths=req_paths) if manifest_path is not None else {}
     if prov_path is not None:
         verify_prov_audit(prov_path, root)
@@ -298,7 +450,7 @@ def run_assurance_gate(
     if resolved_ledger.exists():
         raw_ledger = json.loads(resolved_ledger.read_text(encoding="utf-8"))
         for item in raw_ledger if isinstance(raw_ledger, list) else [raw_ledger]:
-            validate_ledger_entry(item, rubric, retrieval_time=retrieval_time)
+            validate_ledger_entry(item, rubric, retrieval_time=retrieval_time, pubkey_path=pubkey_path, root=root)
     score: Optional[float] = None
     if any(v is not None for v in (grounding, reasoning, learning_reusability)):
         if grounding is None or reasoning is None or learning_reusability is None:
@@ -329,9 +481,13 @@ def run_assurance_gate(
             "tier2_human_approval_required": True,
             "capital_mutation_authorized": False,
         }
-        validate_ledger_entry(new_entry, rubric, retrieval_time=ret_iso)
+        validate_ledger_entry(new_entry, rubric, retrieval_time=ret_iso, pubkey_path=pubkey_path, root=root)
         append_ledger_entry(ledger_path, new_entry, root)
-    return build_layer0_result([]), {"verified_files": len(pinned), "appended_entry": new_entry}
+    return build_layer0_result([]), {
+        "verified_files": len(pinned),
+        "verified_binding_digest": verified_binding_digest,
+        "appended_entry": new_entry,
+    }
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -340,6 +496,14 @@ def build_parser() -> argparse.ArgumentParser:
         ("--ledger", {"default": DEFAULT_LEDGER}),
         ("--rubric", {"default": DEFAULT_RUBRIC}),
         ("--manifest", {"default": None}),
+        ("--sig", {"default": None}),
+        ("--pubkey", {"default": DEFAULT_PUBKEY}),
+        ("--schema-version", {"default": DEFAULT_SCHEMA_VERSION}),
+        ("--ruleset-version", {"default": DEFAULT_RULESET_VERSION}),
+        ("--require-signature", {"action": "store_true"}),
+        ("--sigstore", {"action": "store_true"}),
+        ("--sigstore-identity", {"default": None}),
+        ("--sigstore-issuer", {"default": None}),
         ("--prov", {"default": None}),
         ("--dispatch", {"default": None}),
         ("--run-id", {"default": None}),
@@ -362,8 +526,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             dispatch_path=a.dispatch, run_id=a.run_id, grounding=a.grounding, reasoning=a.reasoning,
             learning_reusability=a.learning_reusability, retrieval_time=a.retrieval_time,
             append=a.append, required_artifacts=a.require_artifact,
+            sig_path=a.sig, pubkey_path=a.pubkey, schema_version=a.schema_version,
+            ruleset_version=a.ruleset_version, require_signature=a.require_signature,
+            sigstore=a.sigstore, sigstore_identity=a.sigstore_identity,
+            sigstore_issuer=a.sigstore_issuer,
         )
-    except (AssuranceGateError, ManifestError, ValueError, json.JSONDecodeError) as exc:
+    except (AssuranceGateError, ManifestError, ManifestSignatureError, ValueError, json.JSONDecodeError) as exc:
         print(f"HARD_ABORT: {exc}", file=sys.stderr)
         return EXIT_HARD_ABORT
     print(f"PASS: Assurance gate succeeded (verified_files={info['verified_files']}).")

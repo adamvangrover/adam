@@ -1,0 +1,110 @@
+name: ADAM OS Scheduled Drift Monitor
+
+on:
+  schedule:
+    # Run daily at 06:00 UTC
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift-monitor:
+    name: Re-hash Sealed Evidence & Verify Signed Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install cryptography for Ed25519 verification
+        run: python3 -m pip install --quiet cryptography
+
+      - name: Re-hash sealed evidence, verify Ed25519 signatures, and check ledger attestations
+        id: drift
+        run: |
+          python3 - <<'PY' > drift_report.txt 2>&1 || echo "drift_detected=true" >> "$GITHUB_OUTPUT"
+          import hashlib
+          import pathlib
+          import sys
+
+          from evals.runner.eval_assurance_gate import (
+              AssuranceGateError,
+              DEFAULT_LEDGER,
+              DEFAULT_PUBKEY,
+              ManifestError,
+              run_assurance_gate,
+              verify_manifest_digests,
+              verify_manifest_signature,
+          )
+
+          repo = pathlib.Path.cwd()
+          manifests = sorted(
+              list((repo / "artifacts" / "evidence").glob("**/manifest.sha256"))
+              + list((repo / "snapshots").glob("**/manifest.sha256"))
+          )
+          mismatches = []
+          verified = 0
+
+          if not manifests:
+              mismatches.append("No sealed manifest.sha256 found under artifacts/evidence/ or snapshots/.")
+
+          for manifest in manifests:
+              rel = manifest.relative_to(repo).as_posix()
+              sig = manifest.with_name(manifest.name + ".sig")
+              try:
+                  if sig.is_file():
+                      verify_manifest_signature(manifest, sig_path=sig, pubkey_path=DEFAULT_PUBKEY, root=repo)
+                  else:
+                      mismatches.append(f"UNSIGNED MANIFEST (L0-SIG-07): {rel} missing {sig.name}")
+                      continue
+                  verify_manifest_digests(manifest, root=repo)
+                  verified += 1
+                  print(f"OK: {rel}")
+              except (AssuranceGateError, ManifestError) as exc:
+                  mismatches.append(f"DRIFT in {rel}: {exc}")
+
+          # Also validate decision_assurance_ledger.json and all tier2_approval signatures
+          try:
+              run_assurance_gate(ledger_path=DEFAULT_LEDGER, pubkey_path=DEFAULT_PUBKEY, root=repo)
+              print(f"OK: {DEFAULT_LEDGER}")
+          except (AssuranceGateError, ManifestError) as exc:
+              mismatches.append(f"LEDGER DRIFT in {DEFAULT_LEDGER}: {exc}")
+
+          if mismatches:
+              print("DRIFT DETECTED:")
+              for item in mismatches:
+                  print(f" - {item}")
+              sys.exit(4)
+
+          print(f"PASS: Verified {verified} signed manifest(s) and ledger with zero drift.")
+          PY
+          cat drift_report.txt
+
+      - name: Open GitHub issue on drift mismatch
+        if: steps.drift.outputs.drift_detected == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BODY_FILE="$(mktemp)"
+          {
+            echo "## ADAM OS Sealed Evidence Drift Detected (L0-SIG-07)"
+            echo ""
+            echo "The scheduled drift monitor detected a manifest signature or digest mismatch."
+            echo ""
+            echo '```text'
+            cat drift_report.txt
+            echo '```'
+            echo ""
+            echo "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "${BODY_FILE}"
+          gh issue create \
+            --title "[Assurance Drift] Signed manifest verification mismatch ($(date -u +%Y-%m-%d))" \
+            --body-file "${BODY_FILE}"
+          exit 4

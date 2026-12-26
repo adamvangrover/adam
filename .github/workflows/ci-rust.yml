@@ -2,17 +2,30 @@ name: CI / Rust
 on:
   push:
     paths:
+      - 'rust/**'
       - 'core/experimental/adamos_kernel/'
+      - '.github/workflows/ci-rust.yml'
   pull_request:
     paths:
+      - 'rust/**'
       - 'core/experimental/adamos_kernel/'
+      - '.github/workflows/ci-rust.yml'
 jobs:
   test-rust:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-      - name: Run Tests
+      - name: Run adam_core Tests
+        run: |
+          PY_BIN="$(which python3)"
+          PY_LIBDIR="$("${PY_BIN}" -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR") or "")')"
+          PYO3_PYTHON="${PY_BIN}" LD_LIBRARY_PATH="${PY_LIBDIR}:${LD_LIBRARY_PATH:-}" cargo test --manifest-path rust/Cargo.toml
+      - name: Run Experimental Kernel Tests
         run: cargo test --manifest-path core/experimental/adamos_kernel/Cargo.toml
