@@ -146,6 +146,40 @@ class TestBootFailClosed(unittest.TestCase):
             )
         self.assertIn("SHA-256 drift", str(raised.exception))
 
+    def test_stage2_custom_rules_path_requires_digest_and_changes_boot_sha(self) -> None:
+        alt_rel = "adam_os/contexts/governance/alt_rules.jsonLogic"
+        alt_path = self.root / alt_rel
+        alt_path.write_text(json.dumps({"default_credit_risk": {"logic": {"<=": [{"var": "ltv"}, 0.40]}}}), encoding="utf-8")
+        with self.assertRaises(BootAbortError):
+            boot_credit_kernel(
+                run_id="run-alt-unverified",
+                repo_root=self.root,
+                git_commit_sha="abcdef1234567",
+                jsonlogic_version="v30.1.2",
+                expected_digests=self.digests,
+                rules_rel_path=alt_rel,
+                log_base_dir=self.logs,
+            )
+        ctx_default = boot_credit_kernel(
+            run_id="run-default-rules",
+            repo_root=self.root,
+            git_commit_sha="abcdef1234567",
+            jsonlogic_version="v30.1.2",
+            expected_digests=self.digests,
+            log_base_dir=self.logs,
+        )
+        alt_digests = {**self.digests, alt_rel: _sha256(alt_path.read_text(encoding="utf-8"))}
+        ctx_alt = boot_credit_kernel(
+            run_id="run-alt-verified",
+            repo_root=self.root,
+            git_commit_sha="abcdef1234567",
+            jsonlogic_version="v30.1.2",
+            expected_digests=alt_digests,
+            rules_rel_path=alt_rel,
+            log_base_dir=self.logs,
+        )
+        self.assertNotEqual(ctx_default.manifest.boot_sha256, ctx_alt.manifest.boot_sha256)
+
     def test_sandbox_fs_blocks_traversal_and_quarantine(self) -> None:
         fs = SandboxFS(allowed_root=self.root)
         outside = self.root.parent / "secret.txt"

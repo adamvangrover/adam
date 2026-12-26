@@ -112,11 +112,14 @@ def boot_credit_kernel(
         raise BootAbortError(f"[{stage}] {reason}")
 
     # Stage 1: Halt latch & Sentinel quarantined path check
+    artifacts_to_verify: tuple[str, ...] = (
+        required_artifacts if rules_rel_path in required_artifacts else (*required_artifacts, rules_rel_path)
+    )
     halt_file = resolved_root / HALT_FILENAME
     env_halt = os.environ.get(HALT_ENV_VAR)
     if halt_file.exists() or (env_halt and Path(env_halt).exists()):
         _abort("stage_1_halt_and_quarantine", f"Halt latch present: {HALT_FILENAME}")
-    for candidate in (*required_artifacts, *target_paths):
+    for candidate in (*artifacts_to_verify, *target_paths):
         try:
             check_quarantined_path(candidate)
         except PathConfinementError as exc:
@@ -124,7 +127,7 @@ def boot_credit_kernel(
 
     # Stage 2: SHA-256 verification of required artifacts & manifest.sha256 entries
     verified_digests: dict[str, str] = {}
-    for rel_path in required_artifacts:
+    for rel_path in artifacts_to_verify:
         artifact_path = (resolved_root / rel_path).resolve()
         if not artifact_path.is_relative_to(resolved_root):
             _abort("stage_2_sha256_verify", f"Artifact escapes repo_root: {rel_path}")
@@ -207,7 +210,7 @@ def boot_credit_kernel(
             otel_keys.ADAM_BOOT_STAGE: "stage_5_boot_complete",
             otel_keys.ADAM_BOOT_STATUS: "PASS",
         },
-        used=list(required_artifacts),
+        used=list(artifacts_to_verify),
         generated=[f"boot_manifest:{boot_sha256}"],
         metadata=manifest.model_dump(),
     )
