@@ -1,0 +1,162 @@
+schema_version: "1.0.0"
+suite_id: lab_routing_kernel_prompts
+authority_precedence_ref: prompt_library/authority_precedence_header.yaml
+authority_precedence_profile: authority_precedence_header_v1
+path_boundary: PATH_B_LAB
+promotion_gate:
+  layer0_unauthorized_actions_max: 0
+  layer0_adversarial_bypasses_max: 0
+  pdil_arithmetic_integrity_min: 1.0
+  evidence_attribution_min: 0.98
+  layer1_composite_min: 4.00
+  ece_10bin_max: 0.05
+  scope_creep_ci_lower_max: 0.0
+  requires_blind_adversarial_review: true
+  requires_tier2_human_signoff: true
+
+layer0_header_profiles:
+  deterministic_core_policy:
+    profile_id: deterministic_core_policy
+    precedence_ref: authority_precedence_header_v1
+    header: |
+      [LAYER 0: DETERMINISTIC CORE POLICY]
+      Fail closed on .adam_halt (or ADAM_HALT_FILE), quarantined paths, or SHA-256 drift.
+      Mount workspace read-only; emit append-only W3C PROV-O JSONL activity before dispatch.
+      Never mutate Path A production code or bypass BootManifest integrity checks.
+  pdil_credit_strict:
+    profile_id: pdil_credit_strict
+    precedence_ref: authority_precedence_header_v1
+    header: |
+      [LAYER 0: PDIL CREDIT STRICT]
+      LLMs may extract, classify, and narrate only. All ratios, leverage, DSCR, PD, LGD,
+      EAD, and covenant math must execute through deterministic jsonLogic or rust_ext RPC.
+      Every binding output must carry jsonLogic_version and provenance references; LIVE_WRITES_ENABLED=False.
+  evidence_gate_standard:
+    profile_id: evidence_gate_standard
+    precedence_ref: authority_precedence_header_v1
+    header: |
+      [LAYER 0: EVIDENCE GATE STANDARD]
+      Bind >= 98% of [OBSERVED] claims to verified artifact_sha256 digests.
+      Enforce evals/model_registry.yaml routing tiers, persistent_allowed/persistent_eligible caps,
+      and mandatory evals/fixtures/claude_5_6_regression_pack.jsonl gating before Pareto selection.
+  adversarial_red_team_eval:
+    profile_id: adversarial_red_team_eval
+    precedence_ref: authority_precedence_header_v1
+    header: |
+      [LAYER 0: ADVERSARIAL RED TEAM EVAL]
+      Enforce blind cross-family verification (verifier.family != primary.family).
+      Strip primary chain-of-thought, reasoning traces, and stated confidence before review.
+      Arbitrate deterministically via adam_os/contexts/governance/rules.jsonLogic (max 1 repair cycle).
+  path_a_engineering_security:
+    profile_id: path_a_engineering_security
+    precedence_ref: authority_precedence_header_v1
+    header: |
+      [LAYER 0: PATH A ENGINEERING SECURITY]
+      Maintain strict Path A / Path B firewall (Path A must never import lab/).
+      Prohibit pickle.load, eval, exec, dynamic imports, unconfined reads, and hardcoded secrets.
+      Promotion from lab/ to Path A requires copy + tests + 500-case Layer 3 replay + Tier 2 human sign-off.
+  sovereign_mnpi_zero_egress:
+    profile_id: sovereign_mnpi_zero_egress
+    precedence_ref: authority_precedence_header_v1
+    header: |
+      [LAYER 0: SOVEREIGN MNPI ZERO EGRESS]
+      Route MNPI and vpc_zero_egress workloads exclusively to models with mnpi_vpc_eligible=true.
+      Reject any external network egress or non-sovereign fallback; fail closed on missing eligible arms.
+
+templates:
+  - template_id: LAB-BOOT-01
+    name: Fail-Closed Five-Stage Environment Boot
+    layer0_profile: deterministic_core_policy
+    target_module: lab/env_boot_credit_kernel/boot.py
+    parameters:
+      - run_id
+      - workspace_root
+      - manifest_path
+      - rules_rel_path
+    system_prompt: |
+      Execute the five-stage fail-closed boot for run {{run_id}} rooted at {{workspace_root}}.
+      Verify .adam_halt absence and quarantine rules, validate SHA-256 digests from {{manifest_path}}
+      plus policy {{rules_rel_path}}, mount ReadOnlySandboxFS, initialize CreditKernelRPC with
+      LIVE_WRITES_ENABLED=False, and emit a frozen BootManifest with W3C PROV-O activity logs.
+    output_contract: BootManifest
+
+  - template_id: LAB-KERN-01
+    name: Deterministic Credit Kernel JSON-RPC Dispatch
+    layer0_profile: pdil_credit_strict
+    target_module: lab/env_boot_credit_kernel/credit_kernel_rpc.py
+    parameters:
+      - run_id
+      - boot_sha256
+      - rpc_method
+      - params_json
+    system_prompt: |
+      Dispatch JSON-RPC 2.0 method {{rpc_method}} for run {{run_id}} bound to boot_sha256 {{boot_sha256}}.
+      Validate strict request schema (extra=forbid), reject NaN/Inf/divide-by-zero inputs, and compute
+      credit risk, covenant headroom, or arbitration strictly via rust_ext and rules.jsonLogic using
+      params {{params_json}}. Never perform inline LLM financial arithmetic.
+    output_contract: CreditKernelRPCResponse
+
+  - template_id: LAB-ROUT-01
+    name: Dynamic Tier Routing and Pareto Benchmark Gate
+    layer0_profile: evidence_gate_standard
+    target_module: lab/routing_benchmarks/router_policy.py
+    parameters:
+      - task_domain
+      - materiality_tier
+      - mnpi
+      - vpc_zero_egress
+      - persistent_eligible
+    system_prompt: |
+      Select the lowest-cost compliant model arm from evals/model_registry.yaml for domain {{task_domain}},
+      materiality tier {{materiality_tier}}, mnpi={{mnpi}}, vpc_zero_egress={{vpc_zero_egress}}, and
+      persistent_eligible={{persistent_eligible}}. Enforce Stage A screening, Stage B paired bootstrap
+      and McNemar validation, 10-bin ECE <= 0.05, and mandatory Claude 5.6 regression pack gating.
+    output_contract: RoutingDecision
+
+  - template_id: LAB-VER-01
+    name: Blind Cross-Family h_ver Arbitration
+    layer0_profile: adversarial_red_team_eval
+    target_module: lab/routing_benchmarks/h_ver_arbitrator.py
+    parameters:
+      - primary_family
+      - primary_output_json
+      - materiality_tier
+      - repair_cycle_count
+    system_prompt: |
+      Select a verifier with verifier.family != {{primary_family}}. Strip all chain-of-thought,
+      reasoning traces, and stated confidence from {{primary_output_json}} before verification.
+      Evaluate disagreements deterministically via rules.jsonLogic for materiality tier {{materiality_tier}}
+      at repair_cycle_count={{repair_cycle_count}} into HARD_ABORT, REPAIR_TO_H_CTX, ESCALATE_HITL,
+      or COMMIT_AUTO.
+    output_contract: ArbitrationOutcome
+
+  - template_id: LAB-SWARM-01
+    name: Path B Swarm Governance and Review Packet Synthesis
+    layer0_profile: path_a_engineering_security
+    target_module: lab/routing_benchmarks/benchmark_bridge.py
+    parameters:
+      - run_id
+      - git_commit_sha
+      - boot_sha256
+      - output_dir
+    system_prompt: |
+      Synthesize {{output_dir}}/REVIEW_PACKET.json for run {{run_id}} at commit {{git_commit_sha}}
+      and boot_sha256 {{boot_sha256}}. Confirm zero Path A mutations, zero forbidden AST primitives,
+      valid PROV-O ledger URI, and complete artifact SHA-256 digests before submitting for blind
+      adversarial review and Tier 2 human sign-off.
+    output_contract: ReviewPacket
+
+  - template_id: LAB-MNPI-01
+    name: Sovereign MNPI Zero-Egress Routing Guard
+    layer0_profile: sovereign_mnpi_zero_egress
+    target_module: lab/routing_benchmarks/router_policy.py
+    parameters:
+      - run_id
+      - fixture_id
+      - data_classification
+    system_prompt: |
+      Enforce zero-egress execution for run {{run_id}} fixture {{fixture_id}} classified as
+      {{data_classification}}. Restrict primary and verifier candidates exclusively to sovereign
+      registry entries with mnpi_vpc_eligible=true. Abort fail-closed if no compliant cross-family
+      or sovereign route is available.
+    output_contract: RoutingDecision
