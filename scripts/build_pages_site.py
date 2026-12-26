@@ -673,8 +673,19 @@ def generate_ag_ui_manifest(
     )
 
     llms_src = repo / "llms.txt"
-    if llms_src.is_file():
-        _copy_file(llms_src, out / "llms.txt")
+    llms_base = llms_src.read_text(encoding="utf-8").rstrip() if llms_src.is_file() else "# ADAM OS"
+    pages_addendum = (
+        "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
+        f"- AG-UI Manifest (`ag-ui/1.0`, deterministic PDIL tools): `{BASE_PATH}ag-ui.json`\n"
+        f"- A2A Agent Card: `{BASE_PATH}.well-known/agent.json`\n"
+        f"- 2026 Year-End Lookback & 2027 Multi-Quarter Outlook Hub: `{BASE_PATH}outlook-2027/`\n"
+        f"- 2026/2027 Annual Print Dossier: `{BASE_PATH}dossiers/year-end-2026-outlook-2027.html`\n"
+        f"- Site Map: `{BASE_PATH}site_map.json`\n"
+        f"- Evergreen SVG Visuals: `{BASE_PATH}assets/visuals/2026-lookback-regime-map.svg`, "
+        f"`{BASE_PATH}assets/visuals/2027-quarterly-horizon-radar.svg`, "
+        f"`{BASE_PATH}assets/visuals/adam-agui-dual-surface-architecture.svg`\n"
+    )
+    (out / "llms.txt").write_text(llms_base + pages_addendum, encoding="utf-8")
     return ag_ui
 
 

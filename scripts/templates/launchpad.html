@@ -24,14 +24,22 @@
   }
   </script>
   <style>
-    :root {
-      --adam-bg: #0b0f17; --adam-bg-elevated: #111827; --adam-bg-subtle: #162033;
-      --adam-fg: #e5edf8; --adam-fg-muted: #94a3b8; --adam-border: #24324a;
-      --adam-accent: #38bdf8; --adam-accent-2: #818cf8; --adam-ok: #34d399;
-      --adam-warn: #fbbf24; --adam-danger: #f87171; --adam-radius: 6px;
-      --adam-font-sans: "Inter", system-ui, sans-serif;
-      --adam-font-mono: "JetBrains Mono", ui-monospace, monospace;
-      --adam-font-serif: "Newsreader", Georgia, serif;
+    :root, html[data-skin] {
+      --adam-bg: var(--bg-app, #0b0f17);
+      --adam-bg-elevated: var(--bg-surface, #111827);
+      --adam-bg-subtle: var(--bg-elevated, #162033);
+      --adam-fg: var(--text-primary, #e5edf8);
+      --adam-fg-muted: var(--text-muted, #94a3b8);
+      --adam-border: var(--border-color, #24324a);
+      --adam-accent: var(--accent-primary, #38bdf8);
+      --adam-accent-2: var(--accent-secondary, #818cf8);
+      --adam-ok: var(--accent-secondary, #34d399);
+      --adam-warn: var(--accent-warn, #fbbf24);
+      --adam-danger: var(--accent-danger, #f87171);
+      --adam-radius: var(--radius-panel, 6px);
+      --adam-font-sans: var(--font-ui, "Inter", system-ui, sans-serif);
+      --adam-font-mono: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+      --adam-font-serif: var(--font-serif, "Newsreader", Georgia, serif);
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--adam-bg); color: var(--adam-fg); font-family: var(--adam-font-sans); min-height: 100vh; display: flex; flex-direction: column; }
