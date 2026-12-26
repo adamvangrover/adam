@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Literal, Optional, Sequence
 
 from evals.runner.model_client import MultiFamilyModelClient
 from evals.runner.prompt_builder import build_blind_verifier_payload, build_model_prompt_payload
-from evals.runner.run_benchmark import DEFAULT_MANIFEST, DEFAULT_SCHEMA, load_fixtures, verify_manifest_or_abort
+from evals.runner.run_benchmark import DEFAULT_MANIFEST, DEFAULT_SCHEMA, ManifestError
 from evals.runner.scorer import ArmSummary, ScoredRun, VerifierJudgment, rank_arms, score_run, summarize_arm
 from evals.schemas.benchmark_run import BenchmarkFixture
 from lab.env_boot_credit_kernel import BootContext, CreditKernelRPCRequest, ReviewPacket, otel_keys
@@ -100,6 +100,27 @@ class BenchmarkBridge:
             usage_estimated=True,
         )
 
+    def _verify_and_load_fixtures(self, fixtures_path: str) -> List[BenchmarkFixture]:
+        """Verify manifest digests and load fixtures strictly from the booted sandbox checkout."""
+        sandbox = self._boot_ctx.sandbox
+        pinned: Dict[str, str] = {}
+        for line in sandbox.read_text(DEFAULT_MANIFEST).splitlines():
+            if not line.strip():
+                continue
+            digest, _, rel = line.strip().partition("  ")
+            pinned[Path(rel).as_posix()] = digest.lower()
+        for target in (fixtures_path, DEFAULT_SCHEMA):
+            rel = Path(target).as_posix()
+            if rel not in pinned:
+                raise ManifestError(f"not pinned in manifest: {rel}")
+            if sandbox.sha256_file(rel) != pinned[rel]:
+                raise ManifestError(f"digest mismatch (tampered?): {rel}")
+        return [
+            BenchmarkFixture.model_validate_json(line)
+            for line in sandbox.read_text(fixtures_path).splitlines()
+            if line.strip()
+        ]
+
     def run_stage(
         self,
         *,
@@ -113,11 +134,8 @@ class BenchmarkBridge:
         write_review_packet: bool = True,
     ) -> BridgeRunResult:
         """Run Stage A (1 rep) or Stage B (3 reps + mandatory regression pack) and emit ReviewPacket."""
-        verify_manifest_or_abort(fixtures_path, DEFAULT_MANIFEST, DEFAULT_SCHEMA)
-        verify_manifest_or_abort(regression_pack_path, DEFAULT_MANIFEST, DEFAULT_SCHEMA)
-
-        fixtures = [fx for fx, _ in load_fixtures(fixtures_path)]
-        reg_fixtures = [fx for fx, _ in load_fixtures(regression_pack_path)]
+        fixtures = self._verify_and_load_fixtures(fixtures_path)
+        reg_fixtures = self._verify_and_load_fixtures(regression_pack_path)
         reps = 1 if stage == "A" else 3
 
         runs_by_arm: Dict[str, List[ScoredRun]] = {m: [] for m in models}
