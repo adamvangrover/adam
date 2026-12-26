@@ -215,11 +215,12 @@ def _challenger_verdicts(report: dict, evidence_doc: dict, evidence_sha256: str)
                 "arbitration_decision": "HARD_ABORT" if l0 == "FAIL" else "ESCALATE_HITL",
                 "allowed_actions": _allowed_actions(l0),
                 "status": "PENDING",
-                "summary": "Cross-family blind challenge (CoT and self-reported confidence stripped) awaiting Tier 2 review.",
+                "summary": "No live blind challenge recorded yet; awaiting cross-family challenge run before Tier 2 review.",
                 "metadata": {
-                    "cross_family_verified": True,
-                    "cot_stripped": True,
-                    "self_confidence_stripped": True,
+                    "verdict_source": "awaiting_live_challenge",
+                    "cross_family_verified": False,
+                    "cot_stripped": False,
+                    "self_confidence_stripped": False,
                     "harness_module": MARKET_HARNESS,
                     "evidence_envelopes_count": len(evidence_doc.get("evidence_envelopes", [])),
                 },
@@ -247,7 +248,9 @@ def _review_packets(report: dict, evidence_doc: dict, evidence_sha256: str) -> d
             except (OSError, json.JSONDecodeError):
                 continue
             if isinstance(doc, dict):
-                l0 = str(doc.get("layer0_status") or "HOLD")
+                l0 = str(doc.get("layer0_verdict") or doc.get("layer0_status") or "HOLD").upper()
+                if l0 not in ("PASS", "HOLD", "FAIL"):
+                    l0 = "FAIL" if "FAIL" in l0 else "HOLD"
                 packets.append(
                     {
                         "task_id": str(doc.get("run_id") or fp.parent.name),
@@ -329,8 +332,15 @@ def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
             "artifact_id": "evidence_envelope",
             "path": EVIDENCE,
             "sha256": evidence_sha256,
-            "status": "SEALED",
-            "notes": f"layer0_status={report.get('layer0_status', 'HOLD')}",
+            "status": (
+                "SEALED"
+                if report.get("layer0_status") == "PASS" and not report.get("integrity_findings")
+                else "PENDING_SEAL"
+            ),
+            "notes": (
+                f"layer0_status={report.get('layer0_status', 'HOLD')}, "
+                f"integrity_findings={len(report.get('integrity_findings') or [])}"
+            ),
         },
         {
             "artifact_id": "market_snapshot_v1",

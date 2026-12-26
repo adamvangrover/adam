@@ -331,6 +331,8 @@ function renderOperatorInbox() {
     if (inboxState.filter === key) btn.className = "active";
     btn.onclick = () => {
       inboxState.filter = key;
+      $("inbox-draft-msg").textContent = "";
+      $("inbox-draft-out").textContent = "";
       renderOperatorInbox();
     };
     filters.appendChild(btn);
