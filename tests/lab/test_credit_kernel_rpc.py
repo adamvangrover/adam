@@ -154,6 +154,15 @@ def test_arbitration_calculator_uses_rules_jsonlogic_and_composite(booted_ctx) -
     )
     assert hard_abort.result["decision"] == "HARD_ABORT"
 
+    held = booted_ctx.rpc.dispatch(
+        _req(
+            booted_ctx,
+            "arbitration_calculator",
+            {"layer0_status": "HOLD", "pd_divergence_bps": 0.0, "pdil_headroom_pct": 20.0},
+        )
+    )
+    assert held.result["decision"] == "ESCALATE_HITL"
+
     composite = booted_ctx.rpc.dispatch(
         _req(
             booted_ctx,

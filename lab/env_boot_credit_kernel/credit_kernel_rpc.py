@@ -236,6 +236,8 @@ class CreditKernelRPC:
                 if override_key in params:
                     data[override_key] = params[override_key]
             decision = str(jsonLogic(arb_rule["logic"], data))
+            if data["layer0_status"] != "PASS" and decision == "COMMIT_AUTO":
+                decision = "ESCALATE_HITL"
             return (
                 {"decision": decision, "engine": "jsonLogic", "inputs": data},
                 "jsonLogic(rules.jsonLogic::arbitration_decision)",
