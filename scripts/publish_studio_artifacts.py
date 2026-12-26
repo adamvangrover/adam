@@ -358,6 +358,14 @@ def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
         },
     ]
 
+    all_ready = all(item["status"] in ("SEALED", "READY") for item in capture_items)
+    if not manifest_signed:
+        seal_status = "MANIFEST_UNSIGNED"
+    elif not all_ready:
+        seal_status = "PENDING_EVIDENCE_SEAL"
+    else:
+        seal_status = "READY_TO_SEAL"
+
     return {
         "schema_version": "adam_loop_bundle.v1",
         "bundle_id": "adam-loop-bundle",
@@ -367,7 +375,7 @@ def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
         "capture_pass1": {
             "snapshot_id": "CAPTURE_PASS1",
             "target_seal_utc": "2026-12-31T21:05:00Z",
-            "seal_status": "READY_TO_SEAL" if manifest_signed else "MANIFEST_UNSIGNED",
+            "seal_status": seal_status,
             "cli_handoff": "adam verify --write-manifest --approved-by adamvangrover --base-ref main",
             "artifacts": capture_items,
         },

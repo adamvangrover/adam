@@ -173,6 +173,7 @@ const inboxState = {
   items: [],
   filter: "all",
   selectedId: null,
+  displayedId: null,
   killLatch: false,
   provContext: null,
 };
@@ -261,6 +262,12 @@ function upsertInboxItems(sourceType, newItems) {
 
 function renderInboxDetail(item) {
   const pane = $("inbox-detail");
+  const nextId = item ? item.inbox_key : null;
+  if (nextId !== inboxState.displayedId) {
+    inboxState.displayedId = nextId;
+    $("inbox-draft-msg").textContent = "";
+    $("inbox-draft-out").textContent = "";
+  }
   if (!item) {
     pane.hidden = true;
     return;
@@ -331,8 +338,6 @@ function renderOperatorInbox() {
     if (inboxState.filter === key) btn.className = "active";
     btn.onclick = () => {
       inboxState.filter = key;
-      $("inbox-draft-msg").textContent = "";
-      $("inbox-draft-out").textContent = "";
       renderOperatorInbox();
     };
     filters.appendChild(btn);
