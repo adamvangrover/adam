@@ -1,6 +1,7 @@
 """Thin fidelity-tier adapters wrapping existing ADAM simulation engines."""
 from __future__ import annotations
 
+import inspect
 import logging
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Protocol, Tuple
 
@@ -11,6 +12,7 @@ from core.engine.world_model.types import Fidelity, SimulationBudget
 logger = logging.getLogger(__name__)
 
 NeuroSymbolicValidator = Callable[[str, str], Awaitable[Dict[str, Any]]]
+DynamicAgentHook = Callable[[Dict[str, Any], int], Any]
 
 
 class FidelityAdapter(Protocol):
@@ -220,9 +222,11 @@ class L3FullAdapter:
         self,
         swarm_engine: Optional[MiroFishSwarmEngine] = None,
         validator: Optional[NeuroSymbolicValidator] = None,
+        dynamic_agent_hook: Optional[DynamicAgentHook] = None,
     ):
         self._swarm_engine = swarm_engine
         self._validator = validator
+        self._dynamic_agent_hook = dynamic_agent_hook
 
     def _build_engine(self, budget: SimulationBudget, cycles: int) -> MiroFishSwarmEngine:
         if self._swarm_engine is not None:
@@ -238,14 +242,24 @@ class L3FullAdapter:
         cycles = max(1, min(depth, budget.max_cycles)) if depth else budget.max_cycles
         engine = self._build_engine(budget, cycles)
 
-        target = str(state.get("target") or state.get("query") or "MARKET")
-        seed_parameters = dict(state.get("seed_parameters") or {})
+        enriched_state = dict(state)
+        hook = enriched_state.get("_dynamic_agent_hook") or self._dynamic_agent_hook
+        if hook is not None:
+            hook_result = hook(enriched_state, depth)
+            if inspect.isawaitable(hook_result):
+                hook_result = await hook_result
+            enriched_state["dynamic_agents"] = hook_result
+
+        target = str(enriched_state.get("target") or enriched_state.get("query") or "MARKET")
+        seed_parameters = dict(enriched_state.get("seed_parameters") or {})
         if not seed_parameters:
             seed_parameters = {
                 "target": target,
-                "sentiment": state.get("sentiment", "Bearish"),
-                "context": state.get("context", {}),
+                "sentiment": enriched_state.get("sentiment", "Bearish"),
+                "context": enriched_state.get("context", {}),
             }
+        if "dynamic_agents" in enriched_state:
+            seed_parameters["dynamic_agents"] = enriched_state["dynamic_agents"]
 
         await engine.initialize_environment(seed_parameters=seed_parameters, load_dynamic_agents=True)
         simulation_data = await engine.run_simulation_cycles(cycles=cycles)
@@ -255,10 +269,12 @@ class L3FullAdapter:
 
         synthesis = await engine.synthesize_report()
 
-        validator = state.get("_validator") or self._validator
+        validator = enriched_state.get("_validator") or self._validator
         if validator is not None and not budget.mock_mode:
             validation = await validator(synthesis, f"Validate swarm output for: {target}")
-            score = validation.get("meta_reflection", {}).get("score", 10)
+            if isinstance(validation, dict) and validation.get("passed") is False:
+                raise RuntimeError(f"Neuro-symbolic validation failed: {validation}")
+            score = validation.get("meta_reflection", {}).get("score", 10) if isinstance(validation, dict) else 10
             signoff = score >= 8
         else:
             validation = {"meta_reflection": {"score": 8, "mode": "deterministic_fixture"}}

@@ -32,6 +32,10 @@ class ScoredOutcome:
     rationale: str = "Executed analytical task based on swarm state."
     action_type: str = "ANALYZE"
 
+    @property
+    def confidence_label(self) -> str:
+        return "[CALIBRATED]" if self.calibrated else "[UNCALIBRATED]"
+
 
 class ConfidenceScorer(Protocol):
     """Pluggable interface for scoring/calibrating agent outputs."""
@@ -128,7 +132,12 @@ class AgentPersonaAdapter(BasePersona):
             self.memory.append(action.model_dump())
             await self.board.deposit(
                 signal_type="simulation.actions.agent",
-                data={"cycle": cycle, "calibrated": scored.calibrated, **action.model_dump()},
+                data={
+                    "cycle": cycle,
+                    "calibrated": scored.calibrated,
+                    "confidence_label": scored.confidence_label,
+                    **action.model_dump(),
+                },
                 intensity=action.confidence * 10,
                 source=self.agent_id
             )

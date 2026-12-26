@@ -33,9 +33,16 @@ class SimulationBudget(BaseModel):
     agent_count: int = Field(default=10, ge=1)
     max_cycles: int = Field(default=5, ge=1)
     max_steps: Optional[int] = Field(default=None, ge=1)
+    max_latency_ms: Optional[int] = Field(default=None, ge=1)
+    max_tokens: Optional[int] = Field(default=None, ge=0)
     timeout_seconds: Optional[float] = Field(default=None, gt=0.0)
     mock_mode: bool = Field(default=False)
     allow_mock_fallback: bool = Field(default=True)
+
+    @property
+    def cycles(self) -> int:
+        """Alias for ``max_cycles`` for callers expecting a ``cycles`` attribute."""
+        return self.max_cycles
 
 
 class SimulationResult(BaseModel):
@@ -54,6 +61,11 @@ class SimulationResult(BaseModel):
     ts_recv: str
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
+    @property
+    def degraded_from(self) -> Optional[Fidelity]:
+        """Original requested fidelity when graceful degradation occurred, else None."""
+        return self.requested_fidelity if self.degraded else None
+
     def downstream_metadata(self) -> Dict[str, Any]:
         """Required metadata envelope for downstream consumers (EXPERIENCE.md Section 2)."""
         return {
@@ -62,6 +74,20 @@ class SimulationResult(BaseModel):
             "confidence": self.confidence,
             "calibrated": self.calibrated,
             "confidence_label": self.confidence_label,
+        }
+
+    def to_downstream_payload(self) -> Dict[str, Any]:
+        """Full downstream payload carrying prediction alongside required calibration metadata."""
+        return {
+            "fidelity": self.fidelity.value,
+            "depth": self.depth,
+            "confidence": self.confidence,
+            "confidence_label": self.confidence_label,
+            "calibrated": self.calibrated,
+            "state_hash": self.state_hash,
+            "degraded_from": self.degraded_from.value if self.degraded_from else None,
+            "prediction": self.prediction,
+            "metadata": self.metadata,
         }
 
 
