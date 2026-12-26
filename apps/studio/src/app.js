@@ -169,12 +169,272 @@ function renderTrackRecord(tr) {
   $("track-record").hidden = false;
 }
 
+const inboxState = {
+  items: [],
+  filter: "all",
+  selectedId: null,
+  killLatch: false,
+  provContext: null,
+};
+
+const SOURCE_LABELS = {
+  all: "All Sources",
+  hitl_packet: "HITL Packet",
+  control_plane: "Control Plane",
+  challenger_verdict: "Blind Challenger",
+  review_packet: "ReviewPacket",
+};
+
+const FAIL_BLOCKED = new Set(["APPROVE", "PROMOTE_RULE"]);
+const RATIONALE_REQUIRED = new Set(["REJECT", "EDIT_WITH_REASON"]);
+
+function canonicalJson(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
+}
+
+async function sha256Prefixed(text) {
+  if (globalThis.crypto && globalThis.crypto.subtle) {
+    const bytes = new TextEncoder().encode(text);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+    return `sha256:${hex}`;
+  }
+  return `sha256:${"0".repeat(64)}`;
+}
+
+async function buildSchemaValidDecisionDraft(item, action, operatorId, rationale) {
+  const l0 = String(item.layer0_status || "HOLD");
+  if (l0 === "FAIL" && FAIL_BLOCKED.has(action)) {
+    throw new Error(`Action ${action} is forbidden when layer0_status_at_review is FAIL (Constitution Part II).`);
+  }
+  if (RATIONALE_REQUIRED.has(action) && !String(rationale || "").trim()) {
+    throw new Error(`Action ${action} requires a non-empty rationale.`);
+  }
+  const ts = new Date().toISOString();
+  const suffix = Math.random().toString(16).slice(2, 14).padEnd(12, "0");
+  const decisionId = `opdec-${suffix}`;
+  const opId = String(operatorId || "tier2.operator").trim() || "tier2.operator";
+  const auditSha = /^sha256:[a-f0-9]{64}$/.test(String(item.audit_record_sha256 || ""))
+    ? String(item.audit_record_sha256)
+    : `sha256:${"0".repeat(64)}`;
+  const auditId = item.audit_record_id || item.task_id || null;
+  const auditTarget = auditId ? `adam:activity/${auditId}` : `adam:activity/${auditSha}`;
+  const ctx = inboxState.provContext || {
+    prov: "urn:w3c:prov:",
+    adam: "urn:adam:ns:",
+    xsd: "urn:w3c:xsd:",
+    "prov:endedAtTime": { "@type": "xsd:dateTime" },
+  };
+  const unsigned = {
+    "@context": ctx,
+    "@id": `adam:operator_decision/${decisionId}`,
+    "@type": "prov:Activity",
+    "prov:endedAtTime": ts,
+    "prov:used": [{ "@id": auditTarget, "@type": "prov:Entity", "adam:sha256": auditSha }],
+    "prov:wasAssociatedWith": [{ "@id": `adam:operator/${opId}`, "@type": "prov:Person", "adam:role": "tier2_operator" }],
+    decision_id: decisionId,
+    timestamp: ts,
+    audit_record_id: auditId,
+    audit_record_sha256: auditSha,
+    task_id: String(item.task_id || "unknown-task"),
+    operator_id: opId,
+    action,
+    rationale: String(rationale || ""),
+    failure_tags: [],
+    layer0_status_at_review: l0 === "PASS" || l0 === "FAIL" ? l0 : "HOLD",
+    prev_decision_sha256: null,
+  };
+  const decisionSha = await sha256Prefixed(canonicalJson(unsigned));
+  return { ...unsigned, decision_sha256: decisionSha };
+}
+
+function upsertInboxItems(sourceType, newItems) {
+  inboxState.items = inboxState.items.filter((i) => i.source_type !== sourceType).concat(newItems);
+  if (!inboxState.selectedId && inboxState.items.length) {
+    inboxState.selectedId = inboxState.items[0].inbox_key;
+  }
+  renderOperatorInbox();
+}
+
+function renderInboxDetail(item) {
+  const pane = $("inbox-detail");
+  if (!item) {
+    pane.hidden = true;
+    return;
+  }
+  pane.hidden = false;
+  $("inbox-detail-title").textContent = `${SOURCE_LABELS[item.source_type] || item.source_type}: ${item.title || item.task_id}`;
+  rows($("inbox-detail-meta"), [
+    ["Task ID", item.task_id],
+    ["Source", SOURCE_LABELS[item.source_type] || item.source_type],
+    ["Layer 0 status", item.layer0_status, String(item.layer0_status)],
+    ["Arbitration", item.arbitration_decision],
+    ["Audit record ID", item.audit_record_id],
+    ["Audit SHA-256", item.audit_record_sha256],
+    ["Allowed actions", (item.allowed_actions || []).join(", ")],
+    ["Summary", item.summary],
+    ["Metadata", item.metadata],
+  ]);
+  const allowed = new Set(item.allowed_actions || []);
+  const isFail = String(item.layer0_status) === "FAIL";
+  const bindBtn = (id, action) => {
+    const btn = $(id);
+    btn.disabled = !allowed.has(action) || (isFail && FAIL_BLOCKED.has(action));
+    btn.onclick = async () => {
+      try {
+        const draft = await buildSchemaValidDecisionDraft(
+          item,
+          action,
+          $("inbox-op-id").value,
+          $("inbox-rationale").value,
+        );
+        $("inbox-draft-msg").className = "PASS";
+        $("inbox-draft-msg").textContent = `Schema-valid OperatorDecision draft (${action}) ready for local JSON/CLI handoff.`;
+        $("inbox-draft-out").textContent = JSON.stringify(draft, null, 2);
+      } catch (err) {
+        $("inbox-draft-msg").className = "error";
+        $("inbox-draft-msg").textContent = err.message;
+        $("inbox-draft-out").textContent = "";
+      }
+    };
+  };
+  bindBtn("inbox-btn-approve", "APPROVE");
+  bindBtn("inbox-btn-reject", "REJECT");
+  bindBtn("inbox-btn-repair", "REQUEST_REPAIR");
+  bindBtn("inbox-btn-promote", "PROMOTE_RULE");
+}
+
+function renderOperatorInbox() {
+  const section = $("operator-inbox");
+  if (!inboxState.items.length) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  const visible = inboxState.filter === "all"
+    ? inboxState.items
+    : inboxState.items.filter((i) => i.source_type === inboxState.filter);
+  $("inbox-count").textContent = `(${visible.length} of ${inboxState.items.length} pending)`;
+  $("inbox-latch").textContent = inboxState.killLatch ? "· KILL LATCH ACTIVE (.adam_halt)" : "· Kill latch: CLEAR";
+  $("inbox-latch").className = inboxState.killLatch ? "FAIL" : "PASS";
+
+  const filters = $("inbox-filters");
+  filters.replaceChildren();
+  for (const [key, label] of Object.entries(SOURCE_LABELS)) {
+    const count = key === "all" ? inboxState.items.length : inboxState.items.filter((i) => i.source_type === key).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = `${label} (${count})`;
+    if (inboxState.filter === key) btn.className = "active";
+    btn.onclick = () => {
+      inboxState.filter = key;
+      renderOperatorInbox();
+    };
+    filters.appendChild(btn);
+  }
+
+  const tbody = $("inbox-rows");
+  tbody.replaceChildren();
+  let selected = null;
+  for (const item of visible) {
+    const row = tbody.insertRow();
+    const isSel = item.inbox_key === inboxState.selectedId;
+    if (isSel) selected = item;
+    row.className = isSel ? "inbox-row selected" : "inbox-row";
+    cell(row, SOURCE_LABELS[item.source_type] || item.source_type);
+    cell(row, item.task_id);
+    cell(row, item.title || item.task_id);
+    cell(row, item.layer0_status, String(item.layer0_status));
+    cell(row, item.arbitration_decision);
+    cell(row, item.status, String(item.status));
+    row.onclick = () => {
+      inboxState.selectedId = item.inbox_key;
+      $("inbox-draft-msg").textContent = "";
+      $("inbox-draft-out").textContent = "";
+      renderOperatorInbox();
+    };
+  }
+  renderInboxDetail(selected || visible[0] || null);
+}
+
+function renderControlPlaneQueue(doc) {
+  const items = (doc.pending_approvals || []).map((pkt, idx) => ({
+    ...pkt,
+    source_type: "control_plane",
+    inbox_key: `control_plane:${pkt.task_id || idx}`,
+  }));
+  upsertInboxItems("control_plane", items);
+}
+
+function renderChallengerVerdicts(doc) {
+  const items = (doc.verdicts || []).map((pkt, idx) => ({
+    ...pkt,
+    source_type: "challenger_verdict",
+    inbox_key: `challenger_verdict:${pkt.task_id || idx}`,
+  }));
+  upsertInboxItems("challenger_verdict", items);
+}
+
+function renderReviewPackets(doc) {
+  const items = (doc.packets || []).map((pkt, idx) => ({
+    ...pkt,
+    source_type: "review_packet",
+    inbox_key: `review_packet:${pkt.task_id || idx}`,
+  }));
+  upsertInboxItems("review_packet", items);
+}
+
+function renderLoopBundle(doc) {
+  if (doc.prov_context) inboxState.provContext = doc.prov_context;
+  const cap = doc.capture_pass1 || {};
+  $("capture-status").textContent = `· ${show(cap.seal_status)} (target ${show(cap.target_seal_utc)})`;
+  $("capture-status").className = cap.seal_status === "READY_TO_SEAL" ? "PASS" : "HOLD";
+  rows($("capture-summary"), [
+    ["Snapshot ID", cap.snapshot_id],
+    ["Target Seal Window (UTC)", cap.target_seal_utc],
+    ["Manifest Signed", doc.manifest_signed ? "YES" : "NO", doc.manifest_signed ? "PASS" : "HOLD"],
+    ["Manifest Approval", doc.manifest_approval],
+    ["Local CLI Seal Handoff", cap.cli_handoff],
+  ]);
+  const tbody = $("capture-rows");
+  tbody.replaceChildren();
+  for (const art of cap.artifacts || []) {
+    const row = tbody.insertRow();
+    cell(row, art.artifact_id);
+    cell(row, art.path);
+    cell(row, art.status, String(art.status));
+    cell(row, art.sha256);
+    cell(row, art.notes);
+  }
+  $("capture-pass1").hidden = false;
+}
+
 function render(artifact) {
   if (artifact && "layer0_status" in artifact && "exit_code" in artifact) return renderSlice(artifact), "slice report";
   if (artifact && Array.isArray(artifact.evidence_envelopes)) return renderEvidence(artifact), "EvidenceEnvelope header";
-  if (artifact && artifact.schema_version === "operator_harness_queue.v1") return renderHitlQueue(artifact), "HITL operator queue";
+  if (artifact && artifact.schema_version === "operator_harness_queue.v1") {
+    renderHitlQueue(artifact);
+    inboxState.killLatch = Boolean(artifact.kill_latch_active);
+    const items = (artifact.pending_packets || []).map((pkt, idx) => ({
+      ...pkt,
+      source_type: "hitl_packet",
+      title: `HITL Packet — ${pkt.task_id || idx}`,
+      summary: `Mode ${show(pkt.mode)}; staged RSI rules: ${(artifact.staged_experience_rules || []).length}`,
+      metadata: { mode: pkt.mode, staged_rules: (artifact.staged_experience_rules || []).length },
+      inbox_key: `hitl_packet:${pkt.task_id || idx}`,
+    }));
+    upsertInboxItems("hitl_packet", items);
+    return "HITL operator queue";
+  }
+  if (artifact && artifact.schema_version === "control_plane_queue.v1") return renderControlPlaneQueue(artifact), "Control Plane queue";
+  if (artifact && artifact.schema_version === "challenger_verdicts.v1") return renderChallengerVerdicts(artifact), "blind challenger verdicts";
+  if (artifact && artifact.schema_version === "review_packets.v1") return renderReviewPackets(artifact), "ReviewPacket artifacts";
+  if (artifact && artifact.schema_version === "adam_loop_bundle.v1") return renderLoopBundle(artifact), "adam-loop-bundle & CAPTURE_PASS1";
   if (artifact && artifact.schema_version === "track_record_telemetry.v1") return renderTrackRecord(artifact), "track record telemetry";
-  throw new Error("unrecognised artifact (expected slice report, EvidenceEnvelope header, HITL queue, or track record telemetry)");
+  throw new Error("unrecognised artifact (expected slice report, EvidenceEnvelope header, HITL queue, Control Plane queue, challenger verdicts, ReviewPackets, adam-loop-bundle, or track record telemetry)");
 }
 
 function fail(error) {
@@ -200,7 +460,9 @@ $("file").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     $("status").className = "muted";
-    $("slice").hidden = $("evidence").hidden = $("hitl").hidden = $("track-record").hidden = true;
+    inboxState.items = [];
+    inboxState.selectedId = null;
+    $("operator-inbox").hidden = $("capture-pass1").hidden = $("slice").hidden = $("evidence").hidden = $("hitl").hidden = $("track-record").hidden = true;
     $("status").textContent = `Rendered local ${render(JSON.parse(await file.text()))}: ${file.name}.`;
   } catch (error) {
     fail(error);

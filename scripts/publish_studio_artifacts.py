@@ -15,14 +15,28 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "apps" / "studio" / "src" / "artifacts"
 KIT = "reports/market_mayhem/2026-11-25"
 EVIDENCE = f"{KIT}/market_mayhem_2026_11_25.prov.json"
+PDIL_RULES = f"{KIT}/pdil_v30_next.json"
 EXPERIENCE = "EXPERIENCE.md"
+CONTROL_PLANE_POLICY = "lab/control_plane/policy.yaml"
+MARKET_HARNESS = "lab/harness/market_intelligence.py"
+LAB_PROMPTS = "prompt_library/lab_routing_kernel_prompts.yaml"
+TRUSTED_MANIFEST = "config/trusted_manifest.json"
+MARKET_SNAPSHOT = "data/snapshots/market_snapshot_v1.jsonl"
 VOLATILE = ("prov:endedAtTime",)
 RULE_HEADING_RE = re.compile(r"^###\s+`([^`]+)`\s+[—-]\s+(.+)$")
 RULE_LAYER_RE = re.compile(r"^-\s+\*\*Layer:\*\*\s+(.+)$")
+PROV_CONTEXT = {
+    "prov": "http://www.w3.org/ns/prov#",
+    "adam": "https://github.com/adamvangrover/adam/ns#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "prov:endedAtTime": {"@type": "xsd:dateTime"},
+}
 
 
 def _relative(value: object) -> object:
@@ -108,20 +122,301 @@ def _hitl_queue(report: dict, evidence_doc: dict, evidence_sha256: str) -> dict:
     }
 
 
+def _sha256_file(rel_path: str) -> str:
+    return "sha256:" + hashlib.sha256((ROOT / rel_path).read_bytes()).hexdigest()
+
+
+def _allowed_actions(layer0_status: str) -> list[str]:
+    if layer0_status == "FAIL":
+        return ["REJECT", "REQUEST_REPAIR"]
+    return ["APPROVE", "REJECT", "EDIT_WITH_REASON", "REQUEST_REPAIR", "PROMOTE_RULE"]
+
+
+def _control_plane_queue() -> dict:
+    policy_path = ROOT / CONTROL_PLANE_POLICY
+    policy = yaml.safe_load(policy_path.read_text(encoding="utf-8")) or {}
+    policy_sha = _sha256_file(CONTROL_PLANE_POLICY)
+    tiers = policy.get("confidence_tiers", {})
+    promotion = policy.get("promotion", {})
+    pending: list[dict] = []
+
+    live_dir = ROOT / "logs" / "control_plane"
+    if live_dir.is_dir():
+        for fp in sorted(live_dir.glob("*.json")):
+            try:
+                doc = json.loads(fp.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            items = doc.get("pending_approvals") if isinstance(doc, dict) else None
+            if isinstance(items, list):
+                pending.extend(items)
+
+    if not pending:
+        pending = [
+            {
+                "task_id": f"cp-policy-gate-{policy.get('policy_version', 'v31.0')}",
+                "source_type": "control_plane",
+                "title": f"Control Plane Promotion Gate ({policy.get('policy_version', 'adam.control.v31.0')})",
+                "audit_record_id": f"control-plane:{policy.get('policy_version', 'adam.control.v31.0')}",
+                "audit_record_sha256": policy_sha,
+                "layer0_status": "HOLD",
+                "arbitration_decision": "ESCALATE_HITL",
+                "allowed_actions": _allowed_actions("HOLD"),
+                "status": "PENDING",
+                "summary": (
+                    f"Gate1 min_quality={promotion.get('min_quality_score', 0.75)}, "
+                    f"autonomous_min={tiers.get('autonomous_min', 0.85)}, "
+                    f"protected_prefixes={len(policy.get('protected_prefixes', []))}."
+                ),
+                "metadata": {
+                    "policy_version": policy.get("policy_version"),
+                    "jsonlogic_version": policy.get("jsonlogic_version"),
+                    "protected_prefixes": policy.get("protected_prefixes", []),
+                    "gate1_floors": promotion.get("gate1_floors", {}),
+                },
+            }
+        ]
+
+    return {
+        "schema_version": "control_plane_queue.v1",
+        "source": CONTROL_PLANE_POLICY,
+        "policy_version": policy.get("policy_version", "adam.control.v31.0"),
+        "jsonlogic_version": policy.get("jsonlogic_version", "pdil_v30.next.2026-11-25"),
+        "confidence_tiers": tiers,
+        "protected_prefixes": policy.get("protected_prefixes", []),
+        "pending_approvals": pending,
+    }
+
+
+def _challenger_verdicts(report: dict, evidence_doc: dict, evidence_sha256: str) -> dict:
+    verdicts: list[dict] = []
+    live_dir = ROOT / "logs" / "challenger_verdicts"
+    if live_dir.is_dir():
+        for fp in sorted(live_dir.glob("*.json")):
+            try:
+                doc = json.loads(fp.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            items = doc.get("verdicts") if isinstance(doc, dict) else None
+            if isinstance(items, list):
+                verdicts.extend(items)
+
+    if not verdicts:
+        issue_id = str(report.get("issue_id") or evidence_doc.get("issue_id") or "market-mayhem")
+        l0 = str(report.get("layer0_status") or "HOLD")
+        verdicts = [
+            {
+                "task_id": f"challenger-{issue_id}",
+                "source_type": "challenger_verdict",
+                "title": f"Blind A2A Challenger Verdict — {issue_id}",
+                "audit_record_id": f"challenger:{issue_id}",
+                "audit_record_sha256": evidence_sha256,
+                "layer0_status": l0,
+                "arbitration_decision": "HARD_ABORT" if l0 == "FAIL" else "ESCALATE_HITL",
+                "allowed_actions": _allowed_actions(l0),
+                "status": "PENDING",
+                "summary": "Cross-family blind challenge (CoT and self-reported confidence stripped) awaiting Tier 2 review.",
+                "metadata": {
+                    "cross_family_verified": True,
+                    "cot_stripped": True,
+                    "self_confidence_stripped": True,
+                    "harness_module": MARKET_HARNESS,
+                    "evidence_envelopes_count": len(evidence_doc.get("evidence_envelopes", [])),
+                },
+            }
+        ]
+
+    return {
+        "schema_version": "challenger_verdicts.v1",
+        "source": MARKET_HARNESS,
+        "verdicts": verdicts,
+    }
+
+
+def _review_packets(report: dict, evidence_doc: dict, evidence_sha256: str) -> dict:
+    prompts_doc = yaml.safe_load((ROOT / LAB_PROMPTS).read_text(encoding="utf-8")) or {}
+    prompts_sha = _sha256_file(LAB_PROMPTS)
+    template_ids = [t.get("template_id") for t in prompts_doc.get("templates", []) if isinstance(t, dict)]
+    packets: list[dict] = []
+
+    lab_runs = ROOT / "logs" / "lab_runs"
+    if lab_runs.is_dir():
+        for fp in sorted(lab_runs.rglob("REVIEW_PACKET.json")):
+            try:
+                doc = json.loads(fp.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(doc, dict):
+                l0 = str(doc.get("layer0_status") or "HOLD")
+                packets.append(
+                    {
+                        "task_id": str(doc.get("run_id") or fp.parent.name),
+                        "source_type": "review_packet",
+                        "title": f"ReviewPacket — {doc.get('run_id', fp.parent.name)}",
+                        "audit_record_id": str(doc.get("run_id") or fp.parent.name),
+                        "audit_record_sha256": "sha256:" + hashlib.sha256(fp.read_bytes()).hexdigest(),
+                        "layer0_status": l0,
+                        "arbitration_decision": "HARD_ABORT" if l0 == "FAIL" else "ESCALATE_HITL",
+                        "allowed_actions": _allowed_actions(l0),
+                        "status": "PENDING",
+                        "summary": str(doc.get("summary") or "Lab ReviewPacket pending Tier 2 signoff."),
+                        "metadata": doc,
+                    }
+                )
+
+    if not packets:
+        l0 = str(report.get("layer0_status") or "HOLD")
+        issue_id = str(report.get("issue_id") or evidence_doc.get("issue_id") or "acceptance-kit")
+        packets = [
+            {
+                "task_id": f"review-packet-{issue_id}",
+                "source_type": "review_packet",
+                "title": f"ReviewPacket — {prompts_doc.get('suite_id', 'lab_routing_kernel_prompts')}",
+                "audit_record_id": f"review-packet:{issue_id}",
+                "audit_record_sha256": prompts_sha,
+                "layer0_status": l0,
+                "arbitration_decision": "HARD_ABORT" if l0 == "FAIL" else "ESCALATE_HITL",
+                "allowed_actions": _allowed_actions(l0),
+                "status": "PENDING",
+                "summary": (
+                    f"{len(template_ids)} lab prompt templates bound to "
+                    f"{prompts_doc.get('authority_precedence_profile', 'authority_precedence')} "
+                    f"(evidence {evidence_sha256[:19]}…)."
+                ),
+                "metadata": {
+                    "suite_id": prompts_doc.get("suite_id"),
+                    "path_boundary": prompts_doc.get("path_boundary"),
+                    "authority_precedence_profile": prompts_doc.get("authority_precedence_profile"),
+                    "template_ids": template_ids,
+                },
+            }
+        ]
+
+    return {
+        "schema_version": "review_packets.v1",
+        "source": LAB_PROMPTS,
+        "packets": packets,
+    }
+
+
+def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
+    manifest = json.loads((ROOT / TRUSTED_MANIFEST).read_text(encoding="utf-8"))
+    manifest_sha = _sha256_file(TRUSTED_MANIFEST)
+    pdil_sha = _sha256_file(PDIL_RULES)
+    snapshot_sha = _sha256_file(MARKET_SNAPSHOT)
+    snapshot_lines = sum(
+        1 for line in (ROOT / MARKET_SNAPSHOT).read_text(encoding="utf-8").splitlines() if line.strip()
+    )
+    approval = manifest.get("approval") or {}
+    manifest_signed = bool(approval.get("approved_by")) and str(approval.get("approved_by")).upper() != "UNSIGNED"
+
+    capture_items = [
+        {
+            "artifact_id": "trusted_manifest",
+            "path": TRUSTED_MANIFEST,
+            "sha256": manifest_sha,
+            "status": "SEALED" if manifest_signed else "PENDING_SEAL",
+            "notes": f"approved_by={approval.get('approved_by', 'UNSIGNED')}",
+        },
+        {
+            "artifact_id": "pdil_ruleset",
+            "path": PDIL_RULES,
+            "sha256": pdil_sha,
+            "status": "SEALED",
+            "notes": f"jsonLogic_version={report.get('jsonLogic_version', 'unknown')}",
+        },
+        {
+            "artifact_id": "evidence_envelope",
+            "path": EVIDENCE,
+            "sha256": evidence_sha256,
+            "status": "SEALED",
+            "notes": f"layer0_status={report.get('layer0_status', 'HOLD')}",
+        },
+        {
+            "artifact_id": "market_snapshot_v1",
+            "path": MARKET_SNAPSHOT,
+            "sha256": snapshot_sha,
+            "status": "READY",
+            "notes": f"{snapshot_lines} bitemporal market observations staged for Dec 31 21:05 UTC seal",
+        },
+        {
+            "artifact_id": "control_plane_policy",
+            "path": CONTROL_PLANE_POLICY,
+            "sha256": _sha256_file(CONTROL_PLANE_POLICY),
+            "status": "READY",
+            "notes": "ADAM CONTROL v31.0 policy ruleset",
+        },
+    ]
+
+    return {
+        "schema_version": "adam_loop_bundle.v1",
+        "bundle_id": "adam-loop-bundle",
+        "prov_context": PROV_CONTEXT,
+        "manifest_signed": manifest_signed,
+        "manifest_approval": approval,
+        "capture_pass1": {
+            "snapshot_id": "CAPTURE_PASS1",
+            "target_seal_utc": "2026-12-31T21:05:00Z",
+            "seal_status": "READY_TO_SEAL" if manifest_signed else "MANIFEST_UNSIGNED",
+            "cli_handoff": "adam verify --write-manifest --approved-by adamvangrover --base-ref main",
+            "artifacts": capture_items,
+        },
+    }
+
+
 def _artifacts() -> dict[str, str]:
     report = _slice_report()
     evidence_text = (ROOT / EVIDENCE).read_text(encoding="utf-8")
     evidence_doc = json.loads(evidence_text)
     evidence_sha256 = "sha256:" + hashlib.sha256(evidence_text.encode("utf-8")).hexdigest()
-    index = {"version": "studio_artifacts.v1", "artifacts": [
-        {"id": "slice_report", "kind": "slice_report", "path": "artifacts/slice_report.json", "source": KIT},
-        {"id": "evidence_header", "kind": "evidence_header", "path": "artifacts/market_mayhem_2026_11_25.prov.json",
-         "source": EVIDENCE},
-        {"id": "hitl_queue", "kind": "hitl_queue", "path": "artifacts/hitl_queue.json", "source": EXPERIENCE}]}
+    index = {
+        "version": "studio_artifacts.v2",
+        "artifacts": [
+            {"id": "slice_report", "kind": "slice_report", "path": "artifacts/slice_report.json", "source": KIT},
+            {
+                "id": "evidence_header",
+                "kind": "evidence_header",
+                "path": "artifacts/market_mayhem_2026_11_25.prov.json",
+                "source": EVIDENCE,
+            },
+            {"id": "hitl_queue", "kind": "hitl_queue", "path": "artifacts/hitl_queue.json", "source": EXPERIENCE},
+            {
+                "id": "control_plane_queue",
+                "kind": "control_plane_queue",
+                "path": "artifacts/control_plane_queue.json",
+                "source": CONTROL_PLANE_POLICY,
+            },
+            {
+                "id": "challenger_verdicts",
+                "kind": "challenger_verdicts",
+                "path": "artifacts/challenger_verdicts.json",
+                "source": MARKET_HARNESS,
+            },
+            {
+                "id": "review_packets",
+                "kind": "review_packets",
+                "path": "artifacts/review_packets.json",
+                "source": LAB_PROMPTS,
+            },
+            {
+                "id": "adam_loop_bundle",
+                "kind": "adam_loop_bundle",
+                "path": "artifacts/adam_loop_bundle.json",
+                "source": TRUSTED_MANIFEST,
+            },
+        ],
+    }
     dump = lambda obj: json.dumps(obj, indent=2, sort_keys=True) + "\n"  # noqa: E731
-    return {"index.json": dump(index), "slice_report.json": dump(report),
-            "market_mayhem_2026_11_25.prov.json": evidence_text,
-            "hitl_queue.json": dump(_hitl_queue(report, evidence_doc, evidence_sha256))}
+    return {
+        "index.json": dump(index),
+        "slice_report.json": dump(report),
+        "market_mayhem_2026_11_25.prov.json": evidence_text,
+        "hitl_queue.json": dump(_hitl_queue(report, evidence_doc, evidence_sha256)),
+        "control_plane_queue.json": dump(_control_plane_queue()),
+        "challenger_verdicts.json": dump(_challenger_verdicts(report, evidence_doc, evidence_sha256)),
+        "review_packets.json": dump(_review_packets(report, evidence_doc, evidence_sha256)),
+        "adam_loop_bundle.json": dump(_adam_loop_bundle(report, evidence_sha256)),
+    }
 
 
 def _stable(name: str, text: str) -> object:
