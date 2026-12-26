@@ -134,6 +134,14 @@ class BenchmarkBridge:
         write_review_packet: bool = True,
     ) -> BridgeRunResult:
         """Run Stage A (1 rep) or Stage B (3 reps + mandatory regression pack) and emit ReviewPacket."""
+        packet_path: Optional[Path] = (
+            self._boot_ctx.prov_logger.run_dir / "REVIEW_PACKET.json" if write_review_packet else None
+        )
+        if packet_path is not None and packet_path.exists():
+            raise FileExistsError(
+                f"Refusing to overwrite existing review packet for run_id={self._boot_ctx.manifest.run_id!r}: "
+                f"{packet_path}"
+            )
         if stage == "B" and control_alias not in models:
             raise ValueError(f"Stage B requires control_alias {control_alias!r} in models.")
         if Path(regression_pack_path).as_posix() != DEFAULT_REGRESSION_PACK:
@@ -229,13 +237,9 @@ class BenchmarkBridge:
             ],
         )
 
-        packet_path: Optional[Path] = None
-        if write_review_packet:
-            packet_path = self._boot_ctx.prov_logger.run_dir / "REVIEW_PACKET.json"
-            packet_path.write_text(
-                json.dumps(packet.model_dump(), indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
-            )
+        if packet_path is not None:
+            with packet_path.open("x", encoding="utf-8") as fh:
+                fh.write(json.dumps(packet.model_dump(), indent=2, sort_keys=True) + "\n")
             self._boot_ctx.prov_logger.emit_activity(
                 "emit_review_packet",
                 boot_sha256=self._boot_ctx.manifest.boot_sha256,
