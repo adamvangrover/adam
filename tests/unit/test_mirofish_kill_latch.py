@@ -73,5 +73,6 @@ def test_swarm_flow_returns_halt_instead_of_synthesis(tmp_path, monkeypatch):
         raise AssertionError("synthesis must not run after a kill-latch halt")
 
     engine.initialize_environment, engine.synthesize_report = init, no_synthesis
+    orchestrator._make_isolated_swarm_engine = lambda budget, cycles: engine
     result = asyncio.run(orchestrator._run_swarm_flow("swarm AAPL", {}))
     assert result["status"] == "harness_halt" and result["reason"] == "kill_latch"

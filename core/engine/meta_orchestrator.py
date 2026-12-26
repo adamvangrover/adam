@@ -258,10 +258,10 @@ class MetaOrchestrator:
                     crisis_graph_runner=self._execute_crisis_graph_state
                 ),
                 Fidelity.L2_SWARM: L2SwarmAdapter(
-                    engine_factory=self._make_isolated_swarm_engine,
+                    engine_factory=lambda budget, cycles: self._make_isolated_swarm_engine(budget, cycles),
                 ),
                 Fidelity.L3_FULL: L3FullAdapter(
-                    engine_factory=self._make_isolated_swarm_engine,
+                    engine_factory=lambda budget, cycles: self._make_isolated_swarm_engine(budget, cycles),
                     validator=self._validate_swarm_synthesis,
                 ),
             },
