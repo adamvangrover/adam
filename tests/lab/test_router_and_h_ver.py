@@ -211,6 +211,53 @@ def test_benchmark_bridge_and_cli_dry_run_emit_review_packet(tmp_path: Path) -> 
     assert (tmp_path / "cli-smoke-001" / "REVIEW_PACKET.json").is_file()
 
 
+def test_benchmark_bridge_fail_closed_guards(tmp_path: Path) -> None:
+    digests = compute_expected_digests(REPO_ROOT)
+    ctx = boot_credit_kernel(
+        run_id="bridge-guards-001",
+        repo_root=REPO_ROOT,
+        git_commit_sha="abcdef1234567",
+        jsonlogic_version="v30.1.2",
+        expected_digests=digests,
+        egress_mode="offline_replay",
+        log_base_dir=tmp_path,
+    )
+    bridge = BenchmarkBridge(ctx)
+
+    # 1. Stage B requires control_alias in models
+    with pytest.raises(ValueError, match="control_alias"):
+        bridge.run_stage(stage="B", models=("claude-sonnet-5-5",), dry_run=True, write_review_packet=False)
+
+    # 2. Smoke fixtures cannot masquerade as the mandatory Claude 5.6 regression pack
+    with pytest.raises(ValueError, match="Mandatory regression pack"):
+        bridge.run_stage(
+            stage="B",
+            models=("gpt-6.2-astra", "claude-sonnet-5-5"),
+            regression_pack_path="evals/fixtures/adam_v1_smoke.jsonl",
+            dry_run=True,
+            write_review_packet=False,
+        )
+
+    # 3. Ineligible MNPI & deterministic-only fixtures are skipped for non-VPC LLM arms
+    res_a = bridge.run_stage(
+        stage="A",
+        models=("gpt-6.2-astra", "claude-sonnet-5-5"),
+        dry_run=True,
+        write_review_packet=True,
+    )
+    all_smoke = bridge._verify_and_load_fixtures("evals/fixtures/adam_v1_smoke.jsonl")
+    assert all(s.n_runs < len(all_smoke) for s in res_a.ranked_summaries)
+
+    # 4. Reused run_id refuses to overwrite existing REVIEW_PACKET.json
+    with pytest.raises(FileExistsError, match="Refusing to overwrite"):
+        bridge.run_stage(
+            stage="B",
+            models=("gpt-6.2-astra", "claude-sonnet-5-5"),
+            dry_run=True,
+            write_review_packet=True,
+        )
+
+
 def test_phase2_static_hygiene_invariants() -> None:
     pkg_dir = REPO_ROOT / "lab" / "routing_benchmarks"
     forbidden = ("pickle.load", "eval(", "exec(", "importlib", "__import__", "jules")

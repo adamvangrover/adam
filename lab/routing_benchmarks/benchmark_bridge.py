@@ -102,7 +102,7 @@ class BenchmarkBridge:
 
     def _verify_and_load_fixtures(self, fixtures_path: str) -> List[BenchmarkFixture]:
         """Verify manifest digests and load fixtures strictly from the booted sandbox checkout."""
-        sandbox = self._boot_ctx.sandbox
+        sandbox = self._boot_ctx.sandbox_fs
         pinned: Dict[str, str] = {}
         for line in sandbox.read_text(DEFAULT_MANIFEST).splitlines():
             if not line.strip():
@@ -160,24 +160,36 @@ class BenchmarkBridge:
             verifier = self._router.select_cross_family_verifier(primary=provider, allow_shadow=allow_shadow)
             self._client.assert_cross_family_verifier(alias, verifier.alias, deterministic_only=False)
 
+            vpc_pair_ok = bool(provider.mnpi_vpc_eligible and verifier.mnpi_vpc_eligible)
             for rep in range(reps):
                 for fx in fixtures:
+                    target_tier = self._router.infer_target_tier(fx)
+                    if target_tier == "deterministic_only":
+                        continue
+                    if fx.mnpi and not vpc_pair_ok:
+                        continue
                     decision = RouteDecision(
                         fixture_id=fx.fixture_id,
-                        target_tier=self._router.infer_target_tier(fx),
+                        target_tier=target_tier,
                         deterministic_only=False,
                         primary_alias=alias,
                         primary_family=provider.family,
                         verifier_alias=verifier.alias,
                         verifier_family=verifier.family,
                         effort=provider.effort,
-                        mnpi_vpc_enforced=bool(fx.mnpi),
+                        mnpi_vpc_enforced=bool(fx.mnpi and vpc_pair_ok),
                     )
                     runs_by_arm[alias].append(
                         self._simulate_fixture_run(fx, alias, rep, route_decision=decision, dry_run=dry_run)
                     )
+            if not runs_by_arm[alias]:
+                raise ValueError(f"No eligible fixtures scored for model {alias!r}.")
 
             for fx in reg_fixtures:
+                if self._router.infer_target_tier(fx) == "deterministic_only":
+                    continue
+                if fx.mnpi and not vpc_pair_ok:
+                    continue
                 decision = RouteDecision(
                     fixture_id=fx.fixture_id,
                     target_tier="frontier_s2",
@@ -187,7 +199,7 @@ class BenchmarkBridge:
                     verifier_alias=verifier.alias,
                     verifier_family=verifier.family,
                     effort=provider.effort,
-                    mnpi_vpc_enforced=bool(fx.mnpi),
+                    mnpi_vpc_enforced=bool(fx.mnpi and vpc_pair_ok),
                 )
                 reg_runs_by_arm[alias].append(
                     self._simulate_fixture_run(fx, alias, 0, route_decision=decision, dry_run=dry_run)
