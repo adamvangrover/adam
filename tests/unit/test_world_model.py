@@ -183,11 +183,15 @@ async def test_meta_orchestrator_routes_swarm_and_crisis_through_world_model(
     assert crisis_res["world_model"]["fidelity"] == "L0_DETERMINISTIC"
     assert crisis_res["world_model"]["confidence_label"] == UNCALIBRATED_LABEL
 
-    # Swarm flow degrades L3 -> L2 -> L0 when mirofish_engine fails
-    async def broken_init(*args, **kwargs):
-        raise RuntimeError("swarm offline")
+    # Swarm flow degrades L3 -> L2 -> L0 when isolated swarm engines fail
+    def broken_factory(budget, cycles):
+        eng = MagicMock()
+        eng.initialize_environment = AsyncMock(side_effect=RuntimeError("swarm offline"))
+        return eng
 
-    orch.mirofish_engine.initialize_environment = broken_init
+    orch._make_isolated_swarm_engine = broken_factory
+    orch.world_model.adapters[Fidelity.L2_SWARM]._engine_factory = broken_factory
+    orch.world_model.adapters[Fidelity.L3_FULL]._engine_factory = broken_factory
     swarm_res = await orch._run_swarm_flow("swarm test AAPL", {"portfolio": {"id": "P1", "aum": 100}})
     assert swarm_res["status"] == "Crisis Simulation Complete"
     assert swarm_res["world_model"]["requested_fidelity"] == "L3_FULL"
@@ -263,3 +267,111 @@ def test_score_world_model_reconciles_catalysts_and_sealed_snapshots(tmp_path: P
     assert compute_ece(labeled, num_bins=10) == report["ece"]
     assert report["per_fidelity"]["L3_FULL"]["accuracy"] == 1.0
     assert report["per_fidelity"]["L1_PFN"]["accuracy"] == 0.0
+
+
+@pytest.mark.asyncio
+async def test_l3_refuses_auto_signoff_on_unvalidated_string_and_isolates_l2_fallback(tmp_path: Path):
+    """Regression: L3 must reject non-dict validator returns and L2 fallback must use a clean board."""
+    from core.engine.swarm.mirofish_engine import MiroFishSwarmEngine
+    from core.engine.world_model.adapters import L2SwarmAdapter, L3FullAdapter
+
+    created_engines = []
+
+    def factory(budget, cycles):
+        eng = MiroFishSwarmEngine(agent_count=budget.agent_count, max_cycles=cycles)
+        created_engines.append(eng)
+        return eng
+
+    async def string_returning_validator(synthesis: str, query: str):
+        return synthesis  # Old bug: string returned score=10 and signoff=True
+
+    wm = AdamWorldModel(
+        adapters={
+            Fidelity.L2_SWARM: L2SwarmAdapter(engine_factory=factory),
+            Fidelity.L3_FULL: L3FullAdapter(
+                engine_factory=factory,
+                validator=string_returning_validator,
+            ),
+        },
+        predictions_log=tmp_path / "l3_l2_isolation.jsonl",
+    )
+
+    res = await wm.simulate(
+        {"target": "SPY"},
+        depth=1,
+        fidelity=Fidelity.L3_FULL,
+        budget=SimulationBudget(agent_count=3, max_cycles=1, mock_mode=False),
+        allow_degradation=True,
+    )
+    assert res.fidelity == Fidelity.L2_SWARM
+    assert res.degraded is True
+    assert res.degradation_path == ["L3_FULL", "L2_SWARM"]
+    assert len(created_engines) == 2
+    assert created_engines[0] is not created_engines[1]
+
+
+@pytest.mark.asyncio
+async def test_l1_pfn_requires_checkpoint_when_mock_fallback_disabled():
+    from core.engine.world_model.adapters import L1PFNAdapter
+
+    adapter = L1PFNAdapter()
+    with pytest.raises(RuntimeError, match="trained checkpoint"):
+        await adapter.run(
+            {"context_data": [1.0, 1.1, 1.2]},
+            depth=2,
+            budget=SimulationBudget(mock_mode=False, allow_mock_fallback=False),
+        )
+
+
+def test_score_world_model_manifest_fail_closed_exact_hash_and_value_observations(tmp_path: Path):
+    # 1. Manifest without matching digest must fail closed
+    bad_dir = tmp_path / "snapshots" / "snap_bad" / "v1"
+    bad_dir.mkdir(parents=True)
+    (bad_dir / "snapshot.jsonl").write_text(json.dumps({"symbol": "AAPL", "realized_return": 0.05}) + "\n")
+    (bad_dir / "manifest.sha256").write_text("deadbeef  other_file.jsonl\n")
+    assert load_sealed_snapshots(tmp_path / "snapshots") == []
+
+    # 2. Sealed canonical snapshot with timestamped `value` observations
+    good_dir = tmp_path / "snapshots" / "snap_good" / "v1"
+    good_dir.mkdir(parents=True)
+    snap_file = good_dir / "snapshot.jsonl"
+    snap_file.write_text(
+        "\n".join([
+            json.dumps({"symbol": "NVDA", "ts_recv": "2026-12-31T20:00:00Z", "value": 100.0}),
+            json.dumps({"symbol": "NVDA", "ts_recv": "2026-12-31T21:00:00Z", "value": 105.0}),
+            json.dumps({"symbol": "AAPL", "ts_recv": "2026-12-31T21:00:00Z", "realized_return": -0.10}),
+        ]) + "\n",
+        encoding="utf-8",
+    )
+    digest = hashlib.sha256(snap_file.read_bytes()).hexdigest()
+    (good_dir / "manifest.sha256").write_text(f"{digest}  snapshot.jsonl\n", encoding="utf-8")
+
+    snapshots = load_sealed_snapshots(tmp_path / "snapshots")
+    preds = [
+        {
+            "ts_recv": "2026-12-31T19:00:00Z",
+            "state_hash": "h_nvda",
+            "fidelity": "L1_PFN",
+            "depth": 2,
+            "prediction": {"direction": "Bullish"},
+            "confidence": 0.65,
+            "raw_confidence": 0.80,
+            "calibrated": True,
+            "target": "NVDA",
+            "snapshot_id": "snap_good",
+        }
+    ]
+    labeled = reconcile_predictions(preds, [], snapshots)
+    assert len(labeled) == 1
+    assert labeled[0]["outcome"] == 1
+    assert labeled[0]["raw_confidence"] == pytest.approx(0.80)
+
+    # 3. Exact state_hash catalyst beats earlier fuzzy substring match
+    catalysts = [
+        {"event": "NVDA earlier fuzzy event", "outcome_label": 0},
+        {"event": "NVDA exact match", "state_hash": "h_nvda", "outcome_label": 1},
+    ]
+    labeled_cat = reconcile_predictions(preds, catalysts, [])
+    assert len(labeled_cat) == 1
+    assert labeled_cat[0]["outcome"] == 1
+    assert labeled_cat[0]["matched_id"] == "NVDA exact match"

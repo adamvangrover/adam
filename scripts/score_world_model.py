@@ -86,7 +86,7 @@ def _verify_snapshot_manifest(manifest_path: Path, snapshot_file: Path) -> bool:
             expected_hash = parts[0].lower()
             break
     if not expected_hash:
-        return True  # Manifest exists for the revision; tolerate repo-relative paths
+        return False
     actual = hashlib.sha256(snapshot_file.read_bytes()).hexdigest()
     return actual == expected_hash
 
@@ -145,22 +145,60 @@ def _match_catalyst(pred: Dict[str, Any], catalysts: Sequence[Dict[str, Any]]) -
     target = str(pred.get("target") or "").strip().lower()
     pred_dir = infer_direction(pred.get("prediction"))
 
-    for cat in catalysts:
+    def _score_catalyst(cat: Dict[str, Any]) -> Optional[Tuple[int, str]]:
         event_name = str(cat.get("event") or "").strip()
-        event_l = event_name.lower()
         cat_hash = str(cat.get("state_hash") or "").strip()
-        matched = (
-            (state_hash and cat_hash and state_hash == cat_hash)
-            or (catalyst_id and catalyst_id in event_l)
-            or (target and target in event_l)
-        )
-        if not matched:
-            continue
         if "outcome_label" in cat and cat["outcome_label"] in (0, 1):
             return int(cat["outcome_label"]), event_name or cat_hash
         realized_dir = infer_direction(cat)
         if pred_dir is not None and realized_dir is not None:
-            return (1 if pred_dir == realized_dir else 0), event_name
+            return (1 if pred_dir == realized_dir else 0), event_name or cat_hash
+        return None
+
+    # Pass 1: exact state_hash match always wins over fuzzy text matching
+    if state_hash:
+        for cat in catalysts:
+            cat_hash = str(cat.get("state_hash") or "").strip()
+            if cat_hash and state_hash == cat_hash:
+                scored = _score_catalyst(cat)
+                if scored is not None:
+                    return scored
+
+    # Pass 2: fuzzy fallback only against catalysts without a conflicting state_hash
+    for cat in catalysts:
+        cat_hash = str(cat.get("state_hash") or "").strip()
+        if state_hash and cat_hash and state_hash != cat_hash:
+            continue
+        event_l = str(cat.get("event") or "").strip().lower()
+        matched = (catalyst_id and catalyst_id in event_l) or (target and target in event_l)
+        if not matched:
+            continue
+        scored = _score_catalyst(cat)
+        if scored is not None:
+            return scored
+    return None
+
+
+def _derive_snapshot_direction(
+    records: Sequence[Dict[str, Any]],
+) -> Optional[Tuple[str, str]]:
+    """Derive realized direction from canonical timestamped `value` observations."""
+    numeric_obs: List[Tuple[str, float, str]] = []
+    for rec in records:
+        val = rec.get("value")
+        if val is None or isinstance(val, bool):
+            continue
+        try:
+            fval = float(val)
+        except (TypeError, ValueError):
+            continue
+        ts = str(rec.get("ts_recv") or rec.get("timestamp") or rec.get("ts") or "")
+        label = str(rec.get("snapshot_id") or rec.get("symbol") or rec.get("ticker") or "")
+        numeric_obs.append((ts, fval, label))
+    if len(numeric_obs) >= 2:
+        numeric_obs.sort(key=lambda item: item[0])
+        delta = numeric_obs[-1][1] - numeric_obs[0][1]
+        return ("bullish" if delta >= 0 else "bearish"), numeric_obs[-1][2]
     return None
 
 
@@ -170,25 +208,67 @@ def _match_snapshot(pred: Dict[str, Any], snapshots: Sequence[Dict[str, Any]]) -
     state_hash = str(pred.get("state_hash") or "").strip()
     pred_dir = infer_direction(pred.get("prediction"))
 
-    for rec in snapshots:
+    def _rec_symbol(rec: Dict[str, Any]) -> str:
+        return str(rec.get("symbol") or rec.get("ticker") or rec.get("entity") or "").upper()
+
+    def _score_record(rec: Dict[str, Any]) -> Optional[Tuple[int, str]]:
         rec_snap = str(rec.get("snapshot_id") or "")
-        rec_symbol = str(rec.get("symbol") or rec.get("ticker") or rec.get("entity") or "").upper()
-        matched = (
-            (state_hash and rec.get("state_hash") == state_hash)
-            or (snap_id and rec_snap == snap_id)
-            or (target and rec_symbol and target == rec_symbol)
-        )
-        if not matched:
-            continue
+        rec_sym = _rec_symbol(rec)
         if "outcome_label" in rec and rec["outcome_label"] in (0, 1):
-            return int(rec["outcome_label"]), rec_snap or rec_symbol
+            return int(rec["outcome_label"]), rec_snap or rec_sym
         if "realized_return" in rec:
             realized_dir = "bullish" if float(rec["realized_return"]) >= 0 else "bearish"
             if pred_dir is not None:
-                return (1 if pred_dir == realized_dir else 0), rec_snap or rec_symbol
+                return (1 if pred_dir == realized_dir else 0), rec_snap or rec_sym
+        if "baseline_value" in rec and "value" in rec:
+            try:
+                delta = float(rec["value"]) - float(rec["baseline_value"])
+                realized_dir = "bullish" if delta >= 0 else "bearish"
+                if pred_dir is not None:
+                    return (1 if pred_dir == realized_dir else 0), rec_snap or rec_sym
+            except (TypeError, ValueError):
+                pass
         realized_dir = infer_direction(rec)
         if pred_dir is not None and realized_dir is not None:
-            return (1 if pred_dir == realized_dir else 0), rec_snap or rec_symbol
+            return (1 if pred_dir == realized_dir else 0), rec_snap or rec_sym
+        return None
+
+    # Pass 1: exact state_hash
+    if state_hash:
+        for rec in snapshots:
+            if rec.get("state_hash") == state_hash:
+                scored = _score_record(rec)
+                if scored is not None:
+                    return scored
+
+    # Pass 2: scoped snapshot_id (+ target if both provided)
+    if snap_id:
+        scoped = [
+            rec for rec in snapshots
+            if str(rec.get("snapshot_id") or "") == snap_id
+            and (not target or not _rec_symbol(rec) or _rec_symbol(rec) == target)
+        ]
+        for rec in scoped:
+            scored = _score_record(rec)
+            if scored is not None:
+                return scored
+        derived = _derive_snapshot_direction(scoped)
+        if derived is not None and pred_dir is not None:
+            realized_dir, matched_id = derived
+            return (1 if pred_dir == realized_dir else 0), matched_id or snap_id
+        return None
+
+    # Pass 3: target-only match when no snapshot_id was specified
+    if target:
+        target_recs = [rec for rec in snapshots if _rec_symbol(rec) == target]
+        for rec in target_recs:
+            scored = _score_record(rec)
+            if scored is not None:
+                return scored
+        derived = _derive_snapshot_direction(target_recs)
+        if derived is not None and pred_dir is not None:
+            realized_dir, matched_id = derived
+            return (1 if pred_dir == realized_dir else 0), matched_id or target
     return None
 
 
@@ -209,6 +289,12 @@ def reconcile_predictions(
             continue
         outcome, matched_id = match
         conf = max(0.0, min(1.0, float(pred.get("confidence", 0.5))))
+        raw_conf_val = pred.get("raw_confidence")
+        raw_conf = (
+            max(0.0, min(1.0, float(raw_conf_val)))
+            if raw_conf_val is not None
+            else (None if pred.get("calibrated") else conf)
+        )
         labeled.append(
             {
                 "ts_recv": pred.get("ts_recv"),
@@ -216,6 +302,8 @@ def reconcile_predictions(
                 "fidelity": str(pred.get("fidelity", "UNKNOWN")),
                 "depth": int(pred.get("depth", 1)),
                 "confidence": conf,
+                "raw_confidence": raw_conf,
+                "calibrated": bool(pred.get("calibrated", False)),
                 "outcome": int(outcome),
                 "brier_term": round((conf - outcome) ** 2, 6),
                 "join_source": join_source,

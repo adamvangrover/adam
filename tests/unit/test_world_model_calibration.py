@@ -179,8 +179,9 @@ async def test_meta_orchestrator_wires_shared_confidence_scorer(monkeypatch: pyt
         orch = mo.MetaOrchestrator(legacy_orchestrator=MagicMock())
 
     assert isinstance(orch.confidence_scorer, CalibratedConfidenceScorer)
-    assert orch.mirofish_engine.confidence_scorer is orch.confidence_scorer
     assert orch.world_model.calibrator is orch.confidence_scorer
+    # Persona scorer stays passthrough so whole-forecast calibration is not double-applied
+    assert orch.mirofish_engine.confidence_scorer is not orch.confidence_scorer
 
 
 @pytest.mark.asyncio

@@ -138,9 +138,18 @@ class CalibrationModel(BaseModel):
         by_fidelity: Dict[str, List[Tuple[float, int]]] = defaultdict(list)
 
         for rec in labeled_records:
-            if "confidence" not in rec or "outcome" not in rec:
+            if "outcome" not in rec:
                 continue
-            conf = _clamp01(float(rec["confidence"]))
+            if rec.get("raw_confidence") is not None:
+                raw_val = rec["raw_confidence"]
+            elif rec.get("calibrated"):
+                # Never refit on already-calibrated scores when raw_confidence is missing
+                continue
+            elif "confidence" in rec:
+                raw_val = rec["confidence"]
+            else:
+                continue
+            conf = _clamp01(float(raw_val))
             outcome = 1 if int(rec["outcome"]) >= 1 else 0
             fidelity = str(rec.get("fidelity") or "UNKNOWN")
             all_pairs.append((conf, outcome))
@@ -166,9 +175,17 @@ class CalibrationModel(BaseModel):
         if model.is_fitted:
             calibrated_pairs: List[Tuple[float, int]] = []
             for rec in labeled_records:
-                if "confidence" not in rec or "outcome" not in rec:
+                if "outcome" not in rec:
                     continue
-                cal_c, _ = model.calibrate(float(rec["confidence"]), fidelity=str(rec.get("fidelity") or ""))
+                if rec.get("raw_confidence") is not None:
+                    raw_val = rec["raw_confidence"]
+                elif rec.get("calibrated"):
+                    continue
+                elif "confidence" in rec:
+                    raw_val = rec["confidence"]
+                else:
+                    continue
+                cal_c, _ = model.calibrate(float(raw_val), fidelity=str(rec.get("fidelity") or ""))
                 calibrated_pairs.append((cal_c, 1 if int(rec["outcome"]) >= 1 else 0))
             model.brier_after = _brier(calibrated_pairs)
             model.ece_after = _ece(calibrated_pairs, num_bins=num_bins)

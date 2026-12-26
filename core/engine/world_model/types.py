@@ -100,6 +100,7 @@ class PredictionRecord(BaseModel):
     depth: int
     prediction: Any
     confidence: float = Field(..., ge=0.0, le=1.0)
+    raw_confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     calibrated: bool = False
     confidence_label: str = UNCALIBRATED_LABEL
     target: Optional[str] = None

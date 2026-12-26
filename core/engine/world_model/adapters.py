@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import inspect
 import logging
+from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Protocol, Tuple
 
 from core.engine.simulation_engine import CrisisSimulationEngine
@@ -13,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 NeuroSymbolicValidator = Callable[[str, str], Awaitable[Dict[str, Any]]]
 DynamicAgentHook = Callable[[Dict[str, Any], int], Any]
+SwarmEngineFactory = Callable[[SimulationBudget, int], MiroFishSwarmEngine]
 
 
 class FidelityAdapter(Protocol):
@@ -96,8 +98,13 @@ class L1PFNAdapter:
 
     fidelity: Fidelity = Fidelity.L1_PFN
 
-    def __init__(self, oswm_engine: Optional[Any] = None):
+    def __init__(
+        self,
+        oswm_engine: Optional[Any] = None,
+        checkpoint_path: Optional[Path | str] = None,
+    ):
         self._oswm_engine = oswm_engine
+        self._checkpoint_path = Path(checkpoint_path) if checkpoint_path else None
 
     @staticmethod
     def _mock_rollout(context_data: List[float], steps: int) -> List[float]:
@@ -129,16 +136,30 @@ class L1PFNAdapter:
         used_mock = False
 
         if engine is None and not budget.mock_mode:
-            try:
-                from core.research.oswm.inference import OSWMInference
-
-                engine = OSWMInference()
-                self._oswm_engine = engine
-            except ImportError as exc:
+            ckpt = state.get("oswm_checkpoint_path") or self._checkpoint_path
+            ckpt_path = Path(ckpt) if ckpt else None
+            if ckpt_path is None or not ckpt_path.is_file():
                 if not budget.allow_mock_fallback:
-                    raise RuntimeError(f"OSWMInference unavailable: {exc}") from exc
-                logger.info("OSWMInference optional dependency missing (%s); using deterministic fixture rollout.", exc)
+                    raise RuntimeError(
+                        "OSWMInference requires a trained checkpoint; none configured or found."
+                    )
+                logger.info(
+                    "OSWMInference checkpoint not configured; using deterministic fixture rollout."
+                )
                 used_mock = True
+            else:
+                try:
+                    from core.research.oswm.inference import OSWMInference
+
+                    engine = OSWMInference(model_path=str(ckpt_path))
+                    self._oswm_engine = engine
+                except (ImportError, TypeError, OSError, RuntimeError) as exc:
+                    if not budget.allow_mock_fallback:
+                        raise RuntimeError(f"OSWMInference unavailable: {exc}") from exc
+                    logger.info(
+                        "OSWMInference unavailable (%s); using deterministic fixture rollout.", exc
+                    )
+                    used_mock = True
 
         if engine is not None and not budget.mock_mode:
             trajectory = engine.generate_scenario(context_data, steps=steps)
@@ -171,10 +192,17 @@ class L2SwarmAdapter:
 
     fidelity: Fidelity = Fidelity.L2_SWARM
 
-    def __init__(self, swarm_engine: Optional[MiroFishSwarmEngine] = None):
+    def __init__(
+        self,
+        swarm_engine: Optional[MiroFishSwarmEngine] = None,
+        engine_factory: Optional[SwarmEngineFactory] = None,
+    ):
         self._swarm_engine = swarm_engine
+        self._engine_factory = engine_factory
 
     def _build_engine(self, budget: SimulationBudget, cycles: int) -> MiroFishSwarmEngine:
+        if self._engine_factory is not None:
+            return self._engine_factory(budget, cycles)
         if self._swarm_engine is not None:
             return self._swarm_engine
         return MiroFishSwarmEngine(agent_count=budget.agent_count, max_cycles=cycles)
@@ -223,12 +251,16 @@ class L3FullAdapter:
         swarm_engine: Optional[MiroFishSwarmEngine] = None,
         validator: Optional[NeuroSymbolicValidator] = None,
         dynamic_agent_hook: Optional[DynamicAgentHook] = None,
+        engine_factory: Optional[SwarmEngineFactory] = None,
     ):
         self._swarm_engine = swarm_engine
         self._validator = validator
         self._dynamic_agent_hook = dynamic_agent_hook
+        self._engine_factory = engine_factory
 
     def _build_engine(self, budget: SimulationBudget, cycles: int) -> MiroFishSwarmEngine:
+        if self._engine_factory is not None:
+            return self._engine_factory(budget, cycles)
         if self._swarm_engine is not None:
             return self._swarm_engine
         return MiroFishSwarmEngine(agent_count=budget.agent_count, max_cycles=cycles)
@@ -272,13 +304,39 @@ class L3FullAdapter:
         validator = enriched_state.get("_validator") or self._validator
         if validator is not None and not budget.mock_mode:
             validation = await validator(synthesis, f"Validate swarm output for: {target}")
-            if isinstance(validation, dict) and validation.get("passed") is False:
+            if not isinstance(validation, dict):
+                raise RuntimeError(
+                    f"Neuro-symbolic validation returned non-dict payload ({type(validation).__name__}); refusing signoff."
+                )
+            if validation.get("passed") is False or validation.get("is_valid") is False:
                 raise RuntimeError(f"Neuro-symbolic validation failed: {validation}")
-            score = validation.get("meta_reflection", {}).get("score", 10) if isinstance(validation, dict) else 10
-            signoff = score >= 8
-        else:
+            meta_reflection = validation.get("meta_reflection")
+            if isinstance(meta_reflection, dict):
+                if meta_reflection.get("is_valid") is False:
+                    raise RuntimeError(f"Neuro-symbolic validation failed: {validation}")
+                raw_score = meta_reflection.get("score")
+            else:
+                raw_score = validation.get("score")
+            if raw_score is None:
+                if validation.get("passed") is True:
+                    score = 1.0
+                else:
+                    raise RuntimeError(
+                        f"Neuro-symbolic validation missing score/passed verdict: {validation}"
+                    )
+            else:
+                score = float(raw_score)
+            threshold = 0.8 if score <= 1.0 else 8.0
+            signoff = score >= threshold
+            if not signoff:
+                raise RuntimeError(
+                    f"Neuro-symbolic validation score {score} below signoff threshold ({threshold})"
+                )
+        elif budget.mock_mode:
             validation = {"meta_reflection": {"score": 8, "mode": "deterministic_fixture"}}
             signoff = True
+        else:
+            raise RuntimeError("L3_FULL live execution requires a neuro-symbolic validator.")
 
         confidence = _average_event_confidence(simulation_data, default=0.5)
         prediction = {

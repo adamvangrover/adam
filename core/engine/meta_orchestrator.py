@@ -251,17 +251,18 @@ class MetaOrchestrator:
         )
         self.mirofish_engine = MiroFishSwarmEngine(
             agent_count=self.config.mirofish_agents,
-            confidence_scorer=self.confidence_scorer,
         )
         self.world_model = AdamWorldModel(
             adapters={
                 Fidelity.L0_DETERMINISTIC: L0DeterministicAdapter(
                     crisis_graph_runner=self._execute_crisis_graph_state
                 ),
-                Fidelity.L2_SWARM: L2SwarmAdapter(swarm_engine=self.mirofish_engine),
+                Fidelity.L2_SWARM: L2SwarmAdapter(
+                    engine_factory=self._make_isolated_swarm_engine,
+                ),
                 Fidelity.L3_FULL: L3FullAdapter(
-                    swarm_engine=self.mirofish_engine,
-                    validator=self._reflect_on_result,
+                    engine_factory=self._make_isolated_swarm_engine,
+                    validator=self._validate_swarm_synthesis,
                 ),
             },
             calibrator=self.confidence_scorer,
@@ -659,6 +660,30 @@ class MetaOrchestrator:
 
     # --- Specialized Flows ---
 
+    def _make_isolated_swarm_engine(
+        self, budget: SimulationBudget, cycles: int
+    ) -> MiroFishSwarmEngine:
+        """Create a fresh MiroFishSwarmEngine per attempt so L3 failures never leak into L2."""
+        return MiroFishSwarmEngine(agent_count=budget.agent_count, max_cycles=cycles)
+
+    async def _validate_swarm_synthesis(self, synthesis: str, query: str) -> Dict[str, Any]:
+        """Structured neuro-symbolic validation wrapper for L3FullAdapter."""
+        reflected = await self._reflect_on_result({"final_report": synthesis}, query)
+        if not isinstance(reflected, dict) or "meta_reflection" not in reflected:
+            return {"passed": False, "error": "reflector_unavailable"}
+        reflection = reflected["meta_reflection"]
+        if not isinstance(reflection, dict):
+            return {"passed": False, "error": "invalid_reflection_payload"}
+        is_valid = reflection.get("is_valid")
+        score = reflection.get("score")
+        if score is None:
+            passed = False
+        else:
+            fscore = float(score)
+            threshold = 0.8 if fscore <= 1.0 else 8.0
+            passed = (is_valid is not False) and (fscore >= threshold)
+        return {"passed": passed, "meta_reflection": reflection}
+
     async def _run_swarm_flow(self, query: str, context: Dict[str, Any]):
         """
         Routes swarm simulation through AdamWorldModel with explicit fidelity
@@ -668,9 +693,12 @@ class MetaOrchestrator:
 
         target = query.replace("swarm", "").strip()
         fidelity = context.get("fidelity", Fidelity.L3_FULL)
-        depth = int(context.get("depth", 5))
+        max_cycles_cap = 5
+        depth = max(1, min(int(context.get("depth", max_cycles_cap)), max_cycles_cap))
+        max_agents_cap = max(int(self.config.mirofish_agents), 20)
+        agent_count = max(1, min(int(context.get("agent_count", self.config.mirofish_agents)), max_agents_cap))
         budget = SimulationBudget(
-            agent_count=int(context.get("agent_count", self.config.mirofish_agents)),
+            agent_count=agent_count,
             max_cycles=depth,
             mock_mode=bool(context.get("mock_mode", False)),
         )

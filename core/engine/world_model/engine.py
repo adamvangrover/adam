@@ -118,6 +118,7 @@ class AdamWorldModel:
             depth=result.depth,
             prediction=result.prediction,
             confidence=result.confidence,
+            raw_confidence=float(result.metadata.get("raw_confidence", result.confidence)),
             calibrated=result.calibrated,
             confidence_label=result.confidence_label,
             target=str(state.get("target")) if state.get("target") is not None else None,
