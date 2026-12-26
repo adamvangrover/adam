@@ -134,6 +134,8 @@ class BenchmarkBridge:
         write_review_packet: bool = True,
     ) -> BridgeRunResult:
         """Run Stage A (1 rep) or Stage B (3 reps + mandatory regression pack) and emit ReviewPacket."""
+        if stage == "B" and control_alias not in models:
+            raise ValueError(f"Stage B requires control_alias {control_alias!r} in models.")
         if Path(regression_pack_path).as_posix() != DEFAULT_REGRESSION_PACK:
             raise ValueError(
                 f"Mandatory regression pack must be {DEFAULT_REGRESSION_PACK!r}, got {regression_pack_path!r}"
