@@ -343,7 +343,10 @@ def create_timestamped_system_file(input_data: Dict[str, Any], output_filename: 
 
 # --- From microscopic_telemetry.py ---
 import time
-import psutil
+try:
+    import psutil
+except ImportError:
+    psutil = None
 
 class MicroscopicTelemetry:
     """
@@ -379,6 +382,8 @@ class MicroscopicTelemetry:
         """
         Tracks large memory allocations that might trigger GC pauses.
         """
+        if psutil is None:
+            return
         process = psutil.Process()
         mem_info = process.memory_info()
         # Log to telemetry backend if RSS jumps significantly
