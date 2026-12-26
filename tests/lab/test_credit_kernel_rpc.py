@@ -91,6 +91,23 @@ def test_covenant_headroom_dscr_boundary_and_divide_by_zero(booted_ctx) -> None:
     assert sub_min.result["dscr"] == 1.25
     assert sub_min.result["dscr_breached"] is True
 
+    # Exact decimal equality (0.375 / 0.3 == 1.25, though binary float is 1.2499999999999998) must not breach
+    exact_dec = booted_ctx.rpc.dispatch(
+        _req(
+            booted_ctx,
+            "covenant_headroom_calculator",
+            {
+                "actual_leverage": 3.5,
+                "max_leverage": 5.0,
+                "net_operating_income": 0.375,
+                "debt_service": 0.3,
+                "min_dscr": 1.25,
+            },
+        )
+    )
+    assert exact_dec.result["dscr"] == 1.25
+    assert exact_dec.result["dscr_breached"] is False
+
     with pytest.raises(RPCContractError, match="divide-by-zero"):
         booted_ctx.rpc.dispatch(
             _req(
