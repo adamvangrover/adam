@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install uv && uv sync && uv pip install psutil
+        run: pip install uv && uv sync --extra finance && uv pip install psutil pyarrow
       - name: MCP Ingestion & Knowledge Base Update
         run: uv run python scripts/run_daily_ingestion.py
       - name: Fortress & Hunt Sentinel Assessments
