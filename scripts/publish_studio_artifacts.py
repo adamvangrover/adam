@@ -27,7 +27,10 @@ CONTROL_PLANE_POLICY = "lab/control_plane/policy.yaml"
 MARKET_HARNESS = "lab/harness/market_intelligence.py"
 LAB_PROMPTS = "prompt_library/lab_routing_kernel_prompts.yaml"
 TRUSTED_MANIFEST = "config/trusted_manifest.json"
-MANIFEST_SIGNATURE = "gh attestation verify config/trusted_manifest.json --repo adamvangrover/adam"
+MANIFEST_SIGNATURE = (
+    "gh attestation verify config/trusted_manifest.json --repo adamvangrover/adam "
+    "--signer-workflow adamvangrover/adam/.github/workflows/trusted-manifest-attest.yml --source-ref refs/heads/main"
+)
 MARKET_SNAPSHOT = "data/snapshots/market_snapshot_v1.jsonl"
 VOLATILE = ("prov:endedAtTime",)
 RULE_HEADING_RE = re.compile(r"^###\s+`([^`]+)`\s+[—-]\s+(.+)$")
