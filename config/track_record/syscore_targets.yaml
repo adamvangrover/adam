@@ -1,0 +1,21 @@
+# SYSCORE `headline_arena_forecasts_t5d` targets -> settled public series (logic as data).
+# Consumed by scripts/score_syscore_forecasts.py.
+version: "1.0.0"
+agent_id: market_mayhem.syscore
+model_family: afos-syscore
+horizon_trading_days: 5
+ensemble_size: 99          # equally spaced Gaussian quantiles of (forecast, sigma)
+market_close: {time: "16:00", timezone: America/New_York}
+calendar_target: SPX_INDEX # trading days are the days this series printed
+providers:
+  fred: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}&coed={end}"
+  yahoo: "https://query1.finance.yahoo.com/v8/finance/chart/{id}?period1={p1}&period2={p2}&interval=1d"
+targets:
+  SPX_INDEX: {provider: fred, id: SP500, unit: index_points}
+  US_10Y_YIELD: {provider: fred, id: DGS10, unit: percent}
+  SOFR_SPOT_PCT: {provider: fred, id: SOFR, unit: percent}
+  CBOE_VIX: {provider: fred, id: VIXCLS, unit: index_points}
+  BRENT_CRUDE: {provider: yahoo, id: "BZ=F", unit: usd_per_bbl} # futures, matching the ledgers' ICE basis
+unscored:
+  BRENT_WTI_SPREAD: derived from two series; no single settled print
+  CDX_NA_HY_BPS: no free settled CDX source; cash HY OAS is a different instrument

@@ -222,6 +222,10 @@ class TrackRecordLedger:
                 outcomes[ev["forecast_id"]] = ev
         return forecasts, outcomes
 
+    def forecast_ids(self) -> set[str]:
+        self._sync_from_disk()
+        return set(self._index()[0])
+
     def log_forecast(self, entry: ForecastEntry) -> dict[str, Any]:
         self._sync_from_disk()
         forecasts, _ = self._index()
