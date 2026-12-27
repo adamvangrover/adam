@@ -79,7 +79,7 @@ def _run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    if args.command in ("post", "decide") and FileHaltLatch(args.root / ".adam_halt").is_halted():
+    if FileHaltLatch(args.root / ".adam_halt").is_halted():
         print("HOLD: .adam_halt kill latch is active", file=sys.stderr)
         return HOLD
     try:

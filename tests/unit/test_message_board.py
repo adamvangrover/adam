@@ -136,7 +136,8 @@ def test_cli_round_trip_and_exit_codes(tmp_path: Path, capsys):
     artifact = json.loads((tmp_path / cli.ARTIFACT).read_text())
     assert artifact["posts"][0]["readiness"]["status"] == "HOLD"
     (tmp_path / ".adam_halt").touch()
-    assert cli.main([*root, "post", "--json", str(doc)]) == cli.HOLD
+    for command in (["post", "--json", str(doc)], ["list"], ["verify"]):
+        assert cli.main([*root, *command]) == cli.HOLD
 
 
 def test_studio_quotes_every_value_in_the_drafted_command():
