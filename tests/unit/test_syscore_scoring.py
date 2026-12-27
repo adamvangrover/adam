@@ -85,6 +85,12 @@ def test_unprinted_resolution_day_is_pending():
     assert resolution_day(issued, days[:4], 5, "America/New_York") is None
 
 
+def test_calendar_starting_after_issue_is_refused():
+    issued = datetime.fromisoformat("2026-11-12T17:00:00-05:00")
+    with pytest.raises(ValueError, match="on or before the issue date"):
+        resolution_day(issued, [date.fromisoformat(d) for d in DAYS[2:]], 5, "America/New_York")
+
+
 def test_parser_and_ensemble():
     assert len(list(extract_ledgers(_letter()))) == 1
     assert list(extract_ledgers("```json\n{broken\n```")) == []

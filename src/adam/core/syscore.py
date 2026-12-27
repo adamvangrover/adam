@@ -46,7 +46,10 @@ def close_time(day: date, cfg: dict[str, Any]) -> datetime:
 
 def resolution_day(issued_at: datetime, trading_days: Sequence[date], horizon: int, tz: str) -> Optional[date]:
     """The ``horizon``-th trading day after the issue date; None until that day has printed."""
-    later = sorted(d for d in set(trading_days) if d > issued_at.astimezone(ZoneInfo(tz)).date())
+    issue_day = issued_at.astimezone(ZoneInfo(tz)).date()
+    if not trading_days or min(trading_days) > issue_day:
+        raise ValueError(f"trading calendar must start on or before the issue date {issue_day}")
+    later = sorted(d for d in set(trading_days) if d > issue_day)
     return later[horizon - 1] if len(later) >= horizon else None
 
 
