@@ -18,6 +18,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.adam.core.verify import load_manifest, manifest_findings  # noqa: E402
+
 OUT = ROOT / "apps" / "studio" / "src" / "artifacts"
 KIT = "reports/market_mayhem/2026-11-25"
 EVIDENCE = f"{KIT}/market_mayhem_2026_11_25.prov.json"
@@ -313,7 +317,7 @@ def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
     snapshot_lines = sum(
         1 for line in (ROOT / MARKET_SNAPSHOT).read_text(encoding="utf-8").splitlines() if line.strip()
     )
-    manifest_ok = report.get("layer0_status") != "FAIL" and not report.get("integrity_findings")
+    manifest_ok = not manifest_findings(load_manifest())
 
     capture_items = [
         {
