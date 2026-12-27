@@ -11,9 +11,20 @@
     th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
     th { background: #f4f4f4; }
     code { font-size: .85em; }
-    .PASS { color: #0a6b2d; font-weight: 600; } .HOLD, .PENDING { color: #8a5a00; font-weight: 600; }
+    .PASS, .SEALED { color: #0a6b2d; font-weight: 600; } .HOLD, .PENDING, .READY, .PENDING_SEAL { color: #8a5a00; font-weight: 600; }
     .FAIL, .REJECTED { color: #a40000; font-weight: 600; }
     .verdict { font-size: 1.4rem; } .muted { color: #666; } .error { color: #a40000; }
+    .inbox-filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+    .inbox-filters button { padding: .3rem .65rem; border: 1px solid #bbb; background: #fafafa; cursor: pointer; }
+    .inbox-filters button.active { background: #111; color: #fff; border-color: #111; }
+    .inbox-row { cursor: pointer; }
+    .inbox-row:hover { background: #f6f8fa; }
+    .inbox-row.selected { background: #eef4ff; }
+    .detail-pane { border: 1px solid #ccc; padding: 1rem; background: #fcfcfc; margin-bottom: 1.5rem; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
+    .action-bar button { padding: .35rem .75rem; cursor: pointer; }
+    .action-bar button:disabled { opacity: .45; cursor: not-allowed; }
+    pre { background: #f6f6f6; padding: .75rem; overflow-x: auto; border: 1px solid #ddd; }
   </style>
 </head>
 <body>
@@ -22,6 +33,41 @@
      (or a local file). No business logic, no financial math, no state mutation, no network beyond this origin.</p>
   <p><label>Open a local artifact: <input id="file" type="file" accept="application/json,.json"></label></p>
   <p id="status" class="muted">Loading artifacts…</p>
+
+  <section id="operator-inbox" hidden>
+    <h2>A2A Human Operator Inbox <span id="inbox-count" class="muted"></span> <span id="inbox-latch" class="muted"></span></h2>
+    <p class="muted">Unified pending Tier 2 gates across HITL packets, Control Plane approvals, blind challenger verdicts, and ReviewPackets. Local JSON/CLI handoff only.</p>
+    <div id="inbox-filters" class="inbox-filters" role="group" aria-label="Filter inbox by source"></div>
+    <table aria-label="Unified Operator Inbox">
+      <thead><tr><th>Source</th><th>Task ID</th><th>Title</th><th>Layer 0</th><th>Arbitration</th><th>Status</th></tr></thead>
+      <tbody id="inbox-rows"></tbody>
+    </table>
+    <div id="inbox-detail" class="detail-pane" hidden>
+      <h3 id="inbox-detail-title">Select a pending gate</h3>
+      <table aria-label="Selected gate details"><tbody id="inbox-detail-meta"></tbody></table>
+      <div class="action-bar">
+        <label>Operator ID: <input id="inbox-op-id" type="text" value="tier2.operator"></label>
+        <label>Rationale: <input id="inbox-rationale" type="text" size="38" placeholder="Required for REJECT / EDIT_WITH_REASON"></label>
+      </div>
+      <div class="action-bar">
+        <button id="inbox-btn-approve" type="button">Approve (Draft)</button>
+        <button id="inbox-btn-reject" type="button">Reject (Draft)</button>
+        <button id="inbox-btn-repair" type="button">Request Repair (Draft)</button>
+        <button id="inbox-btn-promote" type="button">Promote Rule (Draft)</button>
+      </div>
+      <p id="inbox-draft-msg" class="muted"></p>
+      <pre id="inbox-draft-out"></pre>
+    </div>
+  </section>
+
+  <section id="capture-pass1" hidden>
+    <h2>CAPTURE_PASS1 Golden Snapshot <span id="capture-status" class="muted"></span></h2>
+    <table aria-label="CAPTURE_PASS1 summary"><tbody id="capture-summary"></tbody></table>
+    <table aria-label="CAPTURE_PASS1 artifacts">
+      <thead><tr><th>Artifact</th><th>Repo Path</th><th>Status</th><th>SHA-256</th><th>Notes</th></tr></thead>
+      <tbody id="capture-rows"></tbody>
+    </table>
+  </section>
 
   <section id="slice" hidden>
     <h2>Slice report <span id="slice-verdict" class="verdict"></span></h2>

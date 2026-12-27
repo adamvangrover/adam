@@ -1,0 +1,62 @@
+{
+  "bundle_id": "adam-loop-bundle",
+  "capture_pass1": {
+    "artifacts": [
+      {
+        "artifact_id": "trusted_manifest",
+        "notes": "approved_by=adamvangrover",
+        "path": "config/trusted_manifest.json",
+        "sha256": "sha256:8e31d06630b26b6a11a0b656d5492b92e30b47423d0cb9e9d1488cc144e9e736",
+        "status": "SEALED"
+      },
+      {
+        "artifact_id": "pdil_ruleset",
+        "notes": "jsonLogic_version=pdil_v30.next.2026-11-25",
+        "path": "reports/market_mayhem/2026-11-25/pdil_v30_next.json",
+        "sha256": "sha256:1b81219e64eafcdec58c05acf8f246abef887c320eb8387df3ef43d58a18fed0",
+        "status": "SEALED"
+      },
+      {
+        "artifact_id": "evidence_envelope",
+        "notes": "layer0_status=HOLD, integrity_findings=0",
+        "path": "reports/market_mayhem/2026-11-25/market_mayhem_2026_11_25.prov.json",
+        "sha256": "sha256:47a67e9460b4b19723c9aa7960b9ea75381c8a05b96a361a38189e09f456ba1a",
+        "status": "PENDING_SEAL"
+      },
+      {
+        "artifact_id": "market_snapshot_v1",
+        "notes": "720 bitemporal market observations staged for Dec 31 21:05 UTC seal",
+        "path": "data/snapshots/market_snapshot_v1.jsonl",
+        "sha256": "sha256:2ba79ded176306fa648dcddfac305d37418589f6dbc6e76a5dfc7e2dc4172a54",
+        "status": "READY"
+      },
+      {
+        "artifact_id": "control_plane_policy",
+        "notes": "ADAM CONTROL v31.0 policy ruleset",
+        "path": "lab/control_plane/policy.yaml",
+        "sha256": "sha256:2cad965a03d4d0da1270f3913edeec8304b51720ef7b4d562d6670b7dd616425",
+        "status": "READY"
+      }
+    ],
+    "cli_handoff": "adam verify --write-manifest --approved-by adamvangrover --base-ref main",
+    "seal_status": "PENDING_EVIDENCE_SEAL",
+    "snapshot_id": "CAPTURE_PASS1",
+    "target_seal_utc": "2026-12-31T21:05:00Z"
+  },
+  "manifest_approval": {
+    "approved_at": "2026-12-26T20:21:39.048662+00:00",
+    "approved_by": "adamvangrover",
+    "base_ref": "main",
+    "note": "Reviewer sign-off: after a manual diff of protected assets against the base branch, fill in approved_by/approved_at/base_ref (adam verify --write-manifest --approved-by ... --base-ref ...)."
+  },
+  "manifest_signed": true,
+  "prov_context": {
+    "adam": "https://github.com/adamvangrover/adam/ns#",
+    "prov": "http://www.w3.org/ns/prov#",
+    "prov:endedAtTime": {
+      "@type": "xsd:dateTime"
+    },
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "schema_version": "adam_loop_bundle.v1"
+}
