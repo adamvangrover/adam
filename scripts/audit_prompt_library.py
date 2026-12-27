@@ -59,7 +59,7 @@ def audit(prompts_doc: dict[str, Any], registry_doc: dict[str, Any]) -> list[str
         if tier == "frontier_s2_persistent" and not p_meta.persistent_allowed:
             errors.append(f"{pid}: primary_model '{primary}' lacks persistent_allowed=true")
 
-        if profile in MNPI_PROFILES:
+        if tier == "sovereign_open" or profile in MNPI_PROFILES:
             if not p_meta.mnpi_vpc_eligible:
                 errors.append(f"{pid}: MNPI primary '{primary}' lacks mnpi_vpc_eligible=true")
             if not v_meta.mnpi_vpc_eligible:

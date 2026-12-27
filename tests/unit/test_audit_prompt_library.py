@@ -45,6 +45,7 @@ def test_each_violation_is_reported():
         "unknown header profiles": {"profile": "nope"},
         "placeholders": {"user_template": "{undeclared}"},
     }
+    assert "MNPI primary" in " ".join(audit(_library(tier="sovereign_open"), REGISTRY))
     llm_gate = _library(id="ADAM-30", tier="deterministic_only", primary="a", verifier="none")
     assert "deterministic_only" in " ".join(audit(llm_gate, REGISTRY))
     for expected, kw in cases.items():
