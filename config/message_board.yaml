@@ -1,0 +1,7 @@
+# Operator/agent message board (logic as data). Consumed by src/adam/core/message_board.py.
+version: "1.0.0"
+board: data/message_board/board.jsonl
+decisions: data/message_board/decisions.jsonl
+operators: [adamvangrover]        # the only ids that may post as human or record decisions
+stage_b_gates: evals/ci/stage_b_gates.yaml  # always applied; approved board thresholds can only add to it
+consecutive_passing_shadow_runs: 3

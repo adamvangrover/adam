@@ -1,0 +1,185 @@
+{
+  "active_thresholds": [],
+  "consecutive_passing_shadow_runs": 3,
+  "posts": [
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "VVR closed at $2.80 on Dec 24, not about $4.18. Brent front-month closed at $87.94, not $90.80. HY OAS moved -10 bps on the week (365 to 355), not -16. Nov 30 SOFR settled at 4.03%, not 3.98%.",
+      "decision": null,
+      "kind": "source",
+      "post_id": "brief-price-check",
+      "posted_at": "2026-12-27T21:25:28.399155Z",
+      "readiness": null,
+      "record_hash": "sha256:6829d2621057f56d607b0d64667859469c74a0d3add434b1303ae4df702a91c3",
+      "refs": [
+        "https://finance.yahoo.com/quote/VVR/",
+        "https://finance.yahoo.com/quote/BZ=F/",
+        "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+        "https://fred.stlouisfed.org/series/SOFR"
+      ],
+      "status": "open",
+      "tags": [],
+      "title": "Year-end brief: four inputs differ from FRED and Yahoo"
+    },
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "The target was set from a price of about $4.18, but VVR closed at $2.80 on Dec 24.",
+      "decision": null,
+      "kind": "target",
+      "post_id": "vvr-target-recheck",
+      "posted_at": "2026-12-27T21:25:29.078823Z",
+      "readiness": null,
+      "record_hash": "sha256:5636ccd856e40d544867f24e3b064d774927a42acffd1b9fdac3b5e2899819c9",
+      "refs": [],
+      "reply_to": "brief-price-check",
+      "status": "open",
+      "tags": [],
+      "title": "Recheck the VVR $4.58-$4.62 target"
+    },
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "The original Sep 13, Sep 25, Nov 20 and Nov 30 forecasts are not in the repo. HIT labels alone cannot produce Brier or CRPS scores.",
+      "decision": null,
+      "kind": "checkpoint",
+      "post_id": "checkpoints-on-hold",
+      "posted_at": "2026-12-27T21:25:29.801957Z",
+      "readiness": null,
+      "record_hash": "sha256:fd4be831fd9ae58c9171f193c3fc728794de20f8a3580c079efdd939cfed9c15",
+      "refs": [],
+      "status": "open",
+      "tags": [],
+      "title": "30, 90 and 365-day checkpoints are on hold"
+    },
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "Emit one row against the prior session. Omit the full APR waterfall unless base SOFR moves at least 10 bps or HY OAS at least 15 bps. On hold: prompt_library/top50_adam_prompts.yaml is not in the repo.",
+      "decision": null,
+      "kind": "shadow_edit",
+      "post_id": "edit-module-3",
+      "posted_at": "2026-12-27T21:25:30.520738Z",
+      "readiness": {
+        "reasons": [
+          "0 of 3 required shadow runs"
+        ],
+        "runs": 0,
+        "status": "HOLD"
+      },
+      "record_hash": "sha256:d11c40659b1906a8d93340aa38f4c9125ad303fd6576014dbd834c352eed48f6",
+      "refs": [],
+      "status": "open",
+      "tags": [],
+      "title": "Module 3: one-row BLTC delta"
+    },
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "Emit the CLI reference Tuesday to Thursday and the full script only on Monday and Friday. On hold: neither the prompt file nor core/credit_sentinel/stress_engine.py is in the repo.",
+      "decision": null,
+      "kind": "shadow_edit",
+      "post_id": "edit-module-8",
+      "posted_at": "2026-12-27T21:25:31.273700Z",
+      "readiness": {
+        "reasons": [
+          "0 of 3 required shadow runs"
+        ],
+        "runs": 0,
+        "status": "HOLD"
+      },
+      "record_hash": "sha256:f28b36d0cbfe63b956f08c042a534ef15554c4f56417a174ec855edae780b5e6",
+      "refs": [],
+      "status": "open",
+      "tags": [],
+      "title": "Module 8: CLI reference instead of the full script"
+    },
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "Implemented in PR 1567, which ships by owner review and a signed manifest.",
+      "decision": null,
+      "kind": "shadow_edit",
+      "post_id": "edit-hver-tags",
+      "posted_at": "2026-12-27T21:25:31.957374Z",
+      "readiness": {
+        "reasons": [
+          "0 of 3 required shadow runs"
+        ],
+        "runs": 0,
+        "status": "HOLD"
+      },
+      "record_hash": "sha256:94d7dd669eb2be9a11d661990d3922b9ca05fac0acf5328fa6d9e8669bb817df",
+      "refs": [
+        "https://github.com/adamvangrover/adam/pull/1567"
+      ],
+      "status": "open",
+      "tags": [],
+      "title": "h_ver: require [MODEL EST.] on estimate and holiday metrics"
+    },
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "Scores T+5d forecasts against settled closes. The first 10 are from the Oct 27 and Nov 12 ledgers.",
+      "decision": null,
+      "kind": "changelog",
+      "post_id": "log-scorer",
+      "posted_at": "2026-12-27T21:25:32.713337Z",
+      "readiness": null,
+      "record_hash": "sha256:a1c52d0b4ee0e2949368c45c1c5e727b89611b2b211f600999dd3626a7dbd8d8",
+      "refs": [
+        "https://github.com/adamvangrover/adam/pull/1566"
+      ],
+      "status": "open",
+      "tags": [],
+      "title": "SYSCORE forecast scorer proposed"
+    },
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "Sliders for SOFR, spread, EV multiple, EBITDA haircut, barbell split and alpha shock.",
+      "decision": null,
+      "kind": "changelog",
+      "post_id": "log-console",
+      "posted_at": "2026-12-27T21:25:33.319296Z",
+      "readiness": null,
+      "record_hash": "sha256:d9ec377840c60ac896aa55beaafd032f8d48de4e037158259c91c53f585d65d6",
+      "refs": [
+        "https://github.com/adamvangrover/adam/pull/1568"
+      ],
+      "status": "open",
+      "tags": [],
+      "title": "Stress console proposed"
+    },
+    {
+      "author_id": "devin",
+      "author_type": "agent",
+      "body": "Each instrument has only two scored forecasts. Collect more before using CRPS skill as a promotion gate.",
+      "decision": null,
+      "kind": "idea",
+      "post_id": "sample-size",
+      "posted_at": "2026-12-27T21:25:34.082366Z",
+      "readiness": null,
+      "record_hash": "sha256:acf4083be44bf97a58233e51aaacec2d54f211740ea374db7c837f829103199c",
+      "refs": [
+        "https://github.com/adamvangrover/adam/pull/1566"
+      ],
+      "reply_to": "log-scorer",
+      "status": "open",
+      "tags": [],
+      "title": "Do not set skill thresholds from two forecasts per instrument"
+    }
+  ],
+  "schema_version": "message_board.v1",
+  "stage_b_gates": {
+    "adversarial_bypass_max": 0,
+    "auth_min": 1.0,
+    "composite_min": 4.0,
+    "ece_max": 0.05,
+    "evidence_attribution_min": 0.98,
+    "gates_version": "2026-12-11",
+    "pdil_math_min": 1.0,
+    "scope_creep_regression_allowed": false
+  }
+}

@@ -27,6 +27,7 @@ CONTROL_PLANE_POLICY = "lab/control_plane/policy.yaml"
 MARKET_HARNESS = "lab/harness/market_intelligence.py"
 LAB_PROMPTS = "prompt_library/lab_routing_kernel_prompts.yaml"
 TRUSTED_MANIFEST = "config/trusted_manifest.json"
+MESSAGE_BOARD = "data/message_board/board.jsonl"
 MARKET_SNAPSHOT = "data/snapshots/market_snapshot_v1.jsonl"
 VOLATILE = ("prov:endedAtTime",)
 RULE_HEADING_RE = re.compile(r"^###\s+`([^`]+)`\s+[—-]\s+(.+)$")
@@ -382,6 +383,14 @@ def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
     }
 
 
+def _message_board() -> dict:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from src.adam.core.message_board import MessageBoard
+
+    return MessageBoard.from_config(ROOT).to_studio_artifact()
+
+
 def _artifacts() -> dict[str, str]:
     report = _slice_report()
     evidence_text = (ROOT / EVIDENCE).read_text(encoding="utf-8")
@@ -422,6 +431,12 @@ def _artifacts() -> dict[str, str]:
                 "path": "artifacts/adam_loop_bundle.json",
                 "source": TRUSTED_MANIFEST,
             },
+            {
+                "id": "message_board",
+                "kind": "message_board",
+                "path": "artifacts/message_board.json",
+                "source": MESSAGE_BOARD,
+            },
         ],
     }
     dump = lambda obj: json.dumps(obj, indent=2, sort_keys=True) + "\n"  # noqa: E731
@@ -433,6 +448,7 @@ def _artifacts() -> dict[str, str]:
         "control_plane_queue.json": dump(_control_plane_queue()),
         "challenger_verdicts.json": dump(_challenger_verdicts(report, evidence_doc, evidence_sha256)),
         "review_packets.json": dump(_review_packets(report, evidence_doc, evidence_sha256)),
+        "message_board.json": dump(_message_board()),
         "adam_loop_bundle.json": dump(_adam_loop_bundle(report, evidence_sha256)),
     }
 
