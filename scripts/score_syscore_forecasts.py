@@ -98,9 +98,9 @@ def score(sources: list[str], ledger_path: Path, observations_path: Path, start:
             if day not in series[entry.instrument].closes:
                 skipped.append({"forecast_id": entry.forecast_id, "reason": f"no settled print for {day}"})
                 continue
-            ledger.log_forecast(entry)
-            known.add(entry.forecast_id)
             store.append(series[entry.instrument].observation(day, cfg, now))
+            ledger.log_forecast(entry)  # after the observation, so a failed write is retried
+            known.add(entry.forecast_id)
             logged += 1
     resolved = ledger.resolve_from_observation_store(store, as_of=now)
     return {"logged": logged, "resolved": len(resolved), "skipped": skipped,

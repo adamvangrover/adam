@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from scripts.score_syscore_forecasts import score
+from src.adam.core.observation_store import ObservationStore
 from src.adam.core.syscore import extract_ledgers, gaussian_ensemble, resolution_day
 
 NOW = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
@@ -76,6 +77,18 @@ def test_ledger_first_committed_after_resolution_is_not_scored(repo: Path, tmp_p
     _commit(repo, _letter(), "2026-11-20T09:00:00-05:00")
     report = _score(repo, tmp_path)
     assert report["logged"] == 0 and "committed before" in report["skipped"][0]["reason"]
+
+
+def test_failed_observation_write_is_retried(repo: Path, tmp_path: Path, monkeypatch):
+    _commit(repo, _letter(), "2026-11-12T18:00:00-05:00")
+    with monkeypatch.context() as patch:
+        def fail(self, observation):
+            raise OSError("disk full")
+        patch.setattr(type(ObservationStore.open(tmp_path / "probe.jsonl")), "append", fail)
+        with pytest.raises(OSError):
+            _score(repo, tmp_path)
+    retry = _score(repo, tmp_path)
+    assert (retry["logged"], retry["resolved"]) == (1, 1)
 
 
 def test_unprinted_resolution_day_is_pending():
