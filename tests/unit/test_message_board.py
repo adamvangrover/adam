@@ -119,6 +119,18 @@ def test_stale_and_parallel_writers_keep_both_chains_valid(tmp_path: Path):
     assert len(fresh.posts) == len(fresh.decisions) == 8
 
 
+def test_former_operator_history_stays_readable_but_cannot_write(board: MessageBoard):
+    human = {"author_id": "adamvangrover", "author_type": "human"}
+    post = board.add(_post(**human)).post_id
+    board.decide(post, "adamvangrover", "APPROVE", "ok")
+    later = MessageBoard(board.path, board.ledger.path, ["successor"], board.gates, 3, ("adamvangrover",))
+    assert later.status(post) == "approved"
+    with pytest.raises(ValueError, match="former operator"):
+        later.add(_post(**human))
+    with pytest.raises(ValueError, match="not a configured operator"):
+        later.decide(post, "adamvangrover", "REJECT", "x")
+
+
 def test_unicode_line_separators_survive_a_round_trip(board: MessageBoard, tmp_path: Path):
     post = board.add(_post(body="a\u2028b\u0085c\r\nd"))
     assert MessageBoard.from_config(tmp_path).posts[post.post_id].body == post.body

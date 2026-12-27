@@ -108,10 +108,11 @@ class Post(BaseModel):
 
 class MessageBoard:
     def __init__(self, board: Path, decisions: Path, operators: list[str], gates: dict[str, Any],
-                 required_runs: int) -> None:
+                 required_runs: int, former_operators: tuple[str, ...] = ()) -> None:
         if required_runs < 1:
             raise ValueError("consecutive_passing_shadow_runs must be >= 1")
         self.path, self.operators, self.gates, self.required_runs = board, set(operators), gates, required_runs
+        self.known_operators = self.operators | set(former_operators)
         self.ledger = OperatorLedger(decisions)
         self._load()
 
@@ -120,7 +121,7 @@ class MessageBoard:
         cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
         gates = yaml.safe_load((REPO_ROOT / cfg["stage_b_gates"]).read_text(encoding="utf-8"))
         return cls(root / cfg["board"], root / cfg["decisions"], cfg["operators"], gates,
-                   cfg["consecutive_passing_shadow_runs"])
+                   cfg["consecutive_passing_shadow_runs"], tuple(cfg["former_operators"]))
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
@@ -155,14 +156,14 @@ class MessageBoard:
             post_id = decision["task_id"]
             if decision["audit_record_sha256"] != self.hashes.get(post_id):
                 raise StoreIntegrityError(f"message board: decision does not match post {post_id!r}")
-            if decision["operator_id"] not in self.operators:
+            if decision["operator_id"] not in self.known_operators:
                 raise StoreIntegrityError(f"message board: decision by unknown operator {decision['operator_id']!r}")
             self.decisions[post_id] = decision
 
     def _check(self, post: Post) -> None:
         if post.post_id in self.posts:
             raise ValueError(f"duplicate post_id: {post.post_id!r}")
-        if (post.author_type == "human") != (post.author_id in self.operators):
+        if (post.author_type == "human") != (post.author_id in self.known_operators):
             raise ValueError("operators must post as human, and everyone else as agent")
         if post.reply_to is not None and post.reply_to not in self.posts:
             raise ValueError(f"reply_to not found: {post.reply_to!r}")
@@ -172,6 +173,8 @@ class MessageBoard:
     def add(self, post: Post) -> Post:
         with self._locked():
             self._check(post)
+            if post.author_id in self.known_operators - self.operators:
+                raise ValueError(f"{post.author_id!r} is a former operator")
             event = post.model_dump(mode="json", exclude_none=True)
             record = ProvenanceRecord(event=event, previous_hash=self._last_hash).as_dict()
             with self.path.open("a", encoding="utf-8") as fh:
