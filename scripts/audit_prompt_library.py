@@ -17,6 +17,7 @@ from evals.runner.model_client import ModelRegistry  # noqa: E402
 from prompt_library.loader import PromptLibrary  # noqa: E402
 
 DETERMINISTIC_IDS = {"ADAM-30"}
+DETERMINISTIC_KERNELS = {"adam-core-jsonlogic"}
 MNPI_PROFILES = {"sovereign_mnpi_zero_egress"}
 
 
@@ -39,7 +40,7 @@ def audit(prompts_doc: dict[str, Any], registry_doc: dict[str, Any]) -> list[str
             continue
 
         if tier == "deterministic_only" or pid in DETERMINISTIC_IDS:
-            if tier != "deterministic_only" or verifier != "none":
+            if tier != "deterministic_only" or primary not in DETERMINISTIC_KERNELS or verifier != "none":
                 errors.append(f"{pid}: deterministic_only invariant violated")
             continue
 

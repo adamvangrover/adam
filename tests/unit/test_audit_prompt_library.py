@@ -27,7 +27,8 @@ def _library(**kw) -> dict:
 
 def test_valid_routes_pass():
     mnpi = {"profile": "sovereign_mnpi_zero_egress", "primary": "va", "verifier": "vb"}
-    core = {"id": "ADAM-30", "tier": "deterministic_only", "verifier": "none", "profile": "deterministic_core_policy"}
+    core = {"id": "ADAM-30", "tier": "deterministic_only", "primary": "adam-core-jsonlogic", "verifier": "none",
+            "profile": "deterministic_core_policy"}
     for kw in ({}, mnpi, core, {"tier": "frontier_s2_persistent", "primary": "p"}):
         assert audit(_library(**kw), REGISTRY) == []
 
@@ -44,6 +45,8 @@ def test_each_violation_is_reported():
         "unknown header profiles": {"profile": "nope"},
         "placeholders": {"user_template": "{undeclared}"},
     }
+    llm_gate = _library(id="ADAM-30", tier="deterministic_only", primary="a", verifier="none")
+    assert "deterministic_only" in " ".join(audit(llm_gate, REGISTRY))
     for expected, kw in cases.items():
         assert expected in " ".join(audit(_library(**kw), REGISTRY)), expected
 
