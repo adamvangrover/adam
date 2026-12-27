@@ -1,6 +1,6 @@
 # evals/model_registry.yaml
 # Multi-family evaluation registry for ADAM Stage A/B benchmarks (Path B staging -> Path A promotion).
-registry_version: "2026-12-24"
+registry_version: "2026-12-27"
 providers:
   - alias: claude-opus-5-5
     family: anthropic
@@ -216,3 +216,357 @@ providers:
       - non_mnpi_long_doc_qc
       - cost_capped_frontier_code
     notes: "Shadow-only Tier 2 candidate; requires system safety wrapper and Tier 2 HITL sign-off before Path A promotion."
+
+  # Added from the Dec 27, 2026 portable pack (source SHA-256 8d561af0f03162f9f9a664e7191a79eec519c7aa184965457a9d4bf4f250d955).
+  # shadow_only: the router skips these until Tier 2 promotion. Existing entries above are unchanged.
+  - alias: gpt-6.3-astra-medium
+    family: openai
+    tier: T1
+    api_model_id: gpt-6.3-astra
+    api_key_env: OPENAI_API_KEY
+    endpoint_env: null
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 180
+    context_window_tokens: 1050000
+    long_context_threshold_tokens: 272000
+    usd_per_1m_in: 8.0
+    usd_per_1m_cached_in: 0.4
+    usd_per_1m_out: 40.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: openai_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: openai
+    status: shadow_only
+    notes: Standard rate up to 272K input ($16/$0.80/$60 above 272K). Background tier 30%-40% off.
+
+  - alias: gpt-6.3-astra-persistent
+    family: openai
+    tier: T1
+    api_model_id: gpt-6.3-astra
+    api_key_env: OPENAI_API_KEY
+    endpoint_env: null
+    effort: persistent
+    persistent_allowed: true
+    max_wall_clock_sec: 900
+    context_window_tokens: 1050000
+    long_context_threshold_tokens: 272000
+    usd_per_1m_in: 8.0
+    usd_per_1m_cached_in: 0.4
+    usd_per_1m_out: 40.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: openai_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: openai
+    status: shadow_only
+    notes: Gated by h_ctrl to persistent_eligible=true fixtures only; monitor scope-creep rate.
+
+  - alias: claude-fable-5-2
+    family: anthropic
+    tier: T1
+    api_model_id: claude-fable-5-2
+    api_key_env: ANTHROPIC_API_KEY
+    endpoint_env: null
+    effort: high
+    persistent_allowed: false
+    max_wall_clock_sec: 240
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 8.0
+    usd_per_1m_cached_in: 0.2
+    usd_per_1m_out: 40.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: anthropic_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: anthropic
+    status: shadow_only
+    notes: 0.025x cache hit multiplier ($0.20/1M); adaptive thinking billed as output tokens.
+
+  - alias: gemini-4-neon
+    family: google
+    tier: T1
+    api_model_id: gemini-4-neon
+    api_key_env: GOOGLE_API_KEY
+    endpoint_env: null
+    effort: high
+    persistent_allowed: false
+    max_wall_clock_sec: 180
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 3.0
+    usd_per_1m_cached_in: 0.15
+    usd_per_1m_out: 15.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: google_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: google
+    status: shadow_only
+    notes: Supports low/medium/high/xhigh thinking_level; implicit caching only ($0.15/1M).
+
+  - alias: gemini-4-carbon
+    family: google
+    tier: T1
+    api_model_id: gemini-4-carbon
+    api_key_env: GOOGLE_API_KEY
+    endpoint_env: null
+    effort: high
+    persistent_allowed: false
+    max_wall_clock_sec: 300
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 4.0
+    usd_per_1m_cached_in: 0.2
+    usd_per_1m_out: 20.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: google_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: google
+    status: shadow_only
+    notes: Post-Dec 1 2026 standard rate ($4/$20, 95% off cached). Verify API tier entitlement.
+
+  - alias: gpt-6.2-sol
+    family: openai
+    tier: T2
+    api_model_id: gpt-6.2-sol
+    api_key_env: OPENAI_API_KEY
+    endpoint_env: null
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 120
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 2.0
+    usd_per_1m_cached_in: 0.1
+    usd_per_1m_out: 10.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: openai_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: openai
+    status: shadow_only
+    notes: Mid-tier OpenAI control; background tier 30%-40% off.
+
+  - alias: gemini-4-hydrogen
+    family: google
+    tier: T2
+    api_model_id: gemini-4-hydrogen
+    api_key_env: GOOGLE_API_KEY
+    endpoint_env: null
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 120
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 1.5
+    usd_per_1m_cached_in: 0.075
+    usd_per_1m_out: 7.5
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: google_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: google
+    status: shadow_only
+    notes: High-speed agentic workhorse and low-cost Layer 3 trace-replay verifier.
+
+  - alias: grok-4.7
+    family: xai
+    tier: T2
+    api_model_id: grok-4.7
+    api_key_env: XAI_API_KEY
+    endpoint_env: XAI_API_BASE_URL
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 180
+    context_window_tokens: 500000
+    long_context_threshold_tokens: 500000
+    usd_per_1m_in: 2.0
+    usd_per_1m_cached_in: 0.5
+    usd_per_1m_out: 6.0
+    batch_discount_pct: 0.0
+    license_class: proprietary_api
+    license_name: xai_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: xai
+    status: shadow_only
+    notes: Independent adversarial red-team model; 75% cache discount ($0.50/1M); pin effort to curb verbosity. The runner has no built-in xAI route, so set XAI_API_BASE_URL.
+
+  - alias: gpt-6.1-terra
+    family: openai
+    tier: T3
+    api_model_id: gpt-6.1-terra
+    api_key_env: OPENAI_API_KEY
+    endpoint_env: null
+    effort: low
+    persistent_allowed: false
+    max_wall_clock_sec: 90
+    context_window_tokens: 1100000
+    long_context_threshold_tokens: 1100000
+    usd_per_1m_in: 1.0
+    usd_per_1m_cached_in: 0.05
+    usd_per_1m_out: 5.0
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: openai_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: openai
+    status: shadow_only
+    notes: Structured filing navigation and archival provenance indexing.
+
+  - alias: gemini-3.5-flash-lite
+    family: google
+    tier: T3
+    api_model_id: gemini-3.5-flash-lite
+    api_key_env: GOOGLE_API_KEY
+    endpoint_env: null
+    effort: low
+    persistent_allowed: false
+    max_wall_clock_sec: 60
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 0.3
+    usd_per_1m_cached_in: 0.3
+    usd_per_1m_out: 2.5
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: google_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: google
+    status: shadow_only
+    notes: High-throughput filing normalization; verify cached read rate for current billing tier. No cached rate supplied; priced at the uncached rate.
+
+  - alias: claude-haiku-5-5
+    family: anthropic
+    tier: T3
+    api_model_id: claude-haiku-5-5
+    api_key_env: ANTHROPIC_API_KEY
+    endpoint_env: null
+    effort: low
+    persistent_allowed: false
+    max_wall_clock_sec: 60
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 100000
+    usd_per_1m_in: 0.1
+    usd_per_1m_cached_in: 0.01
+    usd_per_1m_out: 0.5
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: anthropic_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: anthropic
+    status: shadow_only
+    notes: Up to 100K prompt ($0.50/$0.05/$2.50 over 100K); optimal for S1 fan-out and routing.
+
+  - alias: gpt-6-luna
+    family: openai
+    tier: T3
+    api_model_id: gpt-6-luna
+    api_key_env: OPENAI_API_KEY
+    endpoint_env: null
+    effort: low
+    persistent_allowed: false
+    max_wall_clock_sec: 60
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 0.1
+    usd_per_1m_cached_in: 0.01
+    usd_per_1m_out: 0.5
+    batch_discount_pct: 50.0
+    license_class: proprietary_api
+    license_name: openai_commercial
+    mnpi_vpc_eligible: false
+    verifier_exclude_family: openai
+    status: shadow_only
+    notes: Ultra-low-cost System 1 EDGAR 8-K intake and alert triage.
+
+  - alias: kimi-k3.1-pro-vpc
+    family: moonshot
+    tier: T4
+    api_model_id: kimi-k3.1-pro
+    api_key_env: ADAM_VPC_API_KEY
+    endpoint_env: ADAM_VPC_KIMI_URL
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 240
+    context_window_tokens: 1050000
+    long_context_threshold_tokens: 1050000
+    usd_per_1m_in: 0.0
+    usd_per_1m_cached_in: 0.0
+    usd_per_1m_out: 0.0
+    batch_discount_pct: 0.0
+    license_class: open_restricted
+    license_name: Kimi K3.1 Pro License
+    mnpi_vpc_eligible: true
+    verifier_exclude_family: moonshot
+    status: shadow_only
+    notes: Self-hosted multi-node cluster ($0 token fee; amortize GPU cost). Verify commercial/MaaS clauses.
+
+  - alias: mistral-large-4-vpc
+    family: mistral
+    tier: T4
+    api_model_id: mistral-large-4
+    api_key_env: ADAM_VPC_API_KEY
+    endpoint_env: ADAM_VPC_MISTRAL_URL
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 180
+    context_window_tokens: 1000000
+    long_context_threshold_tokens: 1000000
+    usd_per_1m_in: 0.0
+    usd_per_1m_cached_in: 0.0
+    usd_per_1m_out: 0.0
+    batch_discount_pct: 0.0
+    license_class: open_restricted
+    license_name: Mistral Ecosystem Open-Weight License
+    mnpi_vpc_eligible: true
+    verifier_exclude_family: mistral
+    status: shadow_only
+    notes: EU-sovereign cluster deployment ($0 token fee on VPC; verify API rate if using hosted EU endpoint).
+
+  - alias: deepseek-v4.1-flash-vpc
+    family: deepseek
+    tier: T4
+    api_model_id: deepseek-flash
+    api_key_env: ADAM_VPC_API_KEY
+    endpoint_env: ADAM_VPC_DEEPSEEK_URL
+    effort: medium
+    persistent_allowed: false
+    max_wall_clock_sec: 150
+    context_window_tokens: 1048576
+    long_context_threshold_tokens: 1048576
+    usd_per_1m_in: 0.3
+    usd_per_1m_cached_in: 0.006
+    usd_per_1m_out: 1.2
+    batch_discount_pct: 0.0
+    license_class: open_permissive
+    license_name: MIT
+    mnpi_vpc_eligible: true
+    verifier_exclude_family: deepseek
+    status: shadow_only
+    notes: MIT weights (~510GB FP8, 8-GPU node). Rates shown are DeepSeek peak API ($0.15/$0.003/$0.60 off-peak); set to 0.00 for self-hosted accounting.
+
+  - alias: qwen4-35b-a3b-vpc
+    family: qwen
+    tier: T4
+    api_model_id: Qwen4-35B-A3B
+    api_key_env: ADAM_VPC_API_KEY
+    endpoint_env: ADAM_VPC_QWEN_URL
+    effort: low
+    persistent_allowed: false
+    max_wall_clock_sec: 60
+    context_window_tokens: 262144
+    long_context_threshold_tokens: 262144
+    usd_per_1m_in: 0.0
+    usd_per_1m_cached_in: 0.0
+    usd_per_1m_out: 0.0
+    batch_discount_pct: 0.0
+    license_class: open_permissive
+    license_name: Apache-2.0
+    mnpi_vpc_eligible: true
+    verifier_exclude_family: qwen
+    status: shadow_only
+    notes: Single-GPU VPC System 1 MNPI triage and constrained-grammar (llguidance/outlines) decoding.

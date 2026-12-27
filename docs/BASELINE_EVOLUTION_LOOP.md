@@ -14,6 +14,8 @@ The formats and CRPS methods differ (99-point ensemble against three-quantile pi
 T0 forecasts were supplied after the fact and have no commit from before their resolution, unlike the live ledger.
 New forecasts go in the live ledger; the T0 file is closed.
 
+To use the prompts in other runtimes, see `docs/RUNTIME_ADAPTERS.md`.
+
 ## 2. Seven-step loop
 
 1. **Emit forecast:** commit a SYSCORE ledger before its resolution close.
@@ -33,5 +35,7 @@ New forecasts go in the live ledger; the T0 file is closed.
 
 ## 4. Open gaps
 
-- The prompt library has 8 of 50 prompts, and the auditor fails until every model they name is in the registry.
+- All 50 prompts pass the auditor, but 16 models they can use are `shadow_only` in `evals/model_registry.yaml`. The router
+  skips those until Tier 2 promotion.
+- The portable pack's values for five models already in the registry differ, including prices. The registry's were kept.
 - Sep 25, Nov 20 and Nov 30 have no original forecast. They stay as gap rows and must not be backfilled.

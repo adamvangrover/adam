@@ -76,9 +76,10 @@ def test_cli_exit_codes(tmp_path):
         assert main(["--prompts", str(library), "--registry", str(registry)]) == code
 
 
-def test_committed_library_loads_and_its_only_gap_is_unregistered_models():
+def test_committed_library_has_all_fifty_prompts_and_passes():
     prompt = load_prompt_template("ADAM-20", {"forecast_log_jsonl_sha256": "abc", "lookback_days": 30})
     assert "past 30 days" in prompt["user_prompt"]
-    docs = [yaml.safe_load((REPO_ROOT / p).read_text()) for p in
-            ("prompt_library/top50_adam_prompts.yaml", "evals/model_registry.yaml")]
-    assert all("not in registry" in error for error in audit(*docs))
+    library, registry = (yaml.safe_load((REPO_ROOT / p).read_text()) for p in
+                         ("prompt_library/top50_adam_prompts.yaml", "evals/model_registry.yaml"))
+    assert [p["id"] for p in library["prompts"]] == [f"ADAM-{n:02d}" for n in range(1, 51)]
+    assert audit(library, registry) == []
