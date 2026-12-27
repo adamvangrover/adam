@@ -16,6 +16,8 @@ class PromptEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str = Field(..., pattern=r"^ADAM-\d{2}$")
     title: str
+    group: Optional[str] = None
+    tier: Optional[str] = None
     primary: str
     verifier: str
     profile: str
@@ -41,6 +43,10 @@ class PromptEntry(BaseModel):
 class PromptLibrary(BaseModel):
     model_config = ConfigDict(extra="forbid")
     library_version: str
+    reconstructed_from_spec: bool = False
+    afos_version: Optional[str] = None
+    jsonlogic_version: Optional[str] = None
+    updated_at: Optional[str] = None
     layer0_header_profiles: Dict[str, str]
     prompts: List[PromptEntry]
 
