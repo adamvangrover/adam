@@ -25,12 +25,13 @@ def test_envelopes_keep_the_stop_gates():
     assert gated("deterministic_only") == {"ADAM-30"}
     assert gated("mnpi_vpc_eligible") == {"ADAM-10", "ADAM-35"}
     assert gated("persistent_allowed") == {"ADAM-03", "ADAM-16"}
+    assert all(e["OUTPUT_CONTRACT"]["prov_o_hash_required"] for e in envelopes.values())
     assert envelopes["ADAM-30"]["VERIFIER_ROUTE"]["alias"] == "none"
 
 
 def test_chat_bundle_leaves_out_mnpi_and_deterministic_prompts():
     chat = build_pack(*_inputs())["chat_prompt_bundle.md"]
-    assert chat.count("### ADAM-") == 47
+    assert chat.count("### ADAM-") == chat.count("adam_agent_output_v1") == 47
     assert not any(f"### {pid}:" in chat for pid in ("ADAM-10", "ADAM-30", "ADAM-35"))
 
 

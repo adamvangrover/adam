@@ -47,6 +47,7 @@ class PromptLibrary(BaseModel):
     afos_version: Optional[str] = None
     jsonlogic_version: Optional[str] = None
     updated_at: Optional[str] = None
+    output_contract: Optional[Dict[str, Any]] = None
     layer0_header_profiles: Dict[str, str]
     prompts: List[PromptEntry]
 

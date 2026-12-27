@@ -1,12 +1,15 @@
 # 50-prompt baseline (ADAM-01..ADAM-50), converted from the Dec 27, 2026 portable pack to the prompt_library/loader.py schema.
 # Source SHA-256: 6a80efd8a04bb30ba8706ad22a5b80b0c656e5b87cbed680437baacb690850b1
-# The pack's deterministic/MNPI/persistent flags follow from `tier`. Its output contract is the same for every prompt:
-# evidence tags and a PROV-O hash required, schema adam_agent_output_v1.
+# The pack's deterministic/MNPI/persistent flags follow from `tier`. `output_contract` applies to every prompt.
 library_version: v30.next-T0
 reconstructed_from_spec: true
 afos_version: v30.1.1
 jsonlogic_version: v30.1.2
 updated_at: '2026-12-27'
+output_contract:
+  evidence_tags_required: true
+  prov_o_hash_required: true
+  schema: adam_agent_output_v1
 layer0_header_profiles:
   evidence_gate_standard: |
     [LAYER 0 - MARKET INTELLIGENCE EVIDENCE GATE v1.0]

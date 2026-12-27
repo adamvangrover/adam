@@ -28,6 +28,7 @@ Read `agent_envelopes.json`:
 |---|---|
 | `TOOLS_MCP` | Allowlist of PDIL tools |
 | `MODEL_ROUTE`, `VERIFIER_ROUTE` | Model alias, family and registry status |
+| `OUTPUT_CONTRACT` | Required evidence tags, PROV-O hash and output schema |
 | `STOP_GATES` | Header profile, deterministic, MNPI, persistent and human-approval gates |
 
 A `shadow_only` route needs Tier 2 promotion before production use. Never auto-merge, edit `h_ver` without approval, or

@@ -25,7 +25,7 @@ ACTIVE_ROSTER = ["gemini", "antigravity", "devin", "copilot", "claude_chat", "mu
 DEPRECATED = ["jules"]
 
 
-def agent_envelope(entry: PromptEntry, registry: ModelRegistry) -> dict[str, Any]:
+def agent_envelope(entry: PromptEntry, registry: ModelRegistry, contract: dict[str, Any] | None) -> dict[str, Any]:
     deterministic = entry.tier == "deterministic_only"
     primary = None if deterministic else registry.get(entry.primary)
     verifier = None if deterministic else registry.get(entry.verifier)
@@ -37,6 +37,7 @@ def agent_envelope(entry: PromptEntry, registry: ModelRegistry) -> dict[str, Any
                         "status": primary.status if primary else "active"},
         "VERIFIER_ROUTE": {"alias": entry.verifier, "family": verifier.family if verifier else "none",
                            "status": verifier.status if verifier else "none"},
+        "OUTPUT_CONTRACT": contract,
         "STOP_GATES": {
             "layer0_header_profile": entry.profile,
             "deterministic_only": deterministic,
@@ -53,9 +54,11 @@ def chat_eligible(entry: PromptEntry) -> bool:
     return not any(gates)
 
 
-def chat_block(entry: PromptEntry, profiles: dict[str, str]) -> str:
-    return (f"### {entry.id}: {entry.title}\n{profiles[entry.profile].strip()}\n\n"
-            f"SYSTEM:\n{entry.system_prompt}\n\nUSER:\n{entry.user_template}\n")
+def chat_block(entry: PromptEntry, library: PromptLibrary) -> str:
+    contract = json.dumps(library.output_contract, sort_keys=True)
+    return (f"### {entry.id}: {entry.title}\n{library.layer0_header_profiles[entry.profile].strip()}\n\n"
+            f"SYSTEM:\n{entry.system_prompt}\n\nUSER:\n{entry.user_template}\n\n"
+            f"OUTPUT CONTRACT:\n{contract}\n")
 
 
 def build_pack(prompts: bytes, registry: bytes) -> dict[str, str]:
@@ -73,10 +76,10 @@ def build_pack(prompts: bytes, registry: bytes) -> dict[str, str]:
         "deprecated": DEPRECATED,
         "sha256": {PROMPTS: hashlib.sha256(prompts).hexdigest(), REGISTRY: hashlib.sha256(registry).hexdigest()},
     }
-    envelopes = [agent_envelope(e, models) for e in library.prompts]
+    envelopes = [agent_envelope(e, models, library.output_contract) for e in library.prompts]
     return {
         "agent_envelopes.json": json.dumps(envelopes, indent=2, sort_keys=True) + "\n",
-        "chat_prompt_bundle.md": "\n---\n\n".join(chat_block(e, library.layer0_header_profiles) for e in library.prompts
+        "chat_prompt_bundle.md": "\n---\n\n".join(chat_block(e, library) for e in library.prompts
                                                 if chat_eligible(e)),
         "manifest.sha256.json": json.dumps(manifest, indent=2, sort_keys=True) + "\n",
     }
