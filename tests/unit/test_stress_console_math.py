@@ -44,6 +44,12 @@ def test_breakeven_sofr_gives_unit_dscr():
     assert out["credit"]["dscr"] == pytest.approx(1.0, abs=1e-4)
 
 
+def test_exact_breakeven_is_not_a_breach():
+    out = _call("capitalStructureStress", {**BLTC, "sofrPct": 3.46, "ebitdaHaircutPct": 2})
+    assert (out["credit"]["dscr"], out["netCashFlow"], out["credit"]["breach"]) == (1, 0, False)
+    assert _call("capitalStructureStress", {**BLTC, "sofrPct": 3.47, "ebitdaHaircutPct": 2})["credit"]["breach"]
+
+
 def test_recovery_follows_priority():
     out = _call("capitalStructureStress", {**BLTC, "evMultiple": 10})
     assert (out["seniorRecoveryPct"], out["juniorRecoveryPct"], out["equityValue"]) == (100, 100, 300)

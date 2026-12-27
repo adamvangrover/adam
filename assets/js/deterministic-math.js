@@ -75,7 +75,7 @@
       seniorDscr: round(seniorDscr, 4),
       leverage: stressedEbitda > 0 ? round(totalDebt / stressedEbitda, 4) : Infinity,
       interestCoverage: (seniorInterest + mezzInterest) > 0 ? round(stressedEbitda / (seniorInterest + mezzInterest), 4) : Infinity,
-      breach: dscr < 1.0,
+      breach: dscr < 1.0 - 1e-9, // tolerance: exact breakeven can land a float step below 1
       waterfall: steps
     };
   }
