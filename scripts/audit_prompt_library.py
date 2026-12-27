@@ -13,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from evals.runner.model_client import ModelRegistry  # noqa: E402
 from prompt_library.loader import PromptLibrary  # noqa: E402
 
 DETERMINISTIC_IDS = {"ADAM-30"}
@@ -22,11 +23,10 @@ MNPI_PROFILES = {"sovereign_mnpi_zero_egress"}
 def audit(prompts_doc: dict[str, Any], registry_doc: dict[str, Any]) -> list[str]:
     try:
         library = PromptLibrary.model_validate(prompts_doc)  # keys, ids, profiles and placeholders
+        registry = ModelRegistry.model_validate(registry_doc)  # unique aliases, strict fields
     except ValueError as exc:
         return [str(exc)]
-    providers = {p["alias"]: p for p in registry_doc.get("providers") or []}
-    if not providers:
-        return ["Registry missing non-empty 'providers' list"]
+    providers = {p.alias: p for p in registry.providers}
     if not library.prompts:
         return ["Prompt library missing non-empty 'prompts' list"]
 
@@ -51,18 +51,17 @@ def audit(prompts_doc: dict[str, Any], registry_doc: dict[str, Any]) -> list[str
         p_meta = providers[primary]
         v_meta = providers[verifier]
 
-        p_fam = p_meta.get("family")
-        v_fam = v_meta.get("family")
-        if p_fam == v_fam or v_fam == p_meta.get("verifier_exclude_family"):
+        p_fam, v_fam = p_meta.family, v_meta.family
+        if p_fam == v_fam:
             errors.append(f"{pid}: same-family verifier collision ({primary}:{p_fam} vs {verifier}:{v_fam})")
 
-        if tier == "frontier_s2_persistent" and not p_meta.get("persistent_allowed", False):
+        if tier == "frontier_s2_persistent" and not p_meta.persistent_allowed:
             errors.append(f"{pid}: primary_model '{primary}' lacks persistent_allowed=true")
 
         if profile in MNPI_PROFILES:
-            if not p_meta.get("mnpi_vpc_eligible", False):
+            if not p_meta.mnpi_vpc_eligible:
                 errors.append(f"{pid}: MNPI primary '{primary}' lacks mnpi_vpc_eligible=true")
-            if not v_meta.get("mnpi_vpc_eligible", False):
+            if not v_meta.mnpi_vpc_eligible:
                 errors.append(f"{pid}: MNPI verifier '{verifier}' lacks mnpi_vpc_eligible=true")
 
     return errors

@@ -9,10 +9,12 @@ from scripts.audit_prompt_library import REPO_ROOT, audit, main
 
 
 def _model(alias: str, family: str, **kw) -> dict:
-    return {"alias": alias, "family": family, "verifier_exclude_family": family, **kw}
+    return {"alias": alias, "family": family, "verifier_exclude_family": family, "tier": "T1", "api_model_id": alias,
+            "max_wall_clock_sec": 1, "context_window_tokens": 1, "usd_per_1m_in": 0, "usd_per_1m_cached_in": 0,
+            "usd_per_1m_out": 0, "license_class": "l", "license_name": "l", **kw}
 
 
-REGISTRY = {"providers": [_model("a", "x"), _model("a2", "x"), _model("b", "y"), _model("p", "x", persistent_allowed=True),
+REGISTRY = {"registry_version": "t", "providers": [_model("a", "x"), _model("a2", "x"), _model("b", "y"), _model("p", "x", persistent_allowed=True),
                           _model("va", "x", mnpi_vpc_eligible=True), _model("vb", "y", mnpi_vpc_eligible=True)]}
 
 
@@ -44,6 +46,16 @@ def test_each_violation_is_reported():
     }
     for expected, kw in cases.items():
         assert expected in " ".join(audit(_library(**kw), REGISTRY)), expected
+
+
+def test_registry_the_benchmark_runner_rejects_fails_the_audit():
+    for extra in (_model("a", "z"), _model("c", "z", mnpi_vpc_eligible="maybe")):
+        assert audit(_library(), {**REGISTRY, "providers": [*REGISTRY["providers"], extra]})
+
+
+def test_quoted_false_does_not_grant_vpc_routing():
+    registry = {**REGISTRY, "providers": [_model("a", "x", mnpi_vpc_eligible="false"), _model("b", "y", mnpi_vpc_eligible=True)]}
+    assert "MNPI primary" in " ".join(audit(_library(profile="sovereign_mnpi_zero_egress"), registry))
 
 
 def test_empty_inputs_fail():
