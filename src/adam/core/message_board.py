@@ -7,12 +7,14 @@ authenticated; review of the committed ledger is what verifies them.
 
 from __future__ import annotations
 
+import fcntl
 import json
 import math
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Literal, Optional
+from typing import Any, Iterator, Literal, Optional
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -120,6 +122,16 @@ class MessageBoard:
         return cls(root / cfg["board"], root / cfg["decisions"], cfg["operators"], gates,
                    cfg["consecutive_passing_shadow_runs"])
 
+    @contextmanager
+    def _locked(self) -> Iterator[None]:
+        """Hold one lock across reload, checks and append, so concurrent writers cannot fork a chain."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.with_suffix(".lock").open("w") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            self.ledger = OperatorLedger(self.ledger.path)
+            self._load()
+            yield
+
     def _load(self) -> None:
         """Read and verify both ledgers; raise StoreIntegrityError on any tampering."""
         self.posts: dict[str, Post] = {}
@@ -158,14 +170,13 @@ class MessageBoard:
             raise ValueError("a shadow_run must reply to a shadow_edit")
 
     def add(self, post: Post) -> Post:
-        self._load()
-        self._check(post)
-        event = post.model_dump(mode="json", exclude_none=True)
-        record = ProvenanceRecord(event=event, previous_hash=self._last_hash).as_dict()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(record, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n")
-        self._load()
+        with self._locked():
+            self._check(post)
+            event = post.model_dump(mode="json", exclude_none=True)
+            record = ProvenanceRecord(event=event, previous_hash=self._last_hash).as_dict()
+            with self.path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n")
+            self._load()
         return post
 
     def status(self, post_id: str) -> str:
@@ -196,30 +207,30 @@ class MessageBoard:
 
     def decide(self, post_id: str, operator_id: str, action: OperatorAction, rationale: str) -> OperatorDecision:
         """Record a human decision. PROMOTE_RULE is a sign-off only: the change itself still ships by PR."""
-        self._load()
-        post = self.posts.get(post_id)
-        if post is None:
-            raise ValueError(f"post not found: {post_id!r}")
-        if operator_id not in self.operators:
-            raise ValueError(f"{operator_id!r} is not a configured operator")
-        if not rationale.strip():
-            raise ValueError("a decision requires a rationale")
-        is_edit = post.kind == "shadow_edit"
-        if action == "PROMOTE_RULE" and not is_edit:
-            raise ValueError("only a shadow_edit can be promoted")
-        if action == "APPROVE" and is_edit:
-            raise ValueError("a shadow_edit is promoted, not approved")
-        layer0 = "HOLD"
-        if is_edit:
-            ready = self.readiness(post_id)
-            layer0 = ready["status"]
-            if action == "PROMOTE_RULE" and layer0 != "PASS":
-                raise ValueError(f"not ready to promote ({layer0}): {'; '.join(ready['reasons'])}")
-        sealed = self.ledger.append(OperatorDecision(
-            audit_record_id=post_id, audit_record_sha256=self.hashes[post_id], task_id=post_id,
-            operator_id=operator_id, action=action, rationale=rationale, layer0_status_at_review=layer0))
-        self._load()
-        return sealed
+        with self._locked():
+            post = self.posts.get(post_id)
+            if post is None:
+                raise ValueError(f"post not found: {post_id!r}")
+            if operator_id not in self.operators:
+                raise ValueError(f"{operator_id!r} is not a configured operator")
+            if not rationale.strip():
+                raise ValueError("a decision requires a rationale")
+            is_edit = post.kind == "shadow_edit"
+            if action == "PROMOTE_RULE" and not is_edit:
+                raise ValueError("only a shadow_edit can be promoted")
+            if action == "APPROVE" and is_edit:
+                raise ValueError("a shadow_edit is promoted, not approved")
+            layer0 = "HOLD"
+            if is_edit:
+                ready = self.readiness(post_id)
+                layer0 = ready["status"]
+                if action == "PROMOTE_RULE" and layer0 != "PASS":
+                    raise ValueError(f"not ready to promote ({layer0}): {'; '.join(ready['reasons'])}")
+            sealed = self.ledger.append(OperatorDecision(
+                audit_record_id=post_id, audit_record_sha256=self.hashes[post_id], task_id=post_id,
+                operator_id=operator_id, action=action, rationale=rationale, layer0_status_at_review=layer0))
+            self._load()
+            return sealed
 
     def to_studio_artifact(self) -> dict[str, Any]:
         posts = []

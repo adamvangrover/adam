@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -107,6 +108,15 @@ def test_authorship_and_reply_rules(board: MessageBoard):
         _run(board, idea)
     with pytest.raises(ValueError, match="only a shadow_edit"):
         _promote(board, idea)
+
+
+def test_stale_and_parallel_writers_keep_both_chains_valid(tmp_path: Path):
+    boards = [MessageBoard.from_config(tmp_path) for _ in range(8)]
+    with ThreadPoolExecutor(8) as pool:
+        posts = list(pool.map(lambda b: b.add(_post()), boards))
+        list(pool.map(lambda pair: pair[0].decide(pair[1].post_id, "adamvangrover", "APPROVE", "ok"), zip(boards, posts)))
+    fresh = MessageBoard.from_config(tmp_path)
+    assert len(fresh.posts) == len(fresh.decisions) == 8
 
 
 def test_unicode_line_separators_survive_a_round_trip(board: MessageBoard, tmp_path: Path):
