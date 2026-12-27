@@ -139,5 +139,10 @@ def test_cli_round_trip_and_exit_codes(tmp_path: Path, capsys):
     assert cli.main([*root, "post", "--json", str(doc)]) == cli.HOLD
 
 
+def test_studio_quotes_every_value_in_the_drafted_command():
+    source = (Path(cli.__file__).resolve().parents[1] / "apps/studio/src/board.js").read_text(encoding="utf-8")
+    assert "decide ${shellQuote(post.post_id)} ${action} --operator ${shellQuote(" in source
+
+
 def test_committed_board_verifies():
     assert MessageBoard.from_config().posts

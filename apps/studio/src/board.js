@@ -62,7 +62,7 @@ function renderDecision(pane, post) {
       message.textContent = ready ? "Nothing is recorded until you run this from the repo root:" : "Enter an operator ID and a rationale.";
       message.className = ready ? "muted" : "error";
       out.hidden = !ready;
-      out.textContent = `${CLI} decide ${post.post_id} ${action} --operator ${shellQuote(operator.value.trim())} --rationale ${shellQuote(rationale.value.trim())}`;
+      out.textContent = `${CLI} decide ${shellQuote(post.post_id)} ${action} --operator ${shellQuote(operator.value.trim())} --rationale ${shellQuote(rationale.value.trim())}`;
     };
   }
 }
