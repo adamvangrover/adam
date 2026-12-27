@@ -167,8 +167,11 @@ class MessageBoard:
             raise ValueError("operators must post as human, and everyone else as agent")
         if post.reply_to is not None and post.reply_to not in self.posts:
             raise ValueError(f"reply_to not found: {post.reply_to!r}")
-        if post.kind == "shadow_run" and self.posts[post.reply_to].kind != "shadow_edit":
-            raise ValueError("a shadow_run must reply to a shadow_edit")
+        if post.kind == "shadow_run":
+            if self.posts[post.reply_to].kind != "shadow_edit":
+                raise ValueError("a shadow_run must reply to a shadow_edit")
+            if set(post.refs) <= {ref for run in self._runs(post.reply_to) for ref in run.refs}:
+                raise ValueError("a shadow_run must cite evidence not already used for this edit")
 
     def add(self, post: Post) -> Post:
         with self._locked():
@@ -189,6 +192,9 @@ class MessageBoard:
     def active_thresholds(self) -> list[Threshold]:
         return [p.threshold for p in self.posts.values() if p.threshold and self.status(p.post_id) == "approved"]
 
+    def _runs(self, edit_id: str) -> list[Post]:
+        return [p for p in self.posts.values() if p.kind == "shadow_run" and p.reply_to == edit_id]
+
     def _run_failures(self, run: ShadowRun) -> list[str]:
         failures = [] if run.layer0_status == "PASS" else [f"Layer 0 {run.layer0_status}"]
         try:
@@ -200,7 +206,7 @@ class MessageBoard:
 
     def readiness(self, edit_id: str) -> dict[str, Any]:
         """PASS when the latest N shadow runs clear every gate, FAIL on a Layer 0 FAIL, otherwise HOLD."""
-        runs = [p for p in self.posts.values() if p.kind == "shadow_run" and p.reply_to == edit_id]
+        runs = self._runs(edit_id)
         recent = runs[-self.required_runs:]
         reasons = [f"{p.post_id}: {f}" for p in recent for f in self._run_failures(p.shadow_run)]
         if len(recent) < self.required_runs:

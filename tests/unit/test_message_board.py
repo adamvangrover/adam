@@ -31,7 +31,7 @@ def _edit(board: MessageBoard) -> str:
 
 
 def _run(board: MessageBoard, edit: str, layer0: str = "PASS", **metrics) -> None:
-    board.add(_post("shadow_run", reply_to=edit, refs=["evals/runs/x/summary.json"],
+    board.add(_post("shadow_run", reply_to=edit, refs=[f"evals/runs/{len(board.posts)}/summary.json"],
                     shadow_run={"layer0_status": layer0, "metrics": {**GOOD, **metrics}}))
 
 
@@ -129,6 +129,15 @@ def test_former_operator_history_stays_readable_but_cannot_write(board: MessageB
         later.add(_post(**human))
     with pytest.raises(ValueError, match="not a configured operator"):
         later.decide(post, "adamvangrover", "REJECT", "x")
+
+
+def test_resubmitted_shadow_run_is_refused(board: MessageBoard):
+    edit = _edit(board)
+    run = {"reply_to": edit, "refs": ["evals/runs/a/summary.json"], "shadow_run": {"layer0_status": "PASS", "metrics": GOOD}}
+    board.add(_post("shadow_run", **run))
+    with pytest.raises(ValueError, match="evidence not already used"):
+        board.add(_post("shadow_run", **run))
+    assert board.readiness(edit)["runs"] == 1
 
 
 def test_unicode_line_separators_survive_a_round_trip(board: MessageBoard, tmp_path: Path):
