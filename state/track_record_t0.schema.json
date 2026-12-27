@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adam.internal/schemas/track_record.schema.json",
+  "title": "ADAM Bitemporal Forecast & Settlement Track Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id",
+    "prev_hash",
+    "ts_issued",
+    "ts_event",
+    "horizon_days",
+    "instrument",
+    "forecast_type",
+    "predicted_prob",
+    "quantiles",
+    "resolved_value",
+    "brier_score",
+    "crps_score",
+    "source_commit",
+    "epistemic_tag"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 4
+    },
+    "prev_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ts_issued": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ts_event": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "horizon_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "instrument": {
+      "type": "string",
+      "minLength": 1
+    },
+    "forecast_type": {
+      "type": "string",
+      "enum": [
+        "binary_prob",
+        "continuous_dist",
+        "directional_only",
+        "pre_baseline_gap"
+      ]
+    },
+    "predicted_prob": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "quantiles": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "patternProperties": {
+        "^0\\.[0-9]{1,3}$": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "resolved_value": {
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+      ]
+    },
+    "brier_score": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "crps_score": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0.0
+    },
+    "source_commit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_tag": {
+      "type": "string",
+      "enum": [
+        "[OBSERVED]",
+        "[CALCULATED]",
+        "[MODEL EST.]",
+        "[PENDING]",
+        "[REJECTED]"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "forecast_type": {
+            "const": "binary_prob"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "predicted_prob": {
+            "type": "number"
+          },
+          "quantiles": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "forecast_type": {
+            "const": "continuous_dist"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quantiles": {
+            "type": "object",
+            "minProperties": 3
+          },
+          "predicted_prob": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "forecast_type": {
+            "const": "pre_baseline_gap"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "predicted_prob": {
+            "type": "null"
+          },
+          "quantiles": {
+            "type": "null"
+          },
+          "brier_score": {
+            "type": "null"
+          },
+          "crps_score": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
