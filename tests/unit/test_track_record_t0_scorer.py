@@ -62,6 +62,17 @@ def test_paths_outside_the_repo_are_refused(tmp_path: Path, path: str):
         main([*_repo(tmp_path, _chain(ROWS)), "--track-record", path])
 
 
+@pytest.mark.parametrize("settlements, output", [("s.json", "t.jsonl"), ("s.json", "s.json"), ("in", "in/s.json")])
+def test_report_never_overwrites_an_input(tmp_path: Path, settlements: str, output: str):
+    args = _repo(tmp_path, _chain(ROWS))
+    (tmp_path / "in").mkdir()
+    (tmp_path / "in" / "s.json").write_text((tmp_path / "s.json").read_text())
+    before = (tmp_path / output).read_text()
+    with pytest.raises(SystemExit):
+        main([*args, "--settlements", settlements, "--output", output])
+    assert (tmp_path / output).read_text() == before
+
+
 def test_committed_ledger_matches_the_supplied_baseline():
     rows = load_jsonl(LEDGER)
     schema = json.loads(LEDGER.with_suffix(".schema.json").read_text())

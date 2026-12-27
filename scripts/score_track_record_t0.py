@@ -203,13 +203,17 @@ def main(argv: list[str] | None = None) -> int:
 
     repo_root = Path(args.repo_root).resolve()
     tr_path = safe_repo_path(repo_root, args.track_record)
+    settlements_path = safe_repo_path(repo_root, args.settlements)
+    out_path = safe_repo_path(repo_root, args.output) if args.output else None
+    if out_path and (out_path == tr_path or out_path.is_relative_to(settlements_path)):
+        parser.error("--output must not overwrite the ledger or a settlement input")
     rows = load_jsonl(tr_path)
     ok, tip_or_err = verify_chain(rows)
     if not ok:
         print(f"ERROR: {tip_or_err}", file=sys.stderr)
         return 2
 
-    settlements = load_settlements(safe_repo_path(repo_root, args.settlements))
+    settlements = load_settlements(settlements_path)
     metrics = score_rows(rows, settlements)
     report = {"chain_valid": True, "chain_tip": tip_or_err, **metrics}
 
@@ -218,8 +222,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.format == "json"
         else render_markdown(report)
     )
-    if args.output:
-        out_path = safe_repo_path(repo_root, args.output)
+    if out_path:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(rendered, encoding="utf-8")
     else:
