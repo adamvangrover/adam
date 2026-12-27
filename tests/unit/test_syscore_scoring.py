@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.score_syscore_forecasts import score
+from scripts.score_syscore_forecasts import main, score
 from src.adam.core.observation_store import ObservationStore
 from src.adam.core.syscore import extract_ledgers, gaussian_ensemble, resolution_day
 
@@ -89,6 +89,12 @@ def test_failed_observation_write_is_retried(repo: Path, tmp_path: Path, monkeyp
             _score(repo, tmp_path)
     retry = _score(repo, tmp_path)
     assert (retry["logged"], retry["resolved"]) == (1, 1)
+
+
+def test_shared_output_path_is_refused(tmp_path: Path):
+    shared = str(tmp_path / "x.jsonl")
+    with pytest.raises(SystemExit):
+        main([REL, "--ledger", shared, "--observations", shared])
 
 
 def test_unprinted_resolution_day_is_pending():

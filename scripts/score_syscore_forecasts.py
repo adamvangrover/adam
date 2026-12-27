@@ -115,6 +115,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--start", type=date.fromisoformat, default=date(2026, 9, 1), help="First close to fetch")
     p.add_argument("--dry-run", action="store_true", help="Score in a temporary directory; write nothing")
     args = p.parse_args(argv)
+    if args.ledger.resolve() == args.observations.resolve():
+        p.error("--ledger and --observations must be different files")
     if FileHaltLatch(REPO_ROOT / ".adam_halt").is_halted():
         print("HOLD: .adam_halt kill latch is active", file=sys.stderr)
         return HOLD
