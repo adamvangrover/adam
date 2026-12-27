@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-adam-role="terminal" data-adam-family="scenario">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capital Structure &amp; 75/25 Barbell Stress Console</title>
+<link rel="stylesheet" href="../kit/adam-kit.css">
+<link rel="stylesheet" href="../kit/adam-terminal.css">
+<style>
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .kpis div { border: 1px solid var(--adam-border); border-radius: 8px; padding: 10px 12px; }
+  .kpis span { display: block; font-size: 12px; color: var(--adam-muted); }
+  .kpis strong { font: 600 20px/1.4 var(--adam-mono); }
+  .bad { color: #f87171; } .good { color: #34d399; }
+  .adam-term label.control { display: flex; justify-content: space-between; }
+  .control output { font: 600 13px/1.4 var(--adam-mono); color: var(--adam-text); }
+  table { width: 100%; border-collapse: collapse; font: 13px/1.5 var(--adam-mono); }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--adam-border); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .scroll { overflow-x: auto; }
+  .note { color: var(--adam-muted); font-size: 13px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  button { background: var(--adam-bg); color: var(--adam-accent); border: 1px solid var(--adam-border); border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+  button:hover, button:focus-visible { border-color: var(--adam-accent); }
+</style>
+<!-- adam-kit -->
+<link rel="stylesheet" href="../kit/adam-kit.css">
+<script src="../kit/adam-kit.js"></script>
+<!-- /adam-kit -->
+</head>
+<body class="adam-term">
+<header class="adam-term__bar"><h1>Capital Structure &amp; Barbell Stress Console</h1></header>
+<p class="adam-term__label">[MODEL EST.] Representative borrower (BLTC), not a real company. Not investment advice.</p>
+<main class="adam-term__main">
+  <section class="adam-term__panel" aria-label="Stress inputs">
+    <h2>Inputs</h2>
+    <div id="controls"></div>
+    <div class="actions">
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="copy">Copy scenario JSON</button>
+    </div>
+    <p class="note" id="copy-status" role="status"></p>
+  </section>
+  <div>
+    <section class="adam-term__panel">
+      <h2>Debt service, year 1</h2>
+      <div class="kpis" id="credit-kpis"></div>
+      <div class="scroll"><table aria-label="Cash waterfall"><thead><tr><th>Tier ($M)</th><th>Due</th><th>Paid</th><th>Shortfall</th></tr></thead><tbody id="waterfall"></tbody></table></div>
+    </section>
+    <section class="adam-term__panel">
+      <h2>Recovery at the EV multiple</h2>
+      <div class="kpis" id="recovery-kpis"></div>
+    </section>
+    <section class="adam-term__panel">
+      <h2>Barbell, $100M over one year</h2>
+      <div class="kpis" id="barbell-kpis"></div>
+    </section>
+    <section class="adam-term__panel">
+      <h2>Fixed assumptions</h2>
+      <p class="note">EBITDA $280M, maintenance capex $90M, $1,500M first-lien term loan with 1% amortization, $1,000M senior notes at 5.00%.
+        The ballast sleeve earns SOFR with 0.25-year duration. The alpha sleeve earns no carry and moves only with the alpha shock.
+        The rate shock is SOFR's move from 4.17%. Taxes and hedges are excluded.</p>
+    </section>
+  </div>
+</main>
+<script src="../../assets/js/deterministic-math.js"></script>
+<script>
+(function () {
+  "use strict";
+  var BASE_SOFR = 4.17;
+  var CONTROLS = [
+    { id: "sofr", label: "SOFR", min: 0, max: 8, step: 0.01, value: BASE_SOFR, fmt: function (v) { return v.toFixed(2) + "%"; } },
+    { id: "spread", label: "First-lien spread", min: 200, max: 900, step: 5, value: 450, fmt: function (v) { return v + " bps"; } },
+    { id: "multiple", label: "EV / EBITDA multiple", min: 2, max: 14, step: 0.25, value: 5, fmt: function (v) { return v.toFixed(2) + "x"; } },
+    { id: "haircut", label: "EBITDA haircut", min: 0, max: 50, step: 1, value: 0, fmt: function (v) { return v + "%"; } },
+    { id: "ballast", label: "Ballast / alpha", min: 50, max: 95, step: 1, value: 75, fmt: function (v) { return v + " / " + (100 - v); } },
+    { id: "alpha", label: "Alpha sleeve shock", min: -60, max: 60, step: 1, value: 0, fmt: function (v) { return (v > 0 ? "+" : "") + v + "%"; } }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var scenario = null;
+
+  function money(v) { return (v < 0 ? "-" : "") + "$" + Math.abs(v).toFixed(2) + "M"; }
+  function pct(v) { return v === null ? "n/a" : v.toFixed(2) + "%"; }
+  function ratio(v) { return isFinite(v) ? v.toFixed(3) + "x" : "n/a"; }
+
+  function kpis(target, rows) {
+    $(target).replaceChildren.apply($(target), rows.map(function (r) {
+      var box = document.createElement("div"), label = document.createElement("span"), value = document.createElement("strong");
+      label.textContent = r[0]; value.textContent = r[1];
+      if (r[2] !== undefined) value.className = r[2] ? "good" : "bad";
+      box.append(label, value);
+      return box;
+    }));
+  }
+
+  function run() {
+    var v = {};
+    CONTROLS.forEach(function (c) {
+      v[c.id] = Number($(c.id).value);
+      $(c.id + "-out").textContent = c.fmt(v[c.id]);
+    });
+    var creditInputs = { ebitda: 280, capex: 90, seniorDebt: 1500, mezzDebt: 1000, mezzCouponPct: 5, amortPct: 1,
+      sofrPct: v.sofr, seniorSpreadBps: v.spread, ebitdaHaircutPct: v.haircut, evMultiple: v.multiple };
+    var barbellInputs = { notionalUsdM: 100, frontWeight: v.ballast / 100, longWeight: (100 - v.ballast) / 100,
+      frontYieldPct: v.sofr, longYieldPct: 0, frontDuration: 0.25, longDuration: 0,
+      shockBps: AdamMath.round((v.sofr - BASE_SOFR) * 100, 2), alphaShockPct: v.alpha };
+    var c = AdamMath.capitalStructureStress(creditInputs), b = AdamMath.barbellStress(barbellInputs);
+    scenario = { epistemic_tag: "[MODEL EST.]", kernel: AdamMath.VERSION, inputs: { credit: creditInputs, barbell: barbellInputs },
+      outputs: { credit: c, barbell: b } };
+
+    kpis("credit-kpis", [
+      ["All-in first-lien rate", pct(c.credit.seniorAprPct)],
+      ["DSCR", ratio(c.credit.dscr), !c.credit.breach],
+      ["Cash after debt service", money(c.netCashFlow), c.netCashFlow >= 0],
+      ["Leverage", ratio(c.credit.leverage)],
+      ["SOFR where DSCR = 1.0x", pct(c.breakevenSofrPct)]
+    ]);
+    $("waterfall").replaceChildren.apply($("waterfall"), c.credit.waterfall.map(function (s) {
+      var tr = document.createElement("tr");
+      [s.tier.replace("MEZZ", "NOTES").replace(/_/g, " ").toLowerCase(), s.due.toFixed(2), s.paid.toFixed(2), s.shortfall.toFixed(2)].forEach(function (t) {
+        tr.insertCell().textContent = t;
+      });
+      return tr;
+    }));
+    kpis("recovery-kpis", [
+      ["Enterprise value", money(c.enterpriseValue)],
+      ["First-lien recovery", pct(c.seniorRecoveryPct), c.seniorRecoveryPct >= 100],
+      ["Notes recovery", pct(c.juniorRecoveryPct), c.juniorRecoveryPct >= 100],
+      ["Total recovery", pct(c.totalRecoveryPct), c.totalRecoveryPct >= 100],
+      ["Equity value", money(c.equityValue)]
+    ]);
+    kpis("barbell-kpis", [
+      ["Carry", money(b.carry.annualCarryUsdM)],
+      ["Rate-shock P&L", money(b.carry.shockPnlUsdM)],
+      ["Alpha-shock P&L", money(b.alphaShockPnlUsdM)],
+      ["Net", money(b.netUsdM), b.netUsdM >= 0],
+      ["Alpha loss that erases carry", pct(b.breakevenAlphaShockPct)]
+    ]);
+  }
+
+  CONTROLS.forEach(function (c) {
+    var label = document.createElement("label"), out = document.createElement("output"), input = document.createElement("input");
+    label.className = "control"; label.htmlFor = c.id; label.textContent = c.label;
+    out.id = c.id + "-out"; label.append(out);
+    Object.assign(input, { type: "range", id: c.id, min: c.min, max: c.max, step: c.step, value: c.value });
+    input.addEventListener("input", run);
+    $("controls").append(label, input);
+  });
+  $("reset").addEventListener("click", function () {
+    CONTROLS.forEach(function (c) { $(c.id).value = c.value; });
+    run();
+  });
+  $("copy").addEventListener("click", function () {
+    navigator.clipboard.writeText(JSON.stringify(scenario, null, 2)).then(
+      function () { $("copy-status").textContent = "Scenario copied."; },
+      function () { $("copy-status").textContent = "Copy failed: the browser blocked clipboard access."; });
+  });
+  run();
+})();
+</script>
+</body>
+</html>

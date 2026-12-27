@@ -1,6 +1,6 @@
 /* ADAM OS Deterministic Math Kernel (PR-1 Contract)
  * Pure JavaScript, no network, no LLM. Same inputs -> same outputs (PDIL mandate).
- * Exposes: creditWaterfall, barbellCarry, BARBELL_PRESETS, bsmGreeks, normCdf, normPdf,
+ * Exposes: creditWaterfall, capitalStructureStress, barbellCarry, barbellStress, BARBELL_PRESETS, bsmGreeks, normCdf, normPdf,
  *          mulberry32, monteCarloFan, percentile, round.
  * UMD: window.AdamMath in browsers, module.exports in Node.
  */
@@ -75,8 +75,34 @@
       seniorDscr: round(seniorDscr, 4),
       leverage: stressedEbitda > 0 ? round(totalDebt / stressedEbitda, 4) : Infinity,
       interestCoverage: (seniorInterest + mezzInterest) > 0 ? round(stressedEbitda / (seniorInterest + mezzInterest), 4) : Infinity,
-      breach: dscr < 1.0,
+      breach: dscr < 1.0 - 1e-9, // tolerance: exact breakeven can land a float step below 1
       waterfall: steps
+    };
+  }
+
+  /* ---------- Credit: DSCR waterfall + EV-multiple recovery + breakeven SOFR ---------- */
+  function capitalStructureStress(p) {
+    var w = creditWaterfall(p);
+    var multiple = num(p.evMultiple, "evMultiple");
+    var senior = num(p.seniorDebt, "seniorDebt");
+    var junior = num(p.mezzDebt || 0, "mezzDebt");
+    if (senior <= 0 || multiple < 0) throw new RangeError("AdamMath: seniorDebt must be > 0 and evMultiple >= 0");
+    var ev = Math.max(0, w.stressedEbitda * multiple);
+    var seniorPaid = Math.min(ev, senior);
+    var juniorPaid = Math.min(ev - seniorPaid, junior);
+    var fixedCharges = senior * num(p.amortPct || 0, "amortPct") / 100 + junior * num(p.mezzCouponPct || 0, "mezzCouponPct") / 100;
+    return {
+      version: VERSION,
+      credit: w,
+      netCashFlow: round(w.cfads - w.totalDebtService, 4),
+      breakevenSofrPct: round((w.cfads - fixedCharges) / senior * 100 - num(p.seniorSpreadBps, "seniorSpreadBps") / 100
+        - num(p.rateShockBps || 0, "rateShockBps") / 100, 4),
+      enterpriseValue: round(ev, 4),
+      seniorRecoveryPct: round(seniorPaid / senior * 100, 2),
+      juniorRecoveryPct: junior > 0 ? round(juniorPaid / junior * 100, 2) : null,
+      totalRecoveryPct: round((seniorPaid + juniorPaid) / (senior + junior) * 100, 2),
+      equityValue: round(ev - seniorPaid - juniorPaid, 4),
+      loanToValuePct: ev > 0 ? round((senior + junior) / ev * 100, 2) : null
     };
   }
 
@@ -114,6 +140,22 @@
       shockPnlUsdM: round(shockPnl, 4),
       netUsdM: round(annualCarry + shockPnl, 4),
       breakevenShockBps: round(breakevenBps, 2)
+    };
+  }
+
+  /* ---------- Ballast/alpha barbell: rate shock on both sleeves, price shock on the alpha sleeve ---------- */
+  function barbellStress(p) {
+    var carry = barbellCarry(p);
+    var alphaNotional = num(p.notionalUsdM, "notionalUsdM") * num(p.longWeight, "longWeight");
+    var alphaPnl = alphaNotional * num(p.alphaShockPct || 0, "alphaShockPct") / 100;
+    var beforeAlpha = carry.annualCarryUsdM + carry.shockPnlUsdM;
+    return {
+      version: VERSION,
+      carry: carry,
+      alphaShockPnlUsdM: round(alphaPnl, 4),
+      netUsdM: round(beforeAlpha + alphaPnl, 4),
+      netPct: round((beforeAlpha + alphaPnl) / num(p.notionalUsdM, "notionalUsdM") * 100, 4),
+      breakevenAlphaShockPct: alphaNotional > 0 ? round(-beforeAlpha / alphaNotional * 100, 2) : null
     };
   }
 
@@ -216,8 +258,10 @@
     VERSION: VERSION,
     round: round,
     creditWaterfall: creditWaterfall,
+    capitalStructureStress: capitalStructureStress,
     BARBELL_PRESETS: BARBELL_PRESETS,
     barbellCarry: barbellCarry,
+    barbellStress: barbellStress,
     normCdf: normCdf,
     normPdf: normPdf,
     bsmGreeks: bsmGreeks,
