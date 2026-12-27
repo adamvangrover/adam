@@ -125,7 +125,7 @@ class MessageBoard:
         self.posts: dict[str, Post] = {}
         self.hashes: dict[str, str] = {}
         prev: Optional[str] = None
-        lines = self.path.read_text(encoding="utf-8").splitlines() if self.path.is_file() else []
+        lines = self.path.read_text(encoding="utf-8").split("\n") if self.path.is_file() else []
         for line in filter(str.strip, lines):
             record = json.loads(line)
             if record != ProvenanceRecord(event=record["event"], previous_hash=prev).as_dict():

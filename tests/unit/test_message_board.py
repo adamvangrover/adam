@@ -109,6 +109,11 @@ def test_authorship_and_reply_rules(board: MessageBoard):
         _promote(board, idea)
 
 
+def test_unicode_line_separators_survive_a_round_trip(board: MessageBoard, tmp_path: Path):
+    post = board.add(_post(body="a\u2028b\u0085c\r\nd"))
+    assert MessageBoard.from_config(tmp_path).posts[post.post_id].body == post.body
+
+
 def test_tampering_is_detected(board: MessageBoard, tmp_path: Path):
     first = board.add(_post(title="original")).post_id
     board.add(_post())
