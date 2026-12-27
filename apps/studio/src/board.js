@@ -35,9 +35,10 @@ function visiblePosts() {
 
 function addRef(parent, ref) {
   const li = add(parent, "li");
-  if (!/^https?:\/\//.test(ref)) return add(li, "code", ref);
+  const url = URL.canParse(ref) ? new URL(ref) : null;
+  if (!url || !["http:", "https:"].includes(url.protocol)) return add(li, "code", ref);
   const link = add(li, "a", ref);
-  link.href = ref;
+  link.href = url.href;
   link.rel = "noopener noreferrer";
   link.target = "_blank";
   return link;
