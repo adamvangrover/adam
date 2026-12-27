@@ -15,6 +15,7 @@ Neither script uses the network.
 ## 2. Chat, Cowork, Muse and Grokbot
 
 - Paste a block from `chat_prompt_bundle.md`. It already starts with the prompt's Layer 0 header. Fill in the `{variables}`.
+- The bundle leaves out ADAM-10 and ADAM-35 (VPC only) and ADAM-30 (deterministic kernel only). Do not run them in chat.
 - Bind every `[OBSERVED]` figure to a retrievable `artifact_sha256`. Never promote `[MODEL EST.]` or `[PENDING]` by consensus.
 - For blind verification, paste the output into a session on the assigned `verifier` family, without the producer's
   reasoning.

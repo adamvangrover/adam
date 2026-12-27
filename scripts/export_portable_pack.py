@@ -47,6 +47,12 @@ def agent_envelope(entry: PromptEntry, registry: ModelRegistry) -> dict[str, Any
     }
 
 
+def chat_eligible(entry: PromptEntry) -> bool:
+    """MNPI prompts must stay in the VPC, and deterministic prompts must run in the policy kernel."""
+    gates = (entry.tier in ("sovereign_open", "deterministic_only"), entry.profile == "sovereign_mnpi_zero_egress")
+    return not any(gates)
+
+
 def chat_block(entry: PromptEntry, profiles: dict[str, str]) -> str:
     return (f"### {entry.id}: {entry.title}\n{profiles[entry.profile].strip()}\n\n"
             f"SYSTEM:\n{entry.system_prompt}\n\nUSER:\n{entry.user_template}\n")
@@ -70,7 +76,8 @@ def build_pack(prompts: bytes, registry: bytes) -> dict[str, str]:
     envelopes = [agent_envelope(e, models) for e in library.prompts]
     return {
         "agent_envelopes.json": json.dumps(envelopes, indent=2, sort_keys=True) + "\n",
-        "chat_prompt_bundle.md": "\n---\n\n".join(chat_block(e, library.layer0_header_profiles) for e in library.prompts),
+        "chat_prompt_bundle.md": "\n---\n\n".join(chat_block(e, library.layer0_header_profiles) for e in library.prompts
+                                                if chat_eligible(e)),
         "manifest.sha256.json": json.dumps(manifest, indent=2, sort_keys=True) + "\n",
     }
 
