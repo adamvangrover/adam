@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import yaml
 
 from prompt_library.loader import load_prompt_template
@@ -83,3 +84,14 @@ def test_committed_library_has_all_fifty_prompts_and_passes():
                          ("prompt_library/top50_adam_prompts.yaml", "evals/model_registry.yaml"))
     assert [p["id"] for p in library["prompts"]] == [f"ADAM-{n:02d}" for n in range(1, 51)]
     assert audit(library, registry) == []
+
+
+@pytest.mark.parametrize("role", ["primary", "verifier"])
+def test_adam_35_fails_the_audit_if_a_model_loses_mnpi_eligibility(role):
+    library, registry = (yaml.safe_load((REPO_ROOT / p).read_text()) for p in
+                         ("prompt_library/top50_adam_prompts.yaml", "evals/model_registry.yaml"))
+    entry = next(p for p in library["prompts"] if p["id"] == "ADAM-35")
+    assert entry["skill_bindings"] == ["adam-harness-v3"] and entry["profile"] == "sovereign_mnpi_zero_egress"
+    model = next(m for m in registry["providers"] if m["alias"] == entry[role])
+    model["mnpi_vpc_eligible"] = False
+    assert any(e.startswith("ADAM-35: MNPI") for e in audit(library, registry))
