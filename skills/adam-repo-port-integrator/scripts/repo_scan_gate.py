@@ -32,7 +32,7 @@ def scan_python_module(path: Path, is_path_a: bool = True) -> RepoScanVerdict:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             imported.update({a.asname: a.name for a in node.names if a.asname})
-        elif isinstance(node, ast.ImportFrom) and node.module:
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
             imported.update({a.asname or a.name: f"{node.module}.{a.name}" for a in node.names})
 
     for node in ast.walk(tree):
@@ -64,7 +64,14 @@ def scan_python_module(path: Path, is_path_a: bool = True) -> RepoScanVerdict:
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit("usage: repo_scan_gate.py FILE.py [FILE.py ...]")
-    verdicts = {name: scan_python_module(Path(name)) for name in sys.argv[1:]}
-    for name, verdict in verdicts.items():
+    failed = False
+    for name in sys.argv[1:]:
+        try:
+            verdict = scan_python_module(Path(name))
+        except (OSError, SyntaxError, ValueError) as exc:
+            failed = True
+            print(name, f"FAIL: cannot scan: {exc}")
+            continue
+        failed |= not verdict.layer_0_safe
         print(name, verdict)
-    sys.exit(0 if all(v.layer_0_safe for v in verdicts.values()) else 4)
+    sys.exit(4 if failed else 0)
