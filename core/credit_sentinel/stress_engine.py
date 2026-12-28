@@ -10,6 +10,7 @@ capitalStructureStress in assets/js/deterministic-math.js, which the stress cons
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -17,6 +18,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+VERSION = "stress_engine.v1"
 LEDGERS = Path(__file__).resolve().parents[2] / "data" / "stress_ledgers"
 LEDGER_ID = re.compile(r"([A-Z][A-Z0-9]{0,9})-(\d{4}-\d{2}-\d{2})")
 TERMS = ("ebitda", "capex", "senior_debt", "junior_debt", "junior_coupon_pct", "senior_amort_pct", "senior_spread_bps", "ev_multiple")
@@ -60,7 +62,8 @@ def run(ledger_id: str, root: Path = LEDGERS) -> dict[str, Any]:
     path = root / f"{obligor}.json"
     if not path.is_file():
         raise ValueError(f"no stress ledger for {obligor}")
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    raw = path.read_bytes()
+    doc = json.loads(raw)
     sessions = doc["sessions"]
     if day not in sessions:
         raise ValueError(f"{obligor} has no session for {day}; latest is {max(sessions)}")
@@ -72,6 +75,7 @@ def run(ledger_id: str, root: Path = LEDGERS) -> dict[str, Any]:
     oas = {d: _amount(sessions[d], "hy_oas_bps") for d in (day, prior)}
     return {
         "ledger_id": ledger_id, "obligor": obligor, "session": day, "prior_session": prior,
+        "jsonLogic_version": VERSION, "ledger_sha256": hashlib.sha256(raw).hexdigest(), "sources": doc["sources"],
         "terms_label": doc["terms_label"], "sofr_pct": float(sofr[day]), "hy_oas_bps": float(oas[day]),
         "sofr_change_bps": float((sofr[day] - sofr[prior]) * 100), "hy_oas_change_bps": float(oas[day] - oas[prior]),
         "later_sessions": sorted(d for d in sessions if d > day),
@@ -93,6 +97,8 @@ def render(result: dict[str, Any], full: bool = False) -> str:
         junior = "n/a" if now["junior_recovery_pct"] is None else f"{now['junior_recovery_pct']:.2f}%"
         lines += ["", "| Enterprise value | First-lien recovery | Notes recovery |", "|---|---|---|",
                   f"| {_usd(now['enterprise_value'])} | {now['senior_recovery_pct']:.2f}% | {junior} |"]
+    lines += ["", f"SOFR and HY OAS are [OBSERVED]: {result['sources']['sofr_pct']}, {result['sources']['hy_oas_bps']}. "
+              f"The rest is calculated by {result['jsonLogic_version']} from ledger sha256:{result['ledger_sha256']}."]
     return "\n".join(lines)
 
 

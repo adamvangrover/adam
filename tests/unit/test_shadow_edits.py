@@ -34,7 +34,7 @@ def test_engine_matches_the_stress_console(sofr):
 def test_command_prints_one_row_and_fails_closed(capsys):
     assert stress_engine.main(["--ledger", "BLTC-2026-12-23"]) == 0
     out = capsys.readouterr().out
-    assert len(out.splitlines()) == 3 and "0.973x (-0.001)" in out and "[MODEL EST.]" in out
+    assert len(out.splitlines()) == 5 and "stress_engine.v1 from ledger sha256:" in out and "0.973x (-0.001)" in out and "[MODEL EST.]" in out
     for bad in ("BLTC-2026-12-24", "BLTC-2026-12-14", "ZZZ-2026-12-23", "../BLTC-2026-12-23"):
         assert stress_engine.main(["--ledger", bad]) == 4
 
