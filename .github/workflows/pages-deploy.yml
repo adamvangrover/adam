@@ -33,6 +33,10 @@ jobs:
           npm run build
       - name: Assemble deterministic Pages site (_site) & verify SHA-256 parity
         run: python3 scripts/build_pages_site.py --out _site --skip-npm --deterministic --verify-hash
+      - name: Run incremental Pages QA gate before artifact upload
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 scripts/verify_pages_site.py --site _site --skip-playwright
       - name: Run Pages build & cartridge schema unit gates
         run: |
           python3 -m pip install --quiet pytest jsonschema pyyaml
