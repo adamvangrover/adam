@@ -108,6 +108,17 @@ def test_report_only_orphan_detection_and_editorial_tag_extraction(tmp_path):
     assert by_path["market-mayhem/orphan.html"]["prevNext"]["prev"] == "market-mayhem/linked.html"
 
 
+def test_related_assets_retains_generated_machine_endpoints_on_clean_build(tmp_path):
+    (tmp_path / "index.html").write_text(
+        '<html><body><a href="./ag-ui.json">AG-UI</a><a href="./.well-known/agent.json">Agent Card</a></body></html>',
+        encoding="utf-8",
+    )
+    payload = site.generate_site_map(tmp_path, [], epoch=1798329600)
+    by_path = {it["path"]: it for it in payload["items"]}
+    assert "ag-ui.json" in by_path["index.html"]["relatedAssets"]
+    assert ".well-known/agent.json" in by_path["index.html"]["relatedAssets"]
+
+
 def test_emit_jsonld_prov_pure_helper():
     doc = site.emit_jsonld_prov(
         title="Market Mayhem — Dec 2026",

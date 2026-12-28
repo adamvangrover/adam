@@ -1,0 +1,83 @@
+/* ADAM OS Shared Print Stylesheet — 2-Page Institutional Dossier Layout */
+
+@page {
+  size: letter portrait;
+  margin: 0.45in;
+}
+
+@media print {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --adam-bg: #FFFFFF;
+    --adam-surface: #FFFFFF;
+    --adam-elevated: #F5F5F5;
+    --adam-inset: #F5F5F5;
+    --adam-border: #BDBDBD;
+    --adam-border-strong: #616161;
+    --adam-text-primary: #000000;
+    --adam-text-body: #111111;
+    --adam-text-muted: #424242;
+    --adam-accent-gold: #333333;
+    --adam-accent-emerald: #111111;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    font-size: 9.5pt;
+    line-height: 1.35;
+  }
+
+  .adam-shell-bar,
+  .adam-cmdk-backdrop,
+  .adam-skip-link,
+  .no-print,
+  .overlay-backdrop,
+  button[data-open-overlay] {
+    display: none !important;
+  }
+
+  main,
+  .adam-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .adam-panel,
+  article,
+  section,
+  table,
+  figure,
+  svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  .adam-print-page-2,
+  .adam-print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: underline;
+  }
+
+  h1 {
+    font-size: 14pt;
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: 11.5pt;
+  }
+
+  table {
+    font-size: 8.5pt;
+  }
+}

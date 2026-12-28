@@ -63,6 +63,7 @@ PASS, HOLD, FAIL = 0, 2, 4
 
 COPY_DIRS = [
     ("assets", "assets"),
+    ("shared/ui", "shared/ui"),
     ("showcase", "showcase"),
     ("public", "public"),
     ("newsletters", "newsletters"),
@@ -747,6 +748,17 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
                 "next": ordered[idx + 1]["path"] if idx + 1 < len(ordered) else None,
             }
 
+    generated_machine_surfaces = frozenset(
+        {
+            "site_map.json",
+            "eval_traces.json",
+            "ag-ui.json",
+            ".well-known/agent.json",
+            "llms.txt",
+            "llms-full.txt",
+        }
+    )
+
     for it in items:
         rel_path = it["path"]
         _, hrefs = item_html_info.get(rel_path, (None, []))
@@ -755,7 +767,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
         if target_file.is_file():
             for h in hrefs:
                 resolved = _normalize_inbound_target(out, target_file, h)
-                if resolved and resolved != rel_path and _exists_in_site(out, resolved):
+                if resolved and resolved != rel_path and (resolved in generated_machine_surfaces or _exists_in_site(out, resolved)):
                     if resolved not in related:
                         related.append(resolved)
         it["relatedAssets"] = sorted(related)[:8]

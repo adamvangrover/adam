@@ -1,0 +1,361 @@
+/* ADAM OS Shared Design System — Tokens & Base Primitives (Zero External CDN Dependencies)
+ * Default: Obsidian-Slate Dark (#0B0E14 / #C8A24A / #10B981)
+ * Alternate: Editorial Light ([data-theme="light"])
+ * WCAG AA Verified: >= 4.5:1 body text, >= 7:1 primary headings & numerals.
+ */
+
+:root,
+[data-theme="dark"] {
+  --adam-bg: #0B0E14;
+  --adam-surface: #111622;
+  --adam-elevated: #182032;
+  --adam-inset: #080A0F;
+  --adam-border: #263148;
+  --adam-border-strong: #3B4C6B;
+
+  --adam-text-primary: #F3F5F8;
+  --adam-text-body: #CBD5E1;
+  --adam-text-muted: #94A3B8;
+
+  --adam-accent-gold: #C8A24A;
+  --adam-accent-emerald: #10B981;
+  --adam-accent-cyan: #38BDF8;
+  --adam-danger: #F87171;
+  --adam-warn: #FBBF24;
+
+  --adam-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --adam-font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --adam-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  --adam-radius-sm: 4px;
+  --adam-radius-md: 8px;
+  --adam-radius-lg: 12px;
+  --adam-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --adam-max-width: 1280px;
+}
+
+[data-theme="light"] {
+  --adam-bg: #FAF8F4;
+  --adam-surface: #FFFFFF;
+  --adam-elevated: #F1EDE4;
+  --adam-inset: #EFEAE0;
+  --adam-border: #D6CFC2;
+  --adam-border-strong: #AFA491;
+
+  --adam-text-primary: #111827;
+  --adam-text-body: #1F2937;
+  --adam-text-muted: #4B5563;
+
+  --adam-accent-gold: #855E14;
+  --adam-accent-emerald: #047857;
+  --adam-accent-cyan: #0369A1;
+  --adam-danger: #B91C1C;
+  --adam-warn: #92400E;
+
+  --adam-shadow: 0 6px 18px rgba(17, 24, 39, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--adam-bg);
+  color: var(--adam-text-body);
+  font-family: var(--adam-font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background-color: var(--adam-bg);
+  color: var(--adam-text-body);
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, strong {
+  color: var(--adam-text-primary);
+}
+
+a {
+  color: var(--adam-accent-gold);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--adam-accent-gold);
+  outline-offset: 2px;
+}
+
+.adam-tabular,
+table,
+td,
+th,
+.adam-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.adam-mono {
+  font-family: var(--adam-font-mono);
+}
+
+.adam-container {
+  max-width: var(--adam-max-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.adam-panel {
+  background: var(--adam-surface);
+  border: 1px solid var(--adam-border);
+  border-radius: var(--adam-radius-md);
+  padding: 1.15rem;
+}
+
+.adam-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--adam-radius-sm);
+  border: 1px solid var(--adam-border-strong);
+  background: var(--adam-elevated);
+  color: var(--adam-text-primary);
+  font-family: var(--adam-font-mono);
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.adam-btn:hover {
+  border-color: var(--adam-accent-gold);
+  color: var(--adam-accent-gold);
+  text-decoration: none;
+}
+
+.adam-btn-primary {
+  border-color: var(--adam-accent-gold);
+  color: var(--adam-accent-gold);
+}
+
+/* Epistemic vs Editorial Badge Isolation */
+.adam-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--adam-radius-sm);
+  font-family: var(--adam-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--adam-border-strong);
+}
+
+.adam-badge-live {
+  color: var(--adam-accent-emerald);
+  border-color: var(--adam-accent-emerald);
+}
+
+.adam-badge-sim {
+  color: var(--adam-warn);
+  border-color: var(--adam-warn);
+  border-style: dashed;
+}
+
+.adam-badge-feed {
+  color: var(--adam-accent-cyan);
+  border-color: var(--adam-accent-cyan);
+}
+
+[data-editorial-tag]::after {
+  content: attr(data-editorial-tag);
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.08rem 0.38rem;
+  border-radius: var(--adam-radius-sm);
+  border: 1px solid var(--adam-accent-gold);
+  color: var(--adam-accent-gold);
+  font-family: var(--adam-font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Shell Topbar & Breadcrumbs */
+.adam-shell-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--adam-surface);
+  border-bottom: 1px solid var(--adam-border);
+}
+
+.adam-shell-inner {
+  max-width: var(--adam-max-width);
+  margin: 0 auto;
+  padding: 0.55rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.adam-shell-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--adam-font-mono);
+  font-weight: 700;
+  color: var(--adam-text-primary);
+  text-decoration: none;
+}
+
+.adam-shell-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.adam-shell-nav a {
+  color: var(--adam-text-body);
+  font-family: var(--adam-font-mono);
+  font-size: 0.76rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--adam-radius-sm);
+}
+
+.adam-shell-nav a:hover {
+  background: var(--adam-elevated);
+  color: var(--adam-accent-gold);
+  text-decoration: none;
+}
+
+.adam-breadcrumbs {
+  max-width: var(--adam-max-width);
+  margin: 0 auto;
+  padding: 0.35rem 1rem;
+  border-top: 1px solid var(--adam-border);
+  font-family: var(--adam-font-mono);
+  font-size: 0.72rem;
+  color: var(--adam-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Cmd+K Command Palette */
+.adam-cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(5, 8, 14, 0.72);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4rem 1rem 1rem;
+}
+
+.adam-cmdk-backdrop.open {
+  display: flex;
+}
+
+.adam-cmdk-dialog {
+  width: 100%;
+  max-width: 680px;
+  max-height: 78vh;
+  overflow-y: auto;
+  background: var(--adam-surface);
+  border: 1px solid var(--adam-border-strong);
+  border-radius: var(--adam-radius-md);
+  box-shadow: var(--adam-shadow);
+  padding: 1rem;
+}
+
+.adam-cmdk-input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  background: var(--adam-inset);
+  color: var(--adam-text-primary);
+  border: 1px solid var(--adam-border-strong);
+  border-radius: var(--adam-radius-sm);
+  font-family: var(--adam-font-mono);
+  font-size: 0.85rem;
+}
+
+.adam-cmdk-list {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+}
+
+.adam-cmdk-item a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--adam-border);
+  color: var(--adam-text-primary);
+  font-size: 0.82rem;
+}
+
+.adam-cmdk-item a:hover {
+  background: var(--adam-elevated);
+  text-decoration: none;
+}
+
+/* Responsive Semantic Tables */
+.adam-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.adam-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.adam-table th,
+.adam-table td {
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--adam-border);
+}
+
+.adam-table th {
+  color: var(--adam-text-primary);
+  font-family: var(--adam-font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--adam-elevated);
+}
+
+.adam-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--adam-accent-gold);
+  color: #0B0E14;
+  padding: 0.45rem 0.75rem;
+  font-family: var(--adam-font-mono);
+  font-weight: 700;
+  z-index: 100;
+}
+
+.adam-skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
