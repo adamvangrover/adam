@@ -130,6 +130,19 @@ Every price, rate, fill, quote, estimate, forecast or synthetic value can be exp
   unless `allow_inferred=True`. `axis="system"` (audit/replay) uses `recorded_time`. Later vintages win once
   published. `series()` gives one row per `valid_time`; `kinds=` filters by value kind.
 
+### 2e. Daily rates (`scripts/ingest_fred_rates.py`)
+
+`.github/workflows/fred-daily-rates.yml` runs it at 23:30 UTC on weekdays and commits new rows of
+`state/observations.jsonl` to `main`.
+
+- **Series:** SOFR (`SOFR_SPOT_PCT`), HY OAS (`US_HY_OAS`) and the 10-year yield (`US_10Y_YIELD`), all in percent. Add others
+  in `config/market_rates/fred_daily.yaml`.
+- **Timing:** FRED posts SOFR and HY OAS the next morning, so each run gets the prior day's. DGS10 is usually same-day.
+- **Revisions:** each run rechecks 45 days. A changed value is a new row that names the row it `supersedes`. Both stay in the
+  file, and `as_of()` returns whichever was known at the time you ask about.
+- **Missed runs:** the next run fills the gap. If any series fails, nothing is written.
+- **Conflicts:** rows are hash-chained. If your branch also adds rows, take `main`'s file and rerun your command.
+
 ## 3. Ledgers
 
 - Immutable decision events: `core/governance/` (hash-chained ledger).

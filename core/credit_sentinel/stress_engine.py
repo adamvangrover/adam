@@ -3,7 +3,8 @@
     python -m core.credit_sentinel.stress_engine --ledger BLTC              # latest session; fails if it is stale
     python -m core.credit_sentinel.stress_engine --ledger BLTC-2026-12-23   # one past session
 
-Sessions are in data/stress_ledgers/<OBLIGOR>.json. The recovery waterfall is added after a large enough move in SOFR or
+Deal terms are in data/stress_ledgers/<OBLIGOR>.json. A session is a day with both SOFR and HY OAS in
+state/observations.jsonl, which scripts/ingest_fred_rates.py fills; a revised rate is used once recorded. The recovery waterfall is added after a large enough move in SOFR or
 HY OAS (assets/rules/stress_report_v1.json), or with --full. The formulas match
 capitalStructureStress in assets/js/deterministic-math.js, which the stress console uses.
 """
@@ -15,16 +16,19 @@ import hashlib
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from src.adam.core.adapters.local import JsonLogicKernel
+from src.adam.core.observation_store import ObservationStore
 
-VERSION = "stress_engine.v1"
+VERSION = "stress_engine.v2"
 ROOT = Path(__file__).resolve().parents[2]
 LEDGERS = ROOT / "data" / "stress_ledgers"
+RATES = ROOT / "state" / "observations.jsonl"
 RULES = ROOT / "assets" / "rules" / "stress_report_v1.json"
 LEDGER_ID = re.compile(r"([A-Z][A-Z0-9]{0,9})(?:-(\d{4}-\d{2}-\d{2}))?")
 TERMS = ("ebitda", "capex", "senior_debt", "junior_debt", "junior_coupon_pct", "senior_amort_pct", "senior_spread_bps", "ev_multiple")
@@ -35,6 +39,16 @@ def _amount(source: dict[str, Any], name: str) -> Decimal:
     if type(value) not in (int, float) or not Decimal(str(value)).is_finite():
         raise ValueError(f"{name} must be a number")
     return Decimal(str(value))
+
+
+def _sessions(path: Path) -> tuple[dict[str, dict[str, Any]], str | None]:
+    """Days with both rates, and the hash of the last row in the store."""
+    if not path.is_file():
+        raise ValueError(f"no rates at {path}")
+    store, now, new_york = ObservationStore.open(path), datetime.now(timezone.utc), ZoneInfo("America/New_York")
+    sofr, oas = ({o.times.valid_time.astimezone(new_york).date().isoformat(): o.value
+                  for o in store.series(name, f"{name}.close", now, axis="system")} for name in ("SOFR_SPOT_PCT", "US_HY_OAS"))
+    return {day: {"sofr_pct": sofr[day], "hy_oas_bps": oas[day] * 100} for day in sorted(sofr.keys() & oas.keys())}, store.head
 
 
 def stress(terms: dict[str, Any], sofr_pct: Decimal) -> dict[str, float]:
@@ -60,7 +74,7 @@ def stress(terms: dict[str, Any], sofr_pct: Decimal) -> dict[str, float]:
     }
 
 
-def run(ledger_id: str, root: Path = LEDGERS, as_of: date | None = None) -> dict[str, Any]:
+def run(ledger_id: str, root: Path = LEDGERS, as_of: date | None = None, rates: Path = RATES) -> dict[str, Any]:
     """Stress one session. Without a date in ledger_id, use the latest session up to as_of (today by default)."""
     match = LEDGER_ID.fullmatch(ledger_id)
     if not match:
@@ -71,27 +85,27 @@ def run(ledger_id: str, root: Path = LEDGERS, as_of: date | None = None) -> dict
         raise ValueError(f"no stress ledger for {obligor}")
     raw = path.read_bytes()
     doc = json.loads(raw)
-    sessions = doc["sessions"]
+    sessions, rates_head = _sessions(rates)
     ruleset, kernel = json.loads(RULES.read_text(encoding="utf-8")), JsonLogicKernel()
     if day is None:
         as_of = as_of or date.today()
         day = max((d for d in sessions if d <= as_of.isoformat()), default=None)
         if day is None or not kernel.evaluate(ruleset, "fresh", {"age_days": (as_of - date.fromisoformat(day)).days}):
-            raise ValueError(f"{obligor} has no recent session for {as_of}; latest is {day}. Add one to {path.name}")
+            raise ValueError(f"{obligor} has no recent session for {as_of}; latest is {day}. Run scripts/ingest_fred_rates.py")
     if day not in sessions:
-        raise ValueError(f"{obligor} has no session for {day}; latest is {max(sessions)}")
+        raise ValueError(f"{obligor} has no session for {day}; latest is {max(sessions, default=None)}")
     earlier = [d for d in sessions if d < day]
     if not earlier:
         raise ValueError(f"{obligor} has no session before {day} to compare with")
     prior = max(earlier)
-    sofr = {d: _amount(sessions[d], "sofr_pct") for d in (day, prior)}
-    oas = {d: _amount(sessions[d], "hy_oas_bps") for d in (day, prior)}
+    sofr = {d: sessions[d]["sofr_pct"] for d in (day, prior)}
+    oas = {d: sessions[d]["hy_oas_bps"] for d in (day, prior)}
     moves = {"sofr_move_bps": float(abs(sofr[day] - sofr[prior]) * 100), "hy_oas_move_bps": float(abs(oas[day] - oas[prior]))}
     return {
         "ledger_id": f"{obligor}-{day}", "obligor": obligor, "session": day, "prior_session": prior,
         "engine_version": VERSION, "jsonLogic_version": ruleset["jsonLogic_version"],
         "show_waterfall": bool(kernel.evaluate(ruleset, "show_waterfall", moves)),
-        "ledger_sha256": hashlib.sha256(raw).hexdigest(), "sources": doc["sources"],
+        "ledger_sha256": hashlib.sha256(raw).hexdigest(), "rates_head": rates_head, "sources": doc["sources"],
         "terms_label": doc["terms_label"], "sofr_pct": float(sofr[day]), "hy_oas_bps": float(oas[day]),
         "sofr_change_bps": float((sofr[day] - sofr[prior]) * 100), "hy_oas_change_bps": float(oas[day] - oas[prior]),
         "current": stress(doc["terms"], sofr[day]), "prior": stress(doc["terms"], sofr[prior]),
@@ -113,7 +127,7 @@ def render(result: dict[str, Any], full: bool = False) -> str:
         lines += ["", "| Enterprise value | First-lien recovery | Notes recovery |", "|---|---|---|",
                   f"| {_usd(now['enterprise_value'])} | {now['senior_recovery_pct']:.2f}% | {junior} |"]
     lines += ["", f"SOFR and HY OAS are [OBSERVED]: {result['sources']['sofr_pct']}, {result['sources']['hy_oas_bps']}. "
-              f"The rest is calculated by {result['engine_version']} ({result['jsonLogic_version']}) from ledger sha256:{result['ledger_sha256']}."]
+              f"The rest is calculated by {result['engine_version']} ({result['jsonLogic_version']}) from ledger sha256:{result['ledger_sha256']} and rates {result['rates_head']}."]
     return "\n".join(lines)
 
 
