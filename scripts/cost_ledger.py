@@ -112,7 +112,7 @@ def import_pack(ledger: costs.CostLedger, path: Path) -> int:
     for alias, entry in yaml.safe_load("\n".join(lines[:end]))["providers"].items():
         if "vpc" in alias:
             continue
-        rows += token_prices(alias, {kind: entry[field] for kind, field in REGISTRY_FIELDS.items() if field in entry},
+        rows += token_prices(alias, {kind: entry[field] for kind, field in REGISTRY_FIELDS.items() if entry.get(field) is not None},
                              at=costs.utc_now(), label="supplied", source="user_pack", reference=path.name)
     print(f"added {len(ledger.append(rows))} price rows")
     return 0
