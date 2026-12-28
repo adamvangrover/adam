@@ -35,11 +35,29 @@ import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BASE_PATH = "/adam/"
+SITE_ORIGIN = "https://adamvangrover.github.io"
+SITE_MAP_SCHEMA_VERSION = "2.0.0"
+
+CANONICAL_EPISTEMIC_TAGS = ("LIVE_OBSERVED", "STRESS_SIM_TAIL", "FEED_REQ", "API_HYDRATE")
+EDITORIAL_TAGS = (
+    "[REFRESHED]",
+    "[REWRITTEN]",
+    "[ERRATA]",
+    "[ARCHIVED]",
+    "[STALE-DATA]",
+    "[CONNECTED]",
+    "[OBSERVED]",
+    "[CALCULATED]",
+    "[MODEL EST.]",
+    "[PENDING]",
+    "[REJECTED]",
+)
 
 PASS, HOLD, FAIL = 0, 2, 4
 
@@ -333,6 +351,183 @@ def _extract_title(html_file: Path, fallback: str) -> str:
     return fallback
 
 
+class _EditorialTagParser(HTMLParser):
+    """Stdlib HTML parser extracting the first ``data-editorial-tag`` attribute and local links."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.editorial_tag: str | None = None
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, val in attrs:
+            if not val:
+                continue
+            if name == "data-editorial-tag" and self.editorial_tag is None:
+                cleaned = val.strip()
+                if cleaned:
+                    self.editorial_tag = cleaned
+            elif name == "href" and tag == "a":
+                self.hrefs.append(val.strip())
+
+
+def _inspect_html_surface(html_file: Path) -> tuple[str | None, list[str]]:
+    """Return ``(editorial_tag, local_a_hrefs)`` parsed via stdlib ``HTMLParser``."""
+    parser = _EditorialTagParser()
+    try:
+        parser.feed(html_file.read_text(encoding="utf-8", errors="ignore"))
+        parser.close()
+    except (OSError, ValueError):
+        return None, []
+    return parser.editorial_tag, parser.hrefs
+
+
+def _infer_series(path: str, category: str) -> str:
+    """Map a site-relative path/category to a stable machine series slug."""
+    norm = path.lstrip("./")
+    prefix = norm.split("/", 1)[0]
+    known = {
+        "market-mayhem": "market-mayhem",
+        "fortress-hunt": "fortress-hunt",
+        "outlook-2027": "outlook-2027",
+        "dossiers": "dossiers",
+        "newsletters": "newsletters",
+        "briefings": "briefings",
+        "showcase": "showcase",
+        "analytical-os": "analytical-os",
+        "exports": "market-mayhem",
+        "data": "terminals",
+        "ide": "studio",
+        "navigator": "gateway",
+        "directory": "gateway",
+        "catalog": "gateway",
+    }
+    if prefix in known:
+        return known[prefix]
+    if norm in {"index.html", "index_v30_1.html"}:
+        return "gateway"
+    if norm == "adam_os_v31_1_portal.html":
+        return "terminals"
+    return re.sub(r"[^a-z0-9]+", "-", category.lower()).strip("-") or "general"
+
+
+def _infer_status(path: str, category: str, editorial_tag: str | None) -> str:
+    """Infer publication lifecycle status without mutating canonical epistemic tags."""
+    if editorial_tag == "[ARCHIVED]" or "archive/" in path:
+        return "archived"
+    if editorial_tag == "[STALE-DATA]":
+        return "stale"
+    if editorial_tag == "[ERRATA]":
+        return "errata"
+    if category.lower() == "legacy" or path == "index_v30_1.html":
+        return "legacy"
+    return "active"
+
+
+def _normalize_inbound_target(out: Path, src_file: Path, raw_href: str) -> str | None:
+    """Resolve an HTML ``href`` relative to ``src_file`` into a site-relative POSIX path."""
+    if not raw_href or raw_href.startswith(IGNORED_SCHEMES) or "$" in raw_href or "{" in raw_href:
+        return None
+    clean = raw_href.split("#", 1)[0].split("?", 1)[0].strip()
+    if not clean:
+        return None
+    if clean.startswith(BASE_PATH):
+        rel = clean.removeprefix(BASE_PATH).lstrip("/")
+    elif clean.startswith("/"):
+        rel = clean.lstrip("/")
+    else:
+        src_dir = src_file.parent.relative_to(out).as_posix()
+        rel = posixpath.normpath(posixpath.join("" if src_dir == "." else src_dir, clean))
+    if not rel or rel == "." or rel == ".." or rel.startswith("../"):
+        return None
+    return rel
+
+
+def emit_jsonld_prov(
+    *,
+    title: str,
+    path: str,
+    date_published: str,
+    description: str = "",
+    series: str = "adam-os",
+    epistemic_tag: str = "LIVE_OBSERVED",
+    editorial_tag: str | None = None,
+    jsonlogic_version: str = "pdil_v30.next",
+    was_derived_from: list[str] | None = None,
+    source_sha256: str | None = None,
+    as_script_tag: bool = False,
+) -> dict | str:
+    """Pure helper emitting schema.org + W3C PROV-O JSON-LD metadata for a static ADAM surface."""
+    if epistemic_tag not in CANONICAL_EPISTEMIC_TAGS:
+        raise ValueError(f"Unsupported epistemic_tag {epistemic_tag!r}; expected one of {CANONICAL_EPISTEMIC_TAGS}")
+    clean_path = unquote(path).lstrip("/")
+    if ".." in Path(clean_path).parts:
+        raise ValueError(f"Path escapes {BASE_PATH}: {path!r}")
+    canonical_url = f"{SITE_ORIGIN}{BASE_PATH}{clean_path}"
+    props: list[dict[str, str]] = [
+        {"@type": "PropertyValue", "name": "epistemicTag", "value": epistemic_tag},
+        {"@type": "PropertyValue", "name": "jsonLogicVersion", "value": jsonlogic_version},
+    ]
+    if editorial_tag:
+        props.append({"@type": "PropertyValue", "name": "editorialTag", "value": editorial_tag})
+    if source_sha256:
+        props.append({"@type": "PropertyValue", "name": "sourceSha256", "value": source_sha256})
+
+    derived: list[dict[str, str]] = []
+    for src in was_derived_from or []:
+        src_clean = src.strip()
+        if not src_clean:
+            continue
+        if src_clean.startswith(("http://", "https://")):
+            derived.append({"@type": "prov:Entity", "@id": src_clean})
+        else:
+            rel = unquote(src_clean).lstrip("/")
+            if ".." in Path(rel).parts:
+                raise ValueError(f"Derived source escapes {BASE_PATH}: {src!r}")
+            derived.append({"@type": "prov:Entity", "@id": f"{SITE_ORIGIN}{BASE_PATH}{rel}"})
+
+    doc: dict[str, object] = {
+        "@context": {
+            "@vocab": "https://schema.org/",
+            "prov": "http://www.w3.org/ns/prov#",
+        },
+        "@type": ["Article", "prov:Entity"],
+        "@id": canonical_url,
+        "name": title,
+        "headline": title,
+        "url": canonical_url,
+        "datePublished": date_published,
+        "description": description,
+        "isPartOf": {
+            "@type": "CreativeWorkSeries",
+            "name": series,
+            "url": f"{SITE_ORIGIN}{BASE_PATH}",
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "ADAM OS // v30.next",
+            "url": f"{SITE_ORIGIN}{BASE_PATH}",
+        },
+        "prov:wasGeneratedBy": {
+            "@type": "prov:Activity",
+            "name": "scripts/build_pages_site.py",
+        },
+        "prov:wasAttributedTo": {
+            "@type": "prov:SoftwareAgent",
+            "name": f"ADAM OS ({jsonlogic_version})",
+        },
+        "prov:generatedAtTime": date_published,
+        "additionalProperty": props,
+    }
+    if derived:
+        doc["prov:wasDerivedFrom"] = derived
+
+    if as_script_tag:
+        serialized = json.dumps(doc, indent=2, sort_keys=True).replace("</", "<\\/")
+        return f'<script type="application/ld+json">\n{serialized}\n</script>'
+    return doc
+
+
 def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | None = None) -> dict:
     def _mtime(path: Path) -> int:
         return epoch if epoch is not None else int(path.stat().st_mtime)
@@ -409,7 +604,10 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
         base = out / rel_dir
         if not base.is_dir():
             continue
-        html_files = sorted(base.rglob("*.html"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
+        if epoch is not None:
+            html_files = sorted(base.rglob("*.html"), key=lambda p: p.relative_to(out).as_posix())[:limit]
+        else:
+            html_files = sorted(base.rglob("*.html"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
         for f in html_files:
             rel = f.relative_to(out).as_posix()
             if rel in seen:
@@ -474,26 +672,107 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
         (d["path"] for d in rendered_dossiers if d.get("slug") == "year-end-2026-outlook-2027"),
         rendered_dossiers[0]["path"] if rendered_dossiers else "outlook-2027/",
     )
+    featured = {
+        "outlook_2027": {
+            "title": "2026 Lookback & 2027 Multi-Quarter Outlook",
+            "path": "outlook-2027/",
+            "dossierPath": outlook_dossier,
+        },
+        "market_mayhem": {
+            "title": "Market Mayhem — Current Issue",
+            "path": "market-mayhem/",
+            "dossierPath": rendered_dossiers[0]["path"] if rendered_dossiers else "market-mayhem/",
+        },
+        "fortress_hunt": {
+            "title": "Fortress & Hunt Terminal",
+            "path": "fortress-hunt/",
+            "portalPath": "adam_os_v31_1_portal.html",
+        },
+    }
+
+    # v2 additive metadata: series, status, editorialTag, prevNext, relatedAssets, orphanFlag (report-only).
+    inbound_targets: set[str] = {"index.html"}
+    for entry in featured.values():
+        for field in ("path", "dossierPath", "portalPath"):
+            val = entry.get(field)
+            if val:
+                inbound_targets.add(val)
+                inbound_targets.add(val.rstrip("/"))
+                if val.endswith("/"):
+                    inbound_targets.add(val + "index.html")
+
+    item_html_info: dict[str, tuple[str | None, list[str]]] = {}
+    for it in items:
+        rel_path = it["path"]
+        target_file = out / (rel_path + "index.html" if rel_path.endswith("/") else rel_path)
+        if target_file.is_file():
+            ed_tag, hrefs = _inspect_html_surface(target_file)
+            item_html_info[rel_path] = (ed_tag, hrefs)
+            for h in hrefs:
+                resolved = _normalize_inbound_target(out, target_file, h)
+                if resolved:
+                    inbound_targets.add(resolved)
+                    inbound_targets.add(resolved.rstrip("/"))
+                    if resolved.endswith("/"):
+                        inbound_targets.add(resolved + "index.html")
+                    elif resolved.endswith("/index.html"):
+                        inbound_targets.add(resolved.removesuffix("index.html"))
+        else:
+            item_html_info[rel_path] = (None, [])
+
+    # Also include JS-embedded links from index.html for reachability.
+    root_index = out / "index.html"
+    if root_index.is_file():
+        for lnk in local_links(root_index.read_text(encoding="utf-8", errors="ignore")):
+            inbound_targets.add(lnk)
+            inbound_targets.add(lnk.rstrip("/"))
+            if lnk.endswith("/"):
+                inbound_targets.add(lnk + "index.html")
+
+    by_series: dict[str, list[dict]] = {}
+    for it in items:
+        rel_path = it["path"]
+        ed_tag, _ = item_html_info.get(rel_path, (None, []))
+        series = _infer_series(rel_path, it.get("category", ""))
+        it["series"] = series
+        it["status"] = _infer_status(rel_path, it.get("category", ""), ed_tag)
+        it["editorialTag"] = ed_tag
+        by_series.setdefault(series, []).append(it)
+
+    for series_items in by_series.values():
+        ordered = sorted(series_items, key=lambda x: x.get("path", ""))
+        for idx, it in enumerate(ordered):
+            it["prevNext"] = {
+                "prev": ordered[idx - 1]["path"] if idx > 0 else None,
+                "next": ordered[idx + 1]["path"] if idx + 1 < len(ordered) else None,
+            }
+
+    for it in items:
+        rel_path = it["path"]
+        _, hrefs = item_html_info.get(rel_path, (None, []))
+        target_file = out / (rel_path + "index.html" if rel_path.endswith("/") else rel_path)
+        related: list[str] = []
+        if target_file.is_file():
+            for h in hrefs:
+                resolved = _normalize_inbound_target(out, target_file, h)
+                if resolved and resolved != rel_path and _exists_in_site(out, resolved):
+                    if resolved not in related:
+                        related.append(resolved)
+        it["relatedAssets"] = sorted(related)[:8]
+        norm_key = rel_path.rstrip("/")
+        is_reachable = (
+            bool(it.get("featured"))
+            or rel_path in inbound_targets
+            or norm_key in inbound_targets
+            or (rel_path.endswith("/") and (rel_path + "index.html") in inbound_targets)
+        )
+        it["orphanFlag"] = not is_reachable
+
     payload = {
+        "schemaVersion": SITE_MAP_SCHEMA_VERSION,
         "generatedAt": gen_dt.isoformat(),
         "basePath": BASE_PATH,
-        "featured": {
-            "outlook_2027": {
-                "title": "2026 Lookback & 2027 Multi-Quarter Outlook",
-                "path": "outlook-2027/",
-                "dossierPath": outlook_dossier,
-            },
-            "market_mayhem": {
-                "title": "Market Mayhem — Current Issue",
-                "path": "market-mayhem/",
-                "dossierPath": rendered_dossiers[0]["path"] if rendered_dossiers else "market-mayhem/",
-            },
-            "fortress_hunt": {
-                "title": "Fortress & Hunt Terminal",
-                "path": "fortress-hunt/",
-                "portalPath": "adam_os_v31_1_portal.html",
-            },
-        },
+        "featured": featured,
         "items": items,
     }
     (out / "site_map.json").write_text(json.dumps(payload, indent=2, sort_keys=bool(epoch is not None)) + "\n", encoding="utf-8")
@@ -641,6 +920,7 @@ def generate_ag_ui_manifest(
             "cartridge": "assets/cartridges/finance-macro.json",
             "cartridgeSchema": "assets/cartridges/schema.json",
             "llmsTxt": "llms.txt",
+            "llmsFullTxt": "llms-full.txt",
             "agentCard": ".well-known/agent.json",
         },
         "featuredSurfaces": site_map.get("featured", {}),
@@ -678,14 +958,44 @@ def generate_ag_ui_manifest(
         "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
         f"- AG-UI Manifest (`ag-ui/1.0`, deterministic PDIL tools): `{BASE_PATH}ag-ui.json`\n"
         f"- A2A Agent Card: `{BASE_PATH}.well-known/agent.json`\n"
+        f"- Full Machine Inventory (`llms-full.txt`): `{BASE_PATH}llms-full.txt`\n"
+        f"- Site Map (v{site_map.get('schemaVersion', SITE_MAP_SCHEMA_VERSION)}): `{BASE_PATH}site_map.json`\n"
+        f"- Adversarial Eval Traces: `{BASE_PATH}eval_traces.json`\n"
         f"- 2026 Year-End Lookback & 2027 Multi-Quarter Outlook Hub: `{BASE_PATH}outlook-2027/`\n"
         f"- 2026/2027 Annual Print Dossier: `{BASE_PATH}dossiers/year-end-2026-outlook-2027.html`\n"
-        f"- Site Map: `{BASE_PATH}site_map.json`\n"
         f"- Evergreen SVG Visuals: `{BASE_PATH}assets/visuals/2026-lookback-regime-map.svg`, "
         f"`{BASE_PATH}assets/visuals/2027-quarterly-horizon-radar.svg`, "
         f"`{BASE_PATH}assets/visuals/adam-agui-dual-surface-architecture.svg`\n"
     )
     (out / "llms.txt").write_text(llms_base + pages_addendum, encoding="utf-8")
+
+    # Additive _site/llms-full.txt: complete machine catalog + epistemic policy + surface index.
+    items_list = site_map.get("items", [])
+    orphan_count = sum(1 for it in items_list if it.get("orphanFlag"))
+    full_lines = [
+        llms_base,
+        pages_addendum.rstrip(),
+        "",
+        "## Machine Catalog Inventory (site_map.json v2)",
+        f"- generatedAt: {gen_dt.isoformat()}",
+        f"- schemaVersion: {site_map.get('schemaVersion', SITE_MAP_SCHEMA_VERSION)}",
+        f"- basePath: {BASE_PATH}",
+        f"- indexedSurfaces: {len(items_list)}",
+        f"- reportOnlyOrphanCount: {orphan_count}",
+        f"- canonicalEpistemicTags: {', '.join(CANONICAL_EPISTEMIC_TAGS)}",
+        "",
+        "### Indexed Surfaces",
+    ]
+    for it in items_list:
+        ed = f" editorialTag={it['editorialTag']}" if it.get("editorialTag") else ""
+        orphan = " orphan=true" if it.get("orphanFlag") else ""
+        full_lines.append(
+            f"- [{it['title']}]({BASE_PATH}{it['path']}) "
+            f"(series={it.get('series', 'general')}, archetype={it.get('archetype', '')}, "
+            f"status={it.get('status', 'active')}{ed}{orphan})"
+        )
+    full_lines.append("")
+    (out / "llms-full.txt").write_text("\n".join(full_lines), encoding="utf-8")
     return ag_ui
 
 
