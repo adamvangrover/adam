@@ -1,6 +1,9 @@
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from repo_scan_gate import scan_python_module
 from neuro_symbolic_ports import (
     CatalaCovenantRule,
@@ -17,6 +20,14 @@ class TestNeuroSymbolicPorts(unittest.TestCase):
         verdict = scan_python_module(script_path)
         self.assertEqual(verdict.layer_0_safe, 1)
         self.assertEqual(len(verdict.violations), 0)
+
+    def test_repo_scanner_resolves_imported_names(self) -> None:
+        for source in ("from pickle import loads\nloads(b'')", "import pickle as p\np.loads(b'')",
+                       "from xml.etree import ElementTree as ET\nET.parse('x')", "import builtins\nbuiltins.eval('1')"):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "candidate.py"
+                path.write_text(source)
+                self.assertEqual(scan_python_module(path).layer_0_safe, 0, source)
 
     def test_cads_waterfall_caps_20pct_synergies_and_computes_dscr(self) -> None:
         res = compute_vectorized_cads_waterfall(

@@ -58,7 +58,7 @@ Reject any trade setup where $\text{PCS} < 2.50$ or where $\text{Spread}_{\text{
 
 ### Stage 3: Exploit (Mercenary Execution & Counter-Swarm Liquidity Siphoning)
 
-Deploy capital across five predatory playbooks:
+Propose trades from five predatory playbooks. Passing the screens above does not authorize a trade: get human approval before any order or capital move, including the exits in Stage 4.
 
 - **Vector 1 (Capital Structure & LMT Priming Arbitrage)**: Accumulate discounted 1L term loans with weak asset-transfer or uptier blockers to enter majority steering committees (`>50.1%`), pairing the long position with shorts in subordinated unsecured notes or common equity.
 - **Vector 2 (Cash vs. Synthetic Credit Basis Compression)**: Arbitrage divergences between physical high-yield bonds (`ICE BofA US HY OAS`) and synthetic credit indices (`CDX NA HY`) via duration-matched Negative or Positive Basis packages funded in overnight repo.

@@ -38,7 +38,9 @@ def evaluate_lmt_and_apr_gate(
     rem_after_2l = max(0.0, rem_after_1l - spec.ead_2nd_lien_m)
     rec_unsec = min(1.0, rem_after_2l / spec.ead_unsecured_m) if spec.ead_unsecured_m > 0 else 1.0
 
-    if not (rec_1l >= rec_2l >= rec_unsec):
+    owed = [rec for rec, ead in ((rec_1l, spec.ead_1st_lien_m), (rec_2l, spec.ead_2nd_lien_m),
+                                 (rec_unsec, spec.ead_unsecured_m)) if ead > 0]
+    if owed != sorted(owed, reverse=True):
         violations.append("APR_MONOTONICITY_INVERSION")
 
     layer_0 = 0 if violations else 1
