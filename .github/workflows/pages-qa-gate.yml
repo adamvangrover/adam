@@ -1,0 +1,64 @@
+name: Pages QA Gate
+
+on:
+  pull_request:
+    paths:
+      - '**.html'
+      - 'shared/ui/**'
+      - 'scripts/build_*.py'
+      - 'scripts/verify_pages_site.py'
+      - 'showcase/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python QA dependencies
+        run: python3 -m pip install --quiet pytest pyyaml playwright
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('scripts/verify_pages_site.py') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+
+      - name: Install Playwright Chromium (cache miss only)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: python3 -m playwright install --with-deps chromium
+
+      - name: Build deterministic Pages site & verify SHA-256 parity
+        run: python3 scripts/build_pages_site.py --out _site --skip-npm --deterministic --verify-hash
+
+      - name: Run incremental Pages QA gate (landmarks, WCAG AA, links, JSON, Playwright 390x844 + 1440x900)
+        run: python3 scripts/verify_pages_site.py --site _site
+
+      - name: Run Pages unit & integration tests
+        run: |
+          python3 -m pytest \
+            tests/unit/test_site_map_v2.py \
+            tests/unit/test_design_system_shell.py \
+            tests/unit/test_launchpad_routes.py \
+            tests/unit/test_mm_errata_scrub.py \
+            tests/unit/test_showcase_overhaul.py \
+            tests/unit/test_legacy_html_visuals.py \
+            tests/unit/test_readonly_endpoints.py \
+            tests/integration/test_pages_qa_gate.py -q
