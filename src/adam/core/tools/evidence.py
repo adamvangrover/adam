@@ -1,4 +1,4 @@
-"""Look up evidence by envelope ID, source ID, instrument ID or SHA-256, and say whether it can be used."""
+"""Look up evidence by envelope ID, observation ID, source ID, instrument ID or SHA-256, and say whether it can be used."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def _observations(root: Path, key: str) -> list[dict[str, Any]]:
         if not obs:
             continue
         source = obs.get("source") or {}
-        if key not in (source.get("source_id"), source.get("artifact_sha256"), obs.get("instrument_id"), obs.get("field")):
+        if key not in (event.get("observation_id"), source.get("source_id"), source.get("artifact_sha256"), obs.get("instrument_id"), obs.get("field")):
             continue
         usable = (obs.get("kind") == "observed" and not obs.get("contested") and not obs.get("missing")
                   and event.get("observation_id") not in replaced

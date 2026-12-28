@@ -50,6 +50,8 @@ def test_a_revision_is_a_new_row_and_the_old_value_stays_traceable(tmp_path):
     assert _values(store, "US_HY_OAS", later) == ["3.71", "3.65"]
     usable = [r["record"]["value"] for r in evidence.lookup("US_HY_OAS", root=tmp_path)["records"] if r["usable"]]
     assert usable == ["3.71", "3.65"]
+    old = ObservationStore.open(store).history("US_HY_OAS", "US_HY_OAS.close")[1]
+    assert evidence.lookup(old.observation_id, root=tmp_path)["status"] == "NOT_USABLE"
 
     back = datetime(2026, 12, 23, 23, 30, tzinfo=timezone.utc)
     assert len(job.ingest(store, CFG, back, fetcher=_csv(ROWS))) == 1
