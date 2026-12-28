@@ -66,6 +66,16 @@ def test_filing_parser_ignores_older_filings_and_year_to_date_values(tmp_path):
     assert parse_line_item("TST", "10-Q", "LongTermDebt", facts_dir=facts)["value"] is None
 
 
+def test_total_debt_reads_split_leases_and_refuses_an_ambiguous_current_balance(tmp_path):
+    split = _facts(tmp_path, {tag: _usd(_row(value)) for tag, value in {
+        "Assets": 99, "LongTermDebtNoncurrent": 10, "LongTermDebtCurrent": 2, "FinanceLeaseLiabilityCurrent": 1,
+        "FinanceLeaseLiabilityNoncurrent": 4}.items()})
+    assert parse_line_item("TST", "10-Q", "Total Debt", facts_dir=split)["value"] == 17
+    unclear = _facts(tmp_path, {tag: _usd(_row(value)) for tag, value in {
+        "Assets": 99, "LongTermDebtNoncurrent": 10, "DebtCurrent": 3, "FinanceLeaseLiability": 5}.items()})
+    assert parse_line_item("TST", "10-Q", "Total Debt", facts_dir=unclear)["value"] is None
+
+
 # --- covenants ---
 
 RULESET = {"ruleset_id": "deal", "jsonLogic_version": "covenants.deal.v1", "hitl_cushion_pct": 0.05,
