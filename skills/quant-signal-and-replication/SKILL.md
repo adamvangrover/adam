@@ -1,6 +1,6 @@
 ---
 name: quant-signal-and-replication
-description: Autonomous quantitative research, academic paper replication, feature engineering, and out-of-sample signal evaluation workflow for Claude Code and ADAM agent fleets. Use when exploring datasets for survivorship and point-in-time integrity, replicating quantitative finance papers on internal data, running Planner-Researcher-Evaluator backtest loops, or enforcing multiple-testing statistical controls.
+description: Quantitative research, academic paper replication, point-in-time feature engineering, and out-of-sample signal testing. Use for survivorship-free backtests or multiple-testing controls.
 ---
 # Quant Signal Loop and Paper Replication
 

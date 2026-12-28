@@ -1,6 +1,6 @@
 ---
 name: pd-backtesting-calibration
-description: Statistical backtesting, out-of-time PD calibration, discriminatory power evaluation (ROC-AUC, Gini, KS), goodness-of-fit testing (Brier Score, Hosmer-Lemeshow, CRPS), and rating migration matrix verification. Use when validating probability of default models, calibrating structural or hazard outputs to empirical default cohorts, or setting 2LoD model override floors.
+description: Out-of-time PD backtesting, discriminatory power (ROC-AUC, Gini, KS), goodness-of-fit (Brier, CRPS), and migration audits. Use when validating PD models or setting 2LoD override floors.
 ---
 # PD Backtesting & Empirical Calibration Engine
 

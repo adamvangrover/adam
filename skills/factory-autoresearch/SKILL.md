@@ -1,6 +1,6 @@
 ---
 name: factory-autoresearch
-description: Autonomous optimization experiment loop for systematically improving measurable engineering or ML metrics (latency, bundle size, test speed, build time, training loss, throughput, accuracy) using isolated git branches, structured JSONL experiment logging, MAD-based confidence scoring, keep-or-revert gating, and clean branch finalization. Use when the user wants to run an optimization loop, benchmark and iterate on performance, or organize multi-experiment improvements into clean mergeable branches.
+description: Autonomous optimization loop for measurable engineering/ML metrics on isolated git branches with JSONL logging and keep/revert gating. Use when benchmarking or iterating on performance.
 ---
 # Factory Autoresearch
 

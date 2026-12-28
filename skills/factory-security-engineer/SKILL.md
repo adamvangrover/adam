@@ -1,6 +1,6 @@
 ---
 name: factory-security-engineer
-description: Consolidated STRIDE security engineering suite combining threat model generation, commit and PR security scanning, reachability and exploitability vulnerability validation, and two-pass security review with CWE citations and patch generation. Use when running security audits, generating threat models (.factory/threat-model.md), scanning code diffs or PRs for OWASP Top 10 and OWASP LLM Top 10 flaws, filtering false positives with exploitability analysis, or drafting security remediation patches.
+description: STRIDE threat modeling, commit/PR security scanning (OWASP Top 10 & LLM Top 10), exploitability filtering, and CWE patch drafting. Use when running security audits or reviewing PR diffs.
 ---
 # Factory Security Engineer
 

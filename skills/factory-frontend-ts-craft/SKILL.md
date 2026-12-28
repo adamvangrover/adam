@@ -1,6 +1,6 @@
 ---
 name: factory-frontend-ts-craft
-description: Consolidated TypeScript, React, and frontend design craft suite combining strict type safety (banning `as` type assertions), React `useEffect` elimination patterns, `knip` unused-export triage, and design-first web/HTML UI architecture. Use when writing or reviewing TypeScript or React code, refactoring `useEffect` hooks or `as` casts, cleaning up unused exports with knip, or designing visually polished web apps, dashboards, landing pages, and self-contained HTML interfaces.
+description: 'TypeScript, React, and frontend design craft: strict typing (no `as` casts), `useEffect` removal, `knip` triage, and polished web UI. Use when writing or reviewing TS/React/HTML interfaces.'
 ---
 # Factory Frontend & TypeScript Craft
 

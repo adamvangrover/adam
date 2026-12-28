@@ -1,6 +1,6 @@
 ---
 name: credit-stress-view
-description: Shows how the latest SOFR and high-yield spread moves change an obligor's first-lien rate, coverage, cash flow and recovery. Use when a market brief, newsletter or credit note covers BLTC, or when asked to rerun its capital-structure stress.
+description: Shows how SOFR and HY spread moves shift an obligor's first-lien rate, coverage, cash flow, and recovery. Use when a brief covers BLTC or asks to rerun its capital-structure stress.
 ---
 
 # Credit stress view

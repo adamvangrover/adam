@@ -1,6 +1,6 @@
 ---
 name: hunt-and-kill-arbitrage
-description: Institutional mercenary arbitrage, predatory execution, and counter-swarm defense generator (Module 8 of the Market Mayhem and Fortress and Hunt triad, ADAM v30.1-R-Patch standard). Use when identifying market weaknesses, forced-seller liquidations, adversarial machine swarms, order-book telemetry poisoning, high-signal-to-noise malware exploits, cash-vs-CDS credit basis fractures, Liability Management Transaction (LMT) priming traps, volatility dispersion trades, or generating Predatory Execution Matrices and zero-trust dark/synthetic order routing plans.
+description: Institutional arbitrage, predatory execution, and counter-swarm defense analysis (HITL-gated, Module 8). Use for forced-seller dislocations, cash-vs-CDS basis, LMT traps, or dispersion trades.
 ---
 # Hunt & Kill: Mercenary Arbitrage, Predatory Execution & Counter-Swarm Defense
 

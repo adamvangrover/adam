@@ -1,6 +1,6 @@
 ---
 name: credit-risk-briefing
-description: Institutional credit risk analysis, front-office coverage model updating, and briefing generator for leveraged finance, Broadly Syndicated Loans (BSL), private credit covenant monitoring, overnight earnings/event triage, LMT/APR recovery waterfalls, longitudinal forecast calibration (CRPS/Z-score), and Market Mayhem (ADAM v30.1-R-Patch) credit modules. Use when processing credit telemetry, updating Excel financial models with cell citations, evaluating borrower amendments/waivers, running pre-IC red-team diligence audits, SEC EDGAR triage, or generating PDF-ready credit risk dossiers.
+description: Institutional leveraged finance, BSL, and private credit risk briefings, covenant triage, and LMT/APR waterfalls. Use when updating credit models, running pre-IC audits, or EDGAR triage.
 ---
 # Quantitative Credit Risk, Coverage Model & Briefing Generator (ADAM v30.1-R-Patch)
 

@@ -1,6 +1,6 @@
 ---
 name: desk-and-risk-forensics
-description: Read-only trading execution forensics, TCA markout analysis, dealer quote parsing, and longitudinal middle-office risk commentary workflow for ADAM and Claude. Use when diagnosing anomalous fills, latencies, or P&L breaks out of the production path, running sandboxed TCA and venue comparisons, parsing dealer runs and broker chats into structured quotes, or investigating daily risk limit breaches.
+description: Read-only trading execution forensics, TCA markout analysis, dealer quote parsing, and middle-office risk commentary. Use when diagnosing anomalous fills, P&L breaks, or risk-limit breaches.
 ---
 # Desk Execution and Risk Forensics
 

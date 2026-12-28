@@ -1,6 +1,6 @@
 ---
 name: cbf-swarm-shadow-tester
-description: Lexicographic Control Barrier Function (CBF) and adversarial swarm shadow-testing harness. Use when running multi-agent comparative shadow simulations across competing architectures (CBF Deflection vs Reward-Maximizing AI vs Naive Market Maker) under adversarial swarm stress.
+description: Lexicographic Control Barrier Function (CBF) and adversarial swarm shadow-testing harness. Use when comparing CBF deflection against baseline agents under adversarial stress.
 ---
 # CBF Swarm Shadow-Testing Harness
 

@@ -1,8 +1,10 @@
 ---
 name: decision-assurance-eval
-description: Local scripted decision assurance execution, append-only ledger logging (logs/decision_assurance_ledger.json), institutional memory staging (memory/EXPERIENCE.md), and calibration reference aligned to the canonical standard (Layer 0 PASS/HOLD/FAIL x Layer 1 45/35/20, monotonic Materiality Tiers 0-3). Use when running scripts/eval_assurance_gate.py, updating the JSON audit ledger, or calibrating team/agent scores locally. (For pure-Markdown in-chat governance, use decision-assurance-workflow.)
+description: Local scripted decision assurance (Layer 0 x Layer 1 45/35/20) and sandbox audit ledger. Use when running eval_assurance_gate.py locally. (For in-chat governance, use decision-assurance-workflow.)
 ---
 # Decision Assurance Eval (Scripted Execution & Ledger)
+
+> **Scope (`proposal_only`):** This skill bundles a standalone local sandbox script (`scripts/eval_assurance_gate.py`) and local ledger (`logs/decision_assurance_ledger.json`). It does **not** replace the canonical Path A verifier (`core/engine/harness/h_ver.py`) or repository audit sinks.
 
 Local Python execution, ledger logging, and calibration companion to `decision-assurance-workflow`. Enforces the exact same canonical standard: non-compensatory Layer 0 (`PASS` / `HOLD` / `FAIL` -> numeric multiplier `1` for `PASS`, `0` for `HOLD`/`FAIL`), Layer 1 `45/35/20` weights, the 1.0-point anti-drift disagreement rule, Evidence Gate v1.0 epistemic tags, and monotonic Materiality Tiers 0–3.
 

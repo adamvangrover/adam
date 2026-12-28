@@ -998,6 +998,8 @@ def generate_ag_ui_manifest(
         f"- A2A Agent Card: `{BASE_PATH}.well-known/agent.json`\n"
         f"- Full Machine Inventory (`llms-full.txt`): `{BASE_PATH}llms-full.txt`\n"
         f"- Site Map (v{site_map.get('schemaVersion', SITE_MAP_SCHEMA_VERSION)}): `{BASE_PATH}site_map.json`\n"
+        f"- Governed Agent Skills Index (`proposal_only`, cross-linked to prompts): `{BASE_PATH}api/skills_index.json`\n"
+        f"- Read-Only Operator API Index: `{BASE_PATH}api/`\n"
         f"- Adversarial Eval Traces: `{BASE_PATH}eval_traces.json`\n"
         f"- 2026 Year-End Lookback & 2027 Multi-Quarter Outlook Hub: `{BASE_PATH}outlook-2027/`\n"
         f"- 2026/2027 Annual Print Dossier: `{BASE_PATH}dossiers/year-end-2026-outlook-2027.html`\n"

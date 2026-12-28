@@ -1,17 +1,6 @@
 ---
 name: market-mayhem
-
-description: >
-  Produces institutional-quality macroeconomic, cross-asset, credit, and capital
-  markets intelligence reports. Synthesizes equity markets, Treasury yields,
-  inflation, commodities, credit spreads, AI infrastructure investment,
-  monetary policy, sector rotation, liquidity conditions, and geopolitical
-  developments into executive briefings, CIO reports, investment committee
-  memos, scenario analyses, portfolio risk assessments, and structured JSON
-  outputs. Trigger whenever users request market outlooks, macro analysis,
-  institutional research, credit market analysis, portfolio positioning,
-  investment strategy, or financial market intelligence.
-
+description: Produces institutional macroeconomic, cross-asset, and credit market intelligence briefings and structured JSON. Use for macro outlooks, CIO/IC memos, scenario analysis, and positioning.
 allowed-tools: web.search python
 ---
 

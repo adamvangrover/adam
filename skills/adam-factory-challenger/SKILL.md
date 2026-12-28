@@ -1,6 +1,6 @@
 ---
 name: adam-factory-challenger
-description: Adversarial dual-pass verification of ADAM Tier 2-3 artifacts, covering factual accuracy, schema validity and reasoning monitorability. Use when reviewing or red-teaming a Tier 2-3 output before human sign-off.
+description: Adversarial dual-pass verification of ADAM Tier 2-3 artifacts (grounding, schema validity, reasoning monitorability). Use when red-teaming Tier 2-3 outputs before human sign-off.
 ---
 
 # adam-factory-challenger

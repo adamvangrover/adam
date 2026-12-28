@@ -16,6 +16,7 @@ def test_readonly_endpoints_schema_redaction_and_determinism(tmp_path):
     written = mod.build_readonly_endpoints(repo=ROOT, out_dir=tmp_path, deterministic=True)
     expected_json = (
         "prompts_index.json",
+        "skills_index.json",
         "models_index.json",
         "track_record_summary.json",
         "a2a_inbox_status.json",
@@ -29,6 +30,13 @@ def test_readonly_endpoints_schema_redaction_and_determinism(tmp_path):
 
     prompts = json.loads((tmp_path / "prompts_index.json").read_text(encoding="utf-8"))
     assert prompts["count"] == 50
+
+    skills = json.loads((tmp_path / "skills_index.json").read_text(encoding="utf-8"))
+    assert skills["count"] >= 34
+    assert skills["total_description_chars"] <= 8000
+    assert skills["authority_level"] == "proposal_only"
+    assert ".devin/skills" in skills["discovery_clients"]
+    assert any(s["bound_prompts"] for s in skills["skills"])
 
     models = json.loads((tmp_path / "models_index.json").read_text(encoding="utf-8"))
     assert models["count"] >= 1

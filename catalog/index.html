@@ -28,7 +28,9 @@
       {"@type": "Dataset", "name": "llms.txt", "url": "https://adamvangrover.github.io/adam/llms.txt"},
       {"@type": "Dataset", "name": "llms-full.txt", "url": "https://adamvangrover.github.io/adam/llms-full.txt"},
       {"@type": "Dataset", "name": "eval_traces.json", "url": "https://adamvangrover.github.io/adam/eval_traces.json"},
-      {"@type": "Dataset", "name": "ag-ui.json", "url": "https://adamvangrover.github.io/adam/ag-ui.json"}
+      {"@type": "Dataset", "name": "ag-ui.json", "url": "https://adamvangrover.github.io/adam/ag-ui.json"},
+      {"@type": "Dataset", "name": "skills_index.json", "url": "https://adamvangrover.github.io/adam/api/skills_index.json"},
+      {"@type": "Dataset", "name": "prompts_index.json", "url": "https://adamvangrover.github.io/adam/api/prompts_index.json"}
     ],
     "prov:wasGeneratedBy": {
       "@type": "prov:Activity",
@@ -91,6 +93,15 @@
           <a class="adam-btn" href="../.well-known/agent.json">agent.json</a>
         </div>
       </article>
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-emerald);">AGENT SKILLS &amp; PROMPTS</div>
+        <h2 style="margin:0.3rem 0;font-size:1.05rem;">skills_index.json &amp; prompts_index.json</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.85rem;">Canonical <code>SKILL.md</code> registry cross-linked with Top 50 prompt bindings.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <a class="adam-btn" href="../api/skills_index.json">skills_index.json</a>
+          <a class="adam-btn" href="../api/prompts_index.json">prompts_index.json</a>
+        </div>
+      </article>
     </section>
 
     <section class="adam-panel" style="margin-bottom:1.1rem;" aria-label="Live Catalog Telemetry">
@@ -123,15 +134,17 @@
     Promise.all([
       fetch("../site_map.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)),
       fetch("../eval_traces.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)),
+      fetch("../api/skills_index.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)),
     ])
-      .then(([sm, ev]) => {
+      .then(([sm, ev, sk]) => {
         if (!statsEl) return;
         const items = sm && Array.isArray(sm.items) ? sm.items : [];
         const orphans = items.filter((it) => it.orphanFlag).length;
         const recs = ev && Array.isArray(ev.records) ? ev.records.length : 0;
+        const skillsCount = sk && typeof sk.count === "number" ? sk.count : 0;
         statsEl.textContent =
           `schemaVersion=${(sm && sm.schemaVersion) || "unknown"} · ` +
-          `indexedSurfaces=${items.length} · reportOnlyOrphans=${orphans} · evalTraceRecords=${recs}`;
+          `indexedSurfaces=${items.length} · reportOnlyOrphans=${orphans} · evalTraceRecords=${recs} · governedSkills=${skillsCount}`;
       })
       .catch(() => {
         if (statsEl) statsEl.textContent = "Static fallback active (open JSON links above directly).";

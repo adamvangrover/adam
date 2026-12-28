@@ -1,6 +1,6 @@
 ---
 name: perimeter-posture-auditor
-description: Run fail-closed security posture audits across Google Workspace (Gmail filters, sign-in and OAuth alerts, Drive activity), GitHub repositories (Dependabot, CodeQL, CI/CD gates), and local posture snapshots. Use when the user asks for a security sweep, Gmail or Workspace audit, perimeter check, posture delta review, or dependency and CI security triage.
+description: Fail-closed security posture audits across Google Workspace, GitHub (Dependabot, CodeQL, CI), and local snapshots. Use for security sweeps, Workspace audits, or CI/dependency triage.
 ---
 # perimeter-posture-auditor
 

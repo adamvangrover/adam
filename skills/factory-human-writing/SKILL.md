@@ -1,6 +1,6 @@
 ---
 name: factory-human-writing
-description: Rewrite, edit, or draft prose so it sounds crisp, natural, and unmistakably human by stripping common AI writing patterns, filler transitions, inflated adjectives, and formulaic listicle rhythms. Use when the user asks to humanize text, remove AI-isms or "AI slop", polish emails, memos, newsletters, essays, or documentation, or make writing sound natural and direct.
+description: Rewrites or drafts prose to sound crisp, direct, and human by stripping AI filler, inflated adjectives, and formulaic rhythms. Use when humanizing emails, memos, newsletters, or docs.
 ---
 # Factory Human Writing
 

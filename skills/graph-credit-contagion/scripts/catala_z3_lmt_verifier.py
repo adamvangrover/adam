@@ -31,7 +31,9 @@ def evaluate_lmt_and_apr_gate(
     if proposed_uptier_superpriority_m > 0.0 and not spec.has_serta_sacred_right_pro_rata:
         violations.append("LMT_BREACH_NON_PRORATA_UPTIER_SUBORDINATION")
 
-    residual_ev = max(0.0, spec.distributable_ev_m - (0.0 if spec.has_jcrew_ip_blocker else proposed_ip_dropdown_m))
+    dropdown_leakage = 0.0 if spec.has_jcrew_ip_blocker else proposed_ip_dropdown_m
+    uptier_priming = 0.0 if spec.has_serta_sacred_right_pro_rata else proposed_uptier_superpriority_m
+    residual_ev = max(0.0, spec.distributable_ev_m - dropdown_leakage - uptier_priming)
     rec_1l = min(1.0, residual_ev / spec.ead_1st_lien_m) if spec.ead_1st_lien_m > 0 else 1.0
     rem_after_1l = max(0.0, residual_ev - spec.ead_1st_lien_m)
     rec_2l = min(1.0, rem_after_1l / spec.ead_2nd_lien_m) if spec.ead_2nd_lien_m > 0 else 1.0
@@ -49,6 +51,7 @@ def evaluate_lmt_and_apr_gate(
         "obligor_id": spec.obligor_id,
         "layer_0": layer_0,
         "final_score": final_score,
+        "uptier_superpriority_priming_m": round(uptier_priming, 2),
         "rec_1l": round(rec_1l, 4),
         "rec_2l": round(rec_2l, 4),
         "rec_unsec": round(rec_unsec, 4),

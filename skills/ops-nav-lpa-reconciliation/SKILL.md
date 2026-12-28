@@ -1,6 +1,6 @@
 ---
 name: ops-nav-lpa-reconciliation
-description: Institutional middle-office operations, fund finance, treasury, investor relations, and compliance reconciliation workflow for ADAM and Claude. Use when reconciling overnight positions, trades, cash, or on-chain balances, investigating breaks, running month-end close checklists, tying out shadow NAV against administrators, recalculating LPA and side-letter management/incentive fees and carry waterfalls, or checking DDQs and investor letters against the SEC Marketing Rule.
+description: Middle-office fund operations, shadow NAV tie-out, LPA fee/carry waterfalls, and SEC Marketing Rule checks. Use for position/cash breaks, month-end close, or DDQ/investor-letter reviews.
 ---
 # Ops, Shadow NAV and LPA Reconciliation
 

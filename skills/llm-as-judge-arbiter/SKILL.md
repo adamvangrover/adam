@@ -1,6 +1,6 @@
 ---
 name: llm-as-judge-arbiter
-description: Multi-criteria evaluation, rubric-based scoring, adversarial debate adjudication, and neuro-symbolic arbitration for credit logic and reasoning, market commentary, and coding/architecture/software design. Use when judging credit memos, investment theses, macro/market briefs, code patches, system architectures, or agent outputs; adjudicating underwriter vs. challenger debates; enforcing deterministic Layer 0 policy tripwires; or calibrating alignment with human committee and principal-engineer decisions.
+description: Rubric-based evaluation, adversarial debate adjudication, and Layer 0 tripwire arbitration for credit, macro, and code outputs. Use when judging memos, patches, or underwriter/challenger debates.
 ---
 
 # LLM-as-Judge & Neuro-Symbolic Arbiter (v2.0)
