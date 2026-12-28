@@ -83,12 +83,7 @@ def test_outlook_2027_math_regression_and_ebitda_multiple():
 
     if shutil.which("node"):
         script = f"""
-        const fs = require('fs');
-        const vm = require('vm');
-        const sandbox = {{ window: {{}} }};
-        sandbox.self = sandbox.window;
-        vm.runInNewContext(fs.readFileSync({json.dumps(str(DET_MATH_JS))}, 'utf8'), sandbox);
-        const M = sandbox.window.AdamMath;
+        const M = require({json.dumps(str(DET_MATH_JS))});
         const wf = M.creditWaterfall({{
           ebitda: 185, capex: 28, seniorDebt: 820, mezzDebt: 210,
           sofrPct: 4.60, seniorSpreadBps: 425, mezzCouponPct: 11.75,
