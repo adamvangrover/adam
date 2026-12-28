@@ -30,8 +30,6 @@ def test_skill_follows_the_agent_skills_format(link):
     assert isinstance(meta.get("allowed-tools", ""), str)
 
 
-def test_every_prompt_skill_exists_or_is_declared_external():
+def test_every_prompt_skill_exists():
     prompts = yaml.safe_load((ROOT / "prompt_library/top50_adam_prompts.yaml").read_text(encoding="utf-8"))["prompts"]
-    external = set(yaml.safe_load((ROOT / "skills/external.yaml").read_text(encoding="utf-8")))
-    local = {link.name for link in LINKS}
-    assert {name for prompt in prompts for name in prompt["skill_bindings"]} - local == external
+    assert {name for prompt in prompts for name in prompt["skill_bindings"]} <= {link.name for link in LINKS}
