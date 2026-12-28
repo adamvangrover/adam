@@ -126,6 +126,20 @@ try:
 except ImportError:
     yf = None
 
+from src.adam.core.tools.common import ToolInputError
+from src.adam.core.tools.covenants import covenant_headroom
+from src.adam.core.tools.evidence import lookup as evidence_lookup
+from src.adam.core.tools.filings import parse_line_item
+from src.adam.core.tools.waterfalls import apr_waterfall, carry_waterfall, management_fees
+
+
+def _tool_json(call: Any) -> str:
+    try:
+        return json.dumps(call(), indent=2)
+    except (ToolInputError, AttributeError, TypeError) as exc:
+        return json.dumps({"status": "ERROR", "error": str(exc)}, indent=2)
+
+
 # --- Server Initialization ---
 mcp = FastMCP("Project Adam Financial Engine")
 
@@ -257,20 +271,9 @@ def generate_market_scenarios(regime: str = "stress", n_samples: int = 5) -> str
 @mcp.tool()
 def financial_statement_parser(entity_ticker: str, filing_type: str, line_item: str) -> str:
     """
-    Deterministically extracts specific line items (e.g., EBITDA, Total Debt, Interest Expense) directly from indexed SEC EDGAR filings.
+    Reads a line item (e.g. EBITDA, Total Debt, Interest Expense or a us-gaap tag) from the latest stored SEC 10-K or 10-Q. Returns value null with a reason when it cannot.
     """
-    result = {
-        "entity_ticker": entity_ticker,
-        "filing_type": filing_type,
-        "line_item": line_item,
-        "value": 1000000.0,
-        "prov_o_audit_trail": [{
-            "activity": f"Extracted {line_item}",
-            "confidence_score": 0.99,
-            "source": f"SEC EDGAR {filing_type} for {entity_ticker}"
-        }]
-    }
-    return json.dumps(result, indent=2)
+    return json.dumps(parse_line_item(entity_ticker, filing_type, line_item), indent=2)
 
 @mcp.tool()
 def divergence_validator(model_alpha_pd: float, model_beta_pd: float, threshold_theta: float) -> str:
@@ -291,23 +294,74 @@ def divergence_validator(model_alpha_pd: float, model_beta_pd: float, threshold_
     return json.dumps(result, indent=2)
 
 @mcp.tool()
-def covenant_headroom_calculator(ebitda: float, total_debt: float, interest_expense: float, covenant_ruleset_id: str) -> str:
+def covenant_headroom_calculator(
+    ebitda: float,
+    total_debt: float,
+    interest_expense: float,
+    covenant_ruleset_id: str,
+    addbacks: float = 0.0,
+    cash: float = 0.0,
+    first_lien_debt: float | None = None,
+    debt_service: float | None = None,
+) -> str:
     """
-    Executes stateless jsonLogic to calculate Fixed Charge Coverage Ratio (FCCR) and leverage headroom based on current financials.
+    Tests a covenant ruleset from assets/covenants and returns PASS, HOLD or FAIL with the EBITDA cushion before each breach.
     """
-    fccr = round(ebitda / interest_expense, 4) if interest_expense else 0.0
-    leverage = round(total_debt / ebitda, 4) if ebitda else 0.0
-    result = {
-        "fccr": fccr,
-        "leverage": leverage,
-        "covenant_ruleset_id": covenant_ruleset_id,
-        "prov_o_audit_trail": [{
-            "activity": "covenant_headroom_calc",
-            "fccr": fccr,
-            "leverage": leverage
-        }]
-    }
-    return json.dumps(result, indent=2)
+    return _tool_json(lambda: covenant_headroom(
+        ebitda, total_debt, interest_expense, covenant_ruleset_id,
+        addbacks=addbacks, cash=cash, first_lien_debt=first_lien_debt, debt_service=debt_service))
+
+@mcp.tool()
+def apr_waterfall_calculator(
+    enterprise_values: dict[str, float],
+    tranches: list[dict[str, Any]],
+    admin_claims: float = 0.0,
+    collateral_leakage_pct: float = 0.0,
+) -> str:
+    """
+    Computes recovery and LGD per tranche under each enterprise value case. Tranches are {name, priority, claim}; priority 1 is paid first.
+    """
+    return _tool_json(lambda: apr_waterfall(
+        enterprise_values, tranches, admin_claims=admin_claims, collateral_leakage_pct=collateral_leakage_pct))
+
+@mcp.tool()
+def carry_waterfall_calculator(
+    cash_flows: list[dict[str, Any]],
+    preferred_return: float,
+    carry: float,
+    catch_up: float = 1.0,
+    as_of: str | None = None,
+) -> str:
+    """
+    Computes a whole-fund carry waterfall and any clawback. Cash flows are {date, type: contribution|distribution, amount}.
+    """
+    return _tool_json(lambda: carry_waterfall(
+        cash_flows, preferred_return=preferred_return, carry=carry, catch_up=catch_up, as_of=as_of))
+
+@mcp.tool()
+def management_fee_calculator(periods: list[dict[str, Any]]) -> str:
+    """
+    Computes management fees (actual/365) for periods of {start, end, basis, annual_rate, offset}; the end date is exclusive.
+    """
+    return _tool_json(lambda: management_fees(periods))
+
+@mcp.tool()
+def evidence_registry_lookup(evidence_id: str) -> str:
+    """
+    Finds evidence by envelope ID, source ID, instrument ID or SHA-256. Only status FOUND may back an observed claim.
+    """
+    return json.dumps(evidence_lookup(evidence_id), indent=2)
+
+@mcp.tool()
+def policy_gate_check(order_payload: dict[str, Any], approval_envelope: dict[str, Any] | None = None) -> str:
+    """
+    Returns ALLOW, ESCALATE_HITL or BLOCK_UNAUTHORIZED for an order. It never sends the order; ALLOW uses up its idempotency key.
+    """
+    try:
+        from src.adam.core.tools.trade_policy import policy_gate_check as check
+    except ImportError as exc:
+        return json.dumps({"decision": "BLOCK_UNAUTHORIZED", "reason": f"policy gate is unavailable: {exc}"}, indent=2)
+    return json.dumps(check(order_payload, approval_envelope), indent=2)
 
 @mcp.tool()
 def mcp_evaluate_pdil_gatekeeper(inference_output: dict[str, Any], rules: dict[str, Any] | None = None) -> str:

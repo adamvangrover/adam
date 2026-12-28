@@ -41,6 +41,7 @@ class PersistedRunRecord(BenchmarkRunRecord):
     provenance_intact: bool = True
     layer0_reasons: List[str] = Field(default_factory=list)
     projected_batch_cost_usd: float = Field(0.0, ge=0.0)
+    verifier_cached_input_tokens: int = Field(0, ge=0)
     usage_source: str = "provider"
     recorded_at: str
 
@@ -163,6 +164,7 @@ async def execute_single_case(client: MultiFamilyModelClient, fixture: Benchmark
         input_tokens=primary_resp.input_tokens, cached_input_tokens=primary_resp.cached_input_tokens,
         output_tokens=primary_resp.output_tokens,
         verifier_input_tokens=ver_resp.input_tokens if ver_resp else 0,
+        verifier_cached_input_tokens=ver_resp.cached_input_tokens if ver_resp else 0,
         verifier_output_tokens=ver_resp.output_tokens if ver_resp else 0, cost_usd=cost,
         latency_ms=primary_resp.latency_ms,
         prov_o_event_hash=hashlib.sha256(json.dumps(event, sort_keys=True).encode()).hexdigest(),

@@ -66,16 +66,7 @@ def test_miskeyed_pdil_pin_fails_standalone_verify():
     assert manifest_findings(manifest) == ["PDIL ruleset version not pinned: 'pdil_v30.next.2026-11-25'"]
 
 
-def test_manifest_approval_block_and_status():
-    from src.adam.core.verify import approval_status, build_manifest
-    assert approval_status(build_manifest()).startswith("UNSIGNED")
-    signed = build_manifest(approval={"approved_by": "reviewer", "approved_at": "t", "base_ref": "origin/x@1"})
-    assert approval_status(signed) == "signed by reviewer at t against origin/x@1"
-    assert manifest_findings(signed) == []
-    assert approval_status({**signed, "approval": "ok"}).startswith("MALFORMED")
-    assert approval_status({**signed, "approval": {"approved_by": "r"}}).startswith("INCOMPLETE")
-
-
-def test_approved_by_requires_base_ref():
-    from src.adam.core.cli import main
-    assert main(["verify", "--write-manifest", "--approved-by", "r"]) == 4
+def test_manifest_is_reproducible_and_holds_no_approval():
+    from src.adam.core.verify import MANIFEST, build_manifest
+    assert json.loads(MANIFEST.read_text(encoding="utf-8")) == build_manifest()
+    assert "approval" not in build_manifest()

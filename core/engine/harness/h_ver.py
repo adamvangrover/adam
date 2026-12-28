@@ -3,6 +3,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Literal, Optional, Tuple
@@ -15,6 +16,10 @@ from core.schemas.agent_schema import AgentOutput
 logger = logging.getLogger(__name__)
 
 CONVICTION_BREACH_EVENT = "CRITICAL_CONVICTION_BREACH"
+MODEL_ESTIMATE_TAG = "[MODEL EST.]"
+# Whole words only, so "west_texas" and "interest_rate" are not read as estimates.
+_ESTIMATE_WORDS = {"est", "estimate", "estimated", "holiday"}
+_KEY_WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
 
 
 def confidence_tier(confidence: float, policy: HarnessPolicy) -> str:
@@ -31,6 +36,25 @@ def provenance_violations(output: AgentOutput) -> List[str]:
     if any(not (getattr(h, "jsonLogic_version", None) or "").strip() for h in output.provenance_trace):
         return ["missing_jsonLogic_version"]
     return []
+
+
+def validate_market_telemetry(metadata: Dict[str, Any]) -> List[str]:
+    """Violations for estimate/holiday ``clearing_metrics`` whose ``epistemic_tags`` entry lacks ``[MODEL EST.]``."""
+    metrics = metadata.get("clearing_metrics")
+    if metrics is None:
+        return []
+    if not isinstance(metrics, dict):
+        return ["malformed_clearing_metrics"]
+    tags = metadata.get("epistemic_tags")
+    tags = tags if isinstance(tags, dict) else {}
+    violations = []
+    for key in metrics:
+        words = {w.lower() for w in _KEY_WORDS.findall(str(key))}
+        tag = tags.get(key)
+        labels = tag if isinstance(tag, (list, tuple)) else [tag]
+        if words & _ESTIMATE_WORDS and not any(MODEL_ESTIMATE_TAG in str(label) for label in labels):
+            violations.append(f"untagged_model_estimate:{key}")
+    return violations
 
 
 def is_high_impact(metadata: Dict[str, Any], policy: VerificationPolicy) -> bool:
@@ -51,8 +75,8 @@ def hard_abort_output(reasons: List[str], policy: HarnessPolicy, details: Option
 
 
 def pre_stop(output: AgentOutput, policy: HarnessPolicy) -> AgentOutput:
-    """Return the output with ``confidence_tier``/``hitl_required`` set, or a hard abort if ungrounded."""
-    violations = provenance_violations(output)
+    """Return the output with ``confidence_tier``/``hitl_required`` set, or a hard abort if ungrounded or mistagged."""
+    violations = provenance_violations(output) + validate_market_telemetry(output.metadata)
     if violations:
         return hard_abort_output(violations, policy, {"pre_abort_confidence": output.confidence})
     tier = confidence_tier(output.confidence, policy)
@@ -65,7 +89,7 @@ def pre_stop(output: AgentOutput, policy: HarnessPolicy) -> AgentOutput:
     return output.model_copy(update={"metadata": metadata})
 
 
-# --- Blind-verifier arbitration (additive; ``pre_stop`` above is unchanged) -------------------------------------
+# --- Blind-verifier arbitration (additive to ``pre_stop`` above) -------------------------------------
 # The decision itself is data: ``arbitration_decision`` in ``adam_os/contexts/governance/rules.jsonLogic``.
 REPO_ROOT = POLICY_PATH.parents[1]
 ARBITRATION_RULES_PATH = REPO_ROOT / "adam_os" / "contexts" / "governance" / "rules.jsonLogic"

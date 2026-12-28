@@ -1,4 +1,6 @@
-// Presentation only: fetch published JSON from this origin and render it with textContent. No imports, no math.
+// Presentation only: fetch published JSON from this origin and render it with textContent. No math.
+import { renderBoard } from "./board.js";
+
 const $ = (id) => document.getElementById(id);
 const show = (value) => (value === null || value === undefined ? "—" : typeof value === "object" ? JSON.stringify(value) : String(value));
 
@@ -402,8 +404,8 @@ function renderLoopBundle(doc) {
   rows($("capture-summary"), [
     ["Snapshot ID", cap.snapshot_id],
     ["Target Seal Window (UTC)", cap.target_seal_utc],
-    ["Manifest Signed", doc.manifest_signed ? "YES" : "NO", doc.manifest_signed ? "PASS" : "HOLD"],
-    ["Manifest Approval", doc.manifest_approval],
+    ["Manifest Digests", ...(doc.manifest_ok === undefined ? ["NOT RECORDED", "HOLD"] : doc.manifest_ok ? ["MATCH", "PASS"] : ["MISMATCH", "FAIL"])],
+    ["Check Signature", doc.manifest_signature],
     ["Local CLI Seal Handoff", cap.cli_handoff],
   ]);
   const tbody = $("capture-rows");
@@ -441,7 +443,8 @@ function render(artifact) {
   if (artifact && artifact.schema_version === "review_packets.v1") return renderReviewPackets(artifact), "ReviewPacket artifacts";
   if (artifact && artifact.schema_version === "adam_loop_bundle.v1") return renderLoopBundle(artifact), "adam-loop-bundle & CAPTURE_PASS1";
   if (artifact && artifact.schema_version === "track_record_telemetry.v1") return renderTrackRecord(artifact), "track record telemetry";
-  throw new Error("unrecognised artifact (expected slice report, EvidenceEnvelope header, HITL queue, Control Plane queue, challenger verdicts, ReviewPackets, adam-loop-bundle, or track record telemetry)");
+  if (artifact && artifact.schema_version === "message_board.v1") return renderBoard(artifact), "message board";
+  throw new Error("unrecognised artifact (expected slice report, EvidenceEnvelope header, HITL queue, Control Plane queue, challenger verdicts, ReviewPackets, adam-loop-bundle, track record telemetry, or message board)");
 }
 
 function fail(error) {
@@ -469,7 +472,7 @@ $("file").addEventListener("change", async (event) => {
     $("status").className = "muted";
     inboxState.items = [];
     inboxState.selectedId = null;
-    $("operator-inbox").hidden = $("capture-pass1").hidden = $("slice").hidden = $("evidence").hidden = $("hitl").hidden = $("track-record").hidden = true;
+    $("operator-inbox").hidden = $("capture-pass1").hidden = $("slice").hidden = $("evidence").hidden = $("hitl").hidden = $("track-record").hidden = $("message-board").hidden = true;
     $("status").textContent = `Rendered local ${render(JSON.parse(await file.text()))}: ${file.name}.`;
   } catch (error) {
     fail(error);

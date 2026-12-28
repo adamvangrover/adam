@@ -18,6 +18,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.adam.core.verify import load_manifest, manifest_findings  # noqa: E402
+
 OUT = ROOT / "apps" / "studio" / "src" / "artifacts"
 KIT = "reports/market_mayhem/2026-11-25"
 EVIDENCE = f"{KIT}/market_mayhem_2026_11_25.prov.json"
@@ -27,6 +31,7 @@ CONTROL_PLANE_POLICY = "lab/control_plane/policy.yaml"
 MARKET_HARNESS = "lab/harness/market_intelligence.py"
 LAB_PROMPTS = "prompt_library/lab_routing_kernel_prompts.yaml"
 TRUSTED_MANIFEST = "config/trusted_manifest.json"
+MESSAGE_BOARD = "data/message_board/board.jsonl"
 MARKET_SNAPSHOT = "data/snapshots/market_snapshot_v1.jsonl"
 VOLATILE = ("prov:endedAtTime",)
 RULE_HEADING_RE = re.compile(r"^###\s+`([^`]+)`\s+[—-]\s+(.+)$")
@@ -37,6 +42,10 @@ PROV_CONTEXT = {
     "xsd": "http://www.w3.org/2001/XMLSchema#",
     "prov:endedAtTime": {"@type": "xsd:dateTime"},
 }
+MANIFEST_SIGNATURE = (
+    "gh attestation verify config/trusted_manifest.json --repo adamvangrover/adam "
+    "--signer-workflow adamvangrover/adam/.github/workflows/trusted-manifest-attest.yml --source-ref refs/heads/main"
+)
 
 
 def _relative(value: object) -> object:
@@ -303,23 +312,21 @@ def _review_packets(report: dict, evidence_doc: dict, evidence_sha256: str) -> d
 
 
 def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
-    manifest = json.loads((ROOT / TRUSTED_MANIFEST).read_text(encoding="utf-8"))
     manifest_sha = _sha256_file(TRUSTED_MANIFEST)
     pdil_sha = _sha256_file(PDIL_RULES)
     snapshot_sha = _sha256_file(MARKET_SNAPSHOT)
     snapshot_lines = sum(
         1 for line in (ROOT / MARKET_SNAPSHOT).read_text(encoding="utf-8").splitlines() if line.strip()
     )
-    approval = manifest.get("approval") or {}
-    manifest_signed = bool(approval.get("approved_by")) and str(approval.get("approved_by")).upper() != "UNSIGNED"
+    manifest_ok = not manifest_findings(load_manifest())
 
     capture_items = [
         {
             "artifact_id": "trusted_manifest",
             "path": TRUSTED_MANIFEST,
             "sha256": manifest_sha,
-            "status": "SEALED" if manifest_signed else "PENDING_SEAL",
-            "notes": f"approved_by={approval.get('approved_by', 'UNSIGNED')}",
+            "status": "READY" if manifest_ok else "PENDING_SEAL",
+            "notes": "digests match" if manifest_ok else "digest mismatch",
         },
         {
             "artifact_id": "pdil_ruleset",
@@ -359,8 +366,8 @@ def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
     ]
 
     all_ready = all(item["status"] in ("SEALED", "READY") for item in capture_items)
-    if not manifest_signed:
-        seal_status = "MANIFEST_UNSIGNED"
+    if not manifest_ok:
+        seal_status = "MANIFEST_MISMATCH"
     elif not all_ready:
         seal_status = "PENDING_EVIDENCE_SEAL"
     else:
@@ -370,16 +377,24 @@ def _adam_loop_bundle(report: dict, evidence_sha256: str) -> dict:
         "schema_version": "adam_loop_bundle.v1",
         "bundle_id": "adam-loop-bundle",
         "prov_context": PROV_CONTEXT,
-        "manifest_signed": manifest_signed,
-        "manifest_approval": approval,
+        "manifest_ok": manifest_ok,
+        "manifest_signature": MANIFEST_SIGNATURE,
         "capture_pass1": {
             "snapshot_id": "CAPTURE_PASS1",
             "target_seal_utc": "2026-12-31T21:05:00Z",
             "seal_status": seal_status,
-            "cli_handoff": "adam verify --write-manifest --approved-by adamvangrover --base-ref main",
+            "cli_handoff": MANIFEST_SIGNATURE,
             "artifacts": capture_items,
         },
     }
+
+
+def _message_board() -> dict:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from src.adam.core.message_board import MessageBoard
+
+    return MessageBoard.from_config(ROOT).to_studio_artifact()
 
 
 def _artifacts() -> dict[str, str]:
@@ -422,6 +437,12 @@ def _artifacts() -> dict[str, str]:
                 "path": "artifacts/adam_loop_bundle.json",
                 "source": TRUSTED_MANIFEST,
             },
+            {
+                "id": "message_board",
+                "kind": "message_board",
+                "path": "artifacts/message_board.json",
+                "source": MESSAGE_BOARD,
+            },
         ],
     }
     dump = lambda obj: json.dumps(obj, indent=2, sort_keys=True) + "\n"  # noqa: E731
@@ -433,6 +454,7 @@ def _artifacts() -> dict[str, str]:
         "control_plane_queue.json": dump(_control_plane_queue()),
         "challenger_verdicts.json": dump(_challenger_verdicts(report, evidence_doc, evidence_sha256)),
         "review_packets.json": dump(_review_packets(report, evidence_doc, evidence_sha256)),
+        "message_board.json": dump(_message_board()),
         "adam_loop_bundle.json": dump(_adam_loop_bundle(report, evidence_sha256)),
     }
 

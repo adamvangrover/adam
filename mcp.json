@@ -7,7 +7,7 @@
   "tools": [
     {
       "name": "financial_statement_parser",
-      "description": "Deterministically extracts specific line items (e.g., EBITDA, Total Debt, Interest Expense) directly from indexed SEC EDGAR filings.",
+      "description": "Reads a line item from the latest stored SEC 10-K or 10-Q. Returns value null with a reason when it cannot.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -17,7 +17,7 @@
           },
           "filing_type": {
             "type": "string",
-            "enum": ["10-K", "10-Q", "8-K"],
+            "enum": ["10-K", "10-Q"],
             "description": "The target SEC filing type."
           },
           "line_item": {
@@ -89,16 +89,39 @@
     },
     {
       "name": "covenant_headroom_calculator",
-      "description": "Executes stateless jsonLogic to calculate Fixed Charge Coverage Ratio (FCCR) and leverage headroom based on current financials.",
+      "description": "Tests a covenant ruleset and returns PASS, HOLD or FAIL with the EBITDA cushion before each breach.",
       "parameters": {
         "type": "object",
         "properties": {
-          "ebitda": { "type": "number" },
-          "total_debt": { "type": "number" },
-          "interest_expense": { "type": "number" },
+          "ebitda": {
+            "type": "number"
+          },
+          "total_debt": {
+            "type": "number"
+          },
+          "interest_expense": {
+            "type": "number"
+          },
           "covenant_ruleset_id": {
             "type": "string",
-            "description": "The Qdrant UUID pointing to the parsed credit agreement jsonLogic."
+            "description": "File name in assets/covenants without .json."
+          },
+          "addbacks": {
+            "type": "number",
+            "description": "Uncapped add-backs; the ruleset's cap is applied.",
+            "default": 0
+          },
+          "cash": {
+            "type": "number",
+            "description": "Cash before the ruleset's netting cap.",
+            "default": 0
+          },
+          "first_lien_debt": {
+            "type": "number"
+          },
+          "debt_service": {
+            "type": "number",
+            "description": "Scheduled interest and principal."
           }
         },
         "required": ["ebitda", "total_debt", "interest_expense", "covenant_ruleset_id"]
@@ -356,6 +379,159 @@
           }
         },
         "required": ["subcommand"]
+      }
+    },
+    {
+      "name": "apr_waterfall_calculator",
+      "description": "Computes recovery and LGD per tranche under each enterprise value case.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "enterprise_values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Case name to enterprise value, e.g. base, bull, bear."
+          },
+          "tranches": {
+            "type": "array",
+            "description": "Priority 1 is paid first; equal priorities share pro rata.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "claim": {
+                  "type": "number"
+                }
+              },
+              "required": ["name", "priority", "claim"]
+            }
+          },
+          "admin_claims": {
+            "type": "number",
+            "default": 0
+          },
+          "collateral_leakage_pct": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": ["enterprise_values", "tranches"]
+      }
+    },
+    {
+      "name": "carry_waterfall_calculator",
+      "description": "Computes a whole-fund carry waterfall and any clawback.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "cash_flows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["contribution", "distribution"]
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": ["date", "type", "amount"]
+            }
+          },
+          "preferred_return": {
+            "type": "number"
+          },
+          "carry": {
+            "type": "number"
+          },
+          "catch_up": {
+            "type": "number",
+            "default": 1
+          },
+          "as_of": {
+            "type": "string"
+          }
+        },
+        "required": ["cash_flows", "preferred_return", "carry"]
+      }
+    },
+    {
+      "name": "management_fee_calculator",
+      "description": "Computes management fees, actual/365.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "periods": {
+            "type": "array",
+            "description": "The end date is exclusive.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "number"
+                },
+                "annual_rate": {
+                  "type": "number"
+                },
+                "offset": {
+                  "type": "number"
+                }
+              },
+              "required": ["start", "end", "basis", "annual_rate"]
+            }
+          }
+        },
+        "required": ["periods"]
+      }
+    },
+    {
+      "name": "evidence_registry_lookup",
+      "description": "Finds evidence by envelope ID, source ID, instrument ID or SHA-256. Only status FOUND may back an observed claim.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          }
+        },
+        "required": ["evidence_id"]
+      }
+    },
+    {
+      "name": "policy_gate_check",
+      "description": "Returns ALLOW, ESCALATE_HITL or BLOCK_UNAUTHORIZED for an order. It never sends the order.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_payload": {
+            "type": "object"
+          },
+          "approval_envelope": {
+            "type": "object"
+          }
+        },
+        "required": ["order_payload"]
       }
     }
   ]

@@ -1,0 +1,13 @@
+{
+  "ruleset_id": "trade_policy.v1",
+  "jsonLogic_version": "trade_policy.v1",
+  "note": "Every order is blocked until both limits are set. Signed orders are blocked until an approver's Ed25519 public key is added. Create a key with scripts/sign_order_approval.py keygen.",
+  "limits": {"max_order_notional_usd": null, "max_daily_notional_usd": null},
+  "max_approval_age_seconds": 900,
+  "approvers": {},
+  "rules": {
+    "within_order_limit": {"<=": [{"var": "notional_usd"}, {"var": "limits.max_order_notional_usd"}]},
+    "within_daily_limit": {"<=": [{"var": "daily_notional_usd"}, {"var": "limits.max_daily_notional_usd"}]},
+    "sentinel_clear": {"==": [{"var": "sentinel_clearance"}, "CLEAR"]}
+  }
+}

@@ -15,3 +15,10 @@ local JSON file picked in the page. It never runs or imports Path A code.
 Rules: no business logic, no financial math, no state mutation; UI reads Path A outputs only.
 Sprint 1 harvests legacy UI roots (`showcase/`, `frontend/`, `webapp/`, `portal/`, `public/`, `applications/`,
 `ui_nexus/`, `terminals/`, `ufos_showcase/`, `market-mayhem/`) into this package per `config/canonical_tree.yaml`.
+
+## Message board
+
+`src/board.js` renders `data/message_board/board.jsonl` (posts) and `decisions.jsonl` (operator decisions). The page
+drafts posts and decisions; `scripts/message_board.py` validates and records them, then refreshes the artifact.
+Both files are hash chains, so if two branches append, re-post the later branch's entries instead of merging the lines.
+Promotion rules are in `config/message_board.yaml`; a promotion is a recorded sign-off, and the change ships by PR.
