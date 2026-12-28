@@ -1207,6 +1207,15 @@ def build(
     site_map = generate_site_map(out_r, rendered_dossiers, epoch=epoch)
     generate_eval_traces(out_r, epoch=epoch)
     generate_ag_ui_manifest(repo, out_r, cartridge, site_map, rendered_dossiers, epoch=epoch)
+    try:
+        try:
+            from scripts.build_readonly_endpoints import build_readonly_endpoints
+        except ImportError:
+            from build_readonly_endpoints import build_readonly_endpoints
+
+        build_readonly_endpoints(repo=repo, out_dir=out_r / "api", deterministic=(epoch is not None))
+    except ImportError:
+        pass
     (out_r / ".nojekyll").write_text("", encoding="utf-8")
 
     run_path_safety_pass(out_r, site_map, check_existence=not skip_link_existence)
