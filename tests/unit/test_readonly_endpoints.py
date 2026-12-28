@@ -37,6 +37,9 @@ def test_readonly_endpoints_schema_redaction_and_determinism(tmp_path):
     assert skills["authority_level"] == "proposal_only"
     assert ".devin/skills" in skills["discovery_clients"]
     assert any(s["bound_prompts"] for s in skills["skills"])
+    slugs = {s["slug"]: s for s in skills["skills"]}
+    assert "desk-and-risk-forensics" in slugs
+    assert slugs["desk-and-risk-forensics"]["source_path"] == "skills/desk-and-risk-forensics/SKILL.md"
 
     models = json.loads((tmp_path / "models_index.json").read_text(encoding="utf-8"))
     assert models["count"] >= 1

@@ -31,7 +31,9 @@ DETERMINISTIC_AS_OF = "2026-12-27T00:00:00Z"
 
 SECRET_KEY_RE = re.compile(r"(api[_-]?key|secret|token|password|passwd|credential|bearer|private[_-]?key)", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-SECRET_VALUE_RE = re.compile(r"(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]+)")
+SECRET_VALUE_RE = re.compile(
+    r"((?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{12,}|(?<![A-Za-z0-9])ghp_[A-Za-z0-9]{20,}|(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}|(?<![A-Za-z0-9])Bearer\s+[A-Za-z0-9._-]+)"
+)
 
 
 def redact_value(obj: Any, *, key_hint: str = "") -> Any:
