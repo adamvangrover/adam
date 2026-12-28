@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ADAM OS // Machine Catalog</title>
+  <link rel="stylesheet" href="../shared/ui/adam_tokens.css" />
+  <link rel="stylesheet" href="../shared/ui/adam_print.css" media="print" />
+  <script src="../shared/ui/adam_shell.js" defer></script>
+  <script id="catalog-jsonld" type="application/ld+json">
+  {
+    "@context": {
+      "@vocab": "https://schema.org/",
+      "prov": "http://www.w3.org/ns/prov#"
+    },
+    "@type": ["DataCatalog", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/catalog/",
+    "name": "ADAM OS Machine Catalog",
+    "url": "https://adamvangrover.github.io/adam/catalog/",
+    "description": "Machine-readable endpoints for ADAM OS static intelligence: site_map.json v2, llms.txt, llms-full.txt, eval_traces.json, and ag-ui.json.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "ADAM OS // v30.next",
+      "url": "https://adamvangrover.github.io/adam/"
+    },
+    "dataset": [
+      {"@type": "Dataset", "name": "site_map.json", "url": "https://adamvangrover.github.io/adam/site_map.json"},
+      {"@type": "Dataset", "name": "llms.txt", "url": "https://adamvangrover.github.io/adam/llms.txt"},
+      {"@type": "Dataset", "name": "llms-full.txt", "url": "https://adamvangrover.github.io/adam/llms-full.txt"},
+      {"@type": "Dataset", "name": "eval_traces.json", "url": "https://adamvangrover.github.io/adam/eval_traces.json"},
+      {"@type": "Dataset", "name": "ag-ui.json", "url": "https://adamvangrover.github.io/adam/ag-ui.json"}
+    ],
+    "prov:wasGeneratedBy": {
+      "@type": "prov:Activity",
+      "name": "scripts/build_pages_site.py"
+    }
+  }
+  </script>
+  <style>
+    .endpoint-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin: 1.1rem 0; }
+    .json-pre {
+      background: var(--adam-inset); color: var(--adam-text-primary);
+      border: 1px solid var(--adam-border); border-radius: var(--adam-radius-sm);
+      padding: 0.85rem; overflow-x: auto; font-size: 0.78rem; line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <a class="adam-skip-link" href="#main-content">Skip to machine catalog</a>
+  <div id="adam-shell-mount"></div>
+
+  <main id="main-content" class="adam-container" style="padding-top:1.25rem;padding-bottom:2.5rem;">
+    <header style="margin-bottom:1.1rem;">
+      <p class="adam-mono" style="margin:0;font-size:0.75rem;color:var(--adam-accent-emerald);">MACHINE VIEW // SCHEMA.ORG + W3C PROV-O</p>
+      <h1 style="margin:0.25rem 0 0.4rem;font-size:1.6rem;">ADAM OS Machine Catalog</h1>
+      <p style="margin:0;max-width:74ch;">
+        Deterministic read-only endpoints for agents, crawlers, and auditors. Canonical epistemic tags
+        (<span class="adam-mono">LIVE_OBSERVED</span>, <span class="adam-mono">STRESS_SIM_TAIL</span>,
+        <span class="adam-mono">FEED_REQ</span>, <span class="adam-mono">API_HYDRATE</span>) remain strictly isolated from editorial badges.
+      </p>
+    </header>
+
+    <section class="endpoint-grid" aria-label="Machine Endpoints">
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-gold);">CATALOG v2</div>
+        <h2 style="margin:0.3rem 0;font-size:1.05rem;">site_map.json</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.85rem;">Full surface registry with series, status, prevNext, relatedAssets, and report-only orphanFlag.</p>
+        <a class="adam-btn adam-btn-primary" href="../site_map.json">Open site_map.json</a>
+      </article>
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-emerald);">LLM CONTEXT</div>
+        <h2 style="margin:0.3rem 0;font-size:1.05rem;">llms.txt &amp; llms-full.txt</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.85rem;">Concise boot index and complete machine-readable surface inventory.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <a class="adam-btn" href="../llms.txt">llms.txt</a>
+          <a class="adam-btn" href="../llms-full.txt">llms-full.txt</a>
+        </div>
+      </article>
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-cyan);">ADVERSARIAL EVAL</div>
+        <h2 style="margin:0.3rem 0;font-size:1.05rem;">eval_traces.json</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.85rem;">Layer 0 multiplicative safety gate traces and challenger verdicts.</p>
+        <a class="adam-btn" href="../eval_traces.json">Open eval_traces.json</a>
+      </article>
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-gold);">AG-UI / A2A</div>
+        <h2 style="margin:0.3rem 0;font-size:1.05rem;">ag-ui.json &amp; Agent Card</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.85rem;">Deterministic static PDIL tools and A2A capability manifest.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <a class="adam-btn" href="../ag-ui.json">ag-ui.json</a>
+          <a class="adam-btn" href="../.well-known/agent.json">agent.json</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="adam-panel" style="margin-bottom:1.1rem;" aria-label="Live Catalog Telemetry">
+      <h2 style="margin:0 0 0.5rem;font-size:1.1rem;">Live Endpoint Telemetry</h2>
+      <p id="catalog-stats" class="adam-mono" style="margin:0;font-size:0.82rem;color:var(--adam-text-muted);">
+        Loading ../site_map.json and ../eval_traces.json…
+      </p>
+    </section>
+
+    <section class="adam-panel" aria-label="JSON-LD Provenance Preview">
+      <h2 style="margin:0 0 0.5rem;font-size:1.1rem;">JSON-LD + W3C PROV-O Preview</h2>
+      <pre id="jsonld-preview" class="json-pre adam-mono"></pre>
+    </section>
+  </main>
+
+  <footer class="adam-container" style="border-top:1px solid var(--adam-border);padding:1rem;font-size:0.76rem;color:var(--adam-text-muted);">
+    <span class="adam-mono">ADAM OS Machine Catalog · Read-Only Static Surface · /adam/ Confined</span>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const jsonldEl = document.getElementById("catalog-jsonld");
+    const previewEl = document.getElementById("jsonld-preview");
+    if (jsonldEl && previewEl) {
+      previewEl.textContent = jsonldEl.textContent.trim();
+    }
+
+    const statsEl = document.getElementById("catalog-stats");
+    Promise.all([
+      fetch("../site_map.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)),
+      fetch("../eval_traces.json", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([sm, ev]) => {
+        if (!statsEl) return;
+        const items = sm && Array.isArray(sm.items) ? sm.items : [];
+        const orphans = items.filter((it) => it.orphanFlag).length;
+        const recs = ev && Array.isArray(ev.records) ? ev.records.length : 0;
+        statsEl.textContent =
+          `schemaVersion=${(sm && sm.schemaVersion) || "unknown"} · ` +
+          `indexedSurfaces=${items.length} · reportOnlyOrphans=${orphans} · evalTraceRecords=${recs}`;
+      })
+      .catch(() => {
+        if (statsEl) statsEl.textContent = "Static fallback active (open JSON links above directly).";
+      });
+  })();
+  </script>
+</body>
+</html>

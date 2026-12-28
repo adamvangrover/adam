@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ADAM OS // Surface Directory</title>
+  <link rel="stylesheet" href="../shared/ui/adam_tokens.css" />
+  <link rel="stylesheet" href="../shared/ui/adam_print.css" media="print" />
+  <script src="../shared/ui/adam_shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["CollectionPage", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/directory/",
+    "name": "ADAM OS Surface Directory",
+    "url": "https://adamvangrover.github.io/adam/directory/",
+    "description": "Cross-linked directory of Market Mayhem, Fortress & Hunt, Research, and Studio surfaces with topic, series, date, and status facets."
+  }
+  </script>
+  <style>
+    .dir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin: 1.1rem 0; }
+    .facet-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1rem 0; }
+    .facet-input, .facet-select {
+      background: var(--adam-inset); color: var(--adam-text-primary);
+      border: 1px solid var(--adam-border-strong); border-radius: var(--adam-radius-sm);
+      padding: 0.45rem 0.65rem; font-family: var(--adam-font-mono); font-size: 0.8rem;
+    }
+    .facet-input { flex: 1; min-width: 220px; }
+  </style>
+</head>
+<body>
+  <a class="adam-skip-link" href="#main-content">Skip to directory</a>
+  <div id="adam-shell-mount"></div>
+
+  <main id="main-content" class="adam-container" style="padding-top:1.25rem;padding-bottom:2.5rem;">
+    <header style="margin-bottom:1.1rem;">
+      <p class="adam-mono" style="margin:0;font-size:0.75rem;color:var(--adam-accent-gold);">ADAM OS // CROSS-SURFACE DIRECTORY</p>
+      <h1 style="margin:0.25rem 0 0.4rem;font-size:1.6rem;">Institutional Intelligence Directory</h1>
+      <p style="margin:0;max-width:74ch;">
+        Cross-linked index connecting <strong>Market Mayhem</strong>, <strong>Fortress &amp; Hunt</strong>, <strong>Research &amp; 2027 Outlook</strong>, and <strong>Studio / Operator Terminals</strong>.
+      </p>
+    </header>
+
+    <section class="dir-grid" aria-label="Core Pillar Cross-Links">
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-emerald);">PILLAR 01 // MACRO BRIEFINGS</div>
+        <h2 style="margin:0.35rem 0;font-size:1.15rem;">Market Mayhem</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;">Macro tape, credit spreads, errata-audited editions, and historical archive links.</p>
+        <a class="adam-btn adam-btn-primary" href="../market-mayhem/">Open Market Mayhem</a>
+      </article>
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-gold);">PILLAR 02 // CREDIT TERMINAL</div>
+        <h2 style="margin:0.35rem 0;font-size:1.15rem;">Fortress &amp; Hunt</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;">Deterministic DSCR/APR waterfall, barbell carry, and leveraged credit underwriting.</p>
+        <a class="adam-btn adam-btn-primary" href="../fortress-hunt/">Open Fortress &amp; Hunt</a>
+      </article>
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-cyan);">PILLAR 03 // RESEARCH &amp; OUTLOOK</div>
+        <h2 style="margin:0.35rem 0;font-size:1.15rem;">2026/2027 Outlook &amp; Dossiers</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;">Multi-quarter refinancing wall, regime maps, and print-ready institutional dossiers.</p>
+        <a class="adam-btn" href="../outlook-2027/">Open Outlook Hub</a>
+      </article>
+      <article class="adam-panel">
+        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-text-muted);">PILLAR 04 // STUDIO &amp; MACHINE</div>
+        <h2 style="margin:0.35rem 0;font-size:1.15rem;">Studio, Portal &amp; Catalog</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;">Analytical OS React workspace, v31.1 portal, and machine-readable catalog endpoints.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <a class="adam-btn" href="../analytical-os/">Analytical OS</a>
+          <a class="adam-btn" href="../catalog/">Machine Catalog</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="adam-panel" aria-label="Faceted Surface Explorer">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <h2 style="margin:0;font-size:1.1rem;">All Indexed Surfaces</h2>
+        <span id="dir-count" class="adam-mono" style="font-size:0.76rem;color:var(--adam-text-muted);">Static fallback loaded</span>
+      </div>
+
+      <div class="facet-bar" role="search" aria-label="Filter surfaces">
+        <input id="dir-topic" class="facet-input" type="search" placeholder="Filter by topic, title, or path..." aria-label="Filter by topic" />
+        <select id="dir-series" class="facet-select" aria-label="Filter by series">
+          <option value="all">All series</option>
+          <option value="market-mayhem">market-mayhem</option>
+          <option value="fortress-hunt">fortress-hunt</option>
+          <option value="outlook-2027">outlook-2027</option>
+          <option value="dossiers">dossiers</option>
+          <option value="showcase">showcase</option>
+          <option value="terminals">terminals</option>
+          <option value="gateway">gateway</option>
+        </select>
+        <select id="dir-status" class="facet-select" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="active">active</option>
+          <option value="errata">errata</option>
+          <option value="legacy">legacy</option>
+          <option value="archived">archived</option>
+        </select>
+        <select id="dir-sort" class="facet-select" aria-label="Sort by date or path">
+          <option value="date-desc">Date (newest)</option>
+          <option value="date-asc">Date (oldest)</option>
+          <option value="title-asc">Title (A–Z)</option>
+        </select>
+      </div>
+
+      <div class="adam-table-wrap">
+        <table class="adam-table" id="dir-table">
+          <thead>
+            <tr>
+              <th>Surface</th>
+              <th>Series</th>
+              <th>Status</th>
+              <th>Path</th>
+            </tr>
+          </thead>
+          <tbody id="dir-tbody">
+            <tr>
+              <td><a href="../index.html">ADAM OS // v30.next Gateway Launchpad</a></td>
+              <td class="adam-mono">gateway</td>
+              <td class="adam-mono">active</td>
+              <td class="adam-mono">index.html</td>
+            </tr>
+            <tr>
+              <td><a href="../market-mayhem/">Market Mayhem — Current Issue</a></td>
+              <td class="adam-mono">market-mayhem</td>
+              <td class="adam-mono">active</td>
+              <td class="adam-mono">market-mayhem/</td>
+            </tr>
+            <tr>
+              <td><a href="../fortress-hunt/">Fortress &amp; Hunt Terminal</a></td>
+              <td class="adam-mono">fortress-hunt</td>
+              <td class="adam-mono">active</td>
+              <td class="adam-mono">fortress-hunt/</td>
+            </tr>
+            <tr>
+              <td><a href="../outlook-2027/">2026 Year-End Lookback &amp; 2027 Outlook Hub</a></td>
+              <td class="adam-mono">outlook-2027</td>
+              <td class="adam-mono">active</td>
+              <td class="adam-mono">outlook-2027/</td>
+            </tr>
+            <tr>
+              <td><a href="../analytical-os/">Analytical OS (React)</a></td>
+              <td class="adam-mono">analytical-os</td>
+              <td class="adam-mono">active</td>
+              <td class="adam-mono">analytical-os/</td>
+            </tr>
+            <tr>
+              <td><a href="../adam_os_v31_1_portal.html">ADAM OS v31.1 Single-File Portal</a></td>
+              <td class="adam-mono">terminals</td>
+              <td class="adam-mono">active</td>
+              <td class="adam-mono">adam_os_v31_1_portal.html</td>
+            </tr>
+            <tr>
+              <td><a href="../catalog/">ADAM OS Machine Catalog</a></td>
+              <td class="adam-mono">gateway</td>
+              <td class="adam-mono">active</td>
+              <td class="adam-mono">catalog/index.html</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <noscript>
+        <p class="adam-mono" style="margin-top:0.75rem;font-size:0.76rem;color:var(--adam-text-muted);">
+          JavaScript is disabled. Showing static zero-JS fallback links to all core ADAM surfaces.
+        </p>
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="adam-container" style="border-top:1px solid var(--adam-border);padding:1rem;font-size:0.76rem;color:var(--adam-text-muted);">
+    <span class="adam-mono">ADAM OS Directory · Zero-JS Fallback Enabled · /adam/ Subpath Confined</span>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    let allItems = [];
+    const tbody = document.getElementById("dir-tbody");
+    const countEl = document.getElementById("dir-count");
+    const topicEl = document.getElementById("dir-topic");
+    const seriesEl = document.getElementById("dir-series");
+    const statusEl = document.getElementById("dir-status");
+    const sortEl = document.getElementById("dir-sort");
+
+    function renderRows() {
+      if (!allItems.length) return;
+      const q = (topicEl.value || "").trim().toLowerCase();
+      const series = seriesEl.value;
+      const status = statusEl.value;
+      const sortBy = sortEl.value;
+
+      let rows = allItems.filter((it) => {
+        if (series !== "all" && (it.series || "") !== series) return false;
+        if (status !== "all" && (it.status || "active") !== status) return false;
+        if (q) {
+          const hay = `${it.title || ""} ${it.path || ""} ${it.category || ""} ${it.series || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        if (sortBy === "date-asc") return (a.mtime || 0) - (b.mtime || 0);
+        if (sortBy === "title-asc") return String(a.title || "").localeCompare(String(b.title || ""));
+        return (b.mtime || 0) - (a.mtime || 0);
+      });
+
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      rows.forEach((it) => {
+        const tr = document.createElement("tr");
+        const tdTitle = document.createElement("td");
+        const a = document.createElement("a");
+        a.href = `../${String(it.path || "").replace(/^\/+/, "")}`;
+        a.textContent = it.title || it.path || "Untitled";
+        tdTitle.appendChild(a);
+        if (it.editorialTag) {
+          const tag = document.createElement("span");
+          tag.setAttribute("data-editorial-tag", it.editorialTag);
+          tdTitle.appendChild(tag);
+        }
+
+        const tdSeries = document.createElement("td");
+        tdSeries.className = "adam-mono";
+        tdSeries.textContent = it.series || "general";
+
+        const tdStatus = document.createElement("td");
+        tdStatus.className = "adam-mono";
+        tdStatus.textContent = it.status || "active";
+
+        const tdPath = document.createElement("td");
+        tdPath.className = "adam-mono";
+        tdPath.textContent = it.path || "";
+
+        tr.appendChild(tdTitle);
+        tr.appendChild(tdSeries);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdPath);
+        tbody.appendChild(tr);
+      });
+      countEl.textContent = `${rows.length} of ${allItems.length} surfaces`;
+    }
+
+    [topicEl, seriesEl, statusEl, sortEl].forEach((el) => el.addEventListener("input", renderRows));
+    fetch("../site_map.json", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.items)) {
+          allItems = data.items;
+          renderRows();
+        }
+      })
+      .catch(() => {});
+  })();
+  </script>
+</body>
+</html>

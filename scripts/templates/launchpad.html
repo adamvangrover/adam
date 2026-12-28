@@ -8,6 +8,9 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>" />
   <link rel="stylesheet" href="assets/skins/tokens.css" />
   <link rel="stylesheet" href="assets/skins/skins.css" />
+  <link rel="stylesheet" href="shared/ui/adam_tokens.css" />
+  <link rel="stylesheet" href="shared/ui/adam_print.css" media="print" />
+  <script src="shared/ui/adam_shell.js" defer></script>
   <script src="assets/skins/skin-engine.js" defer></script>
   <script src="assets/js/deterministic-math.js" defer></script>
   <script src="assets/js/prov.js" defer></script>
@@ -98,6 +101,8 @@
   </style>
 </head>
 <body>
+  <a class="adam-skip-link" href="#main-content">Skip to main content</a>
+  <div id="adam-shell-mount"></div>
   <!-- Sticky Topbar -->
   <header class="topbar">
     <div class="wrap">
@@ -126,7 +131,7 @@
     </div>
   </header>
 
-  <main class="wrap" style="flex:1;padding-bottom:2rem;">
+  <main id="main-content" class="wrap" style="flex:1;padding-bottom:2rem;">
     <!-- Evergreen Annual Flagship: 2026 Year-End Lookback & 2027 Outlook -->
     <section class="surface outlook-banner" aria-label="2026 Year-End Lookback and 2027 Outlook">
       <div>
@@ -192,6 +197,8 @@
     <section class="surface ribbon" aria-label="Quick-Jump Ribbon">
       <span class="mono muted" style="font-size:0.72rem;align-self:center;margin-right:0.25rem;">QUICK JUMP:</span>
       <div id="quick-jump-links" style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <a href="directory/" class="btn btn-primary">Directory</a>
+        <a href="catalog/" class="btn">Machine Catalog</a>
         <a href="outlook-2027/" class="btn">2026/2027 Outlook Hub</a>
         <a href="analytical-os/" class="btn">Analytical OS (React)</a>
         <a href="adam_os_v31_1_portal.html" class="btn">Portal Terminal v31.1</a>

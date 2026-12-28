@@ -64,6 +64,8 @@ PASS, HOLD, FAIL = 0, 2, 4
 COPY_DIRS = [
     ("assets", "assets"),
     ("shared/ui", "shared/ui"),
+    ("directory", "directory"),
+    ("catalog", "catalog"),
     ("showcase", "showcase"),
     ("public", "public"),
     ("newsletters", "newsletters"),
@@ -662,6 +664,30 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
                 "featured": True,
             }
         )
+    if (out / "directory" / "index.html").is_file():
+        items.append(
+            {
+                "title": "ADAM OS // Surface Directory",
+                "archetype": "gateway",
+                "category": "Directory",
+                "path": "directory/index.html",
+                "mtime": _mtime(out / "directory" / "index.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
+    if (out / "catalog" / "index.html").is_file():
+        items.append(
+            {
+                "title": "ADAM OS // Machine Catalog",
+                "archetype": "gateway",
+                "category": "Catalog",
+                "path": "catalog/index.html",
+                "mtime": _mtime(out / "catalog" / "index.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
 
     if epoch is not None:
         for it in items:
@@ -1059,6 +1085,8 @@ def _rewrite_and_check_html(out: Path, html_path: Path, *, check_existence: bool
 def run_path_safety_pass(out: Path, site_map: dict, *, check_existence: bool = True) -> None:
     targets = [
         out / "index.html",
+        out / "directory" / "index.html",
+        out / "catalog" / "index.html",
         out / "adam_os_v31_1_portal.html",
         out / "analytical-os" / "index.html",
         out / "market-mayhem" / "index.html",
