@@ -8,6 +8,11 @@
     "amortization": "AmortizationOfIntangibleAssets",
     "rounded_to_usd": 100000000
   },
+  "company_line_items": {
+    "0000789019": {
+      "ebitda": [{"sum": ["OperatingIncomeLoss", "msft:DepreciationAmortizationAndOther"]}]
+    }
+  },
   "line_items": {
     "revenue": [{"sum": ["RevenueFromContractWithCustomerExcludingAssessedTax"]}, {"sum": ["Revenues"]}],
     "operating income": [{"sum": ["OperatingIncomeLoss"]}],
@@ -26,6 +31,7 @@
       {"sum": ["LongTermDebtNoncurrent", "LongTermDebtCurrent", "FinanceLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent"], "optional": ["CommercialPaper", "ShortTermBorrowings"]},
       {"sum": ["LongTermDebtNoncurrent", "LongTermDebtCurrent"], "optional": ["FinanceLeaseLiability", "CommercialPaper", "ShortTermBorrowings"]},
       {"sum": ["LongTermNotesPayable", "NotesPayableCurrent"], "optional": ["FinanceLeaseLiability"]},
+      {"sum": ["LongTermNotesAndLoans", "NotesPayableCurrent"], "optional": ["FinanceLeaseLiability"]},
       {"sum": ["DebtLongtermAndShorttermCombinedAmount"]}
     ],
     "finance leases": [{"sum": ["FinanceLeaseLiability"]}, {"sum": ["FinanceLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent"]}],

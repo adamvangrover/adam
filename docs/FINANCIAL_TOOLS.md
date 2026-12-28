@@ -25,8 +25,10 @@ SEC_USER_AGENT="Your Name you@example.com" python scripts/fetch_sec_filings.py T
 - 10-Q values cover the quarter. Cash-flow items in second- and third-quarter 10-Qs are reported year to date, so
   EBITDA is often unavailable for those quarters.
 - EBITDA is operating income plus depreciation and amortization, before any credit agreement add-backs.
-- EBITDA is unavailable when a filing's depreciation totals disagree, or when it tags only rounded note amounts, as
-  Microsoft does.
+- EBITDA is unavailable when a filing's depreciation totals disagree, or when it tags only rounded note amounts.
+- Some companies tag a figure with their own name instead of a standard one. Add it under `company_line_items` in
+  `filing_line_items_v1.json`, then run the fetch command again. Microsoft's depreciation is the only one so far. Its
+  line is "Depreciation, amortization, and other", so its EBITDA includes that "other".
 - Total debt includes finance leases. `optional_not_tagged` lists debt items the filing did not tag, so check those.
 
 ## Benchmark

@@ -81,7 +81,8 @@ def parse_line_item(entity: str, filing_type: str, line_item: str, *, facts_dir:
     if path is None:
         return unavailable("no stored filing data; run scripts/fetch_sec_filings.py for this entity")
     try:
-        gaap = json.loads(path.read_text(encoding="utf-8"))["facts"]["us-gaap"]
+        stored = json.loads(path.read_text(encoding="utf-8"))["facts"]
+        gaap = {**stored["us-gaap"], **stored.get("company", {})}
         sheets = [row for row in _usd(gaap.get("Assets", {})) if row["form"] == filing_type]
         if not sheets:
             return unavailable(f"no {filing_type} balance sheet in the stored data")
@@ -90,7 +91,11 @@ def parse_line_item(entity: str, filing_type: str, line_item: str, *, facts_dir:
         rules = json.loads(LINE_ITEMS.read_text(encoding="utf-8"))
         name = line_item.strip().removeprefix("us-gaap:")
         formulas = rules["line_items"].get(name.lower()) or [{"sum": [name]}]
-        if name.lower() == "ebitda":
+        own = [formula for formula in rules["company_line_items"].get(path.stem.rpartition("_")[2], {}).get(name.lower(), [])
+               if all(_value(gaap, tag, filing_type, accn, end) is not None for tag in formula["sum"])]
+        if own:
+            formulas = own
+        elif name.lower() == "ebitda":
             tag = _depreciation_tag(gaap, rules["depreciation_check"], filing_type, accn, end)
             formulas = [formula for formula in formulas if tag in formula["sum"]]
         for formula in formulas:
