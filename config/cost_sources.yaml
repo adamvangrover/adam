@@ -1,0 +1,32 @@
+# Where cost prices come from. scripts/cost_ledger.py appends them to state/cost_ledger.jsonl.
+# When sources disagree, estimates use the first one listed here and report the full range.
+source_priority: [invoice, provider_page, azure_retail, openrouter, user_pack, model_registry]
+stale_after_days: 30
+min_scored_for_calibration: 5
+
+# Registry alias to OpenRouter listing. Self-hosted (VPC) models are left out: their cost is GPU time, not tokens.
+openrouter:
+  claude-opus-5-5: anthropic/claude-opus-5.5
+  claude-sonnet-5-5: anthropic/claude-sonnet-5.5
+  claude-opus-5-6: anthropic/claude-opus-5.6
+  claude-sonnet-5-6: anthropic/claude-sonnet-5.6
+  claude-fable-5-2: anthropic/claude-fable-5.2
+  claude-haiku-5-5: anthropic/claude-haiku-5.5
+  gpt-6.2-astra: openai/gpt-6.2-astra
+  gpt-6.3-astra: openai/gpt-6.3-astra
+  gpt-6.3-astra-medium: openai/gpt-6.3-astra
+  gpt-6.3-astra-persistent: openai/gpt-6.3-astra
+  gpt-6.2-sol: openai/gpt-6.2-sol
+  gpt-6.1-terra: openai/gpt-6.1-terra
+  gpt-6-luna: openai/gpt-6-luna
+  gemini-4-argon: google/gemini-4-argon
+  gemini-4-neon: google/gemini-4-neon
+  gemini-4-carbon: google/gemini-4-carbon
+  gemini-4-hydrogen: google/gemini-4-hydrogen
+  gemini-3.5-flash-lite: google/gemini-3.5-flash-lite
+  grok-4.7: x-ai/grok-4.7
+
+# On-demand Linux virtual machines, priced per hour by the public Azure Retail Prices API.
+azure:
+  region: eastus
+  skus: [Standard_NC24ads_A100_v4, Standard_NC40ads_H100_v5, Standard_D4s_v5]
