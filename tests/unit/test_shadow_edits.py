@@ -57,7 +57,8 @@ def test_edit_2_follows_the_weekday(day, full):
 
 
 def test_rejects_weekends_stale_or_future_ledgers_and_unknown_edits():
-    for day, ledger in (("2026-12-26", "BLTC-2026-12-23"), ("2026-12-30", "BLTC-2026-12-23"), ("2026-12-21", "BLTC-2026-12-23")):
+    for day, ledger in (("2026-12-26", "BLTC-2026-12-23"), ("2026-12-30", "BLTC-2026-12-23"), ("2026-12-21", "BLTC-2026-12-23"),
+                        ("2026-12-18", "BLTC-2026-12-17")):
         with pytest.raises(ValueError):
             render_shadow("ADAM-11", _vars(day), ledger, BOTH)
     for prompt_id, edits in (("ADAM-11", ["nope"]), ("ADAM-12", BOTH), ("ADAM-11", [])):

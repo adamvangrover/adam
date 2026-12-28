@@ -74,6 +74,7 @@ def run(ledger_id: str, root: Path = LEDGERS) -> dict[str, Any]:
         "ledger_id": ledger_id, "obligor": obligor, "session": day, "prior_session": prior,
         "terms_label": doc["terms_label"], "sofr_pct": float(sofr[day]), "hy_oas_bps": float(oas[day]),
         "sofr_change_bps": float((sofr[day] - sofr[prior]) * 100), "hy_oas_change_bps": float(oas[day] - oas[prior]),
+        "later_sessions": sorted(d for d in sessions if d > day),
         "current": stress(doc["terms"], sofr[day]), "prior": stress(doc["terms"], sofr[prior]),
     }
 

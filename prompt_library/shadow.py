@@ -53,6 +53,9 @@ def render_shadow(prompt_id: str, variables: Dict[str, Any], ledger_id: str, edi
     age = (as_of - date.fromisoformat(result["session"])).days
     if not 0 <= age <= MAX_LEDGER_AGE_DAYS:
         raise ValueError(f"stress ledger {ledger_id} is {age} days before the brief; expected 0 to {MAX_LEDGER_AGE_DAYS}")
+    newer = [d for d in result["later_sessions"] if d <= as_of.isoformat()]
+    if newer:
+        raise ValueError(f"stress ledger {ledger_id} is not the latest session before the brief; use {newer[-1]}")
     facts = {"sofr_move_bps": abs(result["sofr_change_bps"]), "hy_oas_move_bps": abs(result["hy_oas_change_bps"]),
              "iso_weekday": as_of.isoweekday()}
     ruleset, kernel = json.loads((REPO_ROOT / config.ruleset).read_text(encoding="utf-8")), JsonLogicKernel()
