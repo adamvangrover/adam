@@ -1,0 +1,12 @@
+# Daily rates recorded by scripts/ingest_fred_rates.py into state/observations.jsonl.
+# FRED posts SOFR and HY OAS the next morning and DGS10 the same afternoon, so an evening run gets the prior day's
+# SOFR and HY OAS. Instrument names and units match config/track_record/syscore_targets.yaml.
+urls:
+  csv: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}&coed={end}"
+  table: "https://fred.stlouisfed.org/data/{id}"  # used when Akamai blocks the CSV
+lookback_days: 45  # recheck this far back for revisions and missed days
+market_close: {time: "16:00", timezone: America/New_York}
+series:
+  SOFR_SPOT_PCT: {id: SOFR, unit: percent}
+  US_HY_OAS: {id: BAMLH0A0HYM2, unit: percent}
+  US_10Y_YIELD: {id: DGS10, unit: percent}

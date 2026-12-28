@@ -1,0 +1,37 @@
+name: FRED Daily Rates
+
+# Appends SOFR, HY OAS and DGS10 to state/observations.jsonl on weekday evenings, after the New York close.
+# If main later requires reviews, the push fails until this workflow is allowed to bypass them.
+on:
+  schedule:
+    - cron: "30 23 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fred-daily-rates
+
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --disable-pip-version-check pydantic==2.14.0 pyyaml==6.0.3 json-logic-qubit==0.9.1
+      - run: python3 scripts/ingest_fred_rates.py
+      - name: Commit new rows
+        run: |
+          git diff --quiet -- state/observations.jsonl && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(rates): record FRED rates" -- state/observations.jsonl
+          git pull --rebase
+          git push
