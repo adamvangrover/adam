@@ -25,8 +25,20 @@ SEC_USER_AGENT="Your Name you@example.com" python scripts/fetch_sec_filings.py T
 - 10-Q values cover the quarter. Cash-flow items in second- and third-quarter 10-Qs are reported year to date, so
   EBITDA is often unavailable for those quarters.
 - EBITDA is operating income plus depreciation and amortization, before any credit agreement add-backs.
-
+- EBITDA is unavailable when a filing's depreciation totals disagree, or when it tags only rounded note amounts, as
+  Microsoft does.
 - Total debt includes finance leases. `optional_not_tagged` lists debt items the filing did not tag, so check those.
+
+## Benchmark
+
+```bash
+python scripts/benchmark_financial_tools.py
+```
+
+This compares the tools with figures read by hand from eight companies' 10-Ks and 10-Qs, and with four worked examples.
+The figures, filing links and working are in `evals/financial_tools/cases.json`. A wrong value fails CI. A value the
+filing states but the parser cannot return is listed as missed. To add a company, read the expected values from the
+filing itself, not from SEC company facts, because the parser uses that data.
 
 ## Covenants
 

@@ -1,0 +1,431 @@
+{
+  "note": "Expected values were read from the statements and notes in each linked filing, not from SEC company facts. null means the filing does not state the figure for that period, so the parser must return no value.",
+  "filings": [
+    {
+      "entity": "MU",
+      "form": "10-K",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/",
+      "expected_usd_millions": {
+        "revenue": 133188,
+        "operating income": 99340,
+        "ebitda": 108843,
+        "interest expense": 106,
+        "total debt": 5179,
+        "cash": 38364,
+        "total assets": 195888,
+        "equity": 138378,
+        "capital expenditures": 30712
+      },
+      "working": {
+        "ebitda": "99,340 + 9,503",
+        "total_debt": "491 + 4,688, leases included"
+      }
+    },
+    {
+      "entity": "MU",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/",
+      "expected_usd_millions": {
+        "revenue": 63613,
+        "operating income": 52763,
+        "ebitda": 55358,
+        "interest expense": 0,
+        "total debt": 4744,
+        "cash": 62493,
+        "total assets": 265285,
+        "equity": 184197,
+        "capital expenditures": 13210
+      },
+      "working": {
+        "ebitda": "52,763 + 2,595",
+        "total_debt": "356 + 4,388, leases included"
+      }
+    },
+    {
+      "entity": "MSFT",
+      "form": "10-K",
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/",
+      "expected_usd_millions": {
+        "revenue": 331839,
+        "operating income": 155237,
+        "ebitda": 193771,
+        "interest expense": 3051,
+        "total debt": 106888,
+        "cash": 20935,
+        "total assets": 758376,
+        "equity": 442387,
+        "capital expenditures": 115948
+      },
+      "working": {
+        "ebitda": "155,237 + 38,534 (cash flow statement; the notes give only rounded amounts)",
+        "total_debt": "9,227 + 31,067 + 66,594 finance leases (lease note)"
+      }
+    },
+    {
+      "entity": "MSFT",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/",
+      "expected_usd_millions": {
+        "revenue": 92279,
+        "operating income": 45915,
+        "ebitda": 57659,
+        "interest expense": 870,
+        "total debt": 106454,
+        "cash": 20281,
+        "total assets": 779403,
+        "equity": 470509,
+        "capital expenditures": 39367
+      },
+      "working": {
+        "ebitda": "45,915 + 11,744",
+        "total_debt": "4,391 + 31,090 + 70,973 finance leases (lease note)"
+      }
+    },
+    {
+      "entity": "CHTR",
+      "form": "10-K",
+      "source": "https://www.sec.gov/Archives/edgar/data/1091667/000109166726000017/",
+      "expected_usd_millions": {
+        "revenue": 54774,
+        "operating income": 12908,
+        "ebitda": 21619,
+        "interest expense": null,
+        "total debt": 94756,
+        "cash": 477,
+        "total assets": 154213,
+        "equity": 16054,
+        "capital expenditures": 11659
+      },
+      "working": {
+        "ebitda": "12,908 + 8,711",
+        "interest_expense": "only net interest is reported",
+        "total_debt": "750 + 94,006; no finance lease balance found in the filing"
+      }
+    },
+    {
+      "entity": "CHTR",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/1091667/000109166726000073/",
+      "expected_usd_millions": {
+        "revenue": 14922,
+        "operating income": -3526,
+        "ebitda": -905,
+        "interest expense": null,
+        "total debt": 107052,
+        "cash": 573,
+        "total assets": 178465,
+        "equity": 10983,
+        "capital expenditures": null
+      },
+      "working": {
+        "ebitda": "-3,526 + 2,621",
+        "interest_expense": "only net interest is reported",
+        "total_debt": "1,990 + 105,062",
+        "capital_expenditures": "year to date only"
+      }
+    },
+    {
+      "entity": "CCL",
+      "form": "10-K",
+      "source": "https://www.sec.gov/Archives/edgar/data/815097/000081509726000007/",
+      "expected_usd_millions": {
+        "revenue": 26622,
+        "operating income": 4483,
+        "ebitda": 7273,
+        "interest expense": 1349,
+        "total debt": 26640,
+        "cash": 1928,
+        "total assets": 51687,
+        "equity": 12284,
+        "capital expenditures": 3611
+      },
+      "working": {
+        "ebitda": "4,483 + 2,790",
+        "total_debt": "2,603 + 24,037"
+      }
+    },
+    {
+      "entity": "CCL",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/815097/000081509726000107/",
+      "expected_usd_millions": {
+        "revenue": 8435,
+        "operating income": 2220,
+        "ebitda": 2974,
+        "interest expense": 285,
+        "total debt": 23912,
+        "cash": 1220,
+        "total assets": 50971,
+        "equity": 14188,
+        "capital expenditures": null
+      },
+      "working": {
+        "ebitda": "2,220 + 754",
+        "total_debt": "2,036 + 21,876",
+        "capital_expenditures": "year to date only"
+      }
+    },
+    {
+      "entity": "HCA",
+      "form": "10-K",
+      "source": "https://www.sec.gov/Archives/edgar/data/860730/000119312526044769/",
+      "expected_usd_millions": {
+        "revenue": 75600,
+        "operating income": null,
+        "ebitda": null,
+        "interest expense": 2248,
+        "total debt": 46492,
+        "cash": 1040,
+        "total assets": 60720,
+        "equity": -6027,
+        "capital expenditures": 4944
+      },
+      "working": {
+        "operating_income": "no operating income line",
+        "ebitda": "no operating income line",
+        "total_debt": "4,889 + 41,603, leases included"
+      }
+    },
+    {
+      "entity": "HCA",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/860730/000119312526437871/",
+      "expected_usd_millions": {
+        "revenue": 19849,
+        "operating income": null,
+        "ebitda": null,
+        "interest expense": 607,
+        "total debt": 50493,
+        "cash": 908,
+        "total assets": 63452,
+        "equity": -8077,
+        "capital expenditures": null
+      },
+      "working": {
+        "operating_income": "no operating income line",
+        "ebitda": "no operating income line",
+        "total_debt": "total in the debt note, leases included",
+        "capital_expenditures": "year to date only"
+      }
+    },
+    {
+      "entity": "ORCL",
+      "form": "10-K",
+      "source": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/",
+      "expected_usd_millions": {
+        "revenue": 67357,
+        "operating income": 20606,
+        "ebitda": 29900,
+        "interest expense": 4599,
+        "total debt": 137242,
+        "cash": 31289,
+        "total assets": 261759,
+        "equity": 42508,
+        "capital expenditures": 55663
+      },
+      "working": {
+        "ebitda": "20,606 + 7,623 + 1,671",
+        "total_debt": "7,199 + 122,342 + 7,701 finance leases (lease note)"
+      }
+    },
+    {
+      "entity": "ORCL",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/",
+      "expected_usd_millions": {
+        "revenue": 22089,
+        "operating income": 7430,
+        "ebitda": null,
+        "interest expense": 1531,
+        "total debt": 145366,
+        "cash": 33884,
+        "total assets": 339586,
+        "equity": 81235,
+        "capital expenditures": null
+      },
+      "working": {
+        "ebitda": "quarterly depreciation is only a rounded note amount",
+        "total_debt": "9,924 + 124,927 + 10,515 finance leases (lease note)",
+        "capital_expenditures": "year to date only"
+      }
+    },
+    {
+      "entity": "AAPL",
+      "form": "10-K",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/",
+      "expected_usd_millions": {
+        "revenue": 478834,
+        "operating income": 158063,
+        "ebitda": 171486,
+        "interest expense": null,
+        "total debt": 81567,
+        "cash": 36305,
+        "total assets": 404548,
+        "equity": 112093,
+        "capital expenditures": 9041
+      },
+      "working": {
+        "ebitda": "158,063 + 13,423",
+        "interest_expense": "not reported",
+        "total_debt": "1,997 + 9,906 + 68,208 + 700 + 756 finance leases (lease note)"
+      }
+    },
+    {
+      "entity": "AAPL",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/",
+      "expected_usd_millions": {
+        "revenue": 109417,
+        "operating income": 35695,
+        "ebitda": null,
+        "interest expense": null,
+        "total debt": 84344,
+        "cash": 39544,
+        "total assets": 383266,
+        "equity": 107520,
+        "capital expenditures": null
+      },
+      "working": {
+        "ebitda": "depreciation is year to date only",
+        "interest_expense": "not reported",
+        "total_debt": "1,997 + 11,007 + 71,340; finance leases not reported",
+        "capital_expenditures": "year to date only"
+      }
+    },
+    {
+      "entity": "SIRI",
+      "form": "10-K",
+      "source": "https://www.sec.gov/Archives/edgar/data/908937/000090893726000006/",
+      "expected_usd_millions": {
+        "revenue": 8558,
+        "operating income": 1471,
+        "ebitda": 2018,
+        "interest expense": 459,
+        "total debt": 9706,
+        "cash": 94,
+        "total assets": 27237,
+        "equity": 11563,
+        "capital expenditures": 653
+      },
+      "working": {
+        "ebitda": "1,471 + 547",
+        "total_debt": "1,058 + 8,648"
+      }
+    },
+    {
+      "entity": "SIRI",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/908937/000090893726000028/",
+      "expected_usd_millions": {
+        "revenue": 2153,
+        "operating income": 479,
+        "ebitda": 645,
+        "interest expense": 109,
+        "total debt": 9316,
+        "cash": 210,
+        "total assets": 27191,
+        "equity": 12147,
+        "capital expenditures": null
+      },
+      "working": {
+        "ebitda": "479 + 166",
+        "total_debt": "1,250 + 8,066",
+        "capital_expenditures": "year to date only"
+      }
+    }
+  ],
+  "worked_examples": [
+    {
+      "name": "covenant headroom",
+      "tool": "covenant_headroom",
+      "working": "First-lien leverage (450 - 50 cash) / 100 = 4.0x against a 5.0x cap. EBITDA can fall to 400 / 5 = 80, a 20% cushion. Coverage 100 / 40 = 2.5x against 1.1x breaches at 44, a 56% cushion. The lower one binds.",
+      "args": {
+        "ebitda": 100000000.0,
+        "total_debt": 450000000.0,
+        "interest_expense": 40000000.0,
+        "ruleset_id": "example-first-lien-v1",
+        "first_lien_debt": 450000000.0,
+        "cash": 50000000.0
+      },
+      "expected": {
+        "ebitda_cushion_pct": 0.2
+      }
+    },
+    {
+      "name": "APR waterfall",
+      "tool": "apr_waterfall",
+      "working": "1,000 less 10% leakage and 50 admin = 850. The 600 term loan is paid in full. The 500 notes get the remaining 250, or 50%.",
+      "args": {
+        "enterprise_values": {
+          "base": 1000
+        },
+        "tranches": [
+          {
+            "name": "term loan",
+            "priority": 1,
+            "claim": 600
+          },
+          {
+            "name": "notes",
+            "priority": 2,
+            "claim": 500
+          }
+        ],
+        "admin_claims": 50,
+        "collateral_leakage_pct": 0.1
+      },
+      "expected": {
+        "cases.base.tranches.0.recovery_pct": 1,
+        "cases.base.tranches.1.recovered": 250,
+        "cases.base.tranches.1.lgd_pct": 0.5,
+        "cases.base.residual_to_equity": 0
+      }
+    },
+    {
+      "name": "carry waterfall",
+      "tool": "carry_waterfall",
+      "working": "100 in and 130 back after 365 days. LP gets 108. Full catch-up is 2, which is 20% of the first 10 of profit. The last 20 splits 16 / 4. LP 124, GP 6 = 20% of the 30 profit.",
+      "args": {
+        "cash_flows": [
+          {
+            "date": "2025-01-01",
+            "type": "contribution",
+            "amount": 100
+          },
+          {
+            "date": "2026-01-01",
+            "type": "distribution",
+            "amount": 130
+          }
+        ],
+        "preferred_return": 0.08,
+        "carry": 0.2
+      },
+      "expected": {
+        "lp_total": 124,
+        "gp_carry_total": 6,
+        "schedule.0.catch_up": 2,
+        "gp_clawback_due": 0
+      }
+    },
+    {
+      "name": "management fee",
+      "tool": "management_fees",
+      "working": "1,000,000 x 2% x 73 / 365 = 4,000, less a 1,500 offset = 2,500.",
+      "args": {
+        "periods": [
+          {
+            "start": "2026-01-01",
+            "end": "2026-03-15",
+            "basis": 1000000,
+            "annual_rate": 0.02,
+            "offset": 1500
+          }
+        ]
+      },
+      "expected": {
+        "total_fee": 2500
+      }
+    }
+  ]
+}
