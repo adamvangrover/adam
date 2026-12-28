@@ -180,7 +180,7 @@ def import_run(ledger: costs.CostLedger, config: dict[str, Any], args: argparse.
     at, records = costs.utc_now(), ledger.records()
     lines = [costs.Line(item=item, unit=unit, quantity=quantity) for (item, unit), quantity in sorted(totals.items())]
     usd = sum(x.usd for x in costs.price_lines(lines, records, config["source_priority"], at))
-    if skipped and args.estimate:
+    if args.estimate and (skipped or not (args.runs.parent / "summary.json").is_file()):  # written when a batch finishes
         raise costs.CostLedgerError("the batch is incomplete, so it cannot score an estimate")
     added = ledger.append([costs.Actual(at=at, actual_id=f"run:{batches.pop()}", estimate_id=args.estimate, category="inference",
                                         lines=lines, usd=usd, label="metered", reference=args.runs.name)])

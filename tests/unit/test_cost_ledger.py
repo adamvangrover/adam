@@ -103,8 +103,12 @@ def test_cli_estimates_imports_a_run_and_reports(tmp_path, capsys):
            "verifier_cached_input_tokens": 0, "verifier_output_tokens": 40_000}
     runs = tmp_path / "runs.jsonl"
     runs.write_text(json.dumps(run) + "\n" + json.dumps({**run, "dry_run": True}) + "\n")
+    (tmp_path / "summary.json").write_text("{}")
     assert cli.main(["--ledger", path, "import-run", str(runs), "--estimate", "e"]) == 4
     runs.write_text(json.dumps(run) + "\n")
+    (tmp_path / "summary.json").unlink()
+    assert cli.main(["--ledger", path, "import-run", str(runs), "--estimate", "e"]) == 4
+    (tmp_path / "summary.json").write_text("{}")
     assert cli.main(["--ledger", path, "import-run", str(runs), "--estimate", "e"]) == 0
     assert cli.main(["--ledger", path, "report"]) == 0
     assert "| inference | 1 | 0 | 16.7% | +16.7% |" in capsys.readouterr().out
