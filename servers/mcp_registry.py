@@ -17,6 +17,10 @@ except ImportError:
 
 from typing import Dict, Any, List
 
+from src.adam.core.tools.common import ToolInputError
+from src.adam.core.tools.covenants import covenant_headroom
+from src.adam.core.tools.filings import parse_line_item
+
 logger = logging.getLogger("mcp_registry")
 mcp = FastMCP("ARCHITECT_INFINITE - Path A Core Execution")
 
@@ -36,17 +40,9 @@ def financial_statement_parser(entity_ticker: str, filing_type: str, line_item: 
     Deterministically extracts specific line items (e.g., EBITDA, Total Debt, Interest Expense) directly from indexed SEC EDGAR filings.
     """
     logger.info(f"Parsing {line_item} from {filing_type} for {entity_ticker}")
-    result = {
-        "entity_ticker": entity_ticker,
-        "filing_type": filing_type,
-        "line_item": line_item,
-        "value": 1000000.0,
-        "provenance": generate_prov_o_metadata(
-            action_taken=f"Extracted {line_item}",
-            confidence_score=0.99,
-            source_citations=[f"SEC EDGAR {filing_type} for {entity_ticker}"]
-        )
-    }
+    result = parse_line_item(entity_ticker, filing_type, line_item)
+    trail = result.pop("prov_o_audit_trail")[0]
+    result["provenance"] = generate_prov_o_metadata(trail["activity"], 1.0 if result["status"] == "OK" else 0.0, trail["prov:used"])
     return json.dumps(result, indent=2)
 
 @mcp.tool()
@@ -74,18 +70,12 @@ def covenant_headroom_calculator(ebitda: float, total_debt: float, interest_expe
     Executes stateless jsonLogic to calculate Fixed Charge Coverage Ratio (FCCR) and leverage headroom based on current financials.
     """
     logger.info("Calculating covenant headroom")
-    fccr = ebitda / interest_expense if interest_expense else 0
-    leverage = total_debt / ebitda if ebitda else 0
-    result = {
-        "fccr": fccr,
-        "leverage": leverage,
-        "covenant_ruleset_id": covenant_ruleset_id,
-        "provenance": generate_prov_o_metadata(
-            action_taken="Calculated FCCR and leverage",
-            confidence_score=1.0,
-            source_citations=["EBITDA", "Total Debt", "Interest Expense", covenant_ruleset_id]
-        )
-    }
+    try:
+        result = covenant_headroom(ebitda, total_debt, interest_expense, covenant_ruleset_id)
+    except ToolInputError as exc:
+        return json.dumps({"status": "ERROR", "error": str(exc)}, indent=2)
+    trail = result.pop("prov_o_audit_trail")[0]
+    result["provenance"] = generate_prov_o_metadata("Tested covenant headroom", 1.0 if result["status"] in ("PASS", "FAIL") else 0.0, trail["prov:used"])
     return json.dumps(result, indent=2)
 
 @mcp.tool()

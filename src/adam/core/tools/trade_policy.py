@@ -60,7 +60,8 @@ def _check_signature(envelope: dict[str, Any], order_sha256: str, policy: dict[s
 def policy_gate_check(order: dict[str, Any], approval: dict[str, Any] | None, *, policy_path: Path = POLICY,
                       ledger_path: Path = LEDGER, now: datetime | None = None, halt: Any = None) -> dict[str, Any]:
     """ALLOW uses up the idempotency key. ESCALATE_HITL means only a signature is missing. Anything else blocks."""
-    now, order_sha = now or datetime.now(timezone.utc), canonical_sha256(order)
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    order_sha = canonical_sha256(order)
     result: dict[str, Any] = {"decision": "BLOCK_UNAUTHORIZED", "order_sha256": order_sha, "reason": None}
 
     def done(decision: str, reason: str | None) -> dict[str, Any]:
@@ -96,7 +97,7 @@ def policy_gate_check(order: dict[str, Any], approval: dict[str, Any] | None, *,
                 return done("BLOCK_UNAUTHORIZED", "AFOS-SNT-01 has not cleared this order")
             ledger.write(json.dumps({"idempotency_key": order["idempotency_key"], "order_sha256": order_sha,
                                      "notional_usd": str(notional), "approver": approval["approver"],
-                                     "at": now.astimezone(timezone.utc).isoformat()}, sort_keys=True) + "\n")
+                                     "at": now.isoformat()}, sort_keys=True) + "\n")
             ledger.flush()
             return done("ALLOW", None)
     except (OSError, AttributeError, KeyError, TypeError, ValueError) as exc:
