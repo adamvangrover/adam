@@ -63,6 +63,7 @@ PASS, HOLD, FAIL = 0, 2, 4
 
 COPY_DIRS = [
     ("assets", "assets"),
+    ("shared/ui", "shared/ui"),
     ("showcase", "showcase"),
     ("public", "public"),
     ("newsletters", "newsletters"),
