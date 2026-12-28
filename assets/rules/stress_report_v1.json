@@ -1,0 +1,9 @@
+{
+  "ruleset_id": "stress_report.v1",
+  "jsonLogic_version": "stress_report.v1",
+  "note": "When the stress command adds the recovery waterfall, and how old the latest session may be. Moves are absolute, against the prior session.",
+  "rules": {
+    "show_waterfall": {"or": [{">=": [{"var": "sofr_move_bps"}, 10]}, {">=": [{"var": "hy_oas_move_bps"}, 15]}]},
+    "fresh": {"<=": [{"var": "age_days"}, 5]}
+  }
+}

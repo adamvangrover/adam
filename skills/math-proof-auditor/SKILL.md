@@ -1,3 +1,8 @@
+---
+name: math-proof-auditor
+description: Audits formal mathematics, number theory and symbolic proofs, and says which models may do it. Use when checking a proof or routing a proof task.
+---
+
 # math-proof-auditor
 
 Formal mathematics, number theory, and symbolic proof auditing skill.

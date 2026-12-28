@@ -1,3 +1,8 @@
+---
+name: migrate-post-quantum
+description: Post-quantum cryptography migration and NIST FIPS 203/204/205 compliance audits. Use when replacing or auditing cryptography for quantum resistance, or routing such a task.
+---
+
 # migrate-post-quantum
 
 Post-quantum cryptography (PQC) migration and NIST FIPS 203/204/205 compliance audit skill.
