@@ -100,7 +100,7 @@ def test_cli_estimates_imports_a_run_and_reports(tmp_path, capsys):
     assert "$7.0000 [MODEL EST.]" in capsys.readouterr().out
     run = {"dry_run": False, "usage_source": "provider", "batch_id": "b", "model_alias": "gpt-6.2-astra", "input_tokens": 1_000_000,
            "cached_input_tokens": 0, "output_tokens": 0, "verifier_alias": "claude-opus-5-5", "verifier_input_tokens": 0,
-           "verifier_output_tokens": 40_000}
+           "verifier_cached_input_tokens": 0, "verifier_output_tokens": 40_000}
     runs = tmp_path / "runs.jsonl"
     runs.write_text(json.dumps(run) + "\n" + json.dumps({**run, "dry_run": True}) + "\n")
     assert cli.main(["--ledger", path, "import-run", str(runs), "--estimate", "e"]) == 4
@@ -108,6 +108,17 @@ def test_cli_estimates_imports_a_run_and_reports(tmp_path, capsys):
     assert cli.main(["--ledger", path, "import-run", str(runs), "--estimate", "e"]) == 0
     assert cli.main(["--ledger", path, "report"]) == 0
     assert "| inference | 1 | 0 | 16.7% | +16.7% |" in capsys.readouterr().out
+
+
+def test_import_run_prices_cached_verifier_input_at_the_cached_rate(tmp_path, capsys):
+    ledger = costs.CostLedger(tmp_path / "ledger.jsonl")
+    ledger.append(cli.registry_prices(T0))
+    run = {"dry_run": False, "usage_source": "provider", "batch_id": "b", "model_alias": "gpt-6.2-astra", "input_tokens": 1_000_000,
+           "cached_input_tokens": 0, "output_tokens": 0, "verifier_alias": "claude-opus-5-5", "verifier_input_tokens": 1_000_000,
+           "verifier_cached_input_tokens": 1_000_000, "verifier_output_tokens": 0}
+    (tmp_path / "runs.jsonl").write_text(json.dumps(run) + "\n")
+    assert cli.main(["--ledger", str(ledger.path), "import-run", str(tmp_path / "runs.jsonl")]) == 0
+    assert ledger.records()[-1].usd == pytest.approx(5.5)
 
 
 def test_public_price_parsers_ignore_spot_and_missing_models(capsys):

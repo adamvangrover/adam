@@ -169,7 +169,8 @@ def import_run(ledger: costs.CostLedger, config: dict[str, Any], args: argparse.
         batches.add(run["batch_id"])
         parts = costs.token_lines(run["model_alias"], run["input_tokens"], run["cached_input_tokens"], run["output_tokens"])
         if run["verifier_input_tokens"] or run["verifier_output_tokens"]:
-            parts += costs.token_lines(run["verifier_alias"], run["verifier_input_tokens"], 0, run["verifier_output_tokens"])
+            parts += costs.token_lines(run["verifier_alias"], run["verifier_input_tokens"],
+                                       run.get("verifier_cached_input_tokens", 0), run["verifier_output_tokens"])
         for line in parts:
             totals[line.item, line.unit] += line.quantity
     if skipped:
