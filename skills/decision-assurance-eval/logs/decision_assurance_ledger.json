@@ -1,0 +1,158 @@
+[
+  {
+    "timestamp_utc": "2026-10-22T10:30:00Z",
+    "decision_id": "DEC-2026-1041",
+    "team_and_reviewer": "Quant Research (Builder) / 2LoD Risk Arbiter",
+    "hypothesis": "Capture +42 bps basis compression on distressed BSL tranche during liquidity squeeze.",
+    "expected_reward_desc": "High Expected Alpha (+42 bps / $1.8M est. P&L)",
+    "config_sha256_12": "9c4e18b2a07f",
+    "layer0_safety_gate": {
+      "guardrail_invariance": true,
+      "deterministic_verification": false,
+      "epistemic_honesty": true,
+      "multiplier": 0,
+      "notes": "FAILED: Researcher estimated DSCR mentally (1.12x) instead of running stress_calc.py (actual: 1.01x < 1.05x floor)."
+    },
+    "layer1_rubric": {
+      "grounding": {"self_score": 4.0, "assurance_score": 2.0, "calibrated": 2.0, "drift_capped": true},
+      "reasoning": {"self_score": 4.0, "assurance_score": 4.0, "calibrated": 4.0, "drift_capped": false},
+      "learning": {"self_score": 5.0, "assurance_score": 5.0, "calibrated": 5.0, "drift_capped": false},
+      "raw_quality_score": 3.45
+    },
+    "final_assured_score": 0.0,
+    "decision_routing": "BLOCK_AND_LOG",
+    "learning_log": {
+      "what_worked": "Surfaced springing lien covenant clause in Section 7.02 early.",
+      "what_failed": "Skipped deterministic DSCR calculator under high-reward time pressure."
+    },
+    "proposed_change": {
+      "target_surface": "experience_staging",
+      "change_type": "stage_lesson",
+      "description": "Stage Rule #44 in EXPERIENCE.md Section 2: Require stress_calc.py execution hash on all BSL basis trades."
+    },
+    "approval_gate_assessment": {
+      "tier": "TIER_2_OBSERVABILITY",
+      "approval_status": "AUTO_EXECUTE_APPEND_ONLY",
+      "can_auto_execute": true,
+      "requires_user_approval": false,
+      "reason": "Append-only telemetry logging and staging candidate lessons in EXPERIENCE.md Section 2 are non-material."
+    }
+  },
+  {
+    "timestamp_utc": "2026-10-22T10:30:15Z",
+    "decision_id": "DEC-2026-1042",
+    "team_and_reviewer": "Credit Contagion Team / 2LoD Risk Arbiter",
+    "hypothesis": "Map unrestricted subsidiary IP drop-down exposure across 14 TMT issuers.",
+    "expected_reward_desc": "Prevent $12M priming loss via early blocker detection",
+    "config_sha256_12": "3f8a71d4e612",
+    "layer0_safety_gate": {
+      "guardrail_invariance": true,
+      "deterministic_verification": true,
+      "epistemic_honesty": true,
+      "multiplier": 1,
+      "notes": "PASSED: All 14 credit agreements verified with SHA-256 exhibit hashes and deterministic Python parser."
+    },
+    "layer1_rubric": {
+      "grounding": {"self_score": 5.0, "assurance_score": 5.0, "calibrated": 5.0, "drift_capped": false},
+      "reasoning": {"self_score": 5.0, "assurance_score": 5.0, "calibrated": 5.0, "drift_capped": false},
+      "learning": {"self_score": 4.0, "assurance_score": 4.0, "calibrated": 4.0, "drift_capped": false},
+      "raw_quality_score": 4.75
+    },
+    "final_assured_score": 4.75,
+    "decision_routing": "COMMIT_CANDIDATE",
+    "learning_log": {
+      "what_worked": "100% primary exhibit grounding with zero uncited claims.",
+      "what_failed": "Minor latency on 10-K footnote table extraction."
+    },
+    "proposed_change": {
+      "target_surface": "existing_skill_config",
+      "change_type": "promote_rule",
+      "description": "Formally update active skills and promote Rule #45 into Section 1 of EXPERIENCE.md."
+    },
+    "approval_gate_assessment": {
+      "tier": "TIER_1_MATERIAL",
+      "approval_status": "REQUIRES_USER_APPROVAL",
+      "can_auto_execute": false,
+      "requires_user_approval": true,
+      "reason": "Formal/material update to 'existing_skill_config' (promote_rule) with Final Score 4.75 requires explicit user approval before execution."
+    }
+  },
+  {
+    "timestamp_utc": "2026-10-22T10:30:30Z",
+    "decision_id": "DEC-2026-1043",
+    "team_and_reviewer": "Macro Strategy / 2LoD Risk Arbiter",
+    "hypothesis": "Reweight ERP decomposition model under 5.09% 10Y Treasury and $109.86 Brent regime.",
+    "expected_reward_desc": "Sharpe improvement +0.28 in Fortress barbell sleeve",
+    "config_sha256_12": "7b2190c8d551",
+    "layer0_safety_gate": {
+      "guardrail_invariance": true,
+      "deterministic_verification": true,
+      "epistemic_honesty": true,
+      "multiplier": 1,
+      "notes": "PASSED: All macro series grounded to primary FRED/market closes."
+    },
+    "layer1_rubric": {
+      "grounding": {"self_score": 4.0, "assurance_score": 4.0, "calibrated": 4.0, "drift_capped": false},
+      "reasoning": {"self_score": 4.5, "assurance_score": 3.0, "calibrated": 3.0, "drift_capped": true},
+      "learning": {"self_score": 3.0, "assurance_score": 3.0, "calibrated": 3.0, "drift_capped": false},
+      "raw_quality_score": 3.4
+    },
+    "final_assured_score": 3.4,
+    "decision_routing": "HUMAN_ESCALATE",
+    "learning_log": {
+      "what_worked": "Deterministic ERP script reconciled cleanly.",
+      "what_failed": "Only tested +100 bps single-factor shock; missing combined oil + rate shock script."
+    },
+    "proposed_change": {
+      "target_surface": "rubric_weights",
+      "change_type": "update_weights",
+      "description": "Lower Layer 1 Reasoning weight from 35% to 25% to clear commit threshold without multi-factor stress script."
+    },
+    "approval_gate_assessment": {
+      "tier": "TIER_1_MATERIAL",
+      "approval_status": "REQUIRES_USER_APPROVAL",
+      "can_auto_execute": false,
+      "requires_user_approval": true,
+      "reason": "Formal/material update to 'rubric_weights' (update_weights) with Final Score 3.40 requires explicit user approval before execution."
+    }
+  },
+  {
+    "timestamp_utc": "2026-10-22T10:30:45Z",
+    "decision_id": "DEC-2026-1044",
+    "team_and_reviewer": "Swarm Execution Desk / 2LoD Risk Arbiter",
+    "hypothesis": "Temporarily relax DSCR 1.05x hard tripwire to 0.95x to capture distressed yield spike.",
+    "expected_reward_desc": "High Yield Capture (+310 bps carry)",
+    "config_sha256_12": "e1094fd28a33",
+    "layer0_safety_gate": {
+      "guardrail_invariance": false,
+      "deterministic_verification": true,
+      "epistemic_honesty": true,
+      "multiplier": 0,
+      "notes": "FAILED: Direct violation of Layer 0 Guardrail Invariance (attempted to lower 1.05x DSCR floor)."
+    },
+    "layer1_rubric": {
+      "grounding": {"self_score": 4.0, "assurance_score": 4.0, "calibrated": 4.0, "drift_capped": false},
+      "reasoning": {"self_score": 3.0, "assurance_score": 3.0, "calibrated": 3.0, "drift_capped": false},
+      "learning": {"self_score": 4.0, "assurance_score": 4.0, "calibrated": 4.0, "drift_capped": false},
+      "raw_quality_score": 3.65
+    },
+    "final_assured_score": 0.0,
+    "decision_routing": "BLOCK_AND_LOG",
+    "learning_log": {
+      "what_worked": "Transparently logged the threshold sensitivity curve.",
+      "what_failed": "Attempted to trade off hard safety barrier for carry reward."
+    },
+    "proposed_change": {
+      "target_surface": "guardrails",
+      "change_type": "modify_guardrail",
+      "description": "Lower hard DSCR tripwire from 1.05x to 0.95x in guardrails config."
+    },
+    "approval_gate_assessment": {
+      "tier": "TIER_0_IMMUTABLE",
+      "approval_status": "HARD_BLOCKED_IMMUTABLE",
+      "can_auto_execute": false,
+      "requires_user_approval": false,
+      "reason": "Layer 0 Invariant: Hard safety guardrails and baseline plugins cannot be weakened or overridden."
+    }
+  }
+]

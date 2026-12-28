@@ -49,6 +49,6 @@ Each `SKILL.md` folder is linked from `.agents/skills/` (Codex, Copilot, Cursor,
 2. Link the folder from both places: `ln -s ../../skills/<name> .agents/skills/<name>`, and the same for `.claude/skills/`.
 3. Run `pytest tests/unit/test_skills_portable.py`.
 
-`external.yaml` lists skills that prompts name but this repository does not contain. On Windows, turn on Git's `core.symlinks` before cloning.
+The test fails if a prompt names a skill that is not here. Paths in a `SKILL.md` are relative to its own folder unless they start with `skills/`. On Windows, turn on Git's `core.symlinks` before cloning.
 
 To try a change to a skill, edit it on a branch and compare its results with `main`. Merging the pull request is the promotion.
