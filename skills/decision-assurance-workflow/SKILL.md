@@ -1,6 +1,6 @@
 ---
 name: decision-assurance-workflow
-description: "Canonical pure-Markdown decision assurance governance for Gemini Chat: non-compensatory Layer 0 PASS/HOLD/FAIL gating, Layer 1 45/35/20 scoring, 1.0-point anti-drift disagreement rule, monotonic Materiality Tiers 0-3, Market Intelligence Evidence Gate v1.0, 6-dimension evaluation console, and L0-L3 assurance separation. Use when evaluating research runs, scoring agent decisions in chat, enforcing safety and evidence-integrity guardrails, or assessing whether a proposed update requires human approval. (For local scripted eval_assurance_gate.py and ledger runs, use decision-assurance-eval.)"
+description: 'Pure-Markdown decision assurance governance: Layer 0 PASS/HOLD/FAIL, Layer 1 45/35/20, anti-drift rule, and Tiers 0-3. Use when scoring agent runs in chat. (For scripted runs, use decision-assurance-eval.)'
 ---
 # Decision Assurance & Learning Workflow (Canonical Governance Standard)
 

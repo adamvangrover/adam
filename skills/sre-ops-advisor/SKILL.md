@@ -1,6 +1,6 @@
 ---
 name: sre-ops-advisor
-description: "General-purpose SRE advisor for non-ADAM services: analyze operational logs, tail latency metrics (p50/p95/p99), runtime traces, and codebase snippets to provide root-cause assessments, risk ratings, and remediations. Do NOT use for adamvangrover/adam, /core_kernel, PyO3/Maturin, DAG scheduling above 50 agents, or SR 11-7 2LoD reviews (use adam-sre-ops-advisor instead)."
+description: 'General-purpose SRE advisor for non-ADAM services: log analysis, p50/p95/p99 latency, traces, and remediations. Do NOT use for adamvangrover/adam (use adam-sre-ops-advisor instead).'
 ---
 # sre-ops-advisor
 

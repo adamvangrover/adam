@@ -5,10 +5,10 @@ Bayesian Forecast Calibration
 Compliance: Basel III/IV / SR 11-7 / OCC 2026-13 Model Risk Governance
 """
 
-from dataclasses import asdict, dataclass, field
-import json
+from dataclasses import dataclass
 import math
-from typing import Any, Dict, List, Optional
+from statistics import NormalDist
+from typing import Any, Dict, List
 
 
 @dataclass
@@ -30,6 +30,7 @@ class CapitalStructureInput:
     hazard_rates: List[float]
     revolver_utilization_pct: float = 68.5
     covenant_headroom_turns: float = 0.35
+    is_defaulted_or_sub_bb_minus: bool = False
 
 
 @dataclass
@@ -110,22 +111,26 @@ class CreditStressEngine:
         }
 
     def compute_valuation_waterfall_and_lgd(
-        self, multiple: float
+        self, multiple: float, post_year1_amort: bool = False
     ) -> Dict[str, Any]:
         liq_ev = self.cs.ebitda_m * multiple
-        senior_claim = self.cs.total_debt_m * self.cs.senior_floating_pct
+        orig_senior = self.cs.total_debt_m * self.cs.senior_floating_pct
+        annual_amort = orig_senior * self.cs.mandatory_amort_pct if post_year1_amort else 0.0
+        senior_claim = max(0.0, orig_senior - annual_amort)
         unsecured_claim = self.cs.total_debt_m * self.cs.senior_fixed_pct
+        total_claim = senior_claim + unsecured_claim
 
         senior_rec = min(liq_ev, senior_claim)
         rem_ev = max(0.0, liq_ev - senior_claim)
         unsecured_rec = min(rem_ev, unsecured_claim)
 
-        sr_rate = senior_rec / senior_claim
+        sr_rate = senior_rec / senior_claim if senior_claim > 0 else 1.0
         unsec_rate = unsecured_rec / unsecured_claim if unsecured_claim > 0 else 0.0
-        total_rate = (senior_rec + unsecured_rec) / self.cs.total_debt_m
+        total_rate = (senior_rec + unsecured_rec) / total_claim if total_claim > 0 else 1.0
 
         return {
             "multiple_applied_x": multiple,
+            "post_year1_amort": post_year1_amort,
             "distressed_ev_m": round(liq_ev, 2),
             "senior_secured": {
                 "claim_m": round(senior_claim, 2),
@@ -140,30 +145,44 @@ class CreditStressEngine:
                 "lgd_pct": round((1.0 - unsec_rate) * 100, 2),
             },
             "enterprise_blended": {
-                "claim_m": round(self.cs.total_debt_m, 2),
+                "claim_m": round(total_claim, 2),
                 "recovery_m": round(senior_rec + unsecured_rec, 2),
                 "recovery_pct": round(total_rate * 100, 2),
                 "lgd_pct": round((1.0 - total_rate) * 100, 2),
             },
         }
 
-    def compute_pd_and_qmc_tail(self) -> Dict[str, Any]:
+    def compute_pd_and_qmc_tail(self, asset_correlation: float = 0.24) -> Dict[str, Any]:
         survival = 1.0
         for h in self.cs.hazard_rates:
             survival *= 1.0 - h
         base_cum_pd = 1.0 - survival
 
-        # QMC Amplitude Estimation tail shift under correlated SOFR/EBITDA shock
-        rho_sofr_ebitda = -0.62
-        tail_multiplier = 1.0 + abs(rho_sofr_ebitda) * 0.418
-        qmc_99_pd = min(0.999, base_cum_pd * tail_multiplier)
+        # Deterministic Vasicek single-factor 99th-percentile conditional default probability
+        # (Basel III IRB corporate correlation rho in [0.12, 0.24], zero RNG).
+        rho = max(0.01, min(0.95, asset_correlation))
+        clamped_pd = max(1e-6, min(1.0 - 1e-6, base_cum_pd))
+        std_norm = NormalDist()
+        z_pd = std_norm.inv_cdf(clamped_pd)
+        z_99 = std_norm.inv_cdf(0.99)
+        vasicek_99_pd = std_norm.cdf((z_pd + math.sqrt(rho) * z_99) / math.sqrt(1.0 - rho))
+
+        # Basel III Standardized Approach (CRE20): unrated corporate = 100%; 150% applies
+        # to defaulted/past-due exposures (>90d) or external ratings below BB-, not covenant breach alone.
+        basel_rw = 150.0 if self.cs.is_defaulted_or_sub_bb_minus else 100.0
 
         return {
             "marginal_hazard_rates": self.cs.hazard_rates,
             "cumulative_3y_survival_pct": round(survival * 100, 2),
             "cumulative_3y_pd_pct": round(base_cum_pd * 100, 2),
-            "qmc_99th_percentile_3y_pd_pct": round(qmc_99_pd * 100, 2),
-            "basel_iii_std_risk_weight_pct": 150.0 if base_cum_pd > 0.20 else 100.0,
+            "tail_model": "vasicek_single_factor_99pct",
+            "asset_correlation_rho": rho,
+            "vasicek_99th_percentile_3y_pd_pct": round(vasicek_99_pd * 100, 2),
+            "qmc_99th_percentile_3y_pd_pct": round(vasicek_99_pd * 100, 2),
+            "basel_iii_std_risk_weight_pct": basel_rw,
+            "basel_iii_std_risk_weight_note": (
+                "CRE20: 150% requires defaulted (>90d past-due) or <BB- rating; unrated corporate is 100%."
+            ),
         }
 
     def evaluate_json_logic_covenants(

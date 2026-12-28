@@ -1,6 +1,6 @@
 ---
 name: cache-search-recall
-description: Cognitive caching, multi-tiered evidence retrieval, semantic and lexical search routing, and precision context recall. Use when designing or querying context fabrics, bitemporal cache invalidation, hierarchical retrieval-augmented generation (RAG), or vector and relational memory lookups.
+description: Cognitive caching, bitemporal invalidation, and semantic/lexical retrieval routing. Use when designing or querying context fabrics, hierarchical RAG, or vector/relational memory.
 ---
 # Cache, Search & Recall Architecture
 

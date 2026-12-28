@@ -1,6 +1,6 @@
 ---
 name: adam-sre-ops-advisor
-description: Specialized SRE & Systems Reliability Advisor for the adamvangrover/adam multi-agent financial OS (/core_kernel, /domains, Rust/Maturin PyO3 FFI, Pydantic v2, Astral uv, SR 11-7 2LoD governance, and W3C PROV-O ledgers). Analyzes operational logs, p50/p95/p99/p99.9 tail latency, DAG scheduler bottlenecks above 50 agents, and codebase snippets to deliver high-confidence root-cause assessments, remediation code, and EXPERIENCE.md institutional memory updates.
+description: SRE & reliability advisor for adamvangrover/adam (PyO3 FFI, Pydantic v2, >50-agent DAGs, SR 11-7). Use when diagnosing tail latency, DAG bottlenecks, or ADAM runtime incidents.
 ---
 # adam-sre-ops-advisor
 

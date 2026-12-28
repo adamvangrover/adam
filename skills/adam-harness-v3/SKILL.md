@@ -1,6 +1,6 @@
 ---
 name: adam-harness-v3
-description: Unified self-improving agent harness engineering for adamvangrover/adam combining Harness2 (arXiv:2610.14224) Propose-Probe-Compose loops, gated modular harness evolution (arXiv:2611.22299), TypeSafe Jev System 1 triage, constrained SLM grammar masking, Multiplicative Safety Gating (Layer 0 x Layer 1 at 45/35/20), and SR 11-7 2LoD credit risk control. Use when designing, auditing, or evolving ADAM runtime harnesses, lifecycle hooks (pre-turn, post-tool, pre-stop), offline trace-replay simulators, Pareto token-efficiency gates, or Whalescanner shadow tests.
+description: 'ADAM v30.next harness engineering: Propose-Probe-Compose, lifecycle hooks, Layer 0 x Layer 1 gating, and SR 11-7 controls. Use when evolving harnesses, trace-replay, or shadow tests.'
 ---
 # ADAM Harness v3 (Unified Modular & Recursive Harness Engineering)
 

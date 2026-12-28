@@ -31,7 +31,9 @@ DETERMINISTIC_AS_OF = "2026-12-27T00:00:00Z"
 
 SECRET_KEY_RE = re.compile(r"(api[_-]?key|secret|token|password|passwd|credential|bearer|private[_-]?key)", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-SECRET_VALUE_RE = re.compile(r"(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]+)")
+SECRET_VALUE_RE = re.compile(
+    r"((?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{12,}|(?<![A-Za-z0-9])ghp_[A-Za-z0-9]{20,}|(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}|(?<![A-Za-z0-9])Bearer\s+[A-Za-z0-9._-]+)"
+)
 
 
 def redact_value(obj: Any, *, key_hint: str = "") -> Any:
@@ -203,6 +205,62 @@ def build_a2a_inbox_status(repo: Path, as_of: str) -> dict[str, Any]:
     )
 
 
+def build_skills_index(repo: Path, as_of: str) -> dict[str, Any]:
+    prompts_src = repo / "prompt_library" / "top50_adam_prompts.yaml"
+    prompts_raw = yaml.safe_load(prompts_src.read_text(encoding="utf-8")) if prompts_src.is_file() else {}
+    prompt_map: dict[str, list[str]] = {}
+    if isinstance(prompts_raw, dict):
+        for p in prompts_raw.get("prompts", []):
+            if not isinstance(p, dict):
+                continue
+            pid = str(p.get("id", ""))
+            for s in p.get("skill_bindings", []) or []:
+                prompt_map.setdefault(str(s), []).append(pid)
+
+    skills_entries: list[dict[str, Any]] = []
+    agents_dir = repo / ".agents" / "skills"
+    if agents_dir.is_dir():
+        for link in sorted(agents_dir.iterdir(), key=lambda p: p.name):
+            skill_md = link / "SKILL.md"
+            if not skill_md.is_file():
+                continue
+            text = skill_md.read_text(encoding="utf-8")
+            meta: dict[str, Any] = {}
+            if text.startswith("---\n") and "---\n" in text[4:]:
+                fm_text = text.split("---\n", 2)[1]
+                parsed = yaml.safe_load(fm_text) if yaml is not None else {}
+                if isinstance(parsed, dict):
+                    meta = parsed
+            resolved_dir = link.resolve()
+            rel_src = resolved_dir.relative_to(repo.resolve()).as_posix() if resolved_dir.is_relative_to(repo.resolve()) else link.name
+            scripts = sorted(p.relative_to(resolved_dir).as_posix() for p in resolved_dir.rglob("*.py"))
+            desc = str(meta.get("description", "")).strip()
+            skills_entries.append(
+                {
+                    "slug": link.name,
+                    "name": str(meta.get("name", link.name)),
+                    "description": desc,
+                    "source_path": f"{rel_src}/SKILL.md",
+                    "authority_level": "proposal_only",
+                    "scripts": scripts,
+                    "bound_prompts": sorted(prompt_map.get(link.name, [])),
+                }
+            )
+
+    return redact_value(
+        {
+            "schema_version": SCHEMA_VERSION,
+            "as_of": as_of,
+            "read_only": True,
+            "authority_level": "proposal_only",
+            "discovery_clients": [".agents/skills", ".claude/skills", ".devin/skills"],
+            "count": len(skills_entries),
+            "total_description_chars": sum(len(s["description"]) for s in skills_entries),
+            "skills": skills_entries,
+        }
+    )
+
+
 def _render_api_index_html(as_of: str) -> str:
     jsonld = {
         "@context": ["https://schema.org", {"prov": "http://www.w3.org/ns/prov#"}],
@@ -216,6 +274,7 @@ def _render_api_index_html(as_of: str) -> str:
         },
         "distribution": [
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://adamvangrover.github.io/adam/api/prompts_index.json"},
+            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://adamvangrover.github.io/adam/api/skills_index.json"},
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://adamvangrover.github.io/adam/api/models_index.json"},
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://adamvangrover.github.io/adam/api/track_record_summary.json"},
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://adamvangrover.github.io/adam/api/a2a_inbox_status.json"},
@@ -248,6 +307,7 @@ def _render_api_index_html(as_of: str) -> str:
       <h2>Read-Only JSON Endpoints</h2>
       <ul>
         <li><a href="./prompts_index.json"><code>/adam/api/prompts_index.json</code></a> — Top 50 ADAM prompts index</li>
+        <li><a href="./skills_index.json"><code>/adam/api/skills_index.json</code></a> — Governed agent skills index (cross-linked to prompts)</li>
         <li><a href="./models_index.json"><code>/adam/api/models_index.json</code></a> — Multi-family model registry index</li>
         <li><a href="./track_record_summary.json"><code>/adam/api/track_record_summary.json</code></a> — Append-only track record summary (<code>pre_baseline_gap</code> preserved)</li>
         <li><a href="./a2a_inbox_status.json"><code>/adam/api/a2a_inbox_status.json</code></a> — Read-only A2A inbox &amp; contract status</li>
@@ -271,6 +331,7 @@ def build_readonly_endpoints(
 
     payloads = {
         "prompts_index.json": build_prompts_index(repo, as_of),
+        "skills_index.json": build_skills_index(repo, as_of),
         "models_index.json": build_models_index(repo, as_of),
         "track_record_summary.json": build_track_record_summary(repo, as_of),
         "a2a_inbox_status.json": build_a2a_inbox_status(repo, as_of),

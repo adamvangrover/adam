@@ -1,6 +1,6 @@
 ---
 name: skill-lifecycle-manager
-description: Meta-governance and lifecycle management for auditing, testing, comparing, upgrading, deprecating, and retiring user skills as a unified portfolio. Use when auditing skill inventories for overlap or trigger collisions, running parallel A/B skill tests, identifying capability gaps or upgrade candidates, consolidating duplicate skills, or managing skill deprecation and retirement.
+description: Portfolio governance for auditing, A/B testing, upgrading, consolidating, and retiring agent skills. Use when checking skill overlap, trigger collisions, capability gaps, or deprecations.
 ---
 # Skill Lifecycle Manager
 

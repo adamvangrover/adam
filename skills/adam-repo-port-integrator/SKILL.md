@@ -1,6 +1,6 @@
 ---
 name: adam-repo-port-integrator
-description: Minimal-additive repository scanning, AST security gating, and orthogonal port integration engine (ADAM-PORT-CORE) for adamvangrover/adam. Use when scanning external GitHub repositories or cookbooks (NVIDIA, Meta, Anthropic, OpenAI, Google, Amazon), integrating TypeSafe Jev (jev-rs) System 1 triage, constrained SLM grammar decoding (llguidance, outlines), Rust PyO3 PDIL gatekeepers (canonicaljson-rs, cedar-policy, datalogic-rs, regorus), legal/financial DSLs (Catala, OpenFisca, Z3, FINOS CDM), or Control Barrier Function (CBF) safety shields under multiplicative safety gating (Layer 0 x Layer 1).
+description: Minimal-additive repo scanning, AST security gating, and orthogonal port integration (ADAM-PORT-CORE). Use when auditing external repos or integrating Rust/PyO3, PDIL, or CBF ports.
 ---
 # ADAM Repo Scan & Minimal-Additive Port Integrator
 

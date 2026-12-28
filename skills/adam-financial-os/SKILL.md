@@ -1,6 +1,6 @@
 ---
 name: adam-financial-os
-description: Core architectural workflow, governance gatekeeper, Market Intelligence Evidence Gate v1.0, gated modular harness evolution, and safe code/credit execution guide for the ADAM Financial Operating System (AFOS v30.1.1, adamvangrover/adam). Use when writing or refactoring ADAM agents, evolving runtime harness modules (context, control, action, verification) or lifecycle hooks (pre-turn, post-tool, pre-stop), routing tasks across System 1 (AsyncAgentBase) and System 2 (TemplateAgentV30), enforcing Path A (Core) vs Path B (Lab) boundaries, authoring jsonLogic domain rules, emitting W3C PROV-O audit trails, applying 0.85/0.50 confidence tiers, or remediating P0 security quarantine findings.
+description: Core AFOS v30.1 architecture, Path A/B firewall, System 1/2 routing, jsonLogic PDIL, and W3C PROV-O governance. Use when writing/refactoring ADAM agents, hooks, or safety gates.
 ---
 # ADAM Financial OS (v30.1.1)
 

@@ -1,6 +1,6 @@
 ---
 name: librarian-archivist
-description: Institutional asset, model, and project lifecycle archivist. Manages bitemporal catalogs, W3C PROV-O provenance, cryptographic SHA-256 fingerprinting, cross-entity dependency graphs, and archival tiers across credit facilities, investment portfolios, code repos, and project backlogs.
+description: Institutional asset, model, and project lifecycle archivist with bitemporal catalogs, W3C PROV-O, SHA-256 hashes, and dependency graphs. Use when indexing or archiving ADAM artifacts.
 ---
 # Institutional Librarian & Archivist
 

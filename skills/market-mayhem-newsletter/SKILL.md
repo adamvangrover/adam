@@ -1,6 +1,6 @@
 ---
 name: market-mayhem-newsletter
-description: Institutional global macro intelligence newsletter, cross-asset strategy generator, AFOS V3 Zero-Trust runtime monitor, and bitemporal Git conflict resolver (Market Mayhem & Fortress and Hunt, ADAM v30.1-R-Patch / AFOS V3 standard). Use when generating Market Mayhem briefs, resolving Git merge conflicts across Market Mayhem Markdown/Python/JSONL artifacts, building Cross-Asset Signal Integrity Matrices, running BLTC credit stress & QMC tail PD models, constructing 75/25 Barbell playbooks, auditing AFOS V3 consensus & SEC EDGAR filings, or emitting W3C PROV-O JSON-LD / JSONL telemetry ledgers.
+description: Global macro newsletter, cross-asset signal matrix, BLTC stress/Vasicek tail PD, 75/25 Barbell playbooks, and PROV-O telemetry. Use when drafting Market Mayhem briefs or resolving brief conflicts.
 ---
 
 # Market Mayhem & Fortress and Hunt Engine (ADAM v30.1-R-Patch / AFOS V3)

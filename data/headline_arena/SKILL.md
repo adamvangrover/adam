@@ -1,6 +1,6 @@
 ---
 name: headline-arena-hitl
-description: Human-in-the-loop forecasting loop for Headline Arena (headlinearena.com) — stage, review, dispatch, settle, learn. Use when reviewing performance, staging or submitting predictions to open challenges, auditing settlements, or tuning priors/confidence for the ADAM-Macro-Sentinel agent.
+description: Human-in-the-loop forecasting loop for Headline Arena (stage, review, dispatch, settle, learn). Use when staging predictions, auditing settlements, or tuning ADAM-Macro-Sentinel priors.
 ---
 
 # Headline Arena HITL Loop

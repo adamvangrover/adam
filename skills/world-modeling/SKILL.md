@@ -1,6 +1,6 @@
 ---
 name: world-modeling
-description: Multi-factor global macro world modeling, state vector tracking, cross-asset transmission mechanisms, scenario simulation, and regime shift classification. Use when modeling macroeconomic state transitions, systemic liquidity plumbing, yield curve dynamics, or cross-asset feedback loops.
+description: Multi-factor global macro world modeling, state vectors, cross-asset transmission, and regime-shift classification. Use when modeling macro transitions, liquidity plumbing, or yield-curve loops.
 ---
 # World Modeling & Macro State Engine
 

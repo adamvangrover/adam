@@ -1,6 +1,6 @@
 ---
 name: graph-credit-contagion
-description: Corporate hierarchy mapping, Liability Management Transaction (LMT) priming trees, Catala/Z3 covenant default-logic verification, FINOS CDM credit-event mapping, supply-chain counterparty networks, and Graph Neural Network (GNN) credit contagion modeling under Multiplicative Safety Gating (Layer 0 x Layer 1). Use when analyzing parent-subsidiary debt stacks, unrestricted subsidiary drop-downs, non-pro-rata uptier exchanges, or multi-obligor default cascades.
+description: Corporate hierarchy mapping, LMT priming trees, Catala/Z3 covenant default-logic verification, and GNN credit contagion modeling. Use for parent-sub debt stacks, IP dropdowns, or uptier cascades.
 ---
 # Graph Credit Contagion & LMT Priming Engine
 
