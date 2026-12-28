@@ -4,13 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fortress & Hunt - Advisory</title>
+    <link rel="stylesheet" href="../../shared/ui/adam_tokens.css">
+    <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print">
     <link rel="stylesheet" href="../styles.css">
     <style>
         body {
-            background-color: var(--fortress-bg);
-            color: var(--fortress-text);
-            font-family: 'Georgia', serif;
+            background-color: var(--adam-bg, var(--fortress-bg));
+            color: var(--adam-fg, var(--fortress-text));
+            font-family: var(--adam-font-sans, 'Georgia', serif);
         }
+        .fh-dec24-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+        .fh-card { background: var(--adam-surface, #121722); border: 1px solid var(--adam-border, #253045); border-radius: 8px; padding: 0.85rem; }
+        .fh-card-tail { border: 2px dashed var(--adam-danger, #f87171); background: rgba(248, 113, 113, 0.08); }
+        .fh-card h3 { margin: 0 0 0.25rem; font-size: 0.8rem; color: var(--adam-fg-muted, #9aa4b8); text-transform: uppercase; letter-spacing: 0.05em; }
+        .fh-card .val { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--adam-fg, #f3f6fc); }
+        .fh-card .meta-sm { font-size: 0.72rem; color: var(--adam-fg-muted, #9aa4b8); margin-top: 0.25rem; }
         .header {
             background-color: var(--fortress-primary);
             color: #fff;
@@ -63,6 +71,7 @@
         }
     </style>
     <link rel="stylesheet" href="style.css">
+    <script src="../../shared/ui/adam_shell.js" defer></script>
 </head>
 <body>
     <div class="header">
@@ -74,7 +83,59 @@
     </div>
     </div>
 
-    <div class="container">
+    <main id="main-content" class="container">
+        <section aria-label="Dec 24 Verified Market Tape (LIVE_OBSERVED)" data-epistemic-envelope="LIVE_OBSERVED">
+            <h2>Dec 24 Verified Macro &amp; Credit Tape</h2>
+            <div class="fh-dec24-grid">
+                <div class="fh-card" data-editorial-tag="[OBSERVED]">
+                    <h3>S&amp;P 500 (SPX)</h3>
+                    <div class="val">7,430.93</div>
+                    <div class="meta-sm">LIVE_OBSERVED · Dec 24 close</div>
+                </div>
+                <div class="fh-card" data-editorial-tag="[OBSERVED]">
+                    <h3>Micron (MU)</h3>
+                    <div class="val">$760.19</div>
+                    <div class="meta-sm">LIVE_OBSERVED · Dec 24 close</div>
+                </div>
+                <div class="fh-card" data-editorial-tag="[OBSERVED]">
+                    <h3>US 10Y Treasury</h3>
+                    <div class="val">5.04%</div>
+                    <div class="meta-sm">LIVE_OBSERVED · Treasury/YCharts</div>
+                </div>
+                <div class="fh-card" data-editorial-tag="[OBSERVED]">
+                    <h3>HY OAS (BAMLH0A0HYM2)</h3>
+                    <div class="val">355 bps</div>
+                    <div class="meta-sm">LIVE_OBSERVED · 365→355 bps</div>
+                </div>
+                <div class="fh-card" data-editorial-tag="[OBSERVED]">
+                    <h3>Brent Crude (Feb)</h3>
+                    <div class="val">$90.80</div>
+                    <div class="meta-sm">LIVE_OBSERVED · $95 stop (+4.63%)</div>
+                </div>
+                <div class="fh-card" data-editorial-tag="[OBSERVED]">
+                    <h3>SOFR</h3>
+                    <div class="val">4.03%</div>
+                    <div class="meta-sm">LIVE_OBSERVED · Nov 30 (Nov 27 3.98%)</div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-label="Segregated Stress Tail Envelope (STRESS_SIM_TAIL)" data-epistemic-envelope="STRESS_SIM_TAIL" class="fh-card fh-card-tail" style="margin-bottom:1.5rem;">
+            <h3>Segregated Stress Envelope — STRESS_SIM_TAIL (Never Blended with LIVE_OBSERVED)</h3>
+            <p class="meta-sm">Wave 8 FDIC / 8.20% 10Y tail shocks live exclusively in the isolated <a href="/adam/outlook-2027/">2027 Outlook Stress Lab</a> and are never aggregated with Dec 24 LIVE_OBSERVED marks.</p>
+        </section>
+
+        <div class="article card">
+            <h2>2027 Multi-Quarter Credit &amp; Macro Outlook</h2>
+            <div class="meta">Interactive PDIL Lab · <span data-editorial-tag="[REFRESHED]">REFRESHED</span></div>
+            <p>Stress-test 2027 SOFR, senior credit spreads, EBITDA haircuts, exit EV/EBITDA multiples, and 65/35–75/25 barbell carry with deterministic PROV-O traces.</p>
+            <a href="/adam/outlook-2027/" class="nav-link">Open 2027 Outlook Interactive Lab &rarr;</a>
+            &nbsp;&middot;&nbsp;
+            <a href="/adam/market-mayhem/" class="nav-link">Market Mayhem Desk &rarr;</a>
+            &nbsp;&middot;&nbsp;
+            <a href="/adam/directory/" class="nav-link">Site Directory &rarr;</a>
+        </div>
+
         <div class="article card">
             <h2>Q3 Macroeconomic Outlook</h2>
             <div class="meta">Published: October 2025 | Sector: Leveraged Finance</div>
@@ -94,6 +155,6 @@
         </div>
 
         <a href="../index.html" class="nav-link" style="display: inline-block; color: #f59e0b; border: 1px solid #f59e0b; padding: 5px 10px; margin-top: 20px; text-decoration: none;">&lt;&lt; RETURN TO FDOS DESKTOP</a>
-    </div>
+    </main>
 </body>
 </html>

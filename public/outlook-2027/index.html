@@ -7,8 +7,11 @@
   <meta name="description" content="Evergreen multimodal 2026 Year-End Lookback and 2027 Multi-Quarter Strategic Outlook with interactive PDIL scenario simulation, SVG visuals, audio briefing, and Machine AG-UI protocol." />
   <link rel="alternate" type="application/json" title="ADAM OS AG-UI Manifest" href="../../ag-ui.json" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>" />
+  <link rel="stylesheet" href="../../shared/ui/adam_tokens.css" />
+  <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print" />
   <link rel="stylesheet" href="../../assets/skins/tokens.css" />
   <link rel="stylesheet" href="../../assets/skins/skins.css" />
+  <script src="../../shared/ui/adam_shell.js" defer></script>
   <script src="../../assets/skins/skin-engine.js" defer></script>
   <script src="../../assets/js/deterministic-math.js" defer></script>
   <script src="../../assets/js/prov.js" defer></script>
@@ -339,6 +342,13 @@
             <label><span>Barbell Front Weight</span><strong id="val-barbell">65 / 35</strong></label>
             <input id="sl-barbell" type="range" min="50" max="85" step="5" value="65" />
           </div>
+          <div class="slider-row">
+            <label><span>Exit EV / EBITDA Multiple</span><strong id="val-ebitda-mult">7.5x</strong></label>
+            <input id="sl-ebitda-mult" type="range" min="4.0" max="12.0" step="0.5" value="7.5" />
+          </div>
+          <div id="tail-isolation-banner" data-epistemic-envelope="STRESS_SIM_TAIL" style="display:none;margin-top:0.65rem;padding:0.5rem 0.65rem;border:2px dashed var(--adam-danger,#f87171);border-radius:6px;background:rgba(248,113,113,0.1);font-size:0.72rem;">
+            <strong>STRESS_SIM_TAIL ISOLATED:</strong> Wave 8 tail simulation active — strictly segregated from LIVE_OBSERVED tape.
+          </div>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.85rem;">
             <button id="export-scenario-json" type="button" class="btn btn-primary">Export PROV-O JSON</button>
             <button id="copy-scenario-md" type="button" class="btn">Copy Markdown</button>
@@ -659,6 +669,7 @@
       const haircut = Number(document.getElementById("sl-haircut").value);
       const shock = Number(document.getElementById("sl-shock").value);
       const frontPct = Number(document.getElementById("sl-barbell").value);
+      const ebitdaMult = Number((document.getElementById("sl-ebitda-mult") || { value: 7.5 }).value);
       const frontW = frontPct / 100;
       const longW = Number((1 - frontW).toFixed(2));
 
@@ -667,6 +678,10 @@
       document.getElementById("val-haircut").textContent = haircut + "%";
       document.getElementById("val-shock").textContent = (shock >= 0 ? "+" : "") + shock + " bps";
       document.getElementById("val-barbell").textContent = frontPct + " / " + (100 - frontPct);
+      const multEl = document.getElementById("val-ebitda-mult");
+      if (multEl) multEl.textContent = ebitdaMult.toFixed(1) + "x";
+      const tailBanner = document.getElementById("tail-isolation-banner");
+      if (tailBanner) tailBanner.style.display = activeTag === "STRESS_SIM_TAIL" ? "block" : "none";
 
       const wfInputs = {
         ebitda: 185, capex: 28, seniorDebt: 820, mezzDebt: 210,
@@ -680,6 +695,9 @@
       };
       const wf = window.AdamMath.creditWaterfall(wfInputs);
       const bb = window.AdamMath.barbellCarry(bbInputs);
+      const stressedEbitda = wfInputs.ebitda * (1 - haircut / 100);
+      const impliedEvUsdM = Number((stressedEbitda * ebitdaMult).toFixed(2));
+      const equityCushionUsdM = Number((impliedEvUsdM - (wfInputs.seniorDebt + wfInputs.mezzDebt)).toFixed(2));
       const drift = activeTag === "STRESS_SIM_TAIL" ? -0.18 : (0.07 - haircut * 0.004);
       const vol = activeTag === "STRESS_SIM_TAIL" ? 0.42 : (0.16 + spread * 0.00018);
       const fan = window.AdamMath.monteCarloFan({ start: 100, drift: drift, vol: vol, steps: 4, dt: 0.25, paths: 250, seed: 2027 });
@@ -703,6 +721,7 @@
         <div class="metric-box"><div class="mono muted" style="font-size:0.66rem;">SENIOR APR / LEV</div><div class="kpi-val">${wf.seniorAprPct.toFixed(2)}%</div><div class="mono muted" style="font-size:0.66rem;">Lev ${wf.leverage.toFixed(2)}x · IC ${wf.interestCoverage.toFixed(2)}x</div></div>
         <div class="metric-box"><div class="mono muted" style="font-size:0.66rem;">BARBELL YIELD</div><div class="kpi-val">${bb.blendedYieldPct.toFixed(2)}%</div><div class="mono muted" style="font-size:0.66rem;">Dur ${bb.durationYears.toFixed(2)}y · BE ${bb.breakevenShockBps.toFixed(0)}bps</div></div>
         <div class="metric-box"><div class="mono muted" style="font-size:0.66rem;">NET CARRY+SHOCK</div><div class="kpi-val" style="color:${bb.netUsdM >= 0 ? "var(--adam-ok)" : "var(--adam-danger)"};">$${bb.netUsdM.toFixed(2)}M</div><div class="mono muted" style="font-size:0.66rem;">Carry $${bb.annualCarryUsdM.toFixed(2)}M</div></div>
+        <div class="metric-box" data-editorial-tag="[CALCULATED]"><div class="mono muted" style="font-size:0.66rem;">IMPLIED EV (${ebitdaMult.toFixed(1)}x)</div><div class="kpi-val" style="color:${equityCushionUsdM >= 0 ? "var(--adam-ok)" : "var(--adam-danger)"};">$${impliedEvUsdM.toFixed(1)}M</div><div class="mono muted" style="font-size:0.66rem;">Eq Cushion $${equityCushionUsdM.toFixed(1)}M</div></div>
       `;
 
       const maxDue = Math.max(1, wf.cfads, ...wf.waterfall.map((s) => Math.max(s.due, s.paid)));
@@ -802,8 +821,9 @@
       document.querySelectorAll("[data-preset]").forEach((b) => {
         b.addEventListener("click", () => applyPreset(b.getAttribute("data-preset")));
       });
-      ["sl-sofr", "sl-spread", "sl-haircut", "sl-shock", "sl-barbell"].forEach((id) => {
-        document.getElementById(id).addEventListener("input", () => runSimulation(false));
+      ["sl-sofr", "sl-spread", "sl-haircut", "sl-shock", "sl-barbell", "sl-ebitda-mult"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", () => runSimulation(false));
       });
 
       document.getElementById("agui-run-tool").addEventListener("click", () => runSimulation(true));
