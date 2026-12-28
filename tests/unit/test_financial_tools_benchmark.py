@@ -55,3 +55,17 @@ def test_company_facts_skip_segments_other_units_and_standard_tags():
       <g:Total contextRef="all" unitRef="usd">9</g:Total><co:Other contextRef="all" unitRef="usd">5</co:Other></xbrl>"""
     assert fetch_sec_filings.company_facts(instance.encode(), {"co:Total"}, {"accn": "a-1"}) == {
         "co:Total": [{"accn": "a-1", "start": "2025-01-01", "end": "2025-12-31", "val": 40}]}
+
+
+def test_fetch_handles_a_company_with_no_recent_filings(tmp_path, monkeypatch):
+    facts = {"cik": 789019, "entityName": "M", "facts": {"us-gaap": {"Assets": {"units": {"USD": [
+        {"accn": "a-1", "form": "10-K", "filed": "2026-02-01", "end": "2025-12-31", "val": 1}]}}}}}
+    replies = {fetch_sec_filings.TICKERS: {"0": {"ticker": "MSFT", "cik_str": 789019}},
+               fetch_sec_filings.FACTS.format(cik="0000789019"): facts}
+    out = tmp_path / "data" / "filings" / "companyfacts"
+    monkeypatch.setattr(fetch_sec_filings, "OUT", out)
+    monkeypatch.setattr(fetch_sec_filings, "_get", lambda url, agent: json.dumps(replies[url]).encode())
+    monkeypatch.setenv("SEC_USER_AGENT", "test")
+    monkeypatch.setattr("sys.argv", ["fetch", "MSFT", "--since", "2027-01-01"])
+    assert fetch_sec_filings.main() == 0
+    assert json.loads((out / "MSFT_0000789019.json").read_text())["facts"] == {"us-gaap": {}, "company": {}}

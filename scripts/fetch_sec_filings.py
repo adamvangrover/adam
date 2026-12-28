@@ -105,7 +105,8 @@ def main() -> int:
         path = OUT / f"{ticker}_{ciks[ticker]}.json"
         doc = trim(json.loads(_get(FACTS.format(cik=ciks[ticker]), agent)), args.since)
         if tags := company_tags(ciks[ticker]):
-            doc["facts"]["company"] = fetch_company_facts(ciks[ticker], doc["facts"]["us-gaap"]["Assets"]["units"]["USD"], tags, agent)
+            assets = doc["facts"]["us-gaap"].get("Assets", {"units": {"USD": []}})["units"]["USD"]
+            doc["facts"]["company"] = fetch_company_facts(ciks[ticker], assets, tags, agent)
         path.write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
         print(f"wrote {path.relative_to(OUT.parents[2])}")
     return 0
