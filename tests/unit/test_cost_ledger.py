@@ -75,6 +75,8 @@ def test_billed_amount_replaces_metered_and_variance_adds_up(ledger):
     assert result["mean_abs_error_pct"] == pytest.approx(5 / 15)
     split = costs.variance(_estimate(1, 10), _actual(1, 12, label="metered", quantity=11))
     assert (split["usage_usd"], split["price_usd"], split["total_usd"]) == (1, 1, 2)
+    calibrated = costs.variance(_estimate(1, 10, factor=1.5), _actual(1, 16, label="metered", quantity=10))
+    assert (calibrated["usage_usd"], calibrated["price_usd"]) == (0, 1)
 
 
 def test_calibration_is_used_only_after_it_wins_out_of_sample():

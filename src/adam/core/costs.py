@@ -246,13 +246,13 @@ def score(records: list[Any], category: str, minimum: int) -> dict[str, Any]:
 
 
 def variance(estimate: Estimate, actual: Actual) -> dict[str, float | None]:
-    """Split the miss into usage (at estimated prices) and everything else (price, calibration, fees)."""
+    """Split the miss into usage (at the estimate's calibrated prices) and everything else (price, fees)."""
     if not actual.lines:
         return {"total_usd": actual.usd - estimate.usd, "usage_usd": None, "price_usd": None}
     rates = {(x.item, x.unit): (x.usd / x.quantity if x.quantity else 0.0) for x in estimate.lines}
     if any((x.item, x.unit) not in rates for x in actual.lines):
         return {"total_usd": actual.usd - estimate.usd, "usage_usd": None, "price_usd": None}
-    at_estimated_prices = math.fsum(rates[(x.item, x.unit)] * x.quantity for x in actual.lines)
+    at_estimated_prices = estimate.calibration_factor * math.fsum(rates[(x.item, x.unit)] * x.quantity for x in actual.lines)
     return {"total_usd": actual.usd - estimate.usd, "usage_usd": at_estimated_prices - estimate.usd,
             "price_usd": actual.usd - at_estimated_prices}
 
