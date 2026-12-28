@@ -1,0 +1,29 @@
+{
+  "ruleset_id": "filing_line_items.v1",
+  "taxonomy": "us-gaap",
+  "note": "Each line item lists formulas in order of preference. A formula is used only when every tag is in the same filing for the same period. sum adds tags; tags listed in optional are added when reported.",
+  "line_items": {
+    "revenue": [{"sum": ["RevenueFromContractWithCustomerExcludingAssessedTax"]}, {"sum": ["Revenues"]}],
+    "operating income": [{"sum": ["OperatingIncomeLoss"]}],
+    "net income": [{"sum": ["NetIncomeLoss"]}],
+    "ebitda": [
+      {"sum": ["OperatingIncomeLoss", "DepreciationDepletionAndAmortization"]},
+      {"sum": ["OperatingIncomeLoss", "DepreciationAndAmortization"]},
+      {"sum": ["OperatingIncomeLoss", "DepreciationAmortizationAndAccretionNet"]},
+      {"sum": ["OperatingIncomeLoss", "Depreciation", "AmortizationOfIntangibleAssets"]}
+    ],
+    "interest expense": [{"sum": ["InterestExpense"]}, {"sum": ["InterestExpenseNonoperating"]}, {"sum": ["InterestExpenseDebt"]}],
+    "total debt": [
+      {"sum": ["LongTermDebtNoncurrent", "LongTermDebtCurrent"], "optional": ["CommercialPaper", "ShortTermBorrowings"]},
+      {"sum": ["LongTermDebtAndCapitalLeaseObligations", "LongTermDebtAndCapitalLeaseObligationsCurrent"]},
+      {"sum": ["DebtAndCapitalLeaseObligations"]},
+      {"sum": ["LongTermDebtAndCapitalLeaseObligations", "DebtCurrent"]},
+      {"sum": ["LongTermDebtNoncurrent", "DebtCurrent"]}
+    ],
+    "cash": [{"sum": ["CashAndCashEquivalentsAtCarryingValue"]}],
+    "total assets": [{"sum": ["Assets"]}],
+    "total liabilities": [{"sum": ["Liabilities"]}],
+    "equity": [{"sum": ["StockholdersEquity"]}],
+    "capital expenditures": [{"sum": ["PaymentsToAcquirePropertyPlantAndEquipment"]}, {"sum": ["PaymentsToAcquireProductiveAssets"]}]
+  }
+}

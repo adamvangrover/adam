@@ -1,0 +1,13 @@
+{
+  "ruleset_id": "example-first-lien-v1",
+  "jsonLogic_version": "covenants.example-first-lien.v1",
+  "illustrative": true,
+  "source": {"document": "None. Illustrative levels only; copy this file and use the levels in the credit agreement.", "sha256": null},
+  "addback_cap": {"pct": 0.25, "basis": "before_addbacks"},
+  "cash_netting_cap": 100000000,
+  "hitl_cushion_pct": 0.05,
+  "rules": {
+    "maximum first-lien net leverage": {"<=": [{"var": "first_lien_net_leverage"}, 5.0]},
+    "minimum fixed charge coverage": {">=": [{"var": "fccr"}, 1.1]}
+  }
+}
