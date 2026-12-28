@@ -2,6 +2,7 @@
 
 The manifest is tool-generated (`adam verify --write-manifest`); never hand-edit it. Any missing or mismatched
 protected asset, or a PDIL ruleset whose digest is not pinned, makes `evaluator_integrity_ok` false → Layer 0 FAIL.
+Signatures live outside the file as GitHub attestations (docs/TRUSTED_MANIFEST.md).
 """
 
 from __future__ import annotations
@@ -24,9 +25,6 @@ PROTECTED_ASSETS = (
     "src/adam/core/verify.py",
 )
 PDIL_RULESETS = ("reports/market_mayhem/2026-11-25/pdil_v30_next.json",)
-UNSIGNED = {"approved_by": None, "approved_at": None, "base_ref": None,
-            "note": "Reviewer sign-off: after a manual diff of protected assets against the base branch, fill in "
-                    "approved_by/approved_at/base_ref (adam verify --write-manifest --approved-by ... --base-ref ...)."}
 PROV_CONTEXT = {"prov": "http://www.w3.org/ns/prov#", "adam": "https://github.com/adamvangrover/adam/ns#"}
 
 
@@ -34,7 +32,7 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_manifest(root: Path = REPO_ROOT, approval: dict[str, Any] | None = None) -> dict[str, Any]:
+def build_manifest(root: Path = REPO_ROOT) -> dict[str, Any]:
     rulesets = {}
     for rel in PDIL_RULESETS:
         version = json.loads((root / rel).read_text(encoding="utf-8"))["jsonLogic_version"]
@@ -45,20 +43,7 @@ def build_manifest(root: Path = REPO_ROOT, approval: dict[str, Any] | None = Non
         "generated_by": "adam verify --write-manifest",
         "assets": {rel: sha256_file(root / rel) for rel in PROTECTED_ASSETS},
         "pdil_rulesets": rulesets,
-        "approval": {**UNSIGNED, **(approval or {})},
     }
-
-
-def approval_status(manifest: dict[str, Any] | None) -> str:
-    """Informational only: sign-off is a manual reviewer step; CODEOWNERS enforces review on GitHub."""
-    approval = (manifest or {}).get("approval") or {}
-    if not isinstance(approval, dict):
-        return "MALFORMED (approval must be an object)"
-    if not approval.get("approved_by"):
-        return "UNSIGNED (reviewer sign-off pending)"
-    if not approval.get("base_ref"):
-        return f"INCOMPLETE (signed by {approval['approved_by']} without base_ref)"
-    return f"signed by {approval['approved_by']} at {approval.get('approved_at')} against {approval.get('base_ref')}"
 
 
 def load_manifest(path: Path = MANIFEST) -> dict[str, Any] | None:

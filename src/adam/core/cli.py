@@ -17,7 +17,7 @@ import yaml
 from src.adam.core.adapters.local import FileHaltLatch
 from src.adam.core.adapters.registry import REPO_ROOT, AdapterConfigError, load_adapters
 from src.adam.core.slice import KitError, evaluate_kit
-from src.adam.core.verify import MANIFEST, approval_status, build_manifest, load_manifest, manifest_findings
+from src.adam.core.verify import MANIFEST, build_manifest, load_manifest, manifest_findings
 
 HOLD, FAIL = 2, 4
 DEFAULT_KIT = REPO_ROOT / "reports" / "market_mayhem" / "2026-11-25"
@@ -47,8 +47,6 @@ def _parser() -> argparse.ArgumentParser:
 
     ve = sub.add_parser("verify", help="check protected evaluator assets against config/trusted_manifest.json")
     ve.add_argument("--write-manifest", action="store_true", help="regenerate the manifest (reviewed change only)")
-    ve.add_argument("--approved-by", help="with --write-manifest: reviewer sign-off after a manual base-branch diff")
-    ve.add_argument("--base-ref", help="with --write-manifest: base branch/commit the reviewer diffed against")
 
     sub.add_parser("halt-status", help="report the kill latch state (exit 2 when set)")
 
@@ -116,23 +114,11 @@ def _print(report: dict, as_json: bool) -> None:
         print(f"  violation: {violation}")
 
 
-def _verify(write: bool, approved_by: str | None = None, base_ref: str | None = None) -> int:
-    if approved_by and not base_ref:
-        print("adam verify: --approved-by requires --base-ref (the revision you diffed against)")
-        return FAIL
+def _verify(write: bool) -> int:
     if write:
-        approval = (
-            {"approved_by": approved_by, "base_ref": base_ref, "approved_at": datetime.now(timezone.utc).isoformat()}
-            if approved_by
-            else None
-        )
-        MANIFEST.write_text(
-            json.dumps(build_manifest(approval=approval), indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+        MANIFEST.write_text(json.dumps(build_manifest(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"adam verify: wrote {MANIFEST.relative_to(REPO_ROOT)}")
-    manifest = load_manifest()
-    findings = manifest_findings(manifest)
-    print(f"  approval: {approval_status(manifest)}")
+    findings = manifest_findings(load_manifest())
     for finding in findings:
         print(f"  integrity: {finding}")
     print(f"adam verify: {'FAIL' if findings else 'PASS'} (evaluator_integrity_ok={not findings})")
@@ -298,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
         print("adam: kill latch clear")
         return 0
     if args.command == "verify":
-        return _verify(args.write_manifest, args.approved_by, args.base_ref)
+        return _verify(args.write_manifest)
     if args.command == "list":
         return _cmd_list(args.json)
     if args.command == "doctor":

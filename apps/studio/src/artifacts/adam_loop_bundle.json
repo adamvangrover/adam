@@ -4,10 +4,10 @@
     "artifacts": [
       {
         "artifact_id": "trusted_manifest",
-        "notes": "approved_by=None",
+        "notes": "digests match",
         "path": "config/trusted_manifest.json",
-        "sha256": "sha256:5cc404066afc833bda4ef969245aa69a4a1b4e977b47053b24a5bf2e438d81f9",
-        "status": "PENDING_SEAL"
+        "sha256": "sha256:8e66147cab13a75866473923ea5d83562b733d7fe699b91b56db8aebbd2ae065",
+        "status": "READY"
       },
       {
         "artifact_id": "pdil_ruleset",
@@ -38,18 +38,13 @@
         "status": "READY"
       }
     ],
-    "cli_handoff": "adam verify --write-manifest --approved-by adamvangrover --base-ref main",
-    "seal_status": "MANIFEST_UNSIGNED",
+    "cli_handoff": "gh attestation verify config/trusted_manifest.json --repo adamvangrover/adam --signer-workflow adamvangrover/adam/.github/workflows/trusted-manifest-attest.yml --source-ref refs/heads/main",
+    "seal_status": "PENDING_EVIDENCE_SEAL",
     "snapshot_id": "CAPTURE_PASS1",
     "target_seal_utc": "2026-12-31T21:05:00Z"
   },
-  "manifest_approval": {
-    "approved_at": null,
-    "approved_by": null,
-    "base_ref": null,
-    "note": "Reviewer sign-off: after a manual diff of protected assets against the base branch, fill in approved_by/approved_at/base_ref (adam verify --write-manifest --approved-by ... --base-ref ...)."
-  },
-  "manifest_signed": false,
+  "manifest_ok": true,
+  "manifest_signature": "gh attestation verify config/trusted_manifest.json --repo adamvangrover/adam --signer-workflow adamvangrover/adam/.github/workflows/trusted-manifest-attest.yml --source-ref refs/heads/main",
   "prov_context": {
     "adam": "https://github.com/adamvangrover/adam/ns#",
     "prov": "http://www.w3.org/ns/prov#",

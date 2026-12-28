@@ -404,8 +404,8 @@ function renderLoopBundle(doc) {
   rows($("capture-summary"), [
     ["Snapshot ID", cap.snapshot_id],
     ["Target Seal Window (UTC)", cap.target_seal_utc],
-    ["Manifest Signed", doc.manifest_signed ? "YES" : "NO", doc.manifest_signed ? "PASS" : "HOLD"],
-    ["Manifest Approval", doc.manifest_approval],
+    ["Manifest Digests", ...(doc.manifest_ok === undefined ? ["NOT RECORDED", "HOLD"] : doc.manifest_ok ? ["MATCH", "PASS"] : ["MISMATCH", "FAIL"])],
+    ["Check Signature", doc.manifest_signature],
     ["Local CLI Seal Handoff", cap.cli_handoff],
   ]);
   const tbody = $("capture-rows");

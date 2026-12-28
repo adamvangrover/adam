@@ -1,0 +1,57 @@
+name: Trusted Manifest Attestation
+
+# Signs config/trusted_manifest.json when it changes on main, then checks files, manifest and signature every day.
+# Signatures are stored by GitHub, so nothing is committed back. See docs/TRUSTED_MANIFEST.md.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - config/trusted_manifest.json
+      - .github/workflows/trusted-manifest-attest.yml
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  attest:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Files match the manifest
+        run: python3 -m adam_os.cli verify
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: config/trusted_manifest.json
+
+  check:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Files match the manifest
+        run: python3 -m adam_os.cli verify
+      - name: Manifest has a valid signature from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify config/trusted_manifest.json --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/trusted-manifest-attest.yml" \
+            --source-ref refs/heads/main

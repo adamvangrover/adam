@@ -175,3 +175,13 @@ def test_publish_studio_artifacts_handles_active_kill_latch(tmp_path: Path, monk
     assert report["layer0_status"] == "HOLD"
     assert report["exit_code"] == 2
     assert "maintenance halt" in report["error"]
+
+
+def test_loop_bundle_checks_digests_independently_of_layer0(monkeypatch):
+    import scripts.publish_studio_artifacts as pub
+
+    assert pub._adam_loop_bundle({"layer0_status": "FAIL"}, "sha256:x")["manifest_ok"] is True
+    monkeypatch.setattr(pub, "manifest_findings", lambda manifest: ["protected asset digest mismatch: x"])
+    bundle = pub._adam_loop_bundle({"layer0_status": "HOLD"}, "sha256:x")
+    assert bundle["manifest_ok"] is False
+    assert bundle["capture_pass1"]["seal_status"] == "MANIFEST_MISMATCH"
