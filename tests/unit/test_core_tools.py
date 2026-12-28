@@ -150,6 +150,14 @@ def test_evidence_lookup_separates_usable_from_pending():
     assert evidence.lookup("")["status"] == "ERROR"
 
 
+def test_evidence_file_hash_is_usable_only_for_observed_data():
+    from src.adam.core.tools.common import REPO_ROOT, file_sha256
+
+    fixture = REPO_ROOT / "reports/market_mayhem/2026-11-25/market_mayhem_2026_11_25.csv"
+    assert evidence.lookup(file_sha256(fixture))["status"] == "NOT_USABLE"
+    assert evidence.lookup(file_sha256(REPO_ROOT / "data/observed/2026H2_observed.json"))["status"] == "FOUND"
+
+
 def test_evidence_lookup_reports_a_corrupt_registry(tmp_path):
     (tmp_path / "state").mkdir()
     (tmp_path / "state/observations.jsonl").write_text("{broken\n")

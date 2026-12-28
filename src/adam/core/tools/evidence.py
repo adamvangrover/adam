@@ -11,6 +11,8 @@ from src.adam.core.tools.common import REPO_ROOT, file_sha256, prov
 ENVELOPES = "reports/market_mayhem/**/*.prov.json"
 OBSERVATIONS = "state/observations.jsonl"
 FILE_GLOBS = ("data/filings/**/*.json", "data/observed/*.json", "data/snapshots/*.jsonl", "reports/market_mayhem/*/*")
+# Snapshots are simulated ticks, and report files can hold pending evidence, so a hash match does not make them usable.
+USABLE_FILES = ("data/filings/", "data/observed/")
 USABLE_CLASSES = ("OBSERVED", "CALCULATED")
 MAX_RECORDS = 20
 
@@ -50,8 +52,8 @@ def _files(root: Path, key: str) -> list[dict[str, Any]]:
     if len(key) != 64:
         return []
     paths = sorted({path for pattern in FILE_GLOBS for path in root.glob(pattern) if path.is_file()})
-    return [{"kind": "file", "path": str(path.relative_to(root)), "usable": True, "record": {"sha256": key}}
-            for path in paths if file_sha256(path) == key]
+    matches = [path.relative_to(root).as_posix() for path in paths if file_sha256(path) == key]
+    return [{"kind": "file", "path": rel, "usable": rel.startswith(USABLE_FILES), "record": {"sha256": key}} for rel in matches]
 
 
 def lookup(evidence_id: str, *, root: Path = REPO_ROOT) -> dict[str, Any]:
