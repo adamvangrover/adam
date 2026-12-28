@@ -79,7 +79,7 @@ def covenant_headroom(ebitda: Any, total_debt: Any, interest_expense: Any, rules
             else max(number(first_lien_debt, "first_lien_debt") - netted, Decimal(0)),
             "fccr": interest, "dscr": None if debt_service is None else number(debt_service, "debt_service"),
         }
-        kernel, tests = JsonLogicKernel(), []
+        kernel, tests, cushions = JsonLogicKernel(), [], []
         for name, rule in ruleset["rules"].items():
             op, metric, level = _threshold(rule)
             amount = amounts[metric]
@@ -90,13 +90,14 @@ def covenant_headroom(ebitda: Any, total_debt: Any, interest_expense: Any, rules
             value = amount / adjusted if op == "<=" else adjusted / amount
             breakeven = amount / level if op == "<=" else amount * level
             passed = kernel.evaluate(ruleset, name, {metric: float(value)})
+            cushions.append(ONE - breakeven / adjusted)
             tests.append({"covenant": name, "metric": metric, "actual": as_float(value, 4), "level": as_float(level, 4),
                           "passed": bool(passed), "breach_ebitda": as_float(breakeven, 2),
-                          "ebitda_cushion_pct": as_float(ONE - breakeven / adjusted)})
-        floor = float(number(ruleset.get("hitl_cushion_pct"), "hitl_cushion_pct"))
+                          "ebitda_cushion_pct": as_float(cushions[-1])})
+        floor = number(ruleset.get("hitl_cushion_pct"), "hitl_cushion_pct")
     except (KeyError, TypeError, ValueError) as exc:
         return hold(str(exc))
-    cushion = min(test["ebitda_cushion_pct"] for test in tests)
+    cushion = min(cushions)
     failed = not all(test["passed"] for test in tests)
     illustrative = bool(ruleset.get("illustrative"))
     thin = cushion < floor
@@ -105,7 +106,7 @@ def covenant_headroom(ebitda: Any, total_debt: Any, interest_expense: Any, rules
         "status": "FAIL" if failed else "HOLD" if thin or illustrative else "PASS",
         "reason": "covenant breached" if failed else "illustrative ruleset" if illustrative
         else f"EBITDA cushion is below {floor:.0%}" if thin else None,
-        "adjusted_ebitda": as_float(adjusted, 2), "tests": tests, "ebitda_cushion_pct": cushion,
+        "adjusted_ebitda": as_float(adjusted, 2), "tests": tests, "ebitda_cushion_pct": as_float(cushion),
         "hitl_required": failed or thin or illustrative, "jsonLogic_version": ruleset["jsonLogic_version"],
         "prov_o_audit_trail": prov("covenant_headroom_calc", inputs, [f"assets/covenants/{path.name}", f"sha256:{file_sha256(path)}"]),
     }

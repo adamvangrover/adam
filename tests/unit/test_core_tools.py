@@ -86,10 +86,10 @@ def test_covenant_cushion_applies_addback_and_cash_caps(tmp_path):
     assert (result["status"], result["ebitda_cushion_pct"], result["hitl_required"]) == ("PASS", 0.2, False)
 
 
-@pytest.mark.parametrize("debt, status", [(480, "HOLD"), (500, "HOLD"), (500.01, "FAIL")])
+@pytest.mark.parametrize("debt, status", [(475, "PASS"), (475.0000001, "HOLD"), (500, "HOLD"), (500.01, "FAIL")])
 def test_covenant_thin_cushion_holds_and_breach_fails(tmp_path, debt, status):
     result = covenant_headroom(100, debt, 20, "deal", covenants_dir=_covenants(tmp_path))
-    assert (result["status"], result["hitl_required"]) == (status, True)
+    assert (result["status"], result["hitl_required"]) == (status, status != "PASS")
 
 
 def test_covenant_missing_ruleset_input_or_version_never_passes(tmp_path):
