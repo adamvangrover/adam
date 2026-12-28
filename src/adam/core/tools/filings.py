@@ -48,6 +48,25 @@ def _value(gaap: dict[str, Any], tag: str, form: str, accn: str, end: str) -> De
     return Decimal(values.pop()) if values else None
 
 
+def _depreciation_tag(gaap: dict[str, Any], check: dict[str, Any], form: str, accn: str, end: str) -> str:
+    """Pick the tag holding all depreciation and amortization, or raise when the filing does not give one exact figure."""
+    def value(tag: str) -> Decimal | None:
+        return _value(gaap, tag, form, accn, end)
+
+    totals = {tag: found for tag in check["totals"] if (found := value(tag)) is not None}
+    if totals:
+        largest = max(totals, key=lambda tag: totals[tag])
+        # A smaller total is explained only when it leaves out exactly the amortization of intangibles.
+        explained = (totals[largest], totals[largest] - (value(check["amortization"]) or 0))
+        if any(total not in explained for total in totals.values()):
+            raise ValueError(f"depreciation totals disagree in filing {accn}")
+        return largest
+    depreciation = value(check["depreciation"])
+    if depreciation and depreciation % check["rounded_to_usd"] == 0:
+        raise ValueError(f"depreciation is only given as a rounded note amount in filing {accn}")
+    return check["depreciation"]
+
+
 def parse_line_item(entity: str, filing_type: str, line_item: str, *, facts_dir: Path = FACTS_DIR) -> dict[str, Any]:
     """Return a value from the entity's latest stored filing of this type, or value=None with the reason."""
     out: dict[str, Any] = {"entity_ticker": entity, "filing_type": filing_type, "line_item": line_item,
@@ -71,6 +90,9 @@ def parse_line_item(entity: str, filing_type: str, line_item: str, *, facts_dir:
         rules = json.loads(LINE_ITEMS.read_text(encoding="utf-8"))
         name = line_item.strip().removeprefix("us-gaap:")
         formulas = rules["line_items"].get(name.lower()) or [{"sum": [name]}]
+        if name.lower() == "ebitda":
+            tag = _depreciation_tag(gaap, rules["depreciation_check"], filing_type, accn, end)
+            formulas = [formula for formula in formulas if tag in formula["sum"]]
         for formula in formulas:
             parts = {tag: _value(gaap, tag, filing_type, accn, end) for tag in formula["sum"]}
             if any(value is None for value in parts.values()):
