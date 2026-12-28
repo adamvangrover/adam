@@ -1,3 +1,8 @@
+---
+name: adam-harness-v3
+description: Rules for the ADAM v30.next System 2 harness (h_ctx, h_ctrl, h_ver), including model client settings and the pre-stop completeness gate. Use when changing or debugging the harness, its model clients or its structured outputs.
+---
+
 # adam-harness-v3
 
 Governed System 2 harness specification (`h_ctx`, `h_ctrl`, `h_ver`) for ADAM v30.next.

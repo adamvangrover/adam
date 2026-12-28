@@ -12,9 +12,7 @@ description: >
   institutional research, credit market analysis, portfolio positioning,
   investment strategy, or financial market intelligence.
 
-allowed-tools:
-  - web.search
-  - python
+allowed-tools: web.search python
 ---
 
 # Market Mayhem

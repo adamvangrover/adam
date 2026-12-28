@@ -1,3 +1,8 @@
+---
+name: adam-model-eval-router
+description: Gates for evaluating, routing and promoting models in ADAM. Use when adding a model to the registry, running model regression gates or changing routing.
+---
+
 # adam-model-eval-router
 
 Governed multi-family model evaluation and routing skill for ADAM (Path B staging → Path A promotion).
