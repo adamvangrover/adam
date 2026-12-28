@@ -229,7 +229,7 @@ def score(records: list[Any], category: str, minimum: int) -> dict[str, Any]:
     issued = [abs(e.usd - a.usd) / a.usd for e, a in pairs]
     raw_tail, scaled_tail = [], []
     for estimate, actual in pairs:
-        known = [p for p in pairs if p[1].at <= estimate.at]
+        known = _pairs([r for r in records if r.at <= estimate.at], category)
         if len(known) >= minimum:
             raw_tail.append(abs(estimate.raw_usd - actual.usd) / actual.usd)
             scaled_tail.append(abs(estimate.raw_usd * _factor(known) - actual.usd) / actual.usd)

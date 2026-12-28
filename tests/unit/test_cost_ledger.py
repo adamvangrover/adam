@@ -87,6 +87,12 @@ def test_calibration_is_used_only_after_it_wins_out_of_sample():
     assert costs.score(noisy, "compute", 5)["calibration_factor"] == 1.0
 
 
+def test_a_later_invoice_does_not_erase_what_was_known_at_the_time():
+    rows = [row for i in range(10) for row in (_estimate(i, 10, day=i), _actual(i, 15, day=i + 0.5, label="metered", quantity=15))]
+    invoices = [_actual(i, 15, day=20) for i in range(10)]
+    assert costs.score(rows + invoices, "compute", 5)["calibration_factor"] == pytest.approx(1.5)
+
+
 def test_calibration_cannot_see_actuals_that_arrive_after_the_estimate():
     late = [_estimate(i, 10, day=0) for i in range(10)] + [_actual(i, 15, day=1) for i in range(10)]
     assert costs.score(late, "compute", 5)["holdout_count"] == 0
