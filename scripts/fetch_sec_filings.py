@@ -19,7 +19,7 @@ FACTS = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 
 
 def _get(url: str, agent: str) -> dict:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": agent}), timeout=60) as resp:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": agent}), timeout=60) as resp:  # nosec B310 - https only, fixed hosts
         return json.load(resp)
 
 
