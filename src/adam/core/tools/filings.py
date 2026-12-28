@@ -92,6 +92,7 @@ def parse_line_item(entity: str, filing_type: str, line_item: str, *, facts_dir:
         "status": "OK",
         "epistemic_class": "OBSERVED" if len(parts) == 1 else "CALCULATED",
         "components": {tag: as_float(value, 2) for tag, value in parts.items()},
+        "optional_not_tagged": sorted(tag for tag, value in extra.items() if value is None),
         "period_end": end,
         "filed": latest["filed"],
         "accession_number": accn,

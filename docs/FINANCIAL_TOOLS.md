@@ -26,6 +26,8 @@ SEC_USER_AGENT="Your Name you@example.com" python scripts/fetch_sec_filings.py T
   EBITDA is often unavailable for those quarters.
 - EBITDA is operating income plus depreciation and amortization, before any credit agreement add-backs.
 
+- Total debt includes finance leases. `optional_not_tagged` lists debt items the filing did not tag, so check those.
+
 ## Covenants
 
 Copy `assets/covenants/example-first-lien-v1.json`, enter the levels and caps from the credit agreement, record the

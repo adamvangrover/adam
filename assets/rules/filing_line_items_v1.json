@@ -1,7 +1,7 @@
 {
   "ruleset_id": "filing_line_items.v1",
   "taxonomy": "us-gaap",
-  "note": "Each line item lists formulas in order of preference. A formula is used only when every tag is in the same filing for the same period. sum adds tags; tags listed in optional are added when reported.",
+  "note": "Each line item lists formulas in order of preference. A formula is used only when every tag is in the same filing for the same period. sum adds tags; tags listed in optional are added when reported, and listed in optional_not_tagged when not. Total debt includes finance leases.",
   "line_items": {
     "revenue": [{"sum": ["RevenueFromContractWithCustomerExcludingAssessedTax"]}, {"sum": ["Revenues"]}],
     "operating income": [{"sum": ["OperatingIncomeLoss"]}],
@@ -14,12 +14,13 @@
     ],
     "interest expense": [{"sum": ["InterestExpense"]}, {"sum": ["InterestExpenseNonoperating"]}, {"sum": ["InterestExpenseDebt"]}],
     "total debt": [
-      {"sum": ["LongTermDebtNoncurrent", "LongTermDebtCurrent"], "optional": ["CommercialPaper", "ShortTermBorrowings"]},
-      {"sum": ["LongTermDebtAndCapitalLeaseObligations", "LongTermDebtAndCapitalLeaseObligationsCurrent"]},
       {"sum": ["DebtAndCapitalLeaseObligations"]},
+      {"sum": ["LongTermDebtAndCapitalLeaseObligations", "LongTermDebtAndCapitalLeaseObligationsCurrent"]},
       {"sum": ["LongTermDebtAndCapitalLeaseObligations", "DebtCurrent"]},
-      {"sum": ["LongTermDebtNoncurrent", "DebtCurrent"]}
+      {"sum": ["LongTermDebtNoncurrent", "LongTermDebtCurrent"], "optional": ["FinanceLeaseLiability", "CommercialPaper", "ShortTermBorrowings"]},
+      {"sum": ["LongTermDebtNoncurrent", "DebtCurrent"], "optional": ["FinanceLeaseLiability"]}
     ],
+    "finance leases": [{"sum": ["FinanceLeaseLiability"]}, {"sum": ["FinanceLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent"]}],
     "cash": [{"sum": ["CashAndCashEquivalentsAtCarryingValue"]}],
     "total assets": [{"sum": ["Assets"]}],
     "total liabilities": [{"sum": ["Liabilities"]}],

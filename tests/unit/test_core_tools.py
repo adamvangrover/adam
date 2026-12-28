@@ -26,6 +26,13 @@ def test_filing_parser_reads_real_micron_10k():
     assert parse_line_item("MU", "10-K", "Total Debt")["value"] == 5_179_000_000
 
 
+def test_total_debt_includes_finance_leases_for_every_issuer():
+    msft = parse_line_item("MSFT", "10-K", "Total Debt")
+    assert msft["value"] == 40_294_000_000 + 66_594_000_000
+    assert msft["optional_not_tagged"] == ["CommercialPaper", "ShortTermBorrowings"]
+    assert parse_line_item("MU", "10-K", "Finance Leases")["value"] == 2_387_000_000
+
+
 @pytest.mark.parametrize("args", [("ZZZZ", "10-K", "EBITDA"), ("MU", "8-K", "EBITDA"), ("MU", "10-K", "Not A Tag"),
                                   ("../MU", "10-K", "EBITDA")])
 def test_filing_parser_never_invents_a_value(args):
