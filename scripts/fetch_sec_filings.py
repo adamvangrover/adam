@@ -51,7 +51,7 @@ def company_facts(instance: bytes, tags: set[str], filing: dict) -> dict[str, li
     for fact in root:
         namespace, _, name = fact.tag[1:].partition("}")
         period = periods.get(fact.get("contextRef"))
-        if name not in names or "fasb.org" in namespace or not period or fact.get("unitRef") not in usd or not fact.text:
+        if name not in names or namespace.startswith("http://fasb.org/") or not period or fact.get("unitRef") not in usd or not fact.text:
             continue
         row = {**filing, "end": period.get("instant") or period["endDate"], "val": int(fact.text)}
         if "startDate" in period:
