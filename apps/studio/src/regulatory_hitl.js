@@ -94,7 +94,25 @@ function updateActionState() {
   $("btn-reject").disabled = !(baseReady && reasonCode);
 }
 
-function renderPacket(pkt) {
+function normalizePacket(raw) {
+  if (raw && raw.verification_record && !raw.retrieved_claims) {
+    const vr = raw.verification_record;
+    return {
+      trace_id: vr.trace_id,
+      producer_model: vr.producer_model,
+      verifier_model: vr.verifier_model,
+      scores: vr.scores || {},
+      citations: vr.citations || [],
+      gate_decision: vr.gate_decision || {},
+      retrieved_claims: [],
+      conflict_resolution: {},
+    };
+  }
+  return raw;
+}
+
+function renderPacket(rawPkt) {
+  const pkt = normalizePacket(rawPkt);
   activePacket = pkt;
   const gate = pkt.gate_decision || {};
   const badge = $("gate-badge");
@@ -153,6 +171,8 @@ function renderPacket(pkt) {
     $("reviewer-role").value = gate.required_reviewer_role;
   }
   $("inspected-check").checked = false;
+  $("rationale").value = "";
+  $("reason-code").value = "";
   $("decision-out").hidden = true;
   $("decision-msg").textContent = "";
   $("review-workspace").hidden = false;

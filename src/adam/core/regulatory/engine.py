@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -358,6 +359,28 @@ class RegulatoryPipeline:
         )
         sealed = self.audit_logger.append(record)
 
+        hitl_packet = {
+            **envelope.model_dump(),
+            "jurisdiction": jurisdiction,
+            "producer_model": effective_scores.producer_family,
+            "verifier_model": effective_scores.verifier_family,
+            "scores": effective_scores.model_dump(),
+            "citations": [
+                {
+                    "statement_span": list(c.statement_span),
+                    "source_id": c.source_id,
+                    "chunk_hash": c.chunk_hash,
+                    "exact_quote": c.exact_quote,
+                }
+                for c in (citations or [])
+            ],
+            "gate_decision": {
+                "status": gate_status.value,
+                "trigger_reason": trigger_reason,
+                "required_reviewer_role": reviewer_role,
+            },
+        }
+
         result = {
             "cache_hit": False,
             "is_negative_cache": False,
@@ -369,6 +392,7 @@ class RegulatoryPipeline:
             "audit_record": sealed,
             "template_a_json": envelope.to_template_json(),
             "template_b_yaml": handoff.to_template_yaml(),
+            "hitl_packet_json": json.dumps(hitl_packet, indent=2),
         }
 
         sources = {c.source_system for c in claims}
