@@ -266,9 +266,37 @@ class RegulatoryPipeline:
             active_golden_source_hash=active_golden_source_hash,
         )
 
-        cached = self.cache.get(cache_key)
-        if cached is not None:
-            return {"cache_hit": True, "is_negative_cache": cached.is_negative, **cached.value}
+        evidence_hash = hashlib.sha256(
+            "|".join(
+                sorted(f"{c.source_system}:{c.document_id}:{c.chunk_hash}:{c.extracted_value}" for c in claims)
+            ).encode("utf-8")
+        ).hexdigest()
+
+        cached = None if is_write_or_filing else self.cache.get(cache_key)
+        if cached is not None and cached.value.get("_evidence_hash") == evidence_hash:
+            cached_record: AuditRecord = cached.value["audit_record"]
+            hit_record = self.audit_logger.append(
+                AuditRecord(
+                    trace_id=trace_id,
+                    timestamp_utc=datetime.now(timezone.utc).isoformat(),
+                    tenant_id=tenant_id,
+                    jurisdiction=jurisdiction,
+                    policy_version=policy_version,
+                    cache_key=cache_key,
+                    conflict_result=cached_record.conflict_result,
+                    verification=cached_record.verification,
+                    gate_status=cached_record.gate_status,
+                    trigger_reason=cached_record.trigger_reason,
+                    required_reviewer_role=cached_record.required_reviewer_role,
+                    prev_log_hash=self.audit_logger.last_hash,
+                )
+            )
+            return {
+                **{k: v for k, v in cached.value.items() if k != "_evidence_hash"},
+                "cache_hit": True,
+                "is_negative_cache": cached.is_negative,
+                "audit_record": hit_record,
+            }
 
         conflict = resolve_conflicts(
             claims,
@@ -344,10 +372,11 @@ class RegulatoryPipeline:
         }
 
         sources = {c.source_system for c in claims}
+        cacheable_payload = {**result, "_evidence_hash": evidence_hash}
         if gate_status == GateStatus.AUTO_APPROVE:
             self.cache.set(
                 cache_key,
-                result,
+                cacheable_payload,
                 tenant_id=tenant_id,
                 policy_version=policy_version,
                 source_systems=sources,
@@ -359,6 +388,7 @@ class RegulatoryPipeline:
                 tenant_id=tenant_id,
                 policy_version=policy_version,
                 source_systems=sources,
+                payload=cacheable_payload,
             )
 
         return result

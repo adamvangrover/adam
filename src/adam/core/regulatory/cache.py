@@ -97,11 +97,14 @@ class ComplianceIsolatedCache:
         tenant_id: str,
         policy_version: str,
         source_systems: Optional[Set[str]] = None,
+        payload: Optional[Dict[str, Any]] = None,
     ) -> CacheEntry:
         """Cache a verified abstention with a short TTL to prevent repeated agent loops."""
+        value: Dict[str, Any] = dict(payload) if payload else {}
+        value.update({"abstained": True, "reason": reason})
         return self.set(
             key,
-            {"abstained": True, "reason": reason},
+            value,
             tenant_id=tenant_id,
             policy_version=policy_version,
             source_systems=source_systems,
