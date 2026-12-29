@@ -21,11 +21,21 @@ class IsotonicCalibrator:
         if len(raw_scores) != len(outcomes) or not raw_scores:
             raise ValueError("raw_scores and outcomes must be non-empty and of equal length")
 
-        pairs = sorted(zip(raw_scores, outcomes), key=lambda p: p[0])
+        grouped: Dict[float, List[float]] = {}
+        for raw, out in zip(raw_scores, outcomes):
+            key = float(raw)
+            bucket = grouped.get(key)
+            if bucket is None:
+                grouped[key] = [float(out), 1.0]
+            else:
+                bucket[0] += float(out)
+                bucket[1] += 1.0
+
         # Blocks: [sum_y, count, x_min, x_max]
         blocks: List[List[float]] = []
-        for x, y in pairs:
-            blocks.append([float(y), 1.0, float(x), float(x)])
+        for x in sorted(grouped):
+            sum_y, count = grouped[x]
+            blocks.append([sum_y, count, x, x])
             while len(blocks) >= 2:
                 prev_mean = blocks[-2][0] / blocks[-2][1]
                 curr_mean = blocks[-1][0] / blocks[-1][1]
