@@ -287,3 +287,180 @@ def test_deterministic_citation_verification_and_calibration():
     platt = PlattCalibrator().fit(raw, outcomes)
     assert 0.0 <= platt.predict(0.95) <= 1.0
     assert platt.predict(0.99) > platt.predict(0.20)
+
+
+def test_isotonic_calibrator_order_invariance_on_tied_scores():
+    raw_a = [0.92, 0.92, 0.92, 0.92, 0.99]
+    out_a = [0, 1, 1, 1, 1]
+    raw_b = [0.92, 0.92, 0.92, 0.92, 0.99]
+    out_b = [1, 1, 1, 0, 1]
+    cal_a = IsotonicCalibrator().fit(raw_a, out_a)
+    cal_b = IsotonicCalibrator().fit(raw_b, out_b)
+    assert cal_a.predict(0.92) == cal_b.predict(0.92) == 0.75
+
+
+def test_worm_reopen_and_failed_backend_write_preserves_chain(tmp_path: Path):
+    log_path = tmp_path / "worm_restart.jsonl"
+    logger1 = WORMAuditLogger(log_path)
+    pipeline1 = RegulatoryPipeline(audit_logger=logger1)
+    c1 = _claim()
+    scores = VerificationScores(
+        producer_family="anthropic",
+        verifier_family="openai",
+        calibrated_confidence=0.995,
+        citation_faithfulness=1.0,
+        numeric_consistency=1.0,
+    )
+    pipeline1.execute(
+        trace_id="trc_first",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="intent_1",
+        active_golden_source_hash="a" * 64,
+        claims=[c1],
+        scores=scores,
+    )
+
+    # Reopen existing log and append another record
+    logger2 = WORMAuditLogger(log_path)
+    assert logger2.last_hash == logger1.last_hash
+    pipeline2 = RegulatoryPipeline(audit_logger=logger2)
+    pipeline2.execute(
+        trace_id="trc_second",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="intent_2",
+        active_golden_source_hash="a" * 64,
+        claims=[c1],
+        scores=scores,
+    )
+    ok, errs = WORMAuditLogger.verify_chain(log_path)
+    assert ok and errs == []
+
+    # Failed backend write must not advance last_hash
+    failing_backend = MagicMock()
+    failing_backend.write_record.side_effect = RuntimeError("S3 unavailable")
+    prev_head = logger2.last_hash
+    logger_fail = WORMAuditLogger(log_path, backends=[failing_backend])
+    assert logger_fail.last_hash == prev_head
+    try:
+        logger_fail.append(
+            AuditRecord(
+                trace_id="trc_fail",
+                timestamp_utc="2026-12-29T00:00:00+00:00",
+                tenant_id="org_1",
+                jurisdiction="US-OCC",
+                policy_version="2026.4",
+                cache_key="b" * 64,
+                conflict_result=resolve_conflicts([c1]),
+                verification=scores,
+                gate_status=GateStatus.AUTO_APPROVE,
+                trigger_reason="ALL_CONTROLS_PASSED",
+                prev_log_hash=prev_head,
+            )
+        )
+    except RuntimeError:
+        pass
+    assert logger_fail.last_hash == prev_head
+
+
+def test_cache_hits_audit_bypass_writes_and_negative_cache_payload(tmp_path: Path):
+    log_path = tmp_path / "worm_cache.jsonl"
+    logger = WORMAuditLogger(log_path)
+    pipeline = RegulatoryPipeline(audit_logger=logger)
+    c1 = _claim()
+    scores = VerificationScores(
+        producer_family="anthropic",
+        verifier_family="openai",
+        calibrated_confidence=0.995,
+        citation_faithfulness=1.0,
+        numeric_consistency=1.0,
+    )
+    citations = [
+        CitationRecord(
+            statement_span=(0, 10),
+            source_id=c1.document_id,
+            chunk_hash=c1.chunk_hash,
+            exact_quote=c1.exact_quote or "",
+        )
+    ]
+
+    r1 = pipeline.execute(
+        trace_id="trc_c1",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="reserve_q4",
+        active_golden_source_hash="c" * 64,
+        claims=[c1],
+        scores=scores,
+        citations=citations,
+    )
+    assert r1["cache_hit"] is False
+    pkt = json.loads(r1["hitl_packet_json"])
+    assert pkt["citations"][0]["chunk_hash"] == c1.chunk_hash
+    assert pkt["gate_decision"]["status"] == "AUTO_APPROVE"
+
+    # Identical read query hits cache AND writes a new WORM audit record for trc_c2
+    r2 = pipeline.execute(
+        trace_id="trc_c2",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="reserve_q4",
+        active_golden_source_hash="c" * 64,
+        claims=[c1],
+        scores=scores,
+        citations=citations,
+    )
+    assert r2["cache_hit"] is True
+    assert r2["audit_record"].trace_id == "trc_c2"
+
+    # Write/filing action on same intent MUST bypass cached AUTO_APPROVE
+    r3 = pipeline.execute(
+        trace_id="trc_c3",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="reserve_q4",
+        active_golden_source_hash="c" * 64,
+        claims=[c1],
+        scores=scores,
+        citations=citations,
+        is_write_or_filing=True,
+    )
+    assert r3["cache_hit"] is False
+    assert r3["gate_status"] == GateStatus.ESCALATE_HITL
+
+    # Repeated missing-source abstention hits negative cache and still returns gate_status
+    r4 = pipeline.execute(
+        trace_id="trc_m1",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="missing_intent",
+        active_golden_source_hash="d" * 64,
+        claims=[],
+        scores=scores,
+    )
+    r5 = pipeline.execute(
+        trace_id="trc_m2",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="missing_intent",
+        active_golden_source_hash="d" * 64,
+        claims=[],
+        scores=scores,
+    )
+    assert r4["gate_status"] == GateStatus.HARD_BLOCK
+    assert r5["cache_hit"] is True
+    assert r5["is_negative_cache"] is True
+    assert r5["gate_status"] == GateStatus.HARD_BLOCK
+    assert r5["audit_record"].trace_id == "trc_m2"
+
+    ok, errs = WORMAuditLogger.verify_chain(log_path)
+    assert ok and errs == []
+    assert len(log_path.read_text(encoding="utf-8").splitlines()) == 5
