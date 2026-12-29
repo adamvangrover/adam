@@ -400,8 +400,12 @@ def test_cache_hits_audit_bypass_writes_and_negative_cache_payload(tmp_path: Pat
     )
     assert r1["cache_hit"] is False
     pkt = json.loads(r1["hitl_packet_json"])
+    assert pkt["trace_id"] == r1["audit_record"].trace_id == "trc_c1"
     assert pkt["citations"][0]["chunk_hash"] == c1.chunk_hash
     assert pkt["gate_decision"]["status"] == "AUTO_APPROVE"
+    pos_cached = pipeline.cache.get(r1["cache_key"])
+    assert pos_cached is not None
+    assert not {"audit_record", "hitl_packet_json", "template_a_json", "template_b_yaml"} & pos_cached.value.keys()
 
     # Identical read query hits cache AND writes a new WORM audit record for trc_c2
     r2 = pipeline.execute(
@@ -417,6 +421,12 @@ def test_cache_hits_audit_bypass_writes_and_negative_cache_payload(tmp_path: Pat
     )
     assert r2["cache_hit"] is True
     assert r2["audit_record"].trace_id == "trc_c2"
+    pkt2 = json.loads(r2["hitl_packet_json"])
+    tpl_a2 = json.loads(r2["template_a_json"])
+    tpl_b2 = yaml.safe_load(r2["template_b_yaml"])
+    assert pkt2["trace_id"] == r2["audit_record"].trace_id == "trc_c2"
+    assert tpl_a2["trace_id"] == "trc_c2"
+    assert tpl_b2["verification_record"]["trace_id"] == "trc_c2"
 
     # Write/filing action on same intent MUST bypass cached AUTO_APPROVE
     r3 = pipeline.execute(
@@ -445,6 +455,10 @@ def test_cache_hits_audit_bypass_writes_and_negative_cache_payload(tmp_path: Pat
         claims=[],
         scores=scores,
     )
+    neg_cached = pipeline.cache.get(r4["cache_key"])
+    assert neg_cached is not None
+    assert not {"audit_record", "hitl_packet_json", "template_a_json", "template_b_yaml"} & neg_cached.value.keys()
+
     r5 = pipeline.execute(
         trace_id="trc_m2",
         tenant_id="org_1",
@@ -460,6 +474,12 @@ def test_cache_hits_audit_bypass_writes_and_negative_cache_payload(tmp_path: Pat
     assert r5["is_negative_cache"] is True
     assert r5["gate_status"] == GateStatus.HARD_BLOCK
     assert r5["audit_record"].trace_id == "trc_m2"
+    pkt5 = json.loads(r5["hitl_packet_json"])
+    tpl_a5 = json.loads(r5["template_a_json"])
+    tpl_b5 = yaml.safe_load(r5["template_b_yaml"])
+    assert pkt5["trace_id"] == r5["audit_record"].trace_id == "trc_m2"
+    assert tpl_a5["trace_id"] == "trc_m2"
+    assert tpl_b5["verification_record"]["trace_id"] == "trc_m2"
 
     ok, errs = WORMAuditLogger.verify_chain(log_path)
     assert ok and errs == []

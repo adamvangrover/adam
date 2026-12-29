@@ -242,6 +242,66 @@ class RegulatoryPipeline:
         )
         self.audit_logger = audit_logger
 
+    def _build_review_artifacts(
+        self,
+        *,
+        trace_id: str,
+        tenant_id: str,
+        jurisdiction: str,
+        policy_version: str,
+        claims: List[RetrievedClaim],
+        conflict: ConflictResult,
+        effective_scores: VerificationScores,
+        citations: List[CitationRecord],
+        gate_status: GateStatus,
+        trigger_reason: str,
+        reviewer_role: Optional[str],
+    ) -> Dict[str, str]:
+        envelope = RetrievalEnvelope.from_resolution(
+            trace_id=trace_id,
+            tenant_id=tenant_id,
+            policy_version=policy_version,
+            claims=claims,
+            conflict=conflict,
+            authority_registry=self.authority_registry,
+        )
+        handoff = VerifierHandoffPayload(
+            trace_id=trace_id,
+            producer_model=effective_scores.producer_family,
+            verifier_model=effective_scores.verifier_family,
+            scores=effective_scores,
+            citations=citations,
+            gate_status=gate_status,
+            trigger_reason=trigger_reason,
+            required_reviewer_role=reviewer_role,
+        )
+        hitl_packet = {
+            **envelope.model_dump(),
+            "jurisdiction": jurisdiction,
+            "producer_model": effective_scores.producer_family,
+            "verifier_model": effective_scores.verifier_family,
+            "scores": effective_scores.model_dump(),
+            "citations": [
+                {
+                    "statement_span": list(c.statement_span),
+                    "source_id": c.source_id,
+                    "chunk_hash": c.chunk_hash,
+                    "exact_quote": c.exact_quote,
+                }
+                for c in citations
+            ],
+            "gate_decision": {
+                "status": gate_status.value,
+                "trigger_reason": trigger_reason,
+                "required_reviewer_role": reviewer_role,
+            },
+        }
+        return {
+            "template_a_json": envelope.to_template_json(),
+            "template_b_yaml": handoff.to_template_yaml(),
+            "hitl_packet_json": json.dumps(hitl_packet, indent=2),
+        }
+
     def execute(
         self,
         *,
@@ -275,7 +335,14 @@ class RegulatoryPipeline:
 
         cached = None if is_write_or_filing else self.cache.get(cache_key)
         if cached is not None and cached.value.get("_evidence_hash") == evidence_hash:
-            cached_record: AuditRecord = cached.value["audit_record"]
+            cached_data = cached.value
+            conflict = cached_data["conflict_result"]
+            effective_scores = cached_data["verification"]
+            gate_status = cached_data["gate_status"]
+            trigger_reason = cached_data["trigger_reason"]
+            reviewer_role = cached_data["required_reviewer_role"]
+            cached_claims = cached_data["claims"]
+            cached_citations = cached_data["citations"]
             hit_record = self.audit_logger.append(
                 AuditRecord(
                     trace_id=trace_id,
@@ -284,19 +351,37 @@ class RegulatoryPipeline:
                     jurisdiction=jurisdiction,
                     policy_version=policy_version,
                     cache_key=cache_key,
-                    conflict_result=cached_record.conflict_result,
-                    verification=cached_record.verification,
-                    gate_status=cached_record.gate_status,
-                    trigger_reason=cached_record.trigger_reason,
-                    required_reviewer_role=cached_record.required_reviewer_role,
+                    conflict_result=conflict,
+                    verification=effective_scores,
+                    gate_status=gate_status,
+                    trigger_reason=trigger_reason,
+                    required_reviewer_role=reviewer_role,
                     prev_log_hash=self.audit_logger.last_hash,
                 )
             )
+            artifacts = self._build_review_artifacts(
+                trace_id=trace_id,
+                tenant_id=tenant_id,
+                jurisdiction=jurisdiction,
+                policy_version=policy_version,
+                claims=cached_claims,
+                conflict=conflict,
+                effective_scores=effective_scores,
+                citations=cached_citations,
+                gate_status=gate_status,
+                trigger_reason=trigger_reason,
+                reviewer_role=reviewer_role,
+            )
             return {
-                **{k: v for k, v in cached.value.items() if k != "_evidence_hash"},
                 "cache_hit": True,
                 "is_negative_cache": cached.is_negative,
+                "cache_key": cache_key,
+                "conflict_result": conflict,
+                "gate_status": gate_status,
+                "trigger_reason": trigger_reason,
+                "required_reviewer_role": reviewer_role,
                 "audit_record": hit_record,
+                **artifacts,
             }
 
         conflict = resolve_conflicts(
@@ -324,23 +409,20 @@ class RegulatoryPipeline:
             async_sample_threshold=self.async_sample_threshold,
         )
 
-        envelope = RetrievalEnvelope.from_resolution(
+        normalized_claims = list(claims)
+        normalized_citations = list(citations or [])
+        artifacts = self._build_review_artifacts(
             trace_id=trace_id,
             tenant_id=tenant_id,
+            jurisdiction=jurisdiction,
             policy_version=policy_version,
-            claims=claims,
+            claims=normalized_claims,
             conflict=conflict,
-            authority_registry=self.authority_registry,
-        )
-        handoff = VerifierHandoffPayload(
-            trace_id=trace_id,
-            producer_model=effective_scores.producer_family,
-            verifier_model=effective_scores.verifier_family,
-            scores=effective_scores,
-            citations=citations or [],
+            effective_scores=effective_scores,
+            citations=normalized_citations,
             gate_status=gate_status,
             trigger_reason=trigger_reason,
-            required_reviewer_role=reviewer_role,
+            reviewer_role=reviewer_role,
         )
 
         record = AuditRecord(
@@ -359,28 +441,6 @@ class RegulatoryPipeline:
         )
         sealed = self.audit_logger.append(record)
 
-        hitl_packet = {
-            **envelope.model_dump(),
-            "jurisdiction": jurisdiction,
-            "producer_model": effective_scores.producer_family,
-            "verifier_model": effective_scores.verifier_family,
-            "scores": effective_scores.model_dump(),
-            "citations": [
-                {
-                    "statement_span": list(c.statement_span),
-                    "source_id": c.source_id,
-                    "chunk_hash": c.chunk_hash,
-                    "exact_quote": c.exact_quote,
-                }
-                for c in (citations or [])
-            ],
-            "gate_decision": {
-                "status": gate_status.value,
-                "trigger_reason": trigger_reason,
-                "required_reviewer_role": reviewer_role,
-            },
-        }
-
         result = {
             "cache_hit": False,
             "is_negative_cache": False,
@@ -390,13 +450,20 @@ class RegulatoryPipeline:
             "trigger_reason": trigger_reason,
             "required_reviewer_role": reviewer_role,
             "audit_record": sealed,
-            "template_a_json": envelope.to_template_json(),
-            "template_b_yaml": handoff.to_template_yaml(),
-            "hitl_packet_json": json.dumps(hitl_packet, indent=2),
+            **artifacts,
         }
 
-        sources = {c.source_system for c in claims}
-        cacheable_payload = {**result, "_evidence_hash": evidence_hash}
+        sources = {c.source_system for c in normalized_claims}
+        cacheable_payload = {
+            "_evidence_hash": evidence_hash,
+            "conflict_result": conflict,
+            "verification": effective_scores,
+            "gate_status": gate_status,
+            "trigger_reason": trigger_reason,
+            "required_reviewer_role": reviewer_role,
+            "claims": normalized_claims,
+            "citations": normalized_citations,
+        }
         if gate_status == GateStatus.AUTO_APPROVE:
             self.cache.set(
                 cache_key,
