@@ -173,7 +173,17 @@ class WORMAuditLogger:
         self.backends: List[WORMStorageBackend] = (
             list(backends) if backends is not None else [LocalJSONLWORMBackend(log_path)]
         )
-        self.last_hash = "0" * 64
+        self.last_hash = self._load_last_hash(Path(log_path))
+
+    @staticmethod
+    def _load_last_hash(path: Path) -> str:
+        if not path.is_file():
+            return "0" * 64
+        lines = [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if not lines:
+            return "0" * 64
+        last_record = AuditRecord.model_validate_json(lines[-1])
+        return last_record.record_hash or ("0" * 64)
 
     def append(self, record: AuditRecord) -> AuditRecord:
         record.prev_log_hash = self.last_hash
@@ -181,10 +191,10 @@ class WORMAuditLogger:
             record.otel = build_otel_context(record, service_name=self.otel_service_name)
         payload = record.model_dump_json(exclude={"record_hash"})
         record.record_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-        self.last_hash = record.record_hash
         serialized = record.model_dump_json()
         for backend in self.backends:
             backend.write_record(record, serialized)
+        self.last_hash = record.record_hash
         return record
 
     @staticmethod
