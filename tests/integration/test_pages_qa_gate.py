@@ -6,6 +6,7 @@ import importlib.util
 import shutil
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,12 +15,14 @@ vmod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(vmod)
 
 
+@pytest.mark.integration
 def test_pages_qa_gate_passes_on_deterministic_site(tmp_path):
     out_site = tmp_path / "_site"
     rc = vmod.main(["--site", str(out_site), "--rebuild", "--skip-playwright"])
     assert rc == 0
 
 
+@pytest.mark.integration
 def test_pages_qa_gate_catches_invalid_json_and_path_escape(tmp_path):
     out_site = tmp_path / "_site"
     rc = vmod.main(["--site", str(out_site), "--rebuild", "--skip-playwright"])
