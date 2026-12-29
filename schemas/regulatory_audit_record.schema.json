@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adamvangrover/adam/schemas/regulatory_audit_record.schema.json",
+  "title": "RegulatoryAuditRecord",
+  "description": "Immutable, hash-chained, OpenTelemetry-compatible WORM audit record for the deterministic-first regulatory & audit agentic pipeline.",
+  "type": "object",
+  "required": [
+    "trace_id",
+    "timestamp_utc",
+    "tenant_id",
+    "jurisdiction",
+    "policy_version",
+    "cache_key",
+    "conflict_result",
+    "verification",
+    "gate_status",
+    "trigger_reason",
+    "prev_log_hash",
+    "record_hash",
+    "otel"
+  ],
+  "properties": {
+    "trace_id": { "type": "string", "minLength": 4 },
+    "timestamp_utc": { "type": "string", "minLength": 10 },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "jurisdiction": { "type": "string", "minLength": 1 },
+    "policy_version": { "type": "string", "minLength": 1 },
+    "cache_key": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "conflict_result": {
+      "type": "object",
+      "required": ["conflict_detected", "resolution_rule", "discrepancy_delta", "escalate_discrepancy"],
+      "properties": {
+        "conflict_detected": { "type": "boolean" },
+        "winning_claim": { "type": ["object", "null"] },
+        "resolution_rule": { "type": "string", "minLength": 1 },
+        "discrepancy_delta": { "type": ["string", "number"] },
+        "escalate_discrepancy": { "type": "boolean" },
+        "reconciliation_rounds": { "type": "integer", "minimum": 1, "maximum": 3 }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "producer_family",
+        "verifier_family",
+        "calibrated_confidence",
+        "citation_faithfulness",
+        "numeric_consistency"
+      ],
+      "properties": {
+        "producer_family": { "type": "string", "minLength": 1 },
+        "verifier_family": { "type": "string", "minLength": 1 },
+        "calibrated_confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "citation_faithfulness": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "numeric_consistency": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+      }
+    },
+    "gate_status": {
+      "type": "string",
+      "enum": ["AUTO_APPROVE", "ASYNC_SAMPLE", "ESCALATE_HITL", "HARD_BLOCK"]
+    },
+    "trigger_reason": { "type": "string", "minLength": 1 },
+    "required_reviewer_role": { "type": ["string", "null"] },
+    "prev_log_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "record_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "otel": {
+      "type": "object",
+      "required": ["trace_id", "span_id", "service_name", "attributes"],
+      "properties": {
+        "trace_id": { "type": "string", "minLength": 16 },
+        "span_id": { "type": "string", "minLength": 16 },
+        "service_name": { "type": "string", "minLength": 1 },
+        "attributes": { "type": "object" }
+      }
+    }
+  }
+}

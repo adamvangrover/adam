@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'">
+  <title>ADAM Studio — Regulatory Forced-Diff HITL Reviewer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; color: #111; }
+    a { color: #0645ad; }
+    .muted { color: #555; }
+    .badge { display: inline-block; padding: .15rem .5rem; border-radius: 3px; font-weight: 600; font-size: .85em; }
+    .ESCALATE_HITL { background: #fff3cd; color: #8a5a00; border: 1px solid #e0c46c; }
+    .HARD_BLOCK { background: #f8d7da; color: #a40000; border: 1px solid #e09ea4; }
+    .AUTO_APPROVE { background: #d1e7dd; color: #0a6b2d; border: 1px solid #8ec9a9; }
+    .ASYNC_SAMPLE { background: #cfe2ff; color: #084298; border: 1px solid #9ec5fe; }
+    .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .card { border: 1px solid #ccc; border-radius: 4px; padding: 1rem; background: #fcfcfc; }
+    .card.winner { border-left: 4px solid #0a6b2d; }
+    .card.conflict { border-left: 4px solid #a40000; }
+    table { border-collapse: collapse; width: 100%; margin: .75rem 0 1.25rem; }
+    th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #f4f4f4; }
+    .controls { border: 1px solid #ccc; padding: 1rem; background: #f9fafb; margin: 1rem 0; }
+    .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: .6rem 0; }
+    .controls input[type="text"], .controls select { padding: .3rem .5rem; }
+    .controls textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .4rem; }
+    .controls button { padding: .4rem .85rem; cursor: pointer; font-weight: 600; }
+    .controls button:disabled { opacity: .45; cursor: not-allowed; }
+    .error { color: #a40000; font-weight: 600; }
+    .ok { color: #0a6b2d; font-weight: 600; }
+    pre { background: #f6f6f6; padding: .75rem; overflow-x: auto; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <p><a href="./index.html">&larr; Back to ADAM Studio</a></p>
+  <h1>Regulatory Forced-Diff HITL Reviewer</h1>
+  <p class="muted">Presentation-only compliance review console (OCC 2011-12 / 12 CFR Part 30 App. D). Enforces side-by-side golden-source inspection, RBAC role verification, and structured override reason codes.</p>
+
+  <div class="row">
+    <label>Load Escalation Packet (JSON): <input id="packet-file" type="file" accept="application/json,.json"></label>
+    <button id="load-sample-btn" type="button">Load Sample Escalation (trc_98a7f6c5)</button>
+  </div>
+  <p id="load-status" class="muted"></p>
+
+  <section id="review-workspace" hidden>
+    <h2>Trace Summary <span id="gate-badge" class="badge"></span></h2>
+    <table aria-label="Trace summary"><tbody id="summary-rows"></tbody></table>
+
+    <h2>Side-by-Side Golden Source Diff</h2>
+    <div id="diff-grid" class="diff-grid"></div>
+
+    <h2>Verification &amp; Citations</h2>
+    <table aria-label="Citations">
+      <thead><tr><th>Span</th><th>Source ID</th><th>Chunk Hash</th><th>Exact Quote</th></tr></thead>
+      <tbody id="citation-rows"></tbody>
+    </table>
+
+    <div class="controls">
+      <h2>RBAC Sign-Off &amp; Override Controls</h2>
+      <div class="row">
+        <label>Reviewer ID: <input id="reviewer-id" type="text" value="officer.j.smith"></label>
+        <label>Reviewer RBAC Role:
+          <select id="reviewer-role">
+            <option value="SENIOR_COMPLIANCE_OFFICER">SENIOR_COMPLIANCE_OFFICER</option>
+            <option value="MODEL_RISK_OFFICER">MODEL_RISK_OFFICER</option>
+            <option value="COMPLIANCE_ANALYST">COMPLIANCE_ANALYST</option>
+          </select>
+        </label>
+        <span id="rbac-status" class="muted"></span>
+      </div>
+      <div class="row">
+        <label>Override Reason Code (required for Override / Reject):
+          <select id="reason-code">
+            <option value="">-- Select reason code --</option>
+            <option value="GOLDEN_SOURCE_STALE_CONFIRMED">GOLDEN_SOURCE_STALE_CONFIRMED</option>
+            <option value="REGULATORY_FILING_EXCEPTION_APPROVED">REGULATORY_FILING_EXCEPTION_APPROVED</option>
+            <option value="IMMATERIAL_ROUNDING_VARIANCE">IMMATERIAL_ROUNDING_VARIANCE</option>
+            <option value="MANUAL_LEDGER_RECONCILIATION_VERIFIED">MANUAL_LEDGER_RECONCILIATION_VERIFIED</option>
+            <option value="FALSE_POSITIVE_CONFLICT_DISMISSED">FALSE_POSITIVE_CONFLICT_DISMISSED</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label style="width:100%">Audit Rationale (required):
+          <textarea id="rationale" rows="2" placeholder="Document golden-source verification and regulatory basis..."></textarea>
+        </label>
+      </div>
+      <div class="row">
+        <label><input id="inspected-check" type="checkbox"> I have inspected the side-by-side golden-source diff, exact quotes, and SHA-256 chunk hashes.</label>
+      </div>
+      <div class="row">
+        <button id="btn-approve" type="button" disabled>Approve Winning Golden Source</button>
+        <button id="btn-override" type="button" disabled>Override With Reason Code</button>
+        <button id="btn-reject" type="button" disabled>Reject &amp; Block Filing</button>
+      </div>
+      <p id="decision-msg" class="muted"></p>
+      <pre id="decision-out" hidden></pre>
+    </div>
+  </section>
+
+  <script type="module" src="./regulatory_hitl.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+# Versioned Golden Source Authority Registry & HITL Policy Configuration
+# Aligned with OCC Bulletin 2011-12 (SR 11-7), OCC 2023-17, 12 CFR Part 30 App. D,
+# NIST AI RMF 1.0 (GOVERN 1.2/1.4/1.7), and SOC 2 TSC (CC8.1).
+
+schema_version: "regulatory_authority_registry.v1"
+policy_version: "2026.4"
+effective_date: "2026-12-01"
+
+# Strict system-of-record hierarchy (lower integer = higher authority)
+authority_registry:
+  ERP_CORE_LEDGER: 1
+  REG_FILING_SYSTEM: 1
+  REG_REPORTING_CACHE: 2
+  BILLING_DB: 3
+  CRM_SYSTEM: 4
+
+default_unknown_tier: 99
+
+conflict_resolution:
+  materiality_threshold_usd: "10000.00"
+  confidence_diff_threshold: 0.15
+  max_reconciliation_rounds: 3
+
+hitl_routing:
+  auto_approve_min_confidence: 0.99
+  async_sample_min_confidence: 0.95
+  async_sample_rate: 0.10
+  require_citation_faithfulness: 1.0
+  require_numeric_consistency: 1.0
+  enforce_cross_family_verifier: true
+
+caching:
+  default_ttl_seconds: 300
+  negative_cache_ttl_seconds: 60
+  composite_key_fields:
+    - tenant_id
+    - jurisdiction
+    - policy_version
+    - normalized_intent
+    - active_golden_source_hash
+
+audit_worm:
+  retention_years: 7
+  s3_object_lock_mode: "COMPLIANCE"
+  otel_service_name: "adam.regulatory.pipeline"
+
+rbac:
+  roles:
+    - SENIOR_COMPLIANCE_OFFICER
+    - MODEL_RISK_OFFICER
+    - COMPLIANCE_ANALYST
+  override_reason_codes:
+    - GOLDEN_SOURCE_STALE_CONFIRMED
+    - REGULATORY_FILING_EXCEPTION_APPROVED
+    - IMMATERIAL_ROUNDING_VARIANCE
+    - MANUAL_LEDGER_RECONCILIATION_VERIFIED
+    - FALSE_POSITIVE_CONFLICT_DISMISSED
