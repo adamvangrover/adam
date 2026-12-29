@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from scripts.run_regulatory_golden_eval import DEFAULT_DATASET, run_golden_evaluation
 
 

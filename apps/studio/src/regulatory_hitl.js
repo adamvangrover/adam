@@ -64,7 +64,7 @@ function addKeyValRow(tbody, key, val) {
   const tr = tbody.insertRow();
   const th = document.createElement("th");
   th.textContent = key;
-  const td = tr.insertCell();
+  const td = document.createElement("td");
   td.textContent = val === null || val === undefined ? "—" : String(val);
   tr.appendChild(th);
   tr.appendChild(td);
@@ -89,7 +89,9 @@ function updateActionState() {
   }
 
   const baseReady = roleOk && inspected && rationaleOk;
-  $("btn-approve").disabled = !baseReady;
+  const isHardBlock = activePacket.gate_decision?.status === "HARD_BLOCK";
+  const hasWinner = Boolean(activePacket.conflict_resolution?.winning_claim_id);
+  $("btn-approve").disabled = !(baseReady && !isHardBlock && hasWinner);
   $("btn-override").disabled = !(baseReady && reasonCode);
   $("btn-reject").disabled = !(baseReady && reasonCode);
 }
@@ -134,7 +136,7 @@ function renderPacket(rawPkt) {
   grid.replaceChildren();
   const winnerId = pkt.conflict_resolution?.winning_claim_id;
   for (const claim of pkt.retrieved_claims || []) {
-    const isWinner = claim.claim_id === winnerId;
+    const isWinner = Boolean(winnerId) && claim.claim_id === winnerId;
     const card = document.createElement("div");
     card.className = `card ${isWinner ? "winner" : "conflict"}`;
     const h3 = document.createElement("h3");

@@ -74,6 +74,15 @@ def resolve_conflicts(
             reconciliation_rounds=min(max(reconciliation_rounds, 1), max_reconciliation_rounds),
         )
 
+    if len({c.currency for c in claims}) > 1:
+        return ConflictResult(
+            conflict_detected=True,
+            winning_claim=None,
+            resolution_rule="CURRENCY_MISMATCH",
+            escalate_discrepancy=True,
+            reconciliation_rounds=min(max(reconciliation_rounds, 1), max_reconciliation_rounds),
+        )
+
     if len({c.extracted_value for c in claims}) == 1:
         return ConflictResult(
             conflict_detected=False,
@@ -105,7 +114,8 @@ def resolve_conflicts(
             -c.calibrated_confidence,
         ),
     )
-    top, runner_up = ranked[0], ranked[1]
+    top = ranked[0]
+    runner_up = next(c for c in ranked[1:] if c.extracted_value != top.extracted_value)
     top_tier = registry.get(top.source_system, 99)
     runner_tier = registry.get(runner_up.source_system, 99)
 
@@ -327,10 +337,36 @@ class RegulatoryPipeline:
             active_golden_source_hash=active_golden_source_hash,
         )
 
+        evidence_fingerprint = {
+            "claims": sorted(
+                (
+                    c.claim_id,
+                    c.source_system,
+                    c.document_id,
+                    c.chunk_hash,
+                    str(c.extracted_value),
+                    c.currency,
+                    c.effective_date.isoformat(),
+                    c.calibrated_confidence,
+                    c.exact_quote is not None,
+                    c.exact_quote or "",
+                )
+                for c in claims
+            ),
+            "citations": (
+                None
+                if citations is None
+                else [
+                    (list(cit.statement_span), cit.source_id, cit.chunk_hash, cit.exact_quote)
+                    for cit in citations
+                ]
+            ),
+            "scores": scores.model_dump(mode="json"),
+            "is_external_regulatory": is_external_regulatory,
+            "reconciliation_rounds": reconciliation_rounds,
+        }
         evidence_hash = hashlib.sha256(
-            "|".join(
-                sorted(f"{c.source_system}:{c.document_id}:{c.chunk_hash}:{c.extracted_value}" for c in claims)
-            ).encode("utf-8")
+            json.dumps(evidence_fingerprint, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
 
         cached = None if is_write_or_filing else self.cache.get(cache_key)

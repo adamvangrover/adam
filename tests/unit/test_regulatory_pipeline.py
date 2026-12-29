@@ -484,3 +484,99 @@ def test_cache_hits_audit_bypass_writes_and_negative_cache_payload(tmp_path: Pat
     ok, errs = WORMAuditLogger.verify_chain(log_path)
     assert ok and errs == []
     assert len(log_path.read_text(encoding="utf-8").splitlines()) == 5
+
+
+def test_conflict_resolution_three_claims_and_mixed_currencies():
+    # Two agreeing Tier-1 sources vs a lower-tier conflicting source must NOT false-deadlock
+    t1_a = _claim(claim_id="t1_a", source_system="ERP_CORE_LEDGER", value="4250000.00")
+    t1_b = _claim(claim_id="t1_b", source_system="REG_FILING_SYSTEM", value="4250000.00")
+    t4_c = _claim(claim_id="t4_c", source_system="CRM_SYSTEM", value="4210000.00")
+    res = resolve_conflicts([t1_a, t1_b, t4_c])
+    assert res.resolution_rule == "AUTHORITY_TIER_OVERRIDE"
+    assert res.winning_claim is not None and res.winning_claim.extracted_value == Decimal("4250000.00")
+    assert res.discrepancy_delta == Decimal("40000.00")
+    assert res.escalate_discrepancy is True
+
+    # Mixed currencies must fail closed rather than comparing raw decimals
+    usd = _claim(claim_id="usd_1", source_system="ERP_CORE_LEDGER", value="100.00")
+    eur = _claim(claim_id="eur_1", source_system="REG_FILING_SYSTEM", value="100.00").model_copy(
+        update={"currency": "EUR"}
+    )
+    mixed = resolve_conflicts([usd, eur])
+    assert mixed.resolution_rule == "CURRENCY_MISMATCH"
+    assert mixed.winning_claim is None
+    assert mixed.escalate_discrepancy is True
+
+
+def test_cache_bypasses_when_citations_or_scores_change(tmp_path: Path):
+    log_path = tmp_path / "worm_cache_controls.jsonl"
+    pipeline = RegulatoryPipeline(audit_logger=WORMAuditLogger(log_path))
+    c1 = _claim()
+    good_scores = VerificationScores(
+        producer_family="anthropic",
+        verifier_family="openai",
+        calibrated_confidence=0.995,
+        citation_faithfulness=1.0,
+        numeric_consistency=1.0,
+    )
+    good_citations = [
+        CitationRecord(
+            statement_span=(0, 10),
+            source_id=c1.document_id,
+            chunk_hash=c1.chunk_hash,
+            exact_quote=c1.exact_quote or "",
+        )
+    ]
+
+    r1 = pipeline.execute(
+        trace_id="trc_s1",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="reserve_q4",
+        active_golden_source_hash="e" * 64,
+        claims=[c1],
+        scores=good_scores,
+        citations=good_citations,
+    )
+    assert r1["gate_status"] == GateStatus.AUTO_APPROVE
+
+    # Tampered citation with identical cache key and claims must bypass cached AUTO_APPROVE
+    tampered_citations = [
+        CitationRecord(
+            statement_span=(0, 10),
+            source_id=c1.document_id,
+            chunk_hash="sha256:tampered",
+            exact_quote=c1.exact_quote or "",
+        )
+    ]
+    r_bad_cit = pipeline.execute(
+        trace_id="trc_s2",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="reserve_q4",
+        active_golden_source_hash="e" * 64,
+        claims=[c1],
+        scores=good_scores,
+        citations=tampered_citations,
+    )
+    assert r_bad_cit["cache_hit"] is False
+    assert r_bad_cit["gate_status"] == GateStatus.HARD_BLOCK
+
+    # Verifier independence violation with identical cache key and claims must bypass cached AUTO_APPROVE
+    same_family_scores = good_scores.model_copy(update={"verifier_family": "anthropic"})
+    r_bad_scores = pipeline.execute(
+        trace_id="trc_s3",
+        tenant_id="org_1",
+        jurisdiction="US-OCC",
+        policy_version="2026.4",
+        normalized_intent="reserve_q4",
+        active_golden_source_hash="e" * 64,
+        claims=[c1],
+        scores=same_family_scores,
+        citations=good_citations,
+    )
+    assert r_bad_scores["cache_hit"] is False
+    assert r_bad_scores["gate_status"] == GateStatus.HARD_BLOCK
+    assert r_bad_scores["trigger_reason"] == "VERIFIER_INDEPENDENCE_VIOLATION"
