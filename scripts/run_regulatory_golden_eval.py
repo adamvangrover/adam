@@ -429,8 +429,8 @@ def build_golden_dataset() -> List[Dict[str, Any]]:
             is_write=True,
         )
 
-    # 11. 10 Blue-Tier Internal Queries -> ASYNC_SAMPLE
-    for i in range(10):
+    # 11. 30 Blue-Tier Internal Queries (29/30 empirically correct -> PAVA ~0.9667) -> ASYNC_SAMPLE
+    for i in range(30):
         val = f"{950000 + i * 100}.00"
         c1 = _make_claim(
             claim_id="clm_01",
@@ -439,7 +439,7 @@ def build_golden_dataset() -> List[Dict[str, Any]]:
             value=val,
             effective_date="2026-12-01T00:00:00+00:00",
             ingested="2026-12-02T00:00:00+00:00",
-            confidence=0.97,
+            confidence=0.9667,
             quote=f"Internal Billing Check: ${val}",
         )
         add_case(
@@ -448,8 +448,9 @@ def build_golden_dataset() -> List[Dict[str, Any]]:
             expected_gate="ASYNC_SAMPLE",
             expected_rule="CONSENSUS",
             raw_conf=0.92,
-            cal_conf=0.97,
+            cal_conf=0.9667,
             is_external=False,
+            empirical_correct=0 if i == 29 else 1,
         )
 
     return cases
@@ -478,7 +479,7 @@ def run_golden_evaluation(dataset_path: Path) -> TriadEvaluationSummary:
         logger = WORMAuditLogger(log_path)
         pipeline = RegulatoryPipeline(audit_logger=logger)
 
-        for case in cases:
+        for case, cal_score in zip(cases, calibrated_scores):
             claims = [
                 RetrievedClaim(
                     claim_id=c["claim_id"],
@@ -505,7 +506,7 @@ def run_golden_evaluation(dataset_path: Path) -> TriadEvaluationSummary:
             scores = VerificationScores(
                 producer_family=case["producer_family"],
                 verifier_family=case["verifier_family"],
-                calibrated_confidence=float(case["calibrated_confidence"]),
+                calibrated_confidence=cal_score,
                 citation_faithfulness=float(case["citation_faithfulness"]),
                 numeric_consistency=float(case["numeric_consistency"]),
             )
