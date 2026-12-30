@@ -1,0 +1,29 @@
+[package]
+name = "afos-workstation-native"
+version = "0.1.0"
+description = "AFOS Universal Standalone Workstation — Native Tauri v2 Cross-OS Shell"
+authors = ["ADAM Financial Operating System"]
+edition = "2021"
+
+# Standalone package (intentionally excluded from root rust/Cargo.toml workspace to preserve rust/Cargo.lock)
+[workspace]
+
+[lib]
+name = "afos_workstation_native_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+keyring = "3"
+sha2 = "0.10"
+# Optional direct FFI link into ADAM Path A Rust kernel when built with --features native-kernel:
+# adam_core = { path = "../../../rust/adam_core", optional = true }
+
+[features]
+default = []
+native-kernel = []

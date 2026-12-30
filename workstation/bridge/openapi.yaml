@@ -1,0 +1,119 @@
+openapi: 3.1.0
+info:
+  title: AFOS Localhost Bridge Contract (afos-bridge)
+  version: 1.0.0
+  description: >
+    Standardized loopback-only (127.0.0.1:8787) HTTP + WebSocket contract enabling the
+    AFOS Universal Standalone Workstation (Tier 1B) to communicate uniformly with local
+    backends: Ollama, llama.cpp, Apple MLX, PyTorch QLoRA/GRPO trainers, and the AFOS
+    Python/Rust core_kernel without hardcoding vendor APIs in the UI.
+servers:
+  - url: http://127.0.0.1:8787
+    description: Loopback-only local workstation daemon (never bind 0.0.0.0 by default)
+paths:
+  /health:
+    get:
+      summary: Liveness & detected local backend inventory
+      responses:
+        "200":
+          description: Healthy bridge status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: "ok" }
+                  bind: { type: string, example: "127.0.0.1:8787" }
+                  backends:
+                    type: array
+                    items: { type: string }
+                    example: ["python_pdil_floor", "ollama", "mlx", "llamacpp", "rust_adam_core"]
+                  as_of_ts: { type: string, format: date-time }
+  /v1/capabilities:
+    get:
+      summary: Detailed host hardware, model list, and kernel bridge capabilities
+      responses:
+        "200":
+          description: Capability descriptor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  host_os: { type: string }
+                  arch: { type: string }
+                  backends: { type: object }
+                  mnpi_local_only: { type: boolean, default: true }
+  /v1/infer:
+    post:
+      summary: Unified local inference across Ollama / llama.cpp / MLX / deterministic floor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prompt]
+              properties:
+                backend: { type: string, enum: ["auto", "ollama", "llamacpp", "mlx", "deterministic"] }
+                model: { type: string, example: "qwen2.5:7b-instruct" }
+                prompt: { type: string }
+                temperature: { type: number, default: 0.1 }
+                mnpi: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Local inference response with W3C PROV-O metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  answer: { type: string }
+                  backend_used: { type: string }
+                  model_id: { type: string }
+                  latency_ms: { type: number }
+                  routing_tier: { type: string, example: "TIER_1B_LOCALHOST_DAEMON" }
+                  sha256: { type: string }
+  /v1/pdil/evaluate:
+    post:
+      summary: Execute deterministic PDIL rule via local AFOS Python/Rust kernel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rule_name, inputs]
+              properties:
+                rule_name: { type: string, example: "snc_grade_from_icr" }
+                inputs: { type: object }
+      responses:
+        "200":
+          description: Deterministic PDIL verdict
+  /v1/train/plan:
+    post:
+      summary: Validate and stage a local MLX / PyTorch QLoRA / GRPO training job (dry-run by default)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [backend, method, base_model]
+              properties:
+                backend: { type: string, enum: ["mlx", "pytorch", "pytorch_trl", "llamacpp"] }
+                method: { type: string, enum: ["SFT_QLORA", "DPO", "GRPO", "PRETRAIN"] }
+                base_model: { type: string }
+                dry_run: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Staged command & validation status
+  /v1/shards/manifest:
+    get:
+      summary: Return workstation/shards/manifest.json with SHA-256 digests
+      responses:
+        "200":
+          description: Signed shard manifest
+x-websocket:
+  endpoint: ws://127.0.0.1:8787/v1/stream
+  protocol: JSON-RPC 2.0 streaming tokens & training epoch telemetry (`token`, `metric`, `done`, `error`).

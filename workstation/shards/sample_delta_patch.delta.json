@@ -1,0 +1,38 @@
+{
+  "patch_id": "delta_2026_12_29_q4_spreads",
+  "schema_version": "1.0.0",
+  "target_shard": "shard_corporates_credit",
+  "base_as_of_ts": "2026-11-25T16:00:00Z",
+  "as_of_ts": "2026-12-29T16:00:00Z",
+  "source": "AFOS Incremental Earnings & Spread Feed (Sample Delta Pack)",
+  "operations": [
+    {
+      "op": "merge_company",
+      "ticker": "BLTC",
+      "patch": {
+        "as_of_ts": "2026-12-29T16:00:00Z",
+        "cds_spread_bps": 685,
+        "price": 9.85,
+        "financials_m": {
+          "ebitda": 575,
+          "fcf": 38
+        }
+      },
+      "note": "Q4 preliminary guidance lowered EBITDA to $575M; 1L BSL spreads widened +70 bps."
+    },
+    {
+      "op": "merge_company",
+      "ticker": "NVDA",
+      "patch": {
+        "as_of_ts": "2026-12-29T16:00:00Z",
+        "price": 146.2,
+        "cds_spread_bps": 58,
+        "financials_m": {
+          "revenue": 224500,
+          "ebitda": 73400
+        }
+      },
+      "note": "Blackwell rack ramp beat consensus; net cash cushion strengthened."
+    }
+  ]
+}
