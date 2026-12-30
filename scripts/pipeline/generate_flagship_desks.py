@@ -153,7 +153,7 @@ def _render_fortress_hunt(
       <h2 style="margin:0;border:none;padding:0">Interactive Priority Waterfall &amp; Covenant Stress Sandbox (60 Live Issuers)</h2>
       <span class="badge b-fail">STRESS_SIM_TAIL · ZERO-BACKEND</span>
     </div>
-    <p class="sub" style="margin-top:6px">Select any issuer from the 60-company universe, apply a macro regime shock or custom EBITDA haircut/exit multiple, and inspect live 1L/Unsecured recovery waterfalls and covenant headroom.</p>
+    <p class="sub" style="margin-top:6px">Choose any issuer in the 60-company universe, apply a macro regime shock or custom EBITDA haircut/exit multiple, and inspect live 1L/Unsecured recovery waterfalls and covenant headroom.</p>
     <div class="controls">
       <select id="fh-tkr" style="min-width:280px" aria-label="Select issuer">{opts}</select>
       <select id="fh-sc" aria-label="Select stress scenario">
