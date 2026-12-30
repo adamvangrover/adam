@@ -25,7 +25,23 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const SRC_ROOT = path.resolve(REPO_ROOT, 'workstation/src');
 const SHARDS_DIR = path.resolve(REPO_ROOT, 'workstation/shards');
-const OUT_DIR = path.resolve(REPO_ROOT, '_site/workstation');
+
+function parseArgs(argv) {
+  let outDir = path.resolve(REPO_ROOT, '_site/workstation');
+  let deterministic = false;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--out' && argv[i + 1]) {
+      outDir = path.resolve(argv[i + 1]);
+      i++;
+    } else if (argv[i] === '--deterministic') {
+      deterministic = true;
+    }
+  }
+  return { outDir, deterministic };
+}
+
+const CLI_ARGS = parseArgs(process.argv.slice(2));
+const OUT_DIR = CLI_ARGS.outDir;
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
@@ -260,6 +276,14 @@ self.addEventListener('fetch', (event) => {
   </style>
 </head>
 <body>
+  <main id="main-content">
+  <div style="margin-bottom:14px;font-family:monospace;font-size:12px;">
+    <a href="../" style="color:#38bdf8;text-decoration:none;">← ADAM OS Gateway Launchpad</a>
+    &nbsp;·&nbsp;
+    <a href="../directory/" style="color:#8ea1bd;text-decoration:none;">Directory</a>
+    &nbsp;·&nbsp;
+    <a href="../catalog/" style="color:#8ea1bd;text-decoration:none;">Machine Catalog</a>
+  </div>
   <h1>AFOS Universal Standalone Workstation Suite</h1>
   <p class="sub">ADAM v30.next · Modular Multi-Target Offline-to-Hosted Builds · Zero External CDN</p>
   <div class="grid">
@@ -279,6 +303,7 @@ self.addEventListener('fetch', (event) => {
     <li><a style="color:#38bdf8" href="./shards/sample_delta_patch.delta.json">sample_delta_patch.delta.json</a> — Bitemporal Q4 Delta Patch Pack</li>
     <li><a style="color:#38bdf8" href="./shards/manifest.sha256">manifest.sha256</a> — SHA-256 Verification Manifest</li>
   </ul>
+  </main>
 </body>
 </html>
 `;
@@ -382,14 +407,17 @@ function main() {
 
   buildPwaAssets(targets, manifestJson);
 
+  const builtAt = CLI_ARGS.deterministic
+    ? new Date(Number(process.env.SOURCE_DATE_EPOCH || '1765411200') * 1000).toISOString()
+    : new Date().toISOString();
   const buildReport = {
-    built_at: new Date().toISOString(),
-    output_dir: '_site/workstation',
+    built_at: builtAt,
+    output_dir: 'workstation',
     targets,
   };
   fs.writeFileSync(path.join(OUT_DIR, 'build_report.json'), JSON.stringify(buildReport, null, 2) + '\n');
 
-  console.log('\nCompiled AFOS Multi-Target Workstation Suite -> _site/workstation/:');
+  console.log(`\nCompiled AFOS Multi-Target Workstation Suite -> ${OUT_DIR}:`);
   for (const t of targets) {
     console.log(`  - ${t.filename.padEnd(32)} ${(t.bytes / 1024).toFixed(1).padStart(6)} KB | sha256=${t.sha256.slice(0, 12)}...${t.airGapLocked ? " [CSP connect-src 'none']" : ''}`);
   }

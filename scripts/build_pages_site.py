@@ -253,6 +253,28 @@ def build_react_app(repo: Path, out: Path, *, skip_npm: bool) -> None:
     _copy_tree(dist_dir, out / "analytical-os")
 
 
+def _find_node() -> str | None:
+    node_bin = shutil.which("node")
+    if node_bin:
+        return node_bin
+    nvm = sorted((Path.home() / ".nvm" / "versions" / "node").glob("*/bin/node"), reverse=True)
+    return str(nvm[0]) if nvm else None
+
+
+def build_workstation_suite(repo: Path, out: Path, *, deterministic: bool = False) -> None:
+    """Compile the AFOS Universal Standalone Workstation Suite into ``out/workstation/``."""
+    builder = repo / "workstation" / "scripts" / "build_workstation.mjs"
+    if not builder.is_file():
+        return
+    node_bin = _find_node()
+    if not node_bin:
+        raise RuntimeError("node not found on PATH; required to compile workstation/ suite.")
+    cmd = [node_bin, str(builder), "--out", str(out / "workstation")]
+    if deterministic:
+        cmd.append("--deterministic")
+    subprocess.run(cmd, cwd=repo, check=True)
+
+
 def render_dossiers(repo: Path, out: Path, cartridge: dict) -> list[dict]:
     template_path = repo / "scripts" / "templates" / "dossier.html"
     tmpl = template_path.read_text(encoding="utf-8")
@@ -404,6 +426,7 @@ def _infer_series(path: str, category: str) -> str:
         "navigator": "gateway",
         "directory": "gateway",
         "catalog": "gateway",
+        "workstation": "workstation",
     }
     if prefix in known:
         return known[prefix]
@@ -593,7 +616,21 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             }
         )
 
+    if (out / "workstation" / "index.html").is_file():
+        items.append(
+            {
+                "title": "AFOS Universal Standalone Workstation Suite",
+                "archetype": "single-file-terminal",
+                "category": "Workstation Suite",
+                "path": "workstation/index.html",
+                "mtime": _mtime(out / "workstation" / "index.html"),
+                "skins": False,
+                "featured": True,
+            }
+        )
+
     scan_specs = [
+        ("workstation", "single-file-terminal", "Workstation Suite", 12),
         ("market-mayhem", "dossier", "Market Mayhem", 12),
         ("fortress-hunt", "single-file-terminal", "Fortress & Hunt", 12),
         ("newsletters", "dossier", "Newsletters", 15),
@@ -1204,6 +1241,7 @@ def build(
     if manifest_src.is_file():
         _copy_file(manifest_src, out_r / "manifest.yaml")
 
+    build_workstation_suite(repo, out_r, deterministic=(epoch is not None))
     rendered_dossiers = render_dossiers(repo, out_r, cartridge)
     render_launchpad(repo, out_r, epoch=epoch)
     site_map = generate_site_map(out_r, rendered_dossiers, epoch=epoch)
