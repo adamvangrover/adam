@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM Live Pipeline Process &amp; Provenance Inspector</title><style>:root{--bg:#070a0f;--panel:#0e1420;--panel2:#131b2b;--border:#223049;--text:#e6edf7;--muted:#8b9bb4;
+--accent:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 64px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:22px}
+.brand{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.nav{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}h2{margin:26px 0 10px;font-size:16px;color:#cbd5e1;border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
+.kpi .val{font-size:20px;font-weight:700;margin-top:4px;font-family:var(--mono)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin:14px 0}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600}
+.b-pass,.b-out{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.b-hold,.b-mkt{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
+.b-fail,.b-und{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+.b-obs{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2)}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+tr:hover td{background:rgba(56,189,248,.04)}
+.mono{font-family:var(--mono);font-size:12px}.muted{color:var(--muted)}
+.prov{background:#0a0f18;border:1px dashed var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+input,select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px}
+@media print{body{background:#fff;color:#111}.card,.kpi,.prov{border-color:#ccc;background:#fff}a{color:#111}}</style></head>
+<body><div class="wrap">
+  <div class="topbar">
+    <span class="brand">ADAM OS // SHOW THE PROCESS — VERIFIABLE 4-STAGE PIPELINE</span>
+    <nav class="nav"><a href="index.html">Coverage Hub (36)</a><a href="outlooks/macro_credit_outlook.html">Macro Outlook</a><a href="../api/pipeline_runs.json">Run Ledger JSON</a></nav>
+  </div>
+  <h1>End-to-End Institutional Data → Model → Deliverable Lineage</h1>
+  <p class="sub">Run ID: <code class="mono">run-20261230T110055Z</code> · Executed 2026-12-30T11:00:55Z · Zero LLM Hallucinated Math (PDIL Deterministic Core)</p>
+  <div class='card'><h2>STAGE 1 — Live Observed Data Ingestion (FRED + SEC EDGAR XBRL + Equity Quotes)</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/ingest_market_and_filings.py</code></p><p>Fetched 10 live FRED macro/credit series, 36 live equity quotes, and 36 official SEC EDGAR XBRL CompanyFacts JSONs.</p><div class='prov'>Outputs: data/market_snapshots/macro_latest.json, data/market_snapshots/equity_latest.json, data/fundamentals/manifest.json<br>SHA-256: a4793d4d5f45884125b096abb9c4ad2dcb23f48c19cd5f147183d7734bf78cf2</div></div><div class='card'><h2>STAGE 2 — Deterministic PDIL Financial Modeling, Shadow Ratings &amp; Target Prices</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/run_models.py</code></p><p>Computed credit leverage, JSONLogic covenant headroom, calibrated shadow credit ratings, WACC anchored to live FRED 10Y, 5-year DCF + peer comps target prices, and 3x3 sensitivity matrices (36/36 Layer 0 PASS).</p><div class='prov'>Outputs: data/models/universe_summary.json, data/models/*.model.json, state/ratings_targets.jsonl<br>SHA-256: 7170d28a0ffea907df35b7efb6aa96fe92294595743f13892a480f42f1ec4e3e</div></div><div class='card'><h2>STAGE 3 — Multi-Format Institutional Deliverables &amp; Provenance Packaging</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/generate_artifacts.py</code></p><p>Rendered 36 credit &amp; equity research reports (.md/.html), 36 16:9 IC slide decks, 1 live Macro &amp; Credit Outlook dossier, downloadable CSV/JSON model exports, and the interactive Coverage Hub.</p><div class='prov'>Outputs: reports/coverage/index.html, reports/coverage/reports/*, reports/coverage/presentations/*, reports/coverage/outlooks/macro_credit_outlook.html, reports/coverage/models/coverage_universe_models.csv<br>SHA-256: 60b8b13a05fb79548612bcb8578ad18cfc22591fc970601bd29f5975fd064b51</div></div><div class='card'><h2>STAGE 4 — GitHub Pages Deterministic Build &amp; Machine API Publication</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/build_pages_site.py</code></p><p>Mirrors reports/coverage/ into _site/coverage/, publishes /adam/api/ratings_targets.json and /adam/api/pipeline_runs.json, and enforces strict-link &amp; SHA-256 parity gates before deploying via GitHub Actions.</p><div class='prov'>Outputs: _site/coverage/index.html, _site/api/ratings_targets.json, _site/api/pipeline_runs.json<br>SHA-256: 18e880359226ac7f6122e2ab4137b29e79e48795e7cd6886e79cfdfd01832481</div></div>
+</div></body></html>

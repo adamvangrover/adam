@@ -1,0 +1,83 @@
+name: Institutional Data & Research Pipeline Refresh
+
+on:
+  schedule:
+    - cron: "45 23 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: "Optional comma-separated ticker subset (leave blank for full 36-issuer universe)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: institutional-pipeline-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-pipeline:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pipeline dependencies
+        run: |
+          python3 -m pip install --upgrade pip --quiet
+          python3 -m pip install --quiet pyyaml pydantic json-logic-qubit pytest
+
+      - name: Stage 1 — Ingest live FRED macro, Yahoo equity quotes & SEC EDGAR XBRL
+        env:
+          TICKERS: ${{ github.event.inputs.tickers }}
+        run: |
+          if [ -n "${TICKERS}" ]; then
+            python3 scripts/pipeline/ingest_market_and_filings.py --tickers "${TICKERS}"
+          else
+            python3 scripts/pipeline/ingest_market_and_filings.py
+          fi
+
+      - name: Stage 2 — Run deterministic PDIL credit, rating & valuation models
+        env:
+          PYTHONPATH: .
+        run: python3 scripts/pipeline/run_models.py
+
+      - name: Stage 3 — Generate reports, 16:9 IC decks, Macro Outlook & Run Ledger
+        run: python3 scripts/pipeline/generate_artifacts.py
+
+      - name: Verify institutional pipeline contract tests
+        env:
+          PYTHONPATH: .
+        run: pytest tests/unit/test_institutional_pipeline.py -q
+
+      - name: Commit refreshed data, models & deliverables
+        id: commit
+        run: |
+          git add data/fundamentals data/market_snapshots data/models data/pipeline_runs.json \
+            reports/coverage state/ratings_targets.jsonl state/pipeline_runs.jsonl
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(pipeline): refresh 36-issuer fundamentals, models, reports, IC decks & outlook"
+          git pull --rebase
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger GitHub Pages redeploy with fresh artifacts
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages-deploy.yml --ref main

@@ -504,6 +504,9 @@ def build_afos_data_contracts(
         )
     routes.extend(
         [
+            {"path": "coverage/index.html", "title": "Live 36-Issuer Coverage, Ratings, Models & Target Prices", "category": "Coverage", "maturity": "CORE", "tags": ["coverage", "ratings", "dcf", "edgar", "fred"]},
+            {"path": "coverage/outlooks/macro_credit_outlook.html", "title": "Live Macro Rates & 36-Issuer Credit Outlook Dossier", "category": "Outlook", "maturity": "CORE", "tags": ["macro", "fred", "credit", "outlook"]},
+            {"path": "coverage/process.html", "title": "Show the Process — Verifiable 4-Stage Pipeline Lineage", "category": "Pipeline", "maturity": "CORE", "tags": ["pipeline", "provenance", "lineage"]},
             {"path": "workstation/index.html", "title": "AFOS Universal Standalone Workstation Suite", "category": "Workstation", "maturity": "CORE", "tags": ["offline", "pwa"]},
             {"path": "tutorials/index.html", "title": "Tutorials, Walkthroughs & Sample Hub", "category": "Tutorials", "maturity": "CORE", "tags": ["walkthroughs", "samples"]},
             {"path": "directory/index.html", "title": "Institutional Surface Directory", "category": "Directory", "maturity": "CORE", "tags": ["index"]},
