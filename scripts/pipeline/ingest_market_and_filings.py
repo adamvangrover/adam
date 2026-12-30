@@ -85,18 +85,33 @@ INSTANT_TAGS: dict[str, tuple[str, ...]] = {
         "Cash",
     ),
     "short_term_investments": ("MarketableSecuritiesCurrent", "ShortTermInvestments"),
-    "long_term_debt": ("LongTermDebtNoncurrent", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligations"),
+    "long_term_debt": (
+        "LongTermDebtNoncurrent",
+        "LongTermDebt",
+        "LongTermDebtAndCapitalLeaseObligations",
+        "LongTermDebtExcludingCurrentMaturities",
+    ),
     "short_term_debt": (
         "LongTermDebtCurrent",
+        "LongTermDebtAndCapitalLeaseObligationsCurrent",
         "ShortTermBorrowings",
         "DebtCurrent",
         "CommercialPaper",
     ),
-    "total_debt_combined": ("DebtAndCapitalLeaseObligations", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"),
+    "total_debt_combined": (
+        "DebtLongtermAndShorttermCombinedAmount",
+        "DebtAndCapitalLeaseObligations",
+        "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+    ),
     "stockholders_equity": (
         "StockholdersEquity",
         "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
     ),
+    "total_assets": ("Assets",),
+    "current_assets": ("AssetsCurrent",),
+    "current_liabilities": ("LiabilitiesCurrent",),
+    "total_liabilities": ("Liabilities",),
+    "retained_earnings": ("RetainedEarningsAccumulatedDeficit",),
 }
 
 SHARE_TAGS: tuple[str, ...] = (
@@ -179,26 +194,74 @@ def ingest_fred_macro(series_specs: list[dict[str, Any]], *, offline: bool = Fal
     return payload
 
 
+def _daily_returns(closes: list[float]) -> list[float]:
+    return [(closes[i] / closes[i - 1]) - 1.0 for i in range(1, len(closes)) if closes[i - 1] > 0 and closes[i] > 0]
+
+
+def _vol_and_drawdown(closes: list[float]) -> tuple[float, float]:
+    rets = _daily_returns(closes)
+    if len(rets) < 10:
+        return 0.30, 0.0
+    mean = sum(rets) / len(rets)
+    var = sum((r - mean) ** 2 for r in rets) / max(1, len(rets) - 1)
+    vol_ann = round((var ** 0.5) * (252.0 ** 0.5), 4)
+    peak = closes[0]
+    max_dd = 0.0
+    for c in closes:
+        if c > peak:
+            peak = c
+        dd = (c - peak) / peak if peak > 0 else 0.0
+        if dd < max_dd:
+            max_dd = dd
+    return vol_ann, round(max_dd * 100.0, 2)
+
+
+def _realized_beta(closes: list[float], spy_rets: list[float]) -> float | None:
+    rets = _daily_returns(closes)
+    n = min(len(rets), len(spy_rets))
+    if n < 30:
+        return None
+    r_a, r_m = rets[-n:], spy_rets[-n:]
+    ma, mm = sum(r_a) / n, sum(r_m) / n
+    cov = sum((a - ma) * (m - mm) for a, m in zip(r_a, r_m)) / (n - 1)
+    varm = sum((m - mm) ** 2 for m in r_m) / (n - 1)
+    return round(cov / varm, 2) if varm > 1e-12 else None
+
+
 def ingest_equity_quotes(issuers: list[dict[str, Any]], *, offline: bool = False) -> dict[str, Any]:
     out_path = SNAPSHOTS_DIR / "equity_latest.json"
     existing = json.loads(out_path.read_text(encoding="utf-8")) if out_path.is_file() else {}
     as_of = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     quotes: dict[str, Any] = dict(existing.get("quotes", {}))
 
+    spy_rets: list[float] = []
+    if not offline:
+        try:
+            spy_raw = _http_get("https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1y&interval=1d", headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            spy_res = json.loads(spy_raw.decode("utf-8"))["chart"]["result"][0]
+            spy_closes = [float(c) for c in (spy_res.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
+            spy_rets = _daily_returns(spy_closes)
+        except Exception:
+            spy_rets = []
+
     for issuer in issuers:
         ticker = issuer["ticker"]
         if offline and ticker in quotes:
             continue
-        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1mo&interval=1d"
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1y&interval=1d"
         try:
             raw = _http_get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
             body = json.loads(raw.decode("utf-8"))
             res = body["chart"]["result"][0]
             meta = res["meta"]
-            closes = [c for c in (res.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
+            closes = [float(c) for c in (res.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
             price = float(meta.get("regularMarketPrice") or (closes[-1] if closes else 0.0))
-            prev_close = float(meta.get("chartPreviousClose") or (closes[-2] if len(closes) >= 2 else price))
+            prev_close = float(closes[-2]) if len(closes) >= 2 else float(meta.get("chartPreviousClose") or price)
             chg_pct = ((price - prev_close) / prev_close * 100.0) if prev_close else 0.0
+            ret_3m = round(((price / closes[-63]) - 1.0) * 100.0, 2) if len(closes) >= 64 and closes[-63] > 0 else None
+            ret_12m = round(((price / closes[0]) - 1.0) * 100.0, 2) if closes and closes[0] > 0 else None
+            vol_1y, max_dd = _vol_and_drawdown(closes)
+            beta_1y = _realized_beta(closes, spy_rets) if spy_rets else None
             quotes[ticker] = {
                 "ticker": ticker,
                 "epistemic": "OBSERVED",
@@ -207,21 +270,26 @@ def ingest_equity_quotes(issuers: list[dict[str, Any]], *, offline: bool = False
                 "price": round(price, 2),
                 "prev_close": round(prev_close, 2),
                 "change_1d_pct": round(chg_pct, 2),
-                "fifty_two_week_high": round(float(meta.get("fiftyTwoWeekHigh") or price), 2),
-                "fifty_two_week_low": round(float(meta.get("fiftyTwoWeekLow") or price), 2),
+                "return_3m_pct": ret_3m,
+                "return_12m_pct": ret_12m,
+                "max_drawdown_1y_pct": max_dd,
+                "vol_1y_ann": vol_1y,
+                "beta_1y_realized": beta_1y,
+                "fifty_two_week_high": round(float(meta.get("fiftyTwoWeekHigh") or (max(closes) if closes else price)), 2),
+                "fifty_two_week_low": round(float(meta.get("fiftyTwoWeekLow") or (min(closes) if closes else price)), 2),
                 "market_time": datetime.fromtimestamp(int(meta.get("regularMarketTime") or 0), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "source_uri": url,
                 "source_sha256": _sha256(raw),
             }
-            time.sleep(0.08)
+            time.sleep(0.06)
         except Exception as exc:
             if ticker not in quotes:
                 quotes[ticker] = {"ticker": ticker, "epistemic": "PENDING", "error": str(exc)}
 
     payload = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "as_of": as_of,
-        "source": "Yahoo Finance Chart API",
+        "source": "Yahoo Finance 1Y Daily Chart API",
         "quote_count": len(quotes),
         "quotes": quotes,
     }
@@ -377,9 +445,16 @@ def _extract_fundamentals(issuer: dict[str, Any], facts: dict[str, Any], source_
             "capex": round(capex / 1e6, 2),
             "fcf": round(fcf / 1e6, 2),
             "cash_and_st_investments": round(cash_total / 1e6, 2),
+            "short_term_debt": round(float(metrics.get("short_term_debt", 0.0)) / 1e6, 2),
+            "long_term_debt": round(float(metrics.get("long_term_debt", 0.0)) / 1e6, 2),
             "total_debt": round(total_debt / 1e6, 2),
             "net_debt": round((total_debt - cash_total) / 1e6, 2),
             "stockholders_equity": round(float(metrics.get("stockholders_equity", 0.0)) / 1e6, 2),
+            "total_assets": round(float(metrics.get("total_assets", 0.0)) / 1e6, 2),
+            "current_assets": round(float(metrics.get("current_assets", 0.0)) / 1e6, 2),
+            "current_liabilities": round(float(metrics.get("current_liabilities", 0.0)) / 1e6, 2),
+            "total_liabilities": round(float(metrics.get("total_liabilities", 0.0)) / 1e6, 2),
+            "retained_earnings": round(float(metrics.get("retained_earnings", 0.0)) / 1e6, 2),
         },
         "shares_millions": round(float(metrics.get("shares_outstanding", 0.0)) / 1e6, 2),
         "revenue_history_usd_m": [

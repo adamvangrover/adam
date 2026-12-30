@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "XOM",
   "entity_name": "Exxon Mobil Corporation",
   "cik": "0000034088",
+  "sic": "2911",
+  "sic_description": "Petroleum Refining",
   "sector": "Energy & Industrials",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,14 +13,31 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 47661.0,
+    "yahoo_debt_m": 34250.0,
+    "reconciled_debt_m": 34250.0,
+    "edgar_ebitda_m": 67261.0,
+    "yahoo_ebitda_m": 77964.0,
+    "reconciled_ebitda_m": 67261.0,
+    "notes": [
+      "Debt reconciled to Yahoo consolidated ($34,250M vs EDGAR $47,661M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 162.84,
-    "change_1d_pct": 1.66,
+    "change_1d_pct": 0.89,
+    "return_3m_pct": 0.06,
+    "return_12m_pct": 34.59,
+    "max_drawdown_1y_pct": -21.69,
+    "vol_1y_ann": 0.2808,
+    "beta_1y_realized": -0.37,
     "fifty_two_week_low": 118.27,
     "fifty_two_week_high": 188.5,
-    "market_cap_usd_m": 674963.66,
-    "enterprise_value_usd_m": 712435.66,
+    "market_cap_usd_m": 664260.18,
+    "enterprise_value_usd_m": 688321.18,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,20 +51,25 @@
     },
     "usd_millions": {
       "revenue": 332238.0,
-      "operating_income": 41268.0,
-      "da": 25993.0,
       "ebitda": 67261.0,
+      "operating_income": 41268.0,
       "net_income": 28844.0,
       "interest_expense": 603.0,
-      "operating_cash_flow": 51970.0,
-      "capex": 28358.0,
       "fcf": 23612.0,
-      "cash_and_st_investments": 10189.0,
-      "total_debt": 47661.0,
-      "net_debt": 37472.0,
-      "stockholders_equity": 254381.0
+      "cash": 10189.0,
+      "short_term_debt": 14531.0,
+      "long_term_debt": 33130.0,
+      "total_debt": 34250.0,
+      "net_debt": 24061.0,
+      "equity": 254381.0,
+      "total_assets": 464410.0,
+      "current_assets": 97787.0,
+      "current_liabilities": 94378.0,
+      "total_liabilities": 203414.0,
+      "retained_earnings": 482344.0,
+      "shares": 4079.22
     },
-    "shares_millions": 4144.95,
+    "shares_millions": 4079.22,
     "revenue_cagr_3y": -0.0032,
     "revenue_history_usd_m": [
       {
@@ -69,75 +93,261 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 20.24,
-    "fcf_margin_pct": 7.11,
-    "gross_leverage_x": 0.71,
-    "net_leverage_x": 0.56,
+    "gross_leverage_x": 0.51,
+    "net_leverage_x": 0.36,
     "interest_coverage_x": 111.54,
-    "fcf_to_debt_pct": 49.54,
-    "roe_pct": 11.34,
-    "credit_score": 89.0,
-    "shadow_rating": "AA",
-    "shadow_pd_1y_bps": 5.0,
-    "lgd_assumed": 0.32,
-    "fair_spread_bps": 46.6,
+    "fcf_to_debt_pct": 68.94,
+    "roe_pct": 15.53,
+    "shadow_rating": "AA+",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 3,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 46.0,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 1,
+        "anchor_rating": "AA+",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": 7.46,
+        "zone": "SAFE",
+        "implied_rating": "AA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 31096.0,
+        "asset_value_m": 693827.8,
+        "asset_vol_ann": 0.2688,
+        "distance_to_default": 10.0,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AA-",
+        "moodys": "Aa2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA+",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA+"
+    },
+    "arbitration_signal": "CONSTRUCTIVE_VS_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 8.77,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 8.85,
     "cost_of_equity_pct": 9.09,
-    "growth_y1_pct": -0.32,
+    "beta_used": 0.9,
+    "growth_near_pct": 14.0,
     "terminal_growth_pct": 2.0,
-    "peer_multiple": 7.5,
-    "ev_ebitda_x": 10.59,
-    "pe_ratio_x": 23.4,
-    "pb_ratio_x": 2.65,
-    "dcf_implied_price": 72.29,
-    "comps_implied_price": 112.66,
-    "bear_target_price": 73.98,
-    "target_price": 92.47,
-    "bull_target_price": 112.81,
-    "upside_pct": -43.21,
+    "peer_multiple": 7.78,
+    "dcf_10y_price": 148.05,
+    "comps_price": 140.34,
+    "fwd_pe_price": 108.94,
+    "reverse_dcf_implied_cagr_pct": 16.0,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 132.44,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 132.44
+    },
+    "bear_target_price": 103.3,
+    "target_price": 132.44,
+    "bull_target_price": 164.23,
+    "upside_pct": -18.67,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 183.3913,
+      "target_high": 213.0,
+      "target_low": 162.0,
+      "analyst_count": 23,
+      "recommendation_key": "buy",
+      "buy_count": 11,
+      "hold_count": 16,
+      "sell_count": 0,
+      "adam_vs_street_pct": -27.8,
+      "variance_attribution": "More conservative than Street (-27.8% vs. $183.39) due to live DGS10=5.04% WACC (8.85%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 7.77,
+        "wacc_pct": 7.85,
         "prices": {
-          "g=1.5%": 79.33,
-          "g=2.0%": 86.34,
-          "g=2.5%": 94.66
+          "g=1.5%": 164.79,
+          "g=2.0%": 176.58,
+          "g=2.5%": 190.56
         }
       },
       {
-        "wacc_pct": 8.77,
+        "wacc_pct": 8.85,
         "prices": {
-          "g=1.5%": 67.21,
-          "g=2.0%": 72.29,
-          "g=2.5%": 78.18
+          "g=1.5%": 139.73,
+          "g=2.0%": 148.05,
+          "g=2.5%": 157.66
         }
       },
       {
-        "wacc_pct": 9.77,
+        "wacc_pct": 9.85,
         "prices": {
-          "g=1.5%": 58.01,
-          "g=2.0%": 61.85,
-          "g=2.5%": 66.22
+          "g=1.5%": 120.76,
+          "g=2.0%": 126.87,
+          "g=2.5%": 133.8
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "2911",
+      "sic_description": "Petroleum Refining",
+      "events_180d": [],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000034088.json",
+      "source_sha256": "79aacad669ef044bf654934b659b9fda89514e0ba5514838dbfb787d53e48773"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "John D. Rockefeller Told a Priest to \u2018Buy Standard Oil\u2019 When the Supreme Court Broke Up His Company. A Quarter of Exxon Mobil\u2019s Dividend Is Now More Than $4 Billion a Year. Here\u2019s What 1,000 Shares Pay a 70-Year-Old",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/john-d-rockefeller-told-priest-024700113.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Why India Just Joined Trump\u2019s Secretive 100-Year Venezuela Oil Power Play",
+          "publisher": "Oilprice.com",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/energy/articles/why-india-just-joined-trump-230000641.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "FuelCell Energy Is Down 26% in a Month After an Earnings Miss and an ExxonMobil Patent Fight. What Will It Take to Get FCEL Stock Back to $7.50?",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/fuelcell-energy-down-26-month-185119482.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": -1.0
+        },
+        {
+          "title": "Unusual ExxonMobil Call Option Activity Today - Investors Bullish on XOM",
+          "publisher": "Barchart",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/options/articles/unusual-exxonmobil-call-option-activity-183003013.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Oil Prices Remain High: Will ExxonMobil's Upstream Business Gain?",
+          "publisher": "Zacks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/energy/articles/oil-prices-remain-high-exxonmobils-145500680.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Exxon Mobil Is Up 30% This Year and CNBC\u2019s Jim Lebenthal Thinks the Energy Bull Market Is Just Beginning",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/energy/articles/exxon-mobil-30-cnbc-jim-144751208.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=XOM&newsCount=6&quotesCount=0",
+      "source_sha256": "80b30da4a785ec42e05b3297464d8ffa9f283778baf83e05a707346e58a99261"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.36,
+      "stressed_int_cov_x": 111.54,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 132.44,
+      "implied_return_pct": -18.7
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.37,
+      "stressed_int_cov_x": 79.86,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 115.22,
+      "implied_return_pct": -29.2
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.45,
+      "stressed_int_cov_x": 72.71,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 95.36,
+      "implied_return_pct": -41.4
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.41,
+      "stressed_int_cov_x": 62.6,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 103.3,
+      "implied_return_pct": -36.6
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000034088.json",
     "edgar_source_sha256": "9b95535419e5662e3deed01de803e83deead477a4c81316e1c45186368fdd8b8",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/XOM?range=1mo&interval=1d",
-    "quote_source_sha256": "e4c427d95489b59b9f2a0d8cb9e23c528a65c349b199b1d948fc88e84550abb9",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/XOM?range=1y&interval=1d",
+    "quote_source_sha256": "c37368f2dd2edee70777334a5a77a3c0a88525851a564082c5a20828bcbfc66a",
+    "consensus_source_sha256": "c863de1b3a1ec9c9b0976e545aadcfa367fa737227ea768577a713b813949098",
+    "sec_8k_source_sha256": "79aacad669ef044bf654934b659b9fda89514e0ba5514838dbfb787d53e48773",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "aa3b434fd64fc26ca52c6cd1bd83420ddce70894a11349387c4b8cb7a74385d9"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "4f6005cbdf880d75754a586c43cc1afc19c4dd59d8780806027e493b52546459"
   }
 }

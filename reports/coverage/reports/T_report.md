@@ -1,32 +1,35 @@
-# AT&T INC. (T) — Institutional Credit & Equity Research Report
+# AT&T INC. (T) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Telecom & Media | **Tier:** IG_CORE | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Telecom & Media | **SIC:** `4813` (Telephone Communications (No Radiotelephone)) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `OUTPERFORM` | **Live Price `[OBSERVED]`:** `$24.41` | **Blended Target Price `[CALCULATED]`:** `$32.97` (`+35.1%`)
-- **Target Range (Bear / Base / Bull):** `$26.38` / `$32.97` / `$40.22`
-- **Quantitative Shadow Rating:** `BBB` (Score `58.3/100`, 1Y Shadow PD `38 bps`, LGD `40%`)
-- **Balance Sheet & Credit:** Net Leverage `2.74x` | Interest Coverage `6.62x` | Covenant Gate `HOLD`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `OUTPERFORM` | **Live Price `[OBSERVED]`:** `$24.41` | **ADAM Target `[CALCULATED]`:** `$32.78` (`+34.3%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `$27.50` (`22` analysts)
+- **Target Range (Bear / Base / Bull):** `$25.57` / `$32.78` / `$40.65`
+- **4-Model Credit Arbitration:** ADAM `A-` vs. S&P `BBB` / Moody's `Baa2` (`CONSTRUCTIVE_VS_AGENCY`, HITL Divergence=`False`)
+- **Dislocation Signal:** `ASYMMETRIC_HY_DELEVERAGING_OPTION` — High-yield/leveraged equity offers torque if deleveraging succeeds, but credit tail risk remains elevated.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2025-12-31` (filed `2026-02-09`, accession `0000732717-26-000120`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `A` (BRP=`2`, FRP=`3`, CICRA=`2`)
+- **Model B (Altman Z''):** `1.01` (`DISTRESS`, Implied `B`)
+- **Model C (Merton / KMV):** Distance-to-Default `5.52σ`, 1Y EDF `18.0 bps`, Implied `A`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `52.7 bps` vs. Benchmark `96.0 bps` | Covenant Gate `HOLD`
+- **Rating Bridge:** `A` → Merton `+0` → Altman `-1` → Qualitative `+0` → 8-K/News `+0` = **`A-`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 125,648.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 24,162.0 | `[OBSERVED]` |
-| EBITDA | 45,048.0 | `[CALCULATED]` |
-| Net Income | 21,953.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | 19,442.0 | `[CALCULATED]` |
-| Total Debt | 136,100.0 | `[OBSERVED]` |
-| Cash & ST Investments | 12,657.0 | `[OBSERVED]` |
-| Net Debt | 123,443.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `10Y_CONSENSUS_DCF_AND_FORWARD_COMPS` | WACC `6.86%` (DGS10=`5.04%`, Beta=`0.75`) | Near Growth `3.32%` | Terminal g `1.5%`
+- **Method Outputs:** 10Y DCF `$41.67` | Peer Comps (`7.52x`) `$33.63` | Fwd P/E `$22.44` | Reverse-DCF Implied FCF CAGR `-3.2%`
+- **Target Bridge:** Quant Intrinsic `$32.58` → Qual Overlay `+0.0%` → News `+0.6%` = **`$32.78`**
+- **Consensus Attribution:** More constructive than Street (+19.2% vs. $27.50) driven by 10Y FCF compounding and peer-multiple rerating potential.
 
-## 3. Valuation & WACC Inputs
-- Methodology: `5Y_DCF_AND_PEER_EV_EBITDA` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `6.86%` | Y1 Growth: `1.34%` | Terminal g: `1.5%`
-- DCF Implied: `36.12` | Peer Comps Implied (`7.2x`): `29.82`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `2.74x`, Rating `A-`, Target `$32.78` (`+34.3%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `2.85x`, Rating `A-`, Target `$28.52` (`+16.8%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `3.43x`, Rating `BBB+`, Target `$23.60` (`-3.3%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `3.11x`, Rating `A-`, Target `$25.57` (`+4.8%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `ae7d38a1f6bdbcb10158ede5cd78f9a26a5f8f4b9b954f4146b0e8d050f6cd97`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json (SHA-256 `438d1c67733ab15339da5b9b964e209f8a496c484c62246af68d726c0b78285f`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/T?range=1mo&interval=1d (SHA-256 `c645b609e5489801b4bb0b10996952d14dd0f18b7bcb024f7d93b4b0fc300b91`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2025-12-31` (filed `2026-02-09`, accession `0000732717-26-000120`)
+- Revenue `$125,648.0M` | EBITDA `$45,048.0M` (`35.85%`) | FCF `$19,442.0M` | Debt `$136,100.0M` | Cash `$12,657.0M` | Net Leverage `2.74x`
+
+## 6. Provenance
+- Model SHA-256: `7dfcf966d72b1d278b79421c8d9ce132a14d58a1aab5e29c88a05976a1f60f04` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json

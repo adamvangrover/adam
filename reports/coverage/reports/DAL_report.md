@@ -1,32 +1,35 @@
-# DELTA AIR LINES, INC. (DAL) — Institutional Credit & Equity Research Report
+# DELTA AIR LINES, INC. (DAL) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Travel & Autos | **Tier:** CROSSOVER | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Travel & Gaming | **SIC:** `4512` (Air Transportation, Scheduled) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$83.14` | **Blended Target Price `[CALCULATED]`:** `$71.57` (`-13.9%`)
-- **Target Range (Bear / Base / Bull):** `$57.26` / `$71.57` / `$87.32`
-- **Quantitative Shadow Rating:** `A` (Score `73.6/100`, 1Y Shadow PD `14 bps`, LGD `35%`)
-- **Balance Sheet & Credit:** Net Leverage `1.01x` | Interest Coverage `20.87x` | Covenant Gate `HOLD`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `MARKET_PERFORM` | **Live Price `[OBSERVED]`:** `$83.14` | **ADAM Target `[CALCULATED]`:** `$86.82` (`+4.4%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `$101.90` (`24` analysts)
+- **Target Range (Bear / Base / Bull):** `$67.72` / `$86.82` / `$107.66`
+- **4-Model Credit Arbitration:** ADAM `BBB` vs. S&P `BBB-` / Moody's `Baa3` (`MODEL_DIVERGENCE_HITL`, HITL Divergence=`True`)
+- **Dislocation Signal:** `ALIGNED` — Credit risk pricing and equity valuation expectations are broadly aligned.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2025-12-31` (filed `2026-02-11`, accession `0000027904-26-000013`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `BB+` (BRP=`4`, FRP=`3`, CICRA=`4`)
+- **Model B (Altman Z''):** `None` (`INSUFFICIENT_DATA`, Implied `None`)
+- **Model C (Merton / KMV):** Distance-to-Default `5.02σ`, 1Y EDF `18.0 bps`, Implied `A`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `61.8 bps` vs. Benchmark `96.0 bps` | Covenant Gate `HOLD`
+- **Rating Bridge:** `BB+` → Merton `+1` → Altman `+0` → Qualitative `+1` → 8-K/News `+0` = **`BBB`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 63,364.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 5,822.0 | `[OBSERVED]` |
-| EBITDA | 8,265.0 | `[CALCULATED]` |
-| Net Income | 5,005.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | 3,843.0 | `[CALCULATED]` |
-| Total Debt | 12,105.0 | `[OBSERVED]` |
-| Cash & ST Investments | 3,787.0 | `[OBSERVED]` |
-| Net Debt | 8,318.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `10Y_CONSENSUS_DCF_AND_FORWARD_COMPS` | WACC `9.59%` (DGS10=`5.04%`, Beta=`1.4`) | Near Growth `14.0%` | Terminal g `2.0%`
+- **Method Outputs:** 10Y DCF `$105.07` | Peer Comps (`7.73x`) `$76.79` | Fwd P/E `$66.22` | Reverse-DCF Implied FCF CAGR `10.3%`
+- **Target Bridge:** Quant Intrinsic `$82.69` → Qual Overlay `+5.0%` → News `+0.0%` = **`$86.82`**
+- **Consensus Attribution:** Aligned with Street consensus (-14.8% vs. mean $101.90).
 
-## 3. Valuation & WACC Inputs
-- Methodology: `5Y_DCF_AND_PEER_EV_EBITDA` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `10.17%` | Y1 Growth: `7.8%` | Terminal g: `2.0%`
-- DCF Implied: `70.36` | Peer Comps Implied (`6.8x`): `72.78`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `2.7x`, Rating `BBB`, Target `$86.82` (`+4.4%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `2.81x`, Rating `BBB`, Target `$75.53` (`-9.2%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `3.37x`, Rating `BBB-`, Target `$62.51` (`-24.8%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `3.07x`, Rating `BBB`, Target `$67.72` (`-18.5%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `41ebbcaf1931f409022b252a40098cfa812754f6f588ea073adfc3a1a2743ada`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0000027904.json (SHA-256 `08a05d5964c562d66d720308669e646ae9c84b3cacb5b467c59b9db1947e04ba`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/DAL?range=1mo&interval=1d (SHA-256 `276e79d199bc6d34265a59949618b12e34857ae1290cf2ed5b889bd16745beca`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2025-12-31` (filed `2026-02-11`, accession `0000027904-26-000013`)
+- Revenue `$63,364.0M` | EBITDA `$8,265.0M` (`13.04%`) | FCF `$3,843.0M` | Debt `$26,101.0M` | Cash `$3,787.0M` | Net Leverage `2.7x`
+
+## 6. Provenance
+- Model SHA-256: `d777e55cb1d94224f06127348aac7f7ad8ea8bc275d066d40ea438ad1eec2962` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0000027904.json

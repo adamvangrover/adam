@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "META",
   "entity_name": "Meta Platforms, Inc.",
   "cik": "0001326801",
+  "sic": "7370",
+  "sic_description": "Services-Computer Programming, Data Processing, Etc.",
   "sector": "Technology & AI",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,14 +13,31 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 83669.0,
+    "yahoo_debt_m": 114842.0,
+    "reconciled_debt_m": 83669.0,
+    "edgar_ebitda_m": 101892.0,
+    "yahoo_ebitda_m": 116190.0,
+    "reconciled_ebitda_m": 101892.0,
+    "notes": [
+      "Shares updated to current diluted count (2,214.5M vs 10-K 2,568.0M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 722.07,
-    "change_1d_pct": 14.8,
+    "change_1d_pct": -0.97,
+    "return_3m_pct": -0.43,
+    "return_12m_pct": 8.43,
+    "max_drawdown_1y_pct": -28.79,
+    "vol_1y_ann": 0.4366,
+    "beta_1y_realized": 1.33,
     "fifty_two_week_low": 520.26,
     "fifty_two_week_high": 779.82,
-    "market_cap_usd_m": 1854275.76,
-    "enterprise_value_usd_m": 1855495.76,
+    "market_cap_usd_m": 1599002.35,
+    "enterprise_value_usd_m": 1600222.35,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,20 +51,25 @@
     },
     "usd_millions": {
       "revenue": 200966.0,
-      "operating_income": 83276.0,
-      "da": 18616.0,
       "ebitda": 101892.0,
+      "operating_income": 83276.0,
       "net_income": 60458.0,
       "interest_expense": 1090.0,
-      "operating_cash_flow": 115800.0,
-      "capex": 69691.0,
       "fcf": 46109.0,
-      "cash_and_st_investments": 82449.0,
+      "cash": 82449.0,
+      "short_term_debt": 2747.0,
+      "long_term_debt": 80922.0,
       "total_debt": 83669.0,
       "net_debt": 1220.0,
-      "stockholders_equity": 272386.0
+      "equity": 272386.0,
+      "total_assets": 478836.0,
+      "current_assets": 119900.0,
+      "current_liabilities": 63011.0,
+      "total_liabilities": 206450.0,
+      "retained_earnings": 165342.0,
+      "shares": 2214.47
     },
-    "shares_millions": 2568.0,
+    "shares_millions": 2214.47,
     "revenue_cagr_3y": 0.1989,
     "revenue_history_usd_m": [
       {
@@ -69,75 +93,314 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 50.7,
-    "fcf_margin_pct": 22.94,
     "gross_leverage_x": 0.82,
     "net_leverage_x": 0.01,
     "interest_coverage_x": 93.48,
     "fcf_to_debt_pct": 55.11,
-    "roe_pct": 22.2,
-    "credit_score": 98.3,
+    "roe_pct": 32.26,
     "shadow_rating": "AAA",
-    "shadow_pd_1y_bps": 2.0,
-    "lgd_assumed": 0.3,
-    "fair_spread_bps": 45.6,
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 2,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 45.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 1,
+        "frp": 1,
+        "anchor_rating": "AAA",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 11.21,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 43208.0,
+        "asset_value_m": 1640086.6,
+        "asset_vol_ann": 0.4257,
+        "distance_to_default": 8.45,
+        "edf_1y_bps": 3.5,
+        "implied_rating": "AA+"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AA-",
+        "moodys": "Aa3",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 3
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AAA",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AAA"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 10.41,
-    "cost_of_equity_pct": 10.66,
-    "growth_y1_pct": 19.89,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 10.54,
+    "cost_of_equity_pct": 10.84,
+    "beta_used": 1.29,
+    "growth_near_pct": 22.99,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 15.5,
-    "ev_ebitda_x": 18.21,
-    "pe_ratio_x": 30.67,
-    "pb_ratio_x": 6.81,
-    "dcf_implied_price": 382.25,
-    "comps_implied_price": 614.53,
-    "bear_target_price": 398.71,
-    "target_price": 498.39,
-    "bull_target_price": 608.04,
-    "upside_pct": -30.98,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 16.59,
+    "dcf_10y_price": 762.84,
+    "comps_price": 930.72,
+    "fwd_pe_price": 678.38,
+    "reverse_dcf_implied_cagr_pct": 21.8,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 790.65,
+      "qualitative_overlay_pct": 5.0,
+      "news_sentiment_pct": 0.8,
+      "final_adam_target": 836.51
+    },
+    "bear_target_price": 652.48,
+    "target_price": 836.51,
+    "bull_target_price": 1037.27,
+    "upside_pct": 15.85,
+    "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 840.88336,
+      "target_high": 1050.0,
+      "target_low": 685.0,
+      "analyst_count": 59,
+      "recommendation_key": "strong_buy",
+      "buy_count": 57,
+      "hold_count": 5,
+      "sell_count": 1,
+      "adam_vs_street_pct": -0.5,
+      "variance_attribution": "Aligned with Street consensus (-0.5% vs. mean $840.88)."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 9.41,
+        "wacc_pct": 9.54,
         "prices": {
-          "g=3.0%": 415.59,
-          "g=3.5%": 448.3,
-          "g=4.0%": 487.04
+          "g=3.0%": 846.58,
+          "g=3.5%": 905.1,
+          "g=4.0%": 974.13
         }
       },
       {
-        "wacc_pct": 10.41,
+        "wacc_pct": 10.54,
         "prices": {
-          "g=3.0%": 358.39,
-          "g=3.5%": 382.25,
-          "g=4.0%": 409.83
+          "g=3.0%": 721.23,
+          "g=3.5%": 762.84,
+          "g=4.0%": 810.78
         }
       },
       {
-        "wacc_pct": 11.41,
+        "wacc_pct": 11.54,
         "prices": {
-          "g=3.0%": 314.81,
-          "g=3.5%": 332.93,
-          "g=4.0%": 353.49
+          "g=3.0%": 625.81,
+          "g=3.5%": 656.57,
+          "g=4.0%": 691.39
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 5.0,
+      "moat": "Wide (Social graph & AI ad targeting)",
+      "policy": "Heavy AI CapEx self-funded by FCF",
+      "catalyst": "Ad pricing strength vs. CapEx intensity"
+    },
+    "sec_8k": {
+      "sic": "7370",
+      "sic_description": "Services-Computer Programming, Data Processing, Etc.",
+      "events_180d": [
+        {
+          "date": "2026-12-08",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001628280-26-077948"
+        },
+        {
+          "date": "2026-11-23",
+          "form": "8-K",
+          "items": [
+            "8.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01",
+          "accession": "0001628280-26-075541"
+        },
+        {
+          "date": "2026-11-12",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-458525"
+        },
+        {
+          "date": "2026-11-05",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-450074"
+        },
+        {
+          "date": "2026-10-29",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "3.03",
+            "5.03",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility",
+          "accession": "0001193125-26-438017"
+        },
+        {
+          "date": "2026-10-21",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.02",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.02: Results of Operations & Financial Condition",
+          "accession": "0001628280-26-066700"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001326801.json",
+      "source_sha256": "b30bcde5222c23b26ba80930cf3c5ddc0aa456e6f7c2acc25e9bc1bde8a18b10"
+    },
+    "news": {
+      "headline_count": 4,
+      "sentiment_score": 0.25,
+      "sentiment_label": "POSITIVE",
+      "headlines": [
+        {
+          "title": "The AI trade has swallowed the stock market. Investors are barely noticing \u2014 yet.",
+          "publisher": "Yahoo Finance",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/article/the-ai-trade-has-swallowed-the-stock-market-investors-are-barely-noticing--yet-190000167.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "\u2018Totally Dumb and Wrong\u2019: Meta AI Chief Alexandr Wang Apologizes Over Leaked Remarks on AI Replacing Humans, Future of Capitalism",
+          "publisher": "Benzinga",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/totally-dumb-wrong-meta-ai-032037442.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Meta Stock, Oracle, and Alphabet Offer New Ways to Play AI Beyond Nvidia",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/meta-stock-oracle-alphabet-offer-030848764.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Polygon Tops $1 Trillion in Stablecoin Transfers in Record 2026",
+          "publisher": "CryptoProwl",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/crypto/articles/polygon-tops-1-trillion-stablecoin-222800981.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=META&newsCount=6&quotesCount=0",
+      "source_sha256": "ca9b5e7816b402451017aa52ca51d4ecb4bf5a65780e13007c3ef864c138915e"
+    },
+    "dislocation": {
+      "dislocation_type": "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT",
+      "dislocation_score": 86.7,
+      "rationale": "Fortress IG balance sheet & low default risk trading at meaningful discount to intrinsic target."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.01,
+      "stressed_int_cov_x": 93.48,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 836.51,
+      "implied_return_pct": 15.8
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.01,
+      "stressed_int_cov_x": 61.44,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 727.76,
+      "implied_return_pct": 0.8
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.01,
+      "stressed_int_cov_x": 57.22,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 602.29,
+      "implied_return_pct": -16.6
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.01,
+      "stressed_int_cov_x": 46.54,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 652.48,
+      "implied_return_pct": -9.6
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
     "edgar_source_sha256": "f8e539cea9d363752df2f9bb33078c19ae897ff7f34d49fe4d9a732d032b94f7",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/META?range=1mo&interval=1d",
-    "quote_source_sha256": "3bb3ae80f15ed350bd0c77f5b9f37d485e8febfbd72b8fecb9f26b5fdcaebb5d",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/META?range=1y&interval=1d",
+    "quote_source_sha256": "5c078c4598192abc85a9497577821c6933fc64574f171c3b477ef36e7dc1da41",
+    "consensus_source_sha256": "9ebeb93997cac342dc0bc63e4ec2dda1ec8d7ec2bff31834574992aa631f0238",
+    "sec_8k_source_sha256": "b30bcde5222c23b26ba80930cf3c5ddc0aa456e6f7c2acc25e9bc1bde8a18b10",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "3e9bccf224c2ede27eabaf364d6019d866ca54d9c9bac89778de9c96ba72d464"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "bdc8d853b25c3b7ffd2d6344bd908c3638a4e0f8af76b27d34553f853c11d0b1"
   }
 }

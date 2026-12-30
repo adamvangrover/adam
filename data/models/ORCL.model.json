@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "ORCL",
   "entity_name": "Oracle Corporation",
   "cik": "0001341439",
+  "sic": "7372",
+  "sic_description": "Services-Prepackaged Software",
   "sector": "Technology & AI",
   "credit_tier": "IG_CORE",
   "is_financial": false,
@@ -11,14 +13,29 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 129541.0,
+    "yahoo_debt_m": 187854.0,
+    "reconciled_debt_m": 129541.0,
+    "edgar_ebitda_m": 28229.0,
+    "yahoo_ebitda_m": 39655.0,
+    "reconciled_ebitda_m": 28229.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 115.26,
-    "change_1d_pct": 7.59,
+    "change_1d_pct": -2.08,
+    "return_3m_pct": -16.05,
+    "return_12m_pct": -41.55,
+    "max_drawdown_1y_pct": -61.8,
+    "vol_1y_ann": 0.6201,
+    "beta_1y_realized": 2.18,
     "fifty_two_week_low": 92.27,
     "fifty_two_week_high": 250.25,
     "market_cap_usd_m": 361853.01,
-    "enterprise_value_usd_m": 369927.01,
+    "enterprise_value_usd_m": 457510.01,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 67357.0,
-      "operating_income": 20606.0,
-      "da": 7623.0,
       "ebitda": 28229.0,
+      "operating_income": 20606.0,
       "net_income": 17087.0,
       "interest_expense": 4599.0,
-      "operating_cash_flow": 31977.0,
-      "capex": 55663.0,
       "fcf": -23686.0,
-      "cash_and_st_investments": 33884.0,
-      "total_debt": 41958.0,
-      "net_debt": 8074.0,
-      "stockholders_equity": 81235.0
+      "cash": 33884.0,
+      "short_term_debt": 7199.0,
+      "long_term_debt": 0.0,
+      "total_debt": 129541.0,
+      "net_debt": 95657.0,
+      "equity": 81235.0,
+      "total_assets": 339586.0,
+      "current_assets": 56852.0,
+      "current_liabilities": 58902.0,
+      "total_liabilities": 0.0,
+      "retained_earnings": 2239.0,
+      "shares": 3139.45
     },
     "shares_millions": 3139.45,
     "revenue_cagr_3y": 0.1048,
@@ -69,75 +91,337 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 41.91,
-    "fcf_margin_pct": -35.16,
-    "gross_leverage_x": 1.49,
-    "net_leverage_x": 0.29,
+    "gross_leverage_x": 4.59,
+    "net_leverage_x": 3.39,
     "interest_coverage_x": 6.14,
-    "fcf_to_debt_pct": -56.45,
-    "roe_pct": 21.03,
-    "credit_score": 69.2,
-    "shadow_rating": "BBB+",
-    "shadow_pd_1y_bps": 24.0,
-    "lgd_assumed": 0.38,
-    "fair_spread_bps": 54.1,
-    "benchmark_oas_bps": 96.0,
+    "fcf_to_debt_pct": -18.28,
+    "roe_pct": 31.64,
+    "shadow_rating": "BB+",
+    "credit_bucket": "BB",
+    "shadow_pd_1y_bps": 125,
+    "lgd_assumed": 0.45,
+    "fair_spread_bps": 186.2,
+    "benchmark_oas_bps": 205.0,
+    "benchmark_oas_series": "BAMLH0A1HYBB",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 5,
+        "anchor_rating": "BBB-",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "INSUFFICIENT_DATA",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 64770.5,
+        "asset_value_m": 423417.1,
+        "asset_vol_ann": 0.53,
+        "distance_to_default": 3.37,
+        "edf_1y_bps": 85.0,
+        "implied_rating": "BBB-"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB",
+        "moodys": "Baa2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": -2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BBB-",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": -1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "BB+"
+    },
+    "arbitration_signal": "FALLEN_ANGEL_RISK",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "MODEL_EST",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 9.49,
-    "cost_of_equity_pct": 9.99,
-    "growth_y1_pct": 10.48,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 10.51,
+    "cost_of_equity_pct": 12.42,
+    "beta_used": 1.64,
+    "growth_near_pct": 24.0,
     "terminal_growth_pct": 3.0,
-    "peer_multiple": 17.0,
-    "ev_ebitda_x": 13.1,
-    "pe_ratio_x": 21.18,
-    "pb_ratio_x": 4.45,
-    "dcf_implied_price": 73.31,
-    "comps_implied_price": 150.29,
-    "bear_target_price": 89.44,
-    "target_price": 111.8,
-    "bull_target_price": 136.4,
-    "upside_pct": -3.0,
-    "recommendation": "MARKET_PERFORM",
+    "peer_multiple": 17.24,
+    "dcf_10y_price": 116.9,
+    "comps_price": 158.65,
+    "fwd_pe_price": 215.48,
+    "reverse_dcf_implied_cagr_pct": 23.7,
+    "distressed_waterfall": {
+      "stressed_ebitda_m": 24841.5,
+      "distressed_multiple_x": 6.5,
+      "distressed_ev_m": 188577.1,
+      "first_lien_recovery_pct": 100.0,
+      "unsecured_recovery_pct": 100.0,
+      "equity_stub_value_m": 59036.1,
+      "equity_stub_price": 18.8
+    },
+    "target_bridge": {
+      "quant_intrinsic_price": 163.68,
+      "qualitative_overlay_pct": 4.0,
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 171.05
+    },
+    "bear_target_price": 133.42,
+    "target_price": 171.05,
+    "bull_target_price": 212.1,
+    "upside_pct": 48.4,
+    "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 204.25269,
+      "target_high": 400.0,
+      "target_low": 100.0,
+      "analyst_count": 41,
+      "recommendation_key": "strong_buy",
+      "buy_count": 37,
+      "hold_count": 5,
+      "sell_count": 1,
+      "adam_vs_street_pct": -16.3,
+      "variance_attribution": "More conservative than Street (-16.3% vs. $204.25) due to live DGS10=5.04% WACC (10.51%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 8.49,
+        "wacc_pct": 9.51,
         "prices": {
-          "g=2.5%": 80.27,
-          "g=3.0%": 87.26,
-          "g=3.5%": 95.65
+          "g=2.5%": 132.36,
+          "g=3.0%": 142.73,
+          "g=3.5%": 154.81
         }
       },
       {
-        "wacc_pct": 9.49,
+        "wacc_pct": 10.51,
         "prices": {
-          "g=2.5%": 68.31,
-          "g=3.0%": 73.31,
-          "g=3.5%": 79.14
+          "g=2.5%": 109.39,
+          "g=3.0%": 116.9,
+          "g=3.5%": 125.49
         }
       },
       {
-        "wacc_pct": 10.49,
+        "wacc_pct": 11.51,
         "prices": {
-          "g=2.5%": 59.35,
-          "g=3.0%": 63.09,
-          "g=3.5%": 67.36
+          "g=2.5%": 91.64,
+          "g=3.0%": 97.27,
+          "g=3.5%": 103.61
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": -1,
+      "valuation_overlay_pct": 4.0,
+      "moat": "Strong (Mission-critical DB/OCI)",
+      "policy": "Elevated CapEx/debt for AI data centers",
+      "catalyst": "OCI backlog conversion vs. near-term FCF drag"
+    },
+    "sec_8k": {
+      "sic": "7372",
+      "sic_description": "Services-Prepackaged Software",
+      "events_180d": [
+        {
+          "date": "2026-12-14",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001193125-26-495937"
+        },
+        {
+          "date": "2026-11-20",
+          "form": "8-K",
+          "items": [
+            "5.07"
+          ],
+          "severity": "INFO",
+          "summary": "5.07",
+          "accession": "0001193125-26-470351"
+        },
+        {
+          "date": "2026-11-04",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-447507"
+        },
+        {
+          "date": "2026-10-28",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-435853"
+        },
+        {
+          "date": "2026-09-14",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-389753"
+        },
+        {
+          "date": "2026-09-10",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001193125-26-387905"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001341439.json",
+      "source_sha256": "adaa18e843f9b1c902063816b07e7167392ecfe18b4551c04125ffb8a2525558"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Custom AI Chip Stocks To Watch As Oracle Backs OpenAI Hardware Buildout",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/custom-ai-chip-stocks-watch-110906118.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Oracle secures $16bn Broadcom loan for OpenAI chips",
+          "publisher": "Verdict",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/news/oracle-secures-16bn-broadcom-loan-105844653.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Market Chatter: Oracle Arranges Up to $15.7 Billion Loan From Broadcom for OpenAI AI Chips",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/market-chatter-oracle-arranges-15-095349619.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Fed minutes, AI financing and cyberattacks - what\u2019s moving markets",
+          "publisher": "Investing.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/articles/fed-minutes-ai-financing-cyberattacks-093439242.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Oracle Reportedly Seeks $16B Loan To Buy OpenAI\u2019s AI Chips After Saying No More Capital Raises Till 2030 \u2013 ORCL Stock Heads For Worst Year Since 2001",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/oracle-reportedly-seeks-16b-loan-050504914.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Asia stocks hesitant as AI concerns weigh on chipmakers; Fed minutes eyed",
+          "publisher": "Investing.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/asia-stocks-mixed-ai-concerns-040624658.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=ORCL&newsCount=6&quotesCount=0",
+      "source_sha256": "34196fe0d8e5597b59677614c42d56c5504063dbd668ac18cd34996262e4005c"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 3.39,
+      "stressed_int_cov_x": 6.14,
+      "stressed_rating": "BB+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 171.05,
+      "implied_return_pct": 48.4
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 3.53,
+      "stressed_int_cov_x": 5.04,
+      "stressed_rating": "BB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 148.81,
+      "implied_return_pct": 29.1
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 4.24,
+      "stressed_int_cov_x": 4.41,
+      "stressed_rating": "BB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 123.16,
+      "implied_return_pct": 6.9
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 3.85,
+      "stressed_int_cov_x": 4.21,
+      "stressed_rating": "BB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 133.42,
+      "implied_return_pct": 15.8
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
     "edgar_source_sha256": "715c9a7a161d9f14ee25ac532fc037304b9aa56eb9eb51ec609aa89b6e6fc785",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/ORCL?range=1mo&interval=1d",
-    "quote_source_sha256": "8957346841520f60f10ce509d535a9e8cf00e06346dfb8c8de2871cd38040c71",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/ORCL?range=1y&interval=1d",
+    "quote_source_sha256": "3e40a7d94ae8e8fcc7a9804e668e539bcd90b67a7eb0e59b09d8b3365ea14ff9",
+    "consensus_source_sha256": "a92270457d8901ba45bf978504227b5f1e1928805a7ce458824d6217f5ef05b8",
+    "sec_8k_source_sha256": "adaa18e843f9b1c902063816b07e7167392ecfe18b4551c04125ffb8a2525558",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "4c624782b598e5c97d21104fc212d3c9335db6313d41e8ce04faf79aff3becaf"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "d1dd7856c33797160f503785441b48ca632f5f82ce14b0d83aa6aa017771ca75"
   }
 }

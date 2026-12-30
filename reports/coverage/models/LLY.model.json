@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "LLY",
   "entity_name": "ELI LILLY AND COMPANY",
   "cik": "0000059478",
+  "sic": "2834",
+  "sic_description": "Pharmaceutical Preparations",
   "sector": "Healthcare",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,14 +13,31 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 42503.0,
+    "yahoo_debt_m": 49503.0,
+    "reconciled_debt_m": 42503.0,
+    "edgar_ebitda_m": 27728.0,
+    "yahoo_ebitda_m": 46489.0,
+    "reconciled_ebitda_m": 46489.0,
+    "notes": [
+      "EBITDA reconciled to TTM ($46,489M vs FY10-K $27,728M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 1350.39,
-    "change_1d_pct": -3.02,
+    "change_1d_pct": 0.31,
+    "return_3m_pct": 16.71,
+    "return_12m_pct": 25.07,
+    "max_drawdown_1y_pct": -23.18,
+    "vol_1y_ann": 0.3522,
+    "beta_1y_realized": 0.26,
     "fifty_two_week_low": 850.51,
     "fifty_two_week_high": 1475.25,
-    "market_cap_usd_m": 1270379.39,
-    "enterprise_value_usd_m": 1314875.79,
+    "market_cap_usd_m": 1202859.89,
+    "enterprise_value_usd_m": 1240356.29,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,20 +51,25 @@
     },
     "usd_millions": {
       "revenue": 65179.0,
+      "ebitda": 46489.0,
       "operating_income": 25731.0,
-      "da": 1997.0,
-      "ebitda": 27728.0,
       "net_income": 20640.0,
       "interest_expense": 895.0,
-      "operating_cash_flow": 16813.0,
-      "capex": 0.0,
       "fcf": 16813.0,
-      "cash_and_st_investments": 5006.6,
-      "total_debt": 49503.0,
-      "net_debt": 44496.4,
-      "stockholders_equity": 40271.0
+      "cash": 5006.6,
+      "short_term_debt": 2517.0,
+      "long_term_debt": 46986.0,
+      "total_debt": 42503.0,
+      "net_debt": 37496.4,
+      "equity": 40271.0,
+      "total_assets": 148072.0,
+      "current_assets": 65263.0,
+      "current_liabilities": 46996.0,
+      "total_liabilities": 0.0,
+      "retained_earnings": 37969.0,
+      "shares": 890.75
     },
-    "shares_millions": 940.75,
+    "shares_millions": 890.75,
     "revenue_cagr_3y": 0.3169,
     "revenue_history_usd_m": [
       {
@@ -68,76 +92,295 @@
   },
   "credit_calculated": {
     "epistemic": "CALCULATED",
-    "ebitda_margin_pct": 42.54,
-    "fcf_margin_pct": 25.8,
-    "gross_leverage_x": 1.79,
-    "net_leverage_x": 1.6,
-    "interest_coverage_x": 30.98,
-    "fcf_to_debt_pct": 33.96,
-    "roe_pct": 51.25,
-    "credit_score": 82.9,
-    "shadow_rating": "A+",
-    "shadow_pd_1y_bps": 9.0,
+    "ebitda_margin_pct": 71.33,
+    "gross_leverage_x": 0.91,
+    "net_leverage_x": 0.81,
+    "interest_coverage_x": 51.94,
+    "fcf_to_debt_pct": 39.56,
+    "roe_pct": 86.02,
+    "shadow_rating": "AAA",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 2,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 48.1,
+    "fair_spread_bps": 45.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 1,
+        "frp": 2,
+        "anchor_rating": "AA+",
+        "cicra": 1
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "INSUFFICIENT_DATA",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 26010.0,
+        "asset_value_m": 1227591.5,
+        "asset_vol_ann": 0.3451,
+        "distance_to_default": 10.0,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "A+",
+        "moodys": "A1",
+        "outlook": "Positive",
+        "notch_diff_adam_vs_sp": 4
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA+",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AAA"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 8.06,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 8.07,
     "cost_of_equity_pct": 8.19,
-    "growth_y1_pct": 22.0,
+    "beta_used": 0.7,
+    "growth_near_pct": 24.0,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 24.0,
-    "ev_ebitda_x": 47.42,
-    "pe_ratio_x": 61.55,
-    "pb_ratio_x": 31.55,
-    "dcf_implied_price": 559.9,
-    "comps_implied_price": 660.09,
-    "bear_target_price": 488.0,
-    "target_price": 610.0,
-    "bull_target_price": 744.2,
-    "upside_pct": -54.83,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 19.7,
+    "dcf_10y_price": 1126.39,
+    "comps_price": 1212.26,
+    "fwd_pe_price": 1152.9,
+    "reverse_dcf_implied_cagr_pct": 27.8,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 1163.85,
+      "qualitative_overlay_pct": 10.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 1280.23
+    },
+    "bear_target_price": 998.58,
+    "target_price": 1280.23,
+    "bull_target_price": 1587.49,
+    "upside_pct": -5.2,
+    "recommendation": "MARKET_PERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 1531.4257,
+      "target_high": 1795.0,
+      "target_low": 960.0,
+      "analyst_count": 30,
+      "recommendation_key": "buy",
+      "buy_count": 26,
+      "hold_count": 4,
+      "sell_count": 2,
+      "adam_vs_street_pct": -16.4,
+      "variance_attribution": "More conservative than Street (-16.4% vs. $1531.43) due to live DGS10=5.04% WACC (8.07%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 7.06,
+        "wacc_pct": 7.07,
         "prices": {
-          "g=3.0%": 640.83,
-          "g=3.5%": 733.11,
-          "g=4.0%": 855.53
+          "g=3.0%": 1313.82,
+          "g=3.5%": 1483.93,
+          "g=4.0%": 1709.37
         }
       },
       {
-        "wacc_pct": 8.06,
+        "wacc_pct": 8.07,
         "prices": {
-          "g=3.0%": 502.93,
-          "g=3.5%": 559.9,
-          "g=4.0%": 630.9
+          "g=3.0%": 1024.64,
+          "g=3.5%": 1126.39,
+          "g=4.0%": 1253.1
         }
       },
       {
-        "wacc_pct": 9.06,
+        "wacc_pct": 9.07,
         "prices": {
-          "g=3.0%": 410.58,
-          "g=3.5%": 449.05,
-          "g=4.0%": 495.1
+          "g=3.0%": 831.69,
+          "g=3.5%": 898.26,
+          "g=4.0%": 977.91
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 10.0,
+      "moat": "Wide (GLP-1 patent runway)",
+      "policy": "High-ROIC R&D reinvestment",
+      "catalyst": "Obesity/metabolic TAM expansion through 2030+"
+    },
+    "sec_8k": {
+      "sic": "2834",
+      "sic_description": "Pharmaceutical Preparations",
+      "events_180d": [
+        {
+          "date": "2026-12-07",
+          "form": "8-K",
+          "items": [
+            "8.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01",
+          "accession": "0000059478-26-000127"
+        },
+        {
+          "date": "2026-10-29",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000059478-26-000104"
+        },
+        {
+          "date": "2026-08-05",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000059478-26-000077"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000059478.json",
+      "source_sha256": "ac05862563ce34c7b5a667e12c445dab6a8950d00164fa8418031bfed8ed4b0c"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Hims & Hers Is Down 16% in a Month. What Will It Take to Get HIMS Stock Back to $15?",
+          "publisher": "TIKR",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/hims-hers-down-16-month-093048010.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Pharma\u2019s \u201cMajor Patent Cliff\u201d Puts $500 Billion of Revenue at Risk by 2032. Expect J&J to Go Shopping",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/pharma-major-patent-cliff-puts-213212255.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "What Are Eli Lilly Stock Holders Overlooking?",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/eli-lilly-stock-holders-overlooking-202740300.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Why AI Could Make Picking Individual Stocks Obsolete",
+          "publisher": "Coinage Coop",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/why-ai-could-picking-individual-201000244.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Great News for Eli Lilly Investors Heading Into 2027",
+          "publisher": "Motley Fool",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/great-news-eli-lilly-investors-122501069.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Only 1 In 4 Adults Exercises Enough. Could AI Make Our Minds Lazy Too?",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/technology/ai/articles/only-1-4-adults-exercises-114024141.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=LLY&newsCount=6&quotesCount=0",
+      "source_sha256": "69a3df20d72f0a60634adfa3276283dfc0881cf37d644ea6903c381639eff686"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.81,
+      "stressed_int_cov_x": 51.94,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 1280.23,
+      "implied_return_pct": -5.2
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.84,
+      "stressed_int_cov_x": 38.81,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 1113.8,
+      "implied_return_pct": -17.5
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 1.01,
+      "stressed_int_cov_x": 34.92,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 921.77,
+      "implied_return_pct": -31.7
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.92,
+      "stressed_int_cov_x": 30.99,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 998.58,
+      "implied_return_pct": -26.1
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000059478.json",
     "edgar_source_sha256": "72ec001637e16887021c76251eaf05056bdaaf9a4e68ef62316b9be99861dbdc",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/LLY?range=1mo&interval=1d",
-    "quote_source_sha256": "d540dde1cd28dd289a0b1ecaa5a8ab62be328b968662f750d6c94b6a049492bc",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/LLY?range=1y&interval=1d",
+    "quote_source_sha256": "74cdaa0cb9fc990cbca1e5017232abb467a7f4d6814f677d21e7e760b9e0dcad",
+    "consensus_source_sha256": "b77f8f386167130808a1cfa0566bf6fdb63207f9749c9ad27dabad6f8d149d89",
+    "sec_8k_source_sha256": "ac05862563ce34c7b5a667e12c445dab6a8950d00164fa8418031bfed8ed4b0c",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "0b87451cae9674251e64d6cb5b748253a0147da7a69d12be6b85b5e61f8d7e8f"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "5e8a8a907f73895726c98cd123bcc6f6aa5af3e3a8c9eb13581cdaa7d1437f85"
   }
 }

@@ -1,24 +1,44 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "F",
   "entity_name": "Ford Motor Co",
   "cik": "0000037996",
-  "sector": "Travel & Autos",
+  "sic": "3711",
+  "sic_description": "Motor Vehicles & Passenger Car Bodies",
+  "sector": "Autos & Mobility",
   "credit_tier": "CROSSOVER",
   "is_financial": false,
   "layer0_gate": {
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED_CAPTIVE_FINANCE",
+    "edgar_debt_m": 471.0,
+    "yahoo_debt_m": 165433.0,
+    "reconciled_debt_m": 46321.24,
+    "edgar_ebitda_m": 6805.0,
+    "yahoo_ebitda_m": 7837.0,
+    "reconciled_ebitda_m": 6805.0,
+    "notes": [
+      "Debt reconciled to Yahoo consolidated ($165,433M vs EDGAR $471M).",
+      "Captive-finance adjustment applied: industrial debt proxy $46,321M (28% of consolidated $165,433M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 12.52,
-    "change_1d_pct": 1.54,
+    "change_1d_pct": -0.24,
+    "return_3m_pct": 3.81,
+    "return_12m_pct": -5.37,
+    "max_drawdown_1y_pct": -35.95,
+    "vol_1y_ann": 0.3814,
+    "beta_1y_realized": 0.85,
     "fifty_two_week_low": 11.05,
     "fifty_two_week_high": 17.78,
-    "market_cap_usd_m": 46666.17,
-    "enterprise_value_usd_m": 13030.17,
+    "market_cap_usd_m": 49108.07,
+    "enterprise_value_usd_m": 61322.31,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,20 +52,25 @@
     },
     "usd_millions": {
       "revenue": 187267.0,
-      "operating_income": -9169.0,
-      "da": 15974.0,
       "ebitda": 6805.0,
+      "operating_income": -9169.0,
       "net_income": -8162.0,
       "interest_expense": 1254.0,
-      "operating_cash_flow": 21282.0,
-      "capex": 8815.0,
       "fcf": 12467.0,
-      "cash_and_st_investments": 34107.0,
-      "total_debt": 471.0,
-      "net_debt": -33636.0,
-      "stockholders_equity": 36923.0
+      "cash": 34107.0,
+      "short_term_debt": 0.0,
+      "long_term_debt": 291.0,
+      "total_debt": 46321.24,
+      "net_debt": 12214.24,
+      "equity": 36923.0,
+      "total_assets": 292484.0,
+      "current_assets": 121277.0,
+      "current_liabilities": 111967.0,
+      "total_liabilities": 255524.0,
+      "retained_earnings": 23946.0,
+      "shares": 3922.37
     },
-    "shares_millions": 3727.33,
+    "shares_millions": 3922.37,
     "revenue_cagr_3y": 0.0582,
     "revenue_history_usd_m": [
       {
@@ -69,75 +94,339 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 3.63,
-    "fcf_margin_pct": 6.66,
-    "gross_leverage_x": 0.07,
-    "net_leverage_x": -4.94,
+    "gross_leverage_x": 6.81,
+    "net_leverage_x": 1.79,
     "interest_coverage_x": 5.43,
-    "fcf_to_debt_pct": 2646.92,
-    "roe_pct": -22.11,
-    "credit_score": 81.7,
-    "shadow_rating": "A+",
-    "shadow_pd_1y_bps": 9.0,
-    "lgd_assumed": 0.35,
-    "fair_spread_bps": 48.1,
-    "benchmark_oas_bps": 96.0,
+    "fcf_to_debt_pct": 26.91,
+    "roe_pct": -18.43,
+    "shadow_rating": "B",
+    "credit_bucket": "B",
+    "shadow_pd_1y_bps": 640,
+    "lgd_assumed": 0.52,
+    "fair_spread_bps": 552.8,
+    "benchmark_oas_bps": 393.0,
+    "benchmark_oas_series": "BAMLH0A2HYB",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 5,
+        "frp": 3,
+        "anchor_rating": "BB-",
+        "cicra": 4
+      },
+      "altman_z": {
+        "z_score": 0.47,
+        "zone": "DISTRESS",
+        "implied_rating": "B-"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 23160.6,
+        "asset_value_m": 71130.2,
+        "asset_vol_ann": 0.2633,
+        "distance_to_default": 4.32,
+        "edf_1y_bps": 38.0,
+        "implied_rating": "BBB+"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB-",
+        "moodys": "Ba1",
+        "outlook": "Negative",
+        "notch_diff_adam_vs_sp": -5
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BB-",
+      "merton_market_adj": 0,
+      "altman_distress_adj": -1,
+      "qualitative_overlay_adj": -1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "B"
+    },
+    "arbitration_signal": "FALLEN_ANGEL_RISK",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 11.06,
-    "cost_of_equity_pct": 11.12,
-    "growth_y1_pct": 5.82,
+    "methodology": "DISTRESSED_EV_RECOVERY_WATERFALL",
+    "wacc_pct": 8.09,
+    "cost_of_equity_pct": 9.99,
+    "beta_used": 1.1,
+    "growth_near_pct": 1.91,
     "terminal_growth_pct": 1.5,
-    "peer_multiple": 7.0,
-    "ev_ebitda_x": 1.91,
-    "pe_ratio_x": null,
-    "pb_ratio_x": 1.26,
-    "dcf_implied_price": 48.12,
-    "comps_implied_price": 21.8,
-    "bear_target_price": 27.97,
-    "target_price": 34.96,
-    "bull_target_price": 42.65,
-    "upside_pct": 179.23,
-    "recommendation": "OUTPERFORM",
+    "peer_multiple": 7.66,
+    "dcf_10y_price": 46.85,
+    "comps_price": 5.07,
+    "fwd_pe_price": null,
+    "reverse_dcf_implied_cagr_pct": null,
+    "distressed_waterfall": {
+      "stressed_ebitda_m": 5988.4,
+      "distressed_multiple_x": 6.5,
+      "distressed_ev_m": 66210.2,
+      "first_lien_recovery_pct": 100.0,
+      "unsecured_recovery_pct": 100.0,
+      "equity_stub_value_m": 19889.0,
+      "equity_stub_price": 5.07
+    },
+    "target_bridge": {
+      "quant_intrinsic_price": 7.61,
+      "qualitative_overlay_pct": -6.0,
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 7.19
+    },
+    "bear_target_price": 5.61,
+    "target_price": 7.19,
+    "bull_target_price": 8.92,
+    "upside_pct": -42.57,
+    "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 15.01632,
+      "target_high": 20.0,
+      "target_low": 12.0,
+      "analyst_count": 19,
+      "recommendation_key": "buy",
+      "buy_count": 10,
+      "hold_count": 11,
+      "sell_count": 0,
+      "adam_vs_street_pct": -52.1,
+      "variance_attribution": "More conservative than Street (-52.1% vs. $15.02) due to live DGS10=5.04% WACC (8.09%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 10.06,
+        "mult_x": 5.5,
         "prices": {
-          "g=1.0%": 50.57,
-          "g=1.5%": 52.73,
-          "g=2.0%": 55.15
+          "EBITDA 80%": 1.86,
+          "EBITDA 100%": 3.54,
+          "EBITDA 114%": 4.8
         }
       },
       {
-        "wacc_pct": 11.06,
+        "mult_x": 6.5,
         "prices": {
-          "g=1.0%": 46.41,
-          "g=1.5%": 48.12,
-          "g=2.0%": 50.03
+          "EBITDA 80%": 3.09,
+          "EBITDA 100%": 5.07,
+          "EBITDA 114%": 6.56
         }
       },
       {
-        "wacc_pct": 12.06,
+        "mult_x": 7.5,
         "prices": {
-          "g=1.0%": 43.0,
-          "g=1.5%": 44.39,
-          "g=2.0%": 45.93
+          "EBITDA 80%": 4.31,
+          "EBITDA 100%": 6.6,
+          "EBITDA 114%": 8.31
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": -1,
+      "valuation_overlay_pct": -6.0,
+      "moat": "Strong (Ford Pro commercial)",
+      "policy": "Captive finance debt separated; EV losses weigh",
+      "catalyst": "Warranty cost remediation & EV capex discipline"
+    },
+    "sec_8k": {
+      "sic": "3711",
+      "sic_description": "Motor Vehicles & Passenger Car Bodies",
+      "events_180d": [
+        {
+          "date": "2026-12-15",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0000037996-26-000222"
+        },
+        {
+          "date": "2026-12-01",
+          "form": "8-K",
+          "items": [
+            "2.05",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.05, 9.01",
+          "accession": "0000037996-26-000197"
+        },
+        {
+          "date": "2026-11-17",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment; 7.01: Regulation FD Disclosure",
+          "accession": "0000037996-26-000193"
+        },
+        {
+          "date": "2026-10-28",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000037996-26-000190"
+        },
+        {
+          "date": "2026-10-02",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0000037996-26-000184"
+        },
+        {
+          "date": "2026-07-28",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000037996-26-000155"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000037996.json",
+      "source_sha256": "7b74eb32dceb2b331e4c9aae1723d94f81b226c71e28c0c855c3d48ce1e63607"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Ford (F) Marks 50 Years On Top And Unveils Territory Platinum In Middle East",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/ford-f-marks-50-years-010807237.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Toyota Could Challenge GM For US Market Lead By 2027, Hyundai Eyes Ford\u2019s Spot, Says Former Ford CEO",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/toyota-could-challenge-gm-us-002053444.html",
+          "bucket": "MANAGEMENT_GOV",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Ford CEO makes $30,000 claim, and BYD should pay attention",
+          "publisher": "TheStreet",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/ford-ceo-makes-30-000-231700045.html",
+          "bucket": "MANAGEMENT_GOV",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Ford Bets on $28,350 Electric Pickup to Drive Growth in 2027",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/technology/articles/ford-bets-28-350-electric-210320181.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "What Is The Biggest Risk Facing Ford Stock Now?",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/biggest-risk-facing-ford-stock-194129049.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "I\u2019m 71 And, Buying Tesla Shares Because It Is A Car Company",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/m-71-buying-tesla-shares-171549143.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=F&newsCount=6&quotesCount=0",
+      "source_sha256": "6deda4102c85c247932225470c954137063808341f8a5b6bd376f4aa3fbb674a"
+    },
+    "dislocation": {
+      "dislocation_type": "EQUITY_EUPHORIA_VS_CREDIT_STRESS",
+      "dislocation_score": 79.8,
+      "rationale": "Equity prices rich growth / Buy consensus while credit metrics, Altman, or Merton DD flash stress."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 1.79,
+      "stressed_int_cov_x": 5.43,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 7.19,
+      "implied_return_pct": -42.6
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 1.87,
+      "stressed_int_cov_x": 4.26,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 6.26,
+      "implied_return_pct": -50.0
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 2.24,
+      "stressed_int_cov_x": 3.78,
+      "stressed_rating": "B-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 5.18,
+      "implied_return_pct": -58.6
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 2.04,
+      "stressed_int_cov_x": 3.49,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 5.61,
+      "implied_return_pct": -55.2
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000037996.json",
     "edgar_source_sha256": "a572be781d554ea39f47c7b478d31b137f91b87d769f044ce2cb922ac7d36189",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/F?range=1mo&interval=1d",
-    "quote_source_sha256": "7fc3d248441fb39a0196a0fa88073604e7668c50821f0ef40e46a40a36e54107",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/F?range=1y&interval=1d",
+    "quote_source_sha256": "7387e62afc1c2431499e4129025f2c67b39f1f99604a48cb92580dfd03231cdf",
+    "consensus_source_sha256": "283d94d510e4acf5316897d3bf7350a0cd3a408b32157bcf605df9c8129f1a1d",
+    "sec_8k_source_sha256": "7b74eb32dceb2b331e4c9aae1723d94f81b226c71e28c0c855c3d48ce1e63607",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "5152342cb432c58944d27fa978ed57cc891c6ea437162a5a301e0bcd5bb1bfbd"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "716096c03ae37b9a3414af6f36a07f44cb1a9d4c9bf3caff274099cf682ef3ee"
   }
 }

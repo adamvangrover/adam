@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "AVGO",
   "entity_name": "Broadcom Inc.",
   "cik": "0001730168",
+  "sic": "3674",
+  "sic_description": "Semiconductors & Related Devices",
   "sector": "Technology & AI",
   "credit_tier": "IG_CORE",
   "is_financial": false,
@@ -11,14 +13,29 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 58827.0,
+    "yahoo_debt_m": 58382.0,
+    "reconciled_debt_m": 58827.0,
+    "edgar_ebitda_m": 55411.0,
+    "yahoo_ebitda_m": 63882.0,
+    "reconciled_ebitda_m": 55411.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 397.98,
-    "change_1d_pct": 27.42,
+    "change_1d_pct": -1.52,
+    "return_3m_pct": 13.32,
+    "return_12m_pct": 13.76,
+    "max_drawdown_1y_pct": -39.46,
+    "vol_1y_ann": 0.4986,
+    "beta_1y_realized": 1.95,
     "fifty_two_week_low": 278.0,
     "fifty_two_week_high": 495.0,
     "market_cap_usd_m": 1903928.36,
-    "enterprise_value_usd_m": 1932527.36,
+    "enterprise_value_usd_m": 1934131.36,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 106531.0,
-      "operating_income": 54742.0,
-      "da": 669.0,
       "ebitda": 55411.0,
+      "operating_income": 54742.0,
       "net_income": 45466.0,
       "interest_expense": 3005.0,
-      "operating_cash_flow": 47239.0,
-      "capex": 1958.0,
       "fcf": 45281.0,
-      "cash_and_st_investments": 28624.0,
-      "total_debt": 57223.0,
-      "net_debt": 28599.0,
-      "stockholders_equity": 112488.0
+      "cash": 28624.0,
+      "short_term_debt": 0.0,
+      "long_term_debt": 57223.0,
+      "total_debt": 58827.0,
+      "net_debt": 30203.0,
+      "equity": 112488.0,
+      "total_assets": 203203.0,
+      "current_assets": 67048.0,
+      "current_liabilities": 22832.0,
+      "total_liabilities": 90715.0,
+      "retained_earnings": 34761.0,
+      "shares": 4783.98
     },
     "shares_millions": 4783.98,
     "revenue_cagr_3y": 0.4381,
@@ -69,75 +91,306 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 52.01,
-    "fcf_margin_pct": 42.5,
-    "gross_leverage_x": 1.03,
-    "net_leverage_x": 0.52,
+    "gross_leverage_x": 1.06,
+    "net_leverage_x": 0.55,
     "interest_coverage_x": 18.44,
-    "fcf_to_debt_pct": 79.13,
-    "roe_pct": 40.42,
-    "credit_score": 93.0,
-    "shadow_rating": "AAA",
-    "shadow_pd_1y_bps": 2.0,
-    "lgd_assumed": 0.3,
-    "fair_spread_bps": 45.6,
+    "fcf_to_debt_pct": 76.97,
+    "roe_pct": 46.92,
+    "shadow_rating": "AA+",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 3,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 46.0,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 1,
+        "anchor_rating": "AA+",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 25.83,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 29413.5,
+        "asset_value_m": 1931896.2,
+        "asset_vol_ann": 0.4914,
+        "distance_to_default": 8.37,
+        "edf_1y_bps": 3.5,
+        "implied_rating": "AA+"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB+",
+        "moodys": "Baa2",
+        "outlook": "Positive",
+        "notch_diff_adam_vs_sp": 6
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA+",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA+"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 10.29,
-    "cost_of_equity_pct": 10.44,
-    "growth_y1_pct": 22.0,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 11.9,
+    "cost_of_equity_pct": 12.11,
+    "beta_used": 1.57,
+    "growth_near_pct": 24.0,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 21.0,
-    "ev_ebitda_x": 34.88,
-    "pe_ratio_x": 41.88,
-    "pb_ratio_x": 16.93,
-    "dcf_implied_price": 208.42,
-    "comps_implied_price": 237.26,
-    "bear_target_price": 178.27,
-    "target_price": 222.84,
-    "bull_target_price": 271.86,
-    "upside_pct": -44.01,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 19.51,
+    "dcf_10y_price": 290.75,
+    "comps_price": 269.38,
+    "fwd_pe_price": 691.24,
+    "reverse_dcf_implied_cagr_pct": 31.1,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 417.12,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 419.21
+    },
+    "bear_target_price": 326.98,
+    "target_price": 419.21,
+    "bull_target_price": 519.82,
+    "upside_pct": 5.33,
+    "recommendation": "MARKET_PERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 502.06512,
+      "target_high": 690.0,
+      "target_low": 350.0,
+      "analyst_count": 47,
+      "recommendation_key": "strong_buy",
+      "buy_count": 48,
+      "hold_count": 3,
+      "sell_count": 0,
+      "adam_vs_street_pct": -16.5,
+      "variance_attribution": "More conservative than Street (-16.5% vs. $502.07) due to live DGS10=5.04% WACC (11.9%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 9.29,
+        "wacc_pct": 10.9,
         "prices": {
-          "g=3.0%": 227.48,
-          "g=3.5%": 246.26,
-          "g=4.0%": 268.59
+          "g=3.0%": 319.1,
+          "g=3.5%": 336.86,
+          "g=4.0%": 357.18
         }
       },
       {
-        "wacc_pct": 10.29,
+        "wacc_pct": 11.9,
         "prices": {
-          "g=3.0%": 194.79,
-          "g=3.5%": 208.42,
-          "g=4.0%": 224.21
+          "g=3.0%": 277.46,
+          "g=3.5%": 290.75,
+          "g=4.0%": 305.7
         }
       },
       {
-        "wacc_pct": 11.29,
+        "wacc_pct": 12.9,
         "prices": {
-          "g=3.0%": 170.01,
-          "g=3.5%": 180.31,
-          "g=4.0%": 192.03
+          "g=3.0%": 244.47,
+          "g=3.5%": 254.68,
+          "g=4.0%": 266.03
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "3674",
+      "sic_description": "Semiconductors & Related Devices",
+      "events_180d": [
+        {
+          "date": "2026-12-09",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001730168-26-000089"
+        },
+        {
+          "date": "2026-10-27",
+          "form": "8-K",
+          "items": [
+            "2.03"
+          ],
+          "severity": "CATALYST",
+          "summary": "2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001193125-26-434271"
+        },
+        {
+          "date": "2026-09-02",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001730168-26-000076"
+        },
+        {
+          "date": "2026-07-06",
+          "form": "8-K",
+          "items": [
+            "8.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01",
+          "accession": "0001193125-26-295589"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001730168.json",
+      "source_sha256": "1543a9f1133cfb0586a20a44a8e08c51d3bff860c37188c86b4b9bb94ff753d7"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Custom AI Chip Stocks To Watch As Oracle Backs OpenAI Hardware Buildout",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/custom-ai-chip-stocks-watch-110906118.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Oracle secures $16bn Broadcom loan for OpenAI chips",
+          "publisher": "Verdict",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/news/oracle-secures-16bn-broadcom-loan-105844653.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Market Chatter: Oracle Arranges Up to $15.7 Billion Loan From Broadcom for OpenAI AI Chips",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/market-chatter-oracle-arranges-15-095349619.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Fed minutes, AI financing and cyberattacks - what\u2019s moving markets",
+          "publisher": "Investing.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/articles/fed-minutes-ai-financing-cyberattacks-093439242.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "5 Stocks I Like More Than Nvidia for 2027",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/5-stocks-more-nvidia-2027-052002206.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Oracle Reportedly Seeks $16B Loan To Buy OpenAI\u2019s AI Chips After Saying No More Capital Raises Till 2030 \u2013 ORCL Stock Heads For Worst Year Since 2001",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/oracle-reportedly-seeks-16b-loan-050504914.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=AVGO&newsCount=6&quotesCount=0",
+      "source_sha256": "24f4ff593da87e925ac9b856cf513ced003f6663c791171abac07a00b2209df8"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.55,
+      "stressed_int_cov_x": 18.44,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 419.21,
+      "implied_return_pct": 5.3
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.57,
+      "stressed_int_cov_x": 15.84,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 364.71,
+      "implied_return_pct": -8.4
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.68,
+      "stressed_int_cov_x": 13.68,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 301.83,
+      "implied_return_pct": -24.2
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.62,
+      "stressed_int_cov_x": 13.57,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 326.98,
+      "implied_return_pct": -17.8
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
     "edgar_source_sha256": "41cb318ed73daae2eff67e236942c4eaeb39eb8971baa6a3416e8da627967011",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1mo&interval=1d",
-    "quote_source_sha256": "2a60dc438c3812b89bf3f927f3d8e8aaadb9c883ab035fa54d0f8a3f5fae5014",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1y&interval=1d",
+    "quote_source_sha256": "a6d237336433545900be49c38c34d75b4c10f4784d9bec469e1949726592b331",
+    "consensus_source_sha256": "481093bb71c023dcb11aca2f4e7fde5d2d8a0bc7cd1dc5bb4cadfd4995924077",
+    "sec_8k_source_sha256": "1543a9f1133cfb0586a20a44a8e08c51d3bff860c37188c86b4b9bb94ff753d7",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "440d406a2c62257514358cd4097bc28d06e891e32856a024d207375b452380a4"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "4f12b7f44cb0610257bdf22b4ea541cac080d6cf20ad1f82c0f29d8f6b5693d1"
   }
 }

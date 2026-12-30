@@ -1,24 +1,43 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "GM",
   "entity_name": "GENERAL MOTORS COMPANY",
   "cik": "0001467858",
-  "sector": "Travel & Autos",
+  "sic": "3711",
+  "sic_description": "Motor Vehicles & Passenger Car Bodies",
+  "sector": "Autos & Mobility",
   "credit_tier": "IG_CORE",
   "is_financial": false,
   "layer0_gate": {
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED_CAPTIVE_FINANCE",
+    "edgar_debt_m": 131574.0,
+    "yahoo_debt_m": 130708.0,
+    "reconciled_debt_m": 36840.72,
+    "edgar_ebitda_m": 14889.0,
+    "yahoo_ebitda_m": 18817.0,
+    "reconciled_ebitda_m": 14889.0,
+    "notes": [
+      "Captive-finance adjustment applied: industrial debt proxy $36,841M (28% of consolidated $131,574M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 90.62,
-    "change_1d_pct": 6.36,
+    "change_1d_pct": -0.23,
+    "return_3m_pct": 17.69,
+    "return_12m_pct": 10.07,
+    "max_drawdown_1y_pct": -16.2,
+    "vol_1y_ann": 0.3596,
+    "beta_1y_realized": 1.0,
     "fifty_two_week_low": 70.43,
     "fifty_two_week_high": 93.7,
     "market_cap_usd_m": 76442.5,
-    "enterprise_value_usd_m": 177771.5,
+    "enterprise_value_usd_m": 83038.22,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +51,23 @@
     },
     "usd_millions": {
       "revenue": 167971.0,
-      "operating_income": 2909.0,
-      "da": 11980.0,
       "ebitda": 14889.0,
+      "operating_income": 2909.0,
       "net_income": 2697.0,
       "interest_expense": 4121.0,
-      "operating_cash_flow": 26867.0,
-      "capex": 9303.0,
       "fcf": 17564.0,
-      "cash_and_st_investments": 30245.0,
-      "total_debt": 131574.0,
-      "net_debt": 101329.0,
-      "stockholders_equity": 62806.0
+      "cash": 30245.0,
+      "short_term_debt": 0.0,
+      "long_term_debt": 0.0,
+      "total_debt": 36840.72,
+      "net_debt": 6595.72,
+      "equity": 62806.0,
+      "total_assets": 289183.0,
+      "current_assets": 115867.0,
+      "current_liabilities": 106330.0,
+      "total_liabilities": 224664.0,
+      "retained_earnings": 54210.0,
+      "shares": 843.55
     },
     "shares_millions": 843.55,
     "revenue_cagr_3y": 0.0527,
@@ -69,75 +93,340 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 8.86,
-    "fcf_margin_pct": 10.46,
-    "gross_leverage_x": 8.84,
-    "net_leverage_x": 6.81,
+    "gross_leverage_x": 2.47,
+    "net_leverage_x": 0.44,
     "interest_coverage_x": 3.61,
-    "fcf_to_debt_pct": 13.35,
-    "roe_pct": 4.29,
-    "credit_score": 14.1,
-    "shadow_rating": "B",
-    "shadow_pd_1y_bps": 680.0,
-    "lgd_assumed": 0.55,
-    "fair_spread_bps": 509.0,
-    "benchmark_oas_bps": 352.0,
+    "fcf_to_debt_pct": 47.68,
+    "roe_pct": 6.28,
+    "shadow_rating": "BB-",
+    "credit_bucket": "BB",
+    "shadow_pd_1y_bps": 295,
+    "lgd_assumed": 0.45,
+    "fair_spread_bps": 262.8,
+    "benchmark_oas_bps": 205.0,
+    "benchmark_oas_series": "BAMLH0A1HYBB",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 4,
+        "frp": 4,
+        "anchor_rating": "BB",
+        "cicra": 4
+      },
+      "altman_z": {
+        "z_score": 1.25,
+        "zone": "GREY",
+        "implied_rating": "B+"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 27630.5,
+        "asset_value_m": 102715.0,
+        "asset_vol_ann": 0.2676,
+        "distance_to_default": 4.96,
+        "edf_1y_bps": 26.0,
+        "implied_rating": "A-"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB",
+        "moodys": "Baa2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": -4
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BB",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": -2,
+      "final_adam_rating": "BB-"
+    },
+    "arbitration_signal": "FALLEN_ANGEL_RISK",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 7.28,
-    "cost_of_equity_pct": 10.89,
-    "growth_y1_pct": 5.27,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 8.58,
+    "cost_of_equity_pct": 10.21,
+    "beta_used": 1.15,
+    "growth_near_pct": 4.08,
     "terminal_growth_pct": 1.5,
-    "peer_multiple": 6.5,
-    "ev_ebitda_x": 11.94,
-    "pe_ratio_x": 28.34,
-    "pb_ratio_x": 1.22,
-    "dcf_implied_price": 278.69,
-    "comps_implied_price": 0.0,
-    "bear_target_price": 222.95,
-    "target_price": 278.69,
-    "bull_target_price": 340.0,
-    "upside_pct": 207.54,
+    "peer_multiple": 7.66,
+    "dcf_10y_price": 331.11,
+    "comps_price": 132.91,
+    "fwd_pe_price": 131.14,
+    "reverse_dcf_implied_cagr_pct": -20.4,
+    "distressed_waterfall": {
+      "stressed_ebitda_m": 13102.3,
+      "distressed_multiple_x": 6.5,
+      "distressed_ev_m": 109361.1,
+      "first_lien_recovery_pct": 100.0,
+      "unsecured_recovery_pct": 100.0,
+      "equity_stub_value_m": 72520.4,
+      "equity_stub_price": 85.97
+    },
+    "target_bridge": {
+      "quant_intrinsic_price": 151.45,
+      "qualitative_overlay_pct": 3.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 155.99
+    },
+    "bear_target_price": 121.67,
+    "target_price": 155.99,
+    "bull_target_price": 193.43,
+    "upside_pct": 72.14,
     "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 103.33333,
+      "target_high": 132.0,
+      "target_low": 76.0,
+      "analyst_count": 24,
+      "recommendation_key": "buy",
+      "buy_count": 22,
+      "hold_count": 3,
+      "sell_count": 0,
+      "adam_vs_street_pct": 51.0,
+      "variance_attribution": "More constructive than Street (+51.0% vs. $103.33) driven by 10Y FCF compounding and peer-multiple rerating potential."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 6.28,
+        "wacc_pct": 7.58,
         "prices": {
-          "g=1.0%": 319.66,
-          "g=1.5%": 362.5,
-          "g=2.0%": 415.34
+          "g=1.0%": 364.93,
+          "g=1.5%": 388.02,
+          "g=2.0%": 415.23
         }
       },
       {
-        "wacc_pct": 7.28,
+        "wacc_pct": 8.58,
         "prices": {
-          "g=1.0%": 249.31,
-          "g=1.5%": 278.69,
-          "g=2.0%": 313.63
+          "g=1.0%": 314.64,
+          "g=1.5%": 331.11,
+          "g=2.0%": 350.07
         }
       },
       {
-        "wacc_pct": 8.28,
+        "wacc_pct": 9.58,
         "prices": {
-          "g=1.0%": 198.3,
-          "g=1.5%": 219.62,
-          "g=2.0%": 244.33
+          "g=1.0%": 276.13,
+          "g=1.5%": 288.33,
+          "g=2.0%": 302.14
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 3.0,
+      "moat": "Strong (North America trucks/SUVs)",
+      "policy": "Disciplined ICE margins + aggressive buybacks",
+      "catalyst": "Captive finance separation & tariff/EV policy exposure"
+    },
+    "sec_8k": {
+      "sic": "3711",
+      "sic_description": "Motor Vehicles & Passenger Car Bodies",
+      "events_180d": [
+        {
+          "date": "2026-12-15",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment; 7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-496757"
+        },
+        {
+          "date": "2026-10-29",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001193125-26-437768"
+        },
+        {
+          "date": "2026-10-27",
+          "form": "8-K",
+          "items": [
+            "3.01",
+            "5.03",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "RED_FLAG",
+          "summary": "3.01: Notice of Delisting / Transfer; 7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-432602"
+        },
+        {
+          "date": "2026-10-20",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001467858-26-000056"
+        },
+        {
+          "date": "2026-08-11",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001193125-26-344698"
+        },
+        {
+          "date": "2026-07-21",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001467858-26-000049"
+        }
+      ],
+      "red_flag_count": 1,
+      "watch_count": 2,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001467858.json",
+      "source_sha256": "0d7811dee7372f28468addda9a3b69d89ce081d1ea8017b0f8eab31c59ddc2a0"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "General Motors (GM) Joins The NASDAQ 100 In A Fresh Investor Milestone",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/general-motors-gm-joins-nasdaq-070735298.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Toyota Could Challenge GM For US Market Lead By 2027, Hyundai Eyes Ford\u2019s Spot, Says Former Ford CEO",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/toyota-could-challenge-gm-us-002053444.html",
+          "bucket": "MANAGEMENT_GOV",
+          "sentiment": 0.0
+        },
+        {
+          "title": "I\u2019m 71 And, Buying Tesla Shares Because It Is A Car Company",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/m-71-buying-tesla-shares-171549143.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Every Corvette Is Built in Bowling Green, Kentucky, and the Museum Down the Road Draws Fans From Everywhere. Here\u2019s How Far $750,000 Stretches for a Retiree There",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/real-estate/articles/every-corvette-built-bowling-green-160452010.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Is It Worth Investing in General Motors (GM) Based on Wall Street's Bullish Views?",
+          "publisher": "Zacks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/worth-investing-general-motors-gm-133002910.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Tesla Stock On Its 47 Delivery-Report Days: $10,000 Became $10,400",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tesla-stock-47-delivery-report-115510147.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=GM&newsCount=6&quotesCount=0",
+      "source_sha256": "9950bc536db2b744503818e3e641f3eddcb05ee7922145b922422a0eab2177c3"
+    },
+    "dislocation": {
+      "dislocation_type": "ASYMMETRIC_HY_DELEVERAGING_OPTION",
+      "dislocation_score": 88.3,
+      "rationale": "High-yield/leveraged equity offers torque if deleveraging succeeds, but credit tail risk remains elevated."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.44,
+      "stressed_int_cov_x": 3.61,
+      "stressed_rating": "BB-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 155.99,
+      "implied_return_pct": 72.1
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.46,
+      "stressed_int_cov_x": 3.29,
+      "stressed_rating": "BB-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 135.71,
+      "implied_return_pct": 49.8
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.55,
+      "stressed_int_cov_x": 2.79,
+      "stressed_rating": "B+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 112.31,
+      "implied_return_pct": 23.9
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.5,
+      "stressed_int_cov_x": 2.92,
+      "stressed_rating": "BB-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 121.67,
+      "implied_return_pct": 34.3
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467858.json",
     "edgar_source_sha256": "e62161d8f058c3b37c42fd90f779e6bf9945a54c71e384e3e6a3ddab68fc6c49",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/GM?range=1mo&interval=1d",
-    "quote_source_sha256": "fe6a77ed507b29664a2255e1f3e7f82d8fb8b13223b50ae9a01189b7e64947c9",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/GM?range=1y&interval=1d",
+    "quote_source_sha256": "9dfa5cf2a72a238d2f155e5335de46d466d425f5704d3029f796824024226e9a",
+    "consensus_source_sha256": "1128c403875d820de69b0c025a6e0479e23e29b8bcd4888a5f52cb5eaf3e64cf",
+    "sec_8k_source_sha256": "0d7811dee7372f28468addda9a3b69d89ce081d1ea8017b0f8eab31c59ddc2a0",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "5478f71044fd15b148d0268fb653eeca9db7daa5a868e24100334a953df64985"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "c5d4d13d266d2bd7ecd0778104314cb8d66927f2eeac1fdd1d1e9db6e0bca43d"
   }
 }

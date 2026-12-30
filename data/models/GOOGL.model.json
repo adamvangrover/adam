@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "GOOGL",
   "entity_name": "Alphabet Inc.",
   "cik": "0001652044",
+  "sic": "7370",
+  "sic_description": "Services-Computer Programming, Data Processing, Etc.",
   "sector": "Technology & AI",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,14 +13,32 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 14785.0,
+    "yahoo_debt_m": 150331.0,
+    "reconciled_debt_m": 150331.0,
+    "edgar_ebitda_m": 150175.0,
+    "yahoo_ebitda_m": 185516.0,
+    "reconciled_ebitda_m": 150175.0,
+    "notes": [
+      "Debt reconciled to Yahoo consolidated ($150,331M vs EDGAR $14,785M).",
+      "Shares updated to current diluted count (5,888.0M vs 10-K 12,294.0M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 285.55,
-    "change_1d_pct": 3.85,
+    "change_1d_pct": -1.59,
+    "return_3m_pct": -17.01,
+    "return_12m_pct": -9.02,
+    "max_drawdown_1y_pct": -34.78,
+    "vol_1y_ann": 0.3504,
+    "beta_1y_realized": 1.26,
     "fifty_two_week_low": 259.0,
     "fifty_two_week_high": 408.61,
-    "market_cap_usd_m": 3510551.7,
-    "enterprise_value_usd_m": 3260238.7,
+    "market_cap_usd_m": 1681318.4,
+    "enterprise_value_usd_m": 1566551.4,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,20 +52,25 @@
     },
     "usd_millions": {
       "revenue": 402836.0,
-      "operating_income": 129039.0,
-      "da": 21136.0,
       "ebitda": 150175.0,
+      "operating_income": 129039.0,
       "net_income": 132170.0,
       "interest_expense": 736.0,
-      "operating_cash_flow": 164713.0,
-      "capex": 91447.0,
       "fcf": 73266.0,
-      "cash_and_st_investments": 265098.0,
-      "total_debt": 14785.0,
-      "net_debt": -250313.0,
-      "stockholders_equity": 677549.0
+      "cash": 265098.0,
+      "short_term_debt": 1016.0,
+      "long_term_debt": 125102.0,
+      "total_debt": 150331.0,
+      "net_debt": -114767.0,
+      "equity": 677549.0,
+      "total_assets": 1003312.0,
+      "current_assets": 374665.0,
+      "current_liabilities": 134501.0,
+      "total_liabilities": 325763.0,
+      "retained_earnings": 516784.0,
+      "shares": 5888.0
     },
-    "shares_millions": 12294.0,
+    "shares_millions": 5888.0,
     "revenue_cagr_3y": 0.1075,
     "revenue_history_usd_m": [
       {
@@ -69,75 +94,305 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 37.28,
-    "fcf_margin_pct": 18.19,
-    "gross_leverage_x": 0.1,
-    "net_leverage_x": -1.67,
+    "gross_leverage_x": 1.0,
+    "net_leverage_x": -0.76,
     "interest_coverage_x": 204.04,
-    "fcf_to_debt_pct": 495.54,
-    "roe_pct": 19.51,
-    "credit_score": 101.8,
+    "fcf_to_debt_pct": 48.74,
+    "roe_pct": 44.29,
     "shadow_rating": "AAA",
-    "shadow_pd_1y_bps": 2.0,
-    "lgd_assumed": 0.3,
-    "fair_spread_bps": 45.6,
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 2,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 45.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 1,
+        "frp": 1,
+        "anchor_rating": "AAA",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 9.53,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 75165.5,
+        "asset_value_m": 1752789.4,
+        "asset_vol_ann": 0.3361,
+        "distance_to_default": 9.35,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AA+",
+        "moodys": "Aa2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 1
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AAA",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AAA"
+    },
+    "arbitration_signal": "IN_LINE_WITH_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 9.97,
-    "cost_of_equity_pct": 9.99,
-    "growth_y1_pct": 10.75,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 9.89,
+    "cost_of_equity_pct": 10.35,
+    "beta_used": 1.18,
+    "growth_near_pct": 17.72,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 16.5,
-    "ev_ebitda_x": 21.71,
-    "pe_ratio_x": 26.56,
-    "pb_ratio_x": 5.18,
-    "dcf_implied_price": 132.37,
-    "comps_implied_price": 221.91,
-    "bear_target_price": 141.71,
-    "target_price": 177.14,
-    "bull_target_price": 216.11,
-    "upside_pct": -37.97,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 16.91,
+    "dcf_10y_price": 418.34,
+    "comps_price": 527.23,
+    "fwd_pe_price": 301.17,
+    "reverse_dcf_implied_cagr_pct": 9.2,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 415.58,
+      "qualitative_overlay_pct": 4.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 432.2
+    },
+    "bear_target_price": 337.12,
+    "target_price": 432.2,
+    "bull_target_price": 535.93,
+    "upside_pct": 51.36,
+    "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 393.4432,
+      "target_high": 500.0,
+      "target_low": 300.0,
+      "analyst_count": 56,
+      "recommendation_key": "strong_buy",
+      "buy_count": 54,
+      "hold_count": 7,
+      "sell_count": 0,
+      "adam_vs_street_pct": 9.9,
+      "variance_attribution": "Aligned with Street consensus (+9.9% vs. mean $393.44)."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 8.97,
+        "wacc_pct": 8.89,
         "prices": {
-          "g=3.0%": 142.66,
-          "g=3.5%": 153.03,
-          "g=4.0%": 165.47
+          "g=3.0%": 464.71,
+          "g=3.5%": 499.01,
+          "g=4.0%": 540.31
         }
       },
       {
-        "wacc_pct": 9.97,
+        "wacc_pct": 9.89,
         "prices": {
-          "g=3.0%": 124.97,
-          "g=3.5%": 132.37,
-          "g=4.0%": 141.01
+          "g=3.0%": 394.69,
+          "g=3.5%": 418.34,
+          "g=4.0%": 445.97
         }
       },
       {
-        "wacc_pct": 10.97,
+        "wacc_pct": 10.89,
         "prices": {
-          "g=3.0%": 111.71,
-          "g=3.5%": 117.25,
-          "g=4.0%": 123.57
+          "g=3.0%": 342.66,
+          "g=3.5%": 359.74,
+          "g=4.0%": 379.27
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 4.0,
+      "moat": "Wide (Search/YouTube/Cloud)",
+      "policy": "Net-cash discipline",
+      "catalyst": "Cloud margin inflection offset by antitrust overhang"
+    },
+    "sec_8k": {
+      "sic": "7370",
+      "sic_description": "Services-Computer Programming, Data Processing, Etc.",
+      "events_180d": [
+        {
+          "date": "2026-12-29",
+          "form": "8-K",
+          "items": [
+            "1.05"
+          ],
+          "severity": "INFO",
+          "summary": "1.05",
+          "accession": "0001652044-26-000091"
+        },
+        {
+          "date": "2026-11-24",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-475973"
+        },
+        {
+          "date": "2026-11-05",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-449835"
+        },
+        {
+          "date": "2026-10-28",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001652044-26-000080"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001652044.json",
+      "source_sha256": "67091a769ad041de73b688993bbbaa6cf458d6015a8bf893d04561f86e064c7b"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Social Buzz: Wallstreetbets Stocks Mostly Advancing Premarket Wednesday; Gartner, Sandisk to Open Higher",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/social-buzz-wallstreetbets-stocks-mostly-113244874.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Cybersecurity Stocks Rise Pre-Bell After Google Gemini Breach",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/cybersecurity-stocks-rise-pre-bell-113201786.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Wall St futures subdued as AI jitters persist; Fed minutes on tap",
+          "publisher": "Reuters",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/wall-st-futures-subdued-ai-111502396.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "The Trade Desk Is Down 63% From Its January High. What Will It Take to Get Back to $40?",
+          "publisher": "TIKR",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/trade-desk-down-63-january-110629450.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "The Q-day threat became real this year. It might get even more real in 2027.",
+          "publisher": "Yahoo Finance",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/article/the-q-day-threat-became-real-this-year-it-might-get-even-more-real-in-2027-110000565.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Rosenblatt Adjusts Price Target on Alphabet to $380 From $410",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/rosenblatt-adjusts-price-target-alphabet-103818415.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=GOOGL&newsCount=6&quotesCount=0",
+      "source_sha256": "d8a6a0dcfeb65a47dfc2af1b61d8e1f90562f6615b2ffaf3a138b7a0b096b326"
+    },
+    "dislocation": {
+      "dislocation_type": "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT",
+      "dislocation_score": 100.0,
+      "rationale": "Fortress IG balance sheet & low default risk trading at meaningful discount to intrinsic target."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": -0.76,
+      "stressed_int_cov_x": 204.04,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 432.2,
+      "implied_return_pct": 51.4
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": -0.8,
+      "stressed_int_cov_x": 88.02,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 376.01,
+      "implied_return_pct": 31.7
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": -0.96,
+      "stressed_int_cov_x": 89.84,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 311.18,
+      "implied_return_pct": 9.0
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": -0.87,
+      "stressed_int_cov_x": 59.02,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 337.12,
+      "implied_return_pct": 18.1
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
     "edgar_source_sha256": "e4b7685f57b8d6fc9be74c23dc891dfd81de5716d0551338914385fa11bf43a6",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?range=1mo&interval=1d",
-    "quote_source_sha256": "7639a1cf9d41d27029954710a30fafbd01153f3637b65daccdb8899f3c4e235b",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?range=1y&interval=1d",
+    "quote_source_sha256": "86797611c1ce44c243e6b1475f47313f0bc4572d465364c78bb2fe7910bf80b6",
+    "consensus_source_sha256": "82da91775921a3fb1e799d801aa780c2dd11d64fc95f40de9813a4fb160da9c2",
+    "sec_8k_source_sha256": "67091a769ad041de73b688993bbbaa6cf458d6015a8bf893d04561f86e064c7b",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "3ac0782aca282cd62b94f0ca9c87b7736df183f69d89b866988deaa0385364ea"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "f244fca7c4b51cc3954b38d3c35e81454ae69a2754e0f5201779539a40183784"
   }
 }

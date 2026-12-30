@@ -1,24 +1,43 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "WMT",
   "entity_name": "Walmart Inc.",
   "cik": "0000104169",
-  "sector": "Consumer Staples",
+  "sic": "5331",
+  "sic_description": "Retail-Variety Stores",
+  "sector": "Consumer & Retail",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
   "layer0_gate": {
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 45183.0,
+    "yahoo_debt_m": 82534.0,
+    "reconciled_debt_m": 82534.0,
+    "edgar_ebitda_m": 44028.0,
+    "yahoo_ebitda_m": 45858.0,
+    "reconciled_ebitda_m": 44028.0,
+    "notes": [
+      "Debt reconciled to Yahoo consolidated ($82,534M vs EDGAR $45,183M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 124.61,
-    "change_1d_pct": -6.4,
+    "change_1d_pct": 0.23,
+    "return_3m_pct": 19.91,
+    "return_12m_pct": 11.34,
+    "max_drawdown_1y_pct": -23.52,
+    "vol_1y_ann": 0.26,
+    "beta_1y_realized": 0.05,
     "fifty_two_week_low": 102.15,
     "fifty_two_week_high": 135.16,
     "market_cap_usd_m": 986720.55,
-    "enterprise_value_usd_m": 1018471.55,
+    "enterprise_value_usd_m": 1055822.55,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +51,23 @@
     },
     "usd_millions": {
       "revenue": 706413.0,
-      "operating_income": 29825.0,
-      "da": 14203.0,
       "ebitda": 44028.0,
+      "operating_income": 29825.0,
       "net_income": 21893.0,
       "interest_expense": 2318.0,
-      "operating_cash_flow": 41565.0,
-      "capex": 26642.0,
       "fcf": 14923.0,
-      "cash_and_st_investments": 13432.0,
-      "total_debt": 45183.0,
-      "net_debt": 31751.0,
-      "stockholders_equity": 100223.0
+      "cash": 13432.0,
+      "short_term_debt": 3221.0,
+      "long_term_debt": 41962.0,
+      "total_debt": 82534.0,
+      "net_debt": 69102.0,
+      "equity": 100223.0,
+      "total_assets": 311615.0,
+      "current_assets": 101442.0,
+      "current_liabilities": 124556.0,
+      "total_liabilities": 0.0,
+      "retained_earnings": 105860.0,
+      "shares": 7918.47
     },
     "shares_millions": 7918.47,
     "revenue_cagr_3y": 0.0525,
@@ -69,75 +93,306 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 6.23,
-    "fcf_margin_pct": 2.11,
-    "gross_leverage_x": 1.03,
-    "net_leverage_x": 0.72,
+    "gross_leverage_x": 1.87,
+    "net_leverage_x": 1.57,
     "interest_coverage_x": 18.99,
-    "fcf_to_debt_pct": 33.03,
-    "roe_pct": 21.84,
-    "credit_score": 77.8,
+    "fcf_to_debt_pct": 18.08,
+    "roe_pct": 20.55,
     "shadow_rating": "A+",
-    "shadow_pd_1y_bps": 9.0,
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 10,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 48.1,
+    "fair_spread_bps": 48.5,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 3,
+        "frp": 2,
+        "anchor_rating": "A-",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "INSUFFICIENT_DATA",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 41267.0,
+        "asset_value_m": 1025959.2,
+        "asset_vol_ann": 0.2501,
+        "distance_to_default": 10.0,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AA",
+        "moodys": "Aa2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": -2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "A-",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "A+"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 7.81,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 7.69,
     "cost_of_equity_pct": 7.96,
-    "growth_y1_pct": 5.25,
+    "beta_used": 0.65,
+    "growth_near_pct": 5.22,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 14.5,
-    "ev_ebitda_x": 23.13,
-    "pe_ratio_x": 45.07,
-    "pb_ratio_x": 9.85,
-    "dcf_implied_price": 34.74,
-    "comps_implied_price": 76.61,
-    "bear_target_price": 44.54,
-    "target_price": 55.67,
-    "bull_target_price": 67.92,
-    "upside_pct": -55.32,
+    "peer_multiple": 13.45,
+    "dcf_10y_price": 34.03,
+    "comps_price": 69.97,
+    "fwd_pe_price": 49.92,
+    "reverse_dcf_implied_cagr_pct": 29.0,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 51.31,
+      "qualitative_overlay_pct": 5.0,
+      "news_sentiment_pct": -0.5,
+      "final_adam_target": 53.62
+    },
+    "bear_target_price": 41.82,
+    "target_price": 53.62,
+    "bull_target_price": 66.49,
+    "upside_pct": -56.97,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 136.5238,
+      "target_high": 155.0,
+      "target_low": 81.0,
+      "analyst_count": 42,
+      "recommendation_key": "buy",
+      "buy_count": 39,
+      "hold_count": 5,
+      "sell_count": 1,
+      "adam_vs_street_pct": -60.7,
+      "variance_attribution": "More conservative than Street (-60.7% vs. $136.52) due to live DGS10=5.04% WACC (7.69%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 6.81,
+        "wacc_pct": 6.69,
         "prices": {
-          "g=2.0%": 39.08,
-          "g=2.5%": 43.76,
-          "g=3.0%": 49.67
+          "g=2.0%": 39.69,
+          "g=2.5%": 44.41,
+          "g=3.0%": 50.41
         }
       },
       {
-        "wacc_pct": 7.81,
+        "wacc_pct": 7.69,
         "prices": {
-          "g=2.0%": 31.64,
-          "g=2.5%": 34.74,
-          "g=3.0%": 38.49
+          "g=2.0%": 31.03,
+          "g=2.5%": 34.03,
+          "g=3.0%": 37.67
         }
       },
       {
-        "wacc_pct": 8.81,
+        "wacc_pct": 8.69,
         "prices": {
-          "g=2.0%": 26.39,
-          "g=2.5%": 28.58,
-          "g=3.0%": 31.16
+          "g=2.0%": 24.96,
+          "g=2.5%": 27.01,
+          "g=3.0%": 29.41
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 5.0,
+      "moat": "Wide (Scale grocery & omnichannel)",
+      "policy": "AA balance sheet + high-margin ad/membership mix",
+      "catalyst": "Walmart Connect + automation margin expansion"
+    },
+    "sec_8k": {
+      "sic": "5331",
+      "sic_description": "Retail-Variety Stores",
+      "events_180d": [
+        {
+          "date": "2026-11-19",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000104169-26-000168"
+        },
+        {
+          "date": "2026-11-16",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000104169-26-000165"
+        },
+        {
+          "date": "2026-10-23",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-429539"
+        },
+        {
+          "date": "2026-08-20",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000104169-26-000145"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000104169.json",
+      "source_sha256": "3f726d978c34026fb18980d8aa2d756a8222e9dd415808f68ffcc4ec83ef9499"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": -0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Micron's Deep Discount to Walmart Baffles Ross Gerber, Who Sees a Massive Buyback Opportunity",
+          "publisher": "Benzinga",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/microns-deep-discount-walmart-baffles-062513768.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "TJ Maxx makes a major move into Walmart's backyard",
+          "publisher": "TheStreet",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/small-business/articles/tj-maxx-makes-major-move-041700439.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Amazon\u2019s low-price promise is about to go on trial",
+          "publisher": "Investing.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/amazon-low-price-promise-trial-040059240.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Elizabeth Warren Slams Amazon, Other Retailers for Keeping Billions in Tariff Refunds: \u2018Big Corporations Are Scamming You\u2019",
+          "publisher": "Benzinga",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/economy/policy/articles/elizabeth-warren-slams-amazon-other-003006968.html",
+          "bucket": "REGULATORY_LEGAL",
+          "sentiment": -1.0
+        },
+        {
+          "title": "Corgi Appoints Jessica Caris, Former Bloomberg Reporter, CNN Producer and Walmart Executive, as Chief Communications Officer",
+          "publisher": "PR Newswire",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/technology/ai/articles/corgi-appoints-jessica-caris-former-234300685.html",
+          "bucket": "MANAGEMENT_GOV",
+          "sentiment": -1.0
+        },
+        {
+          "title": "Walmart (WMT) Is a Great Retailer, but Its Stock Is Priced like a Tech Company",
+          "publisher": "TipRanks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/walmart-wmt-great-retailer-stock-215021468.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=WMT&newsCount=6&quotesCount=0",
+      "source_sha256": "f1be6514068f366347049552a55385fbc3966c501db3507a25fe744367575300"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 1.57,
+      "stressed_int_cov_x": 18.99,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 53.62,
+      "implied_return_pct": -57.0
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 1.63,
+      "stressed_int_cov_x": 15.02,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 46.65,
+      "implied_return_pct": -62.6
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 1.96,
+      "stressed_int_cov_x": 13.3,
+      "stressed_rating": "A",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 38.61,
+      "implied_return_pct": -69.0
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 1.78,
+      "stressed_int_cov_x": 12.33,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 41.82,
+      "implied_return_pct": -66.4
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
     "edgar_source_sha256": "05aff527f9a1343daa31292b3747885b9dc4dade59223c65e2e142698f9fe93b",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/WMT?range=1mo&interval=1d",
-    "quote_source_sha256": "1c2756b7a2ce2298fdd10414c7c07e319d71716f1a216fa7e1fa76ef301ae032",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/WMT?range=1y&interval=1d",
+    "quote_source_sha256": "44f5df2c37d1f432678b88784eae053bc680ea5a562d515e31cd6da9b523b43d",
+    "consensus_source_sha256": "1a63b6d78aa6412fd9d7cdc9d08087c2cd74bd382425bc03e086b468b97f9990",
+    "sec_8k_source_sha256": "3f726d978c34026fb18980d8aa2d756a8222e9dd415808f68ffcc4ec83ef9499",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "58344cbb107efc1d7073c145dc6ebd409e6a42349856412951aeeb231edb870a"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "24af31c2d3ff84714e9936663512ac5c951cd7d243265e72ccc48885e6fe1b1b"
   }
 }

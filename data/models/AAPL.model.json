@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "AAPL",
   "entity_name": "Apple Inc.",
   "cik": "0000320193",
+  "sic": "3571",
+  "sic_description": "Electronic Computers",
   "sector": "Technology & AI",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 78114.0,
+    "yahoo_debt_m": 94479.0,
+    "reconciled_debt_m": 78114.0,
+    "edgar_ebitda_m": 171486.0,
+    "yahoo_ebitda_m": 171486.0,
+    "reconciled_ebitda_m": 171486.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 343.4,
-    "change_1d_pct": -4.22,
+    "change_1d_pct": -0.1,
+    "return_3m_pct": 3.12,
+    "return_12m_pct": 25.75,
+    "max_drawdown_1y_pct": -12.71,
+    "vol_1y_ann": 0.2546,
+    "beta_1y_realized": 0.58,
     "fifty_two_week_low": 243.42,
     "fifty_two_week_high": 360.83,
     "market_cap_usd_m": 4990350.61,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 478834.0,
-      "operating_income": 158063.0,
-      "da": 13423.0,
       "ebitda": 171486.0,
+      "operating_income": 158063.0,
       "net_income": 132175.0,
       "interest_expense": 3933.0,
-      "operating_cash_flow": 145097.0,
-      "capex": 9041.0,
       "fcf": 136056.0,
-      "cash_and_st_investments": 56722.0,
+      "cash": 56722.0,
+      "short_term_debt": 9906.0,
+      "long_term_debt": 68208.0,
       "total_debt": 78114.0,
       "net_debt": 21392.0,
-      "stockholders_equity": 112093.0
+      "equity": 112093.0,
+      "total_assets": 404548.0,
+      "current_assets": 173857.0,
+      "current_liabilities": 169915.0,
+      "total_liabilities": 292455.0,
+      "retained_earnings": 13700.0,
+      "shares": 14532.18
     },
     "shares_millions": 14532.18,
     "revenue_cagr_3y": 0.077,
@@ -69,75 +91,295 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 35.81,
-    "fcf_margin_pct": 28.41,
     "gross_leverage_x": 0.46,
     "net_leverage_x": 0.12,
     "interest_coverage_x": 43.6,
     "fcf_to_debt_pct": 174.18,
-    "roe_pct": 117.92,
-    "credit_score": 96.3,
+    "roe_pct": 142.26,
     "shadow_rating": "AAA",
-    "shadow_pd_1y_bps": 2.0,
-    "lgd_assumed": 0.3,
-    "fair_spread_bps": 45.6,
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 2,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 45.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 1,
+        "frp": 1,
+        "anchor_rating": "AAA",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 20.72,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 44010.0,
+        "asset_value_m": 5032197.5,
+        "asset_vol_ann": 0.2525,
+        "distance_to_default": 10.0,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AA+",
+        "moodys": "Aaa",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 1
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AAA",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AAA"
+    },
+    "arbitration_signal": "IN_LINE_WITH_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 10.13,
-    "cost_of_equity_pct": 10.21,
-    "growth_y1_pct": 7.7,
-    "terminal_growth_pct": 3.0,
-    "peer_multiple": 22.0,
-    "ev_ebitda_x": 29.23,
-    "pe_ratio_x": 37.76,
-    "pb_ratio_x": 44.52,
-    "dcf_implied_price": 148.79,
-    "comps_implied_price": 258.14,
-    "bear_target_price": 162.77,
-    "target_price": 203.46,
-    "bull_target_price": 248.22,
-    "upside_pct": -40.75,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 8.85,
+    "cost_of_equity_pct": 8.91,
+    "beta_used": 0.86,
+    "growth_near_pct": 9.7,
+    "terminal_growth_pct": 3.2,
+    "peer_multiple": 20.81,
+    "dcf_10y_price": 234.68,
+    "comps_price": 267.91,
+    "fwd_pe_price": 253.03,
+    "reverse_dcf_implied_cagr_pct": 17.6,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 251.87,
+      "qualitative_overlay_pct": 6.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 266.98
+    },
+    "bear_target_price": 208.24,
+    "target_price": 266.98,
+    "bull_target_price": 331.06,
+    "upside_pct": -22.25,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 350.33212,
+      "target_high": 425.0,
+      "target_low": 250.0,
+      "analyst_count": 38,
+      "recommendation_key": "buy",
+      "buy_count": 26,
+      "hold_count": 12,
+      "sell_count": 6,
+      "adam_vs_street_pct": -23.8,
+      "variance_attribution": "More conservative than Street (-23.8% vs. $350.33) due to live DGS10=5.04% WACC (8.85%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 9.13,
+        "wacc_pct": 7.85,
         "prices": {
-          "g=2.5%": 161.28,
-          "g=3.0%": 173.46,
-          "g=3.5%": 187.79
+          "g=2.7%": 264.15,
+          "g=3.2%": 287.56,
+          "g=3.7%": 316.61
         }
       },
       {
-        "wacc_pct": 10.13,
+        "wacc_pct": 8.85,
         "prices": {
-          "g=2.5%": 139.81,
-          "g=3.0%": 148.79,
-          "g=3.5%": 159.12
+          "g=2.7%": 219.25,
+          "g=3.2%": 234.68,
+          "g=3.7%": 253.09
         }
       },
       {
-        "wacc_pct": 11.13,
+        "wacc_pct": 9.85,
         "prices": {
-          "g=2.5%": 123.32,
-          "g=3.0%": 130.19,
-          "g=3.5%": 137.96
+          "g=2.7%": 186.98,
+          "g=3.2%": 197.77,
+          "g=3.7%": 210.3
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 6.0,
+      "moat": "Wide (Ecosystem/Services)",
+      "policy": "Capital return balanced with >$100B FCF",
+      "catalyst": "Services mix expansion & installed-base retention"
+    },
+    "sec_8k": {
+      "sic": "3571",
+      "sic_description": "Electronic Computers",
+      "events_180d": [
+        {
+          "date": "2026-11-09",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001140361-26-042798"
+        },
+        {
+          "date": "2026-11-02",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000320193-26-000024"
+        },
+        {
+          "date": "2026-07-30",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000320193-26-000018"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000320193.json",
+      "source_sha256": "221a81c10669d7a810d5ced67d05a99b87751a0ea497564b2c52ac51786ee0b6"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "1,000 Shares of Apple Can Move From an IRA to a Roth Without Being Sold. At About $341 a Share, That Adds Roughly $341,500 to Your Taxable Income",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/1-000-shares-apple-move-104244829.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Space Capital CEO: 10 predictions for the space economy in 2027",
+          "publisher": "Yahoo Finance",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/article/space-capital-ceo-10-predictions-for-the-space-economy-in-2027-100000968.html",
+          "bucket": "MANAGEMENT_GOV",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Apple to pay Samsung about 30% more for mobile DRAM as supply tightens - report",
+          "publisher": "Investing.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/articles/apple-pay-samsung-30-more-092432762.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "President Donald Trump's 3 Largest Stock Holdings: The 2 Stocks I'd Buy and 1 I'd Hold",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/president-donald-trumps-3-largest-072002912.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Dow, S&P 500, Nasdaq Futures Recover Overnight Ahead Of Fed December Minutes \u2014 PANW, RBLX, AAPL, FTNT In Focus",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/dow-p-500-nasdaq-futures-034723195.html",
+          "bucket": "CREDIT_BALANCE_SHEET",
+          "sentiment": 0.0
+        },
+        {
+          "title": "HPQ Owners Should Watch Profit Per Share, Not P/E",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/hpq-owners-watch-profit-per-232353698.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=AAPL&newsCount=6&quotesCount=0",
+      "source_sha256": "a8cf439bda763d13b7c1e2ddb1720849f37da66625131ff3faadc933a25632bf"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.12,
+      "stressed_int_cov_x": 43.6,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 266.98,
+      "implied_return_pct": -22.3
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.13,
+      "stressed_int_cov_x": 37.4,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 232.27,
+      "implied_return_pct": -32.4
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.16,
+      "stressed_int_cov_x": 32.31,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 192.23,
+      "implied_return_pct": -44.0
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.14,
+      "stressed_int_cov_x": 32.01,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 208.24,
+      "implied_return_pct": -39.4
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
     "edgar_source_sha256": "f085735b4d08fb116ade18d24247ffabe11df8eb52eae6556b165831f15ef1ad",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=1mo&interval=1d",
-    "quote_source_sha256": "a8c0308b918e62161c326ac2b2473050ab3a5add57d9eac5bb12e0622508ed08",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=1y&interval=1d",
+    "quote_source_sha256": "64f28da889dcaca7ec2195664942d85f3b1da1d5eb82685eb4b91283e5a3885b",
+    "consensus_source_sha256": "2f0a1ad2f02a1053e8fb3b92e1f0223b97d2f523adae13381c794b6465664526",
+    "sec_8k_source_sha256": "221a81c10669d7a810d5ced67d05a99b87751a0ea497564b2c52ac51786ee0b6",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "8c39f83b25a50a8d3ef4baa7541fca6a7d9400915376f8dc7431e29704c6bb0e"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "78c257b9b9272abbe453a9e92ae0ea144d4b25a43daee97a22e39aca680c5fd9"
   }
 }

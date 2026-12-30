@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "BLK",
   "entity_name": "BLACKROCK FINANCE, INC.",
   "cik": "0001364742",
+  "sic": "6211",
+  "sic_description": "Security Brokers, Dealers & Flotation Companies",
   "sector": "Financials & Alts",
   "credit_tier": "IG_ANCHOR",
   "is_financial": true,
@@ -11,14 +13,33 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 4947.0,
+    "yahoo_debt_m": 14985.0,
+    "reconciled_debt_m": 14985.0,
+    "edgar_ebitda_m": 6538.0,
+    "yahoo_ebitda_m": 12002.0,
+    "reconciled_ebitda_m": 12002.0,
+    "notes": [
+      "Debt reconciled to Yahoo consolidated ($14,985M vs EDGAR $4,947M).",
+      "EBITDA reconciled to TTM ($12,002M vs FY10-K $6,538M).",
+      "Revenue updated to TTM ($28,542M vs FY10-K $17,859M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 1138.94,
-    "change_1d_pct": -2.4,
+    "change_1d_pct": -0.23,
+    "return_3m_pct": 7.62,
+    "return_12m_pct": 5.14,
+    "max_drawdown_1y_pct": -20.66,
+    "vol_1y_ann": 0.2888,
+    "beta_1y_realized": 1.14,
     "fifty_two_week_low": 917.39,
     "fifty_two_week_high": 1242.12,
-    "market_cap_usd_m": 168711.18,
-    "enterprise_value_usd_m": 168711.18,
+    "market_cap_usd_m": 175875.11,
+    "enterprise_value_usd_m": 175875.11,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -31,21 +52,26 @@
       "fiscal_year": 2023
     },
     "usd_millions": {
-      "revenue": 17859.0,
+      "revenue": 28542.0,
+      "ebitda": 12002.0,
       "operating_income": 6275.0,
-      "da": 263.0,
-      "ebitda": 6538.0,
       "net_income": 5502.0,
       "interest_expense": 292.0,
-      "operating_cash_flow": 4165.0,
-      "capex": 344.0,
       "fcf": 3821.0,
-      "cash_and_st_investments": 10228.0,
-      "total_debt": 4947.0,
-      "net_debt": -5281.0,
-      "stockholders_equity": 40102.0
+      "cash": 10228.0,
+      "short_term_debt": 0.0,
+      "long_term_debt": 9857.0,
+      "total_debt": 14985.0,
+      "net_debt": 4757.0,
+      "equity": 40102.0,
+      "total_assets": 125271.0,
+      "current_assets": 0.0,
+      "current_liabilities": 0.0,
+      "total_liabilities": 83032.0,
+      "retained_earnings": 10597.0,
+      "shares": 154.42
     },
-    "shares_millions": 148.13,
+    "shares_millions": 154.42,
     "revenue_cagr_3y": 0.0329,
     "revenue_history_usd_m": [
       {
@@ -68,75 +94,261 @@
   },
   "credit_calculated": {
     "epistemic": "CALCULATED",
-    "ebitda_margin_pct": 36.61,
-    "fcf_margin_pct": 21.4,
-    "gross_leverage_x": 0.76,
-    "net_leverage_x": -0.81,
-    "interest_coverage_x": 22.39,
-    "fcf_to_debt_pct": 77.24,
-    "roe_pct": 13.72,
-    "credit_score": 70.2,
-    "shadow_rating": "A",
-    "shadow_pd_1y_bps": 14.0,
+    "ebitda_margin_pct": 42.05,
+    "gross_leverage_x": 1.25,
+    "net_leverage_x": 0.4,
+    "interest_coverage_x": 41.1,
+    "fcf_to_debt_pct": 25.5,
+    "roe_pct": 11.61,
+    "shadow_rating": "A+",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 10,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 49.9,
+    "fair_spread_bps": 48.5,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "N/A_FINANCIAL"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 3,
+        "anchor_rating": "A",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "N/A_FINANCIAL",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 7492.5,
+        "asset_value_m": 182999.3,
+        "asset_vol_ann": 0.2776,
+        "distance_to_default": 10.0,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AA-",
+        "moodys": "Aa3",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": -1
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "A",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "A+"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "EXCESS_RETURN_PB_AND_PEER_PE",
-    "wacc_pct": 10.27,
-    "cost_of_equity_pct": 10.44,
-    "growth_y1_pct": 3.29,
+    "methodology": "FINANCIALS_EXCESS_RETURN_PB_AND_FWD_PE",
+    "wacc_pct": 9.85,
+    "cost_of_equity_pct": 10.3,
+    "beta_used": 1.17,
+    "growth_near_pct": 11.2,
     "terminal_growth_pct": 3.0,
-    "peer_multiple": 16.0,
-    "ev_ebitda_x": null,
-    "pe_ratio_x": 30.66,
-    "pb_ratio_x": 4.21,
-    "dcf_implied_price": 390.07,
-    "comps_implied_price": 594.29,
-    "bear_target_price": 393.74,
-    "target_price": 492.18,
-    "bull_target_price": 600.46,
-    "upside_pct": -56.79,
+    "peer_multiple": 17.08,
+    "dcf_10y_price": 305.98,
+    "comps_price": 641.34,
+    "fwd_pe_price": 1262.02,
+    "reverse_dcf_implied_cagr_pct": null,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 736.45,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 736.45
+    },
+    "bear_target_price": 574.43,
+    "target_price": 736.45,
+    "bull_target_price": 913.2,
+    "upside_pct": -35.34,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 1372.7778,
+      "target_high": 1450.0,
+      "target_low": 1250.0,
+      "analyst_count": 18,
+      "recommendation_key": "strong_buy",
+      "buy_count": 18,
+      "hold_count": 1,
+      "sell_count": 0,
+      "adam_vs_street_pct": -46.4,
+      "variance_attribution": "More conservative than Street (-46.4% vs. $1372.78) due to live DGS10=5.04% WACC (9.85%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "ke_pct": 9.44,
+        "ke_pct": 9.31,
         "prices": {
-          "g=2.5%": 437.68,
-          "g=3.0%": 450.64,
-          "g=3.5%": 465.79
+          "g=2.5%": 347.54,
+          "g=3.0%": 354.51,
+          "g=3.5%": 362.68
         }
       },
       {
-        "ke_pct": 10.44,
+        "ke_pct": 10.3,
         "prices": {
-          "g=2.5%": 382.56,
-          "g=3.0%": 390.07,
-          "g=3.5%": 398.67
+          "g=2.5%": 303.02,
+          "g=3.0%": 305.98,
+          "g=3.5%": 309.38
         }
       },
       {
-        "ke_pct": 11.44,
+        "ke_pct": 11.3,
         "prices": {
-          "g=2.5%": 339.76,
-          "g=3.0%": 343.86,
-          "g=3.5%": 348.46
+          "g=2.5%": 268.6,
+          "g=3.0%": 269.14,
+          "g=3.5%": 269.74
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "6211",
+      "sic_description": "Security Brokers, Dealers & Flotation Companies",
+      "events_180d": [],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001364742.json",
+      "source_sha256": "86e7a9cef80695045c996c3df157bb31acface084c307d338538f2ad1d7ae68c"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "The Year in Crypto ETFs 2026: Wall Street Built More Doors as Investors Headed for the Exits",
+          "publisher": "decrypt",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/crypto/articles/crypto-etfs-2026-wall-street-110103517.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Should You Invest in the iShares Expanded Tech-Software Sector ETF (IGV)?",
+          "publisher": "Zacks",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/invest-ishares-expanded-tech-software-102002244.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Should iShares Nasdaq 100 ETF (IQQ) Be on Your Investing Radar?",
+          "publisher": "Zacks",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/ishares-nasdaq-100-etf-iqq-102002019.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Dream Finders Homes Files Registration for Resale of 161.1 Million Shares",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/dream-finders-homes-files-registration-101555775.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "BlackRock\u00ae Canada Announces Final December Cash Distributions for the iShares\u00ae ETFs",
+          "publisher": "GlobeNewswire",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/news/blackrock-canada-announces-final-december-051500467.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "The World\u2019s Biggest Bitcoin ETF Has Given Up All Its Gains. Is It Time to Buy, or Is the Quantum Risk Too Great?",
+          "publisher": "Motley Fool",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/crypto/articles/world-biggest-bitcoin-etf-given-202002370.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=BLK&newsCount=6&quotesCount=0",
+      "source_sha256": "855140a58b2a610fd425ebbdd184db5888ee50d68d03d6a7b6074b7c1186699a"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 736.45,
+      "implied_return_pct": -35.3
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 640.71,
+      "implied_return_pct": -43.7
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 530.24,
+      "implied_return_pct": -53.4
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 574.43,
+      "implied_return_pct": -49.6
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001364742.json",
     "edgar_source_sha256": "a23441fcb996d7ea4f7290dced87bc7644542fa8b55977b388c20f9f2f6c3f8b",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/BLK?range=1mo&interval=1d",
-    "quote_source_sha256": "ca62a08c0a576b3b3ffa2a13aeabca6f3cfecfd23cf4f534c9a72d9a6500926e",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/BLK?range=1y&interval=1d",
+    "quote_source_sha256": "31ea746c4afb63797640ddd99e12141126d49ccd066afcd0af450b4e7d3fdb0e",
+    "consensus_source_sha256": "8f6c53029c17899fb57208d5a679d5cab2febfeba04528f03cd13149a4ef4f82",
+    "sec_8k_source_sha256": "86e7a9cef80695045c996c3df157bb31acface084c307d338538f2ad1d7ae68c",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "a8c0c109915e05d2c8c601de3fca35da474f8120bac4335e8dd0a953a1faaa0d"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "dc820b7be9e3ca3f3d709ff48b28e1daca666276af41c743230ad6c926c05c07"
   }
 }

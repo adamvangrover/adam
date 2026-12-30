@@ -1,20 +1,37 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "COST",
   "entity_name": "COSTCO WHOLESALE CORP /NEW",
   "cik": "0000909832",
-  "sector": "Consumer Staples",
+  "sic": "5331",
+  "sic_description": "Retail-Variety Stores",
+  "sector": "Consumer & Retail",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
   "layer0_gate": {
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 6161.0,
+    "yahoo_debt_m": 8501.0,
+    "reconciled_debt_m": 6161.0,
+    "edgar_ebitda_m": 14359.0,
+    "yahoo_ebitda_m": 14417.0,
+    "reconciled_ebitda_m": 14359.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 1056.83,
-    "change_1d_pct": -3.73,
+    "change_1d_pct": 0.36,
+    "return_3m_pct": 16.09,
+    "return_12m_pct": 22.09,
+    "max_drawdown_1y_pct": -18.33,
+    "vol_1y_ann": 0.2026,
+    "beta_1y_realized": -0.1,
     "fifty_two_week_low": 852.5,
     "fifty_two_week_high": 1123.67,
     "market_cap_usd_m": 468989.45,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 303154.0,
-      "operating_income": 11685.0,
-      "da": 2674.0,
       "ebitda": 14359.0,
+      "operating_income": 11685.0,
       "net_income": 9226.0,
       "interest_expense": 145.0,
-      "operating_cash_flow": 15817.0,
-      "capex": 6435.0,
       "fcf": 9382.0,
-      "cash_and_st_investments": 23198.0,
+      "cash": 23198.0,
+      "short_term_debt": 2249.0,
+      "long_term_debt": 3912.0,
       "total_debt": 6161.0,
       "net_debt": -17037.0,
-      "stockholders_equity": 23866.0
+      "equity": 23866.0,
+      "total_assets": 95167.0,
+      "current_assets": 51646.0,
+      "current_liabilities": 62138.0,
+      "total_liabilities": 71301.0,
+      "retained_earnings": 16870.0,
+      "shares": 443.77
     },
     "shares_millions": 443.77,
     "revenue_cagr_3y": 0.0776,
@@ -69,75 +91,329 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 4.74,
-    "fcf_margin_pct": 3.09,
     "gross_leverage_x": 0.43,
     "net_leverage_x": -1.19,
     "interest_coverage_x": 99.03,
     "fcf_to_debt_pct": 152.28,
-    "roe_pct": 38.66,
-    "credit_score": 92.0,
-    "shadow_rating": "AA",
-    "shadow_pd_1y_bps": 5.0,
-    "lgd_assumed": 0.32,
-    "fair_spread_bps": 46.6,
+    "roe_pct": 35.96,
+    "shadow_rating": "AA-",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 7,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 47.5,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 3,
+        "frp": 1,
+        "anchor_rating": "A",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 7.59,
+        "zone": "SAFE",
+        "implied_rating": "AA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 4205.0,
+        "asset_value_m": 472987.8,
+        "asset_vol_ann": 0.2009,
+        "distance_to_default": 10.0,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AA",
+        "moodys": "Aa2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": -1
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "A",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA-"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
     "wacc_pct": 8.58,
     "cost_of_equity_pct": 8.64,
-    "growth_y1_pct": 7.76,
+    "beta_used": 0.8,
+    "growth_near_pct": 10.18,
     "terminal_growth_pct": 3.0,
-    "peer_multiple": 24.0,
-    "ev_ebitda_x": 31.48,
-    "pe_ratio_x": 50.83,
-    "pb_ratio_x": 19.65,
-    "dcf_implied_price": 473.14,
-    "comps_implied_price": 814.96,
-    "bear_target_price": 515.24,
-    "target_price": 644.05,
-    "bull_target_price": 785.74,
-    "upside_pct": -39.06,
+    "peer_multiple": 19.3,
+    "dcf_10y_price": 596.15,
+    "comps_price": 726.45,
+    "fwd_pe_price": 556.28,
+    "reverse_dcf_implied_cagr_pct": 22.8,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 626.29,
+      "qualitative_overlay_pct": 8.0,
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 679.52
+    },
+    "bear_target_price": 530.03,
+    "target_price": 679.52,
+    "bull_target_price": 842.6,
+    "upside_pct": -35.7,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 1119.4722,
+      "target_high": 1315.0,
+      "target_low": 770.0,
+      "analyst_count": 36,
+      "recommendation_key": "buy",
+      "buy_count": 23,
+      "hold_count": 16,
+      "sell_count": 2,
+      "adam_vs_street_pct": -39.3,
+      "variance_attribution": "More conservative than Street (-39.3% vs. $1119.47) due to live DGS10=5.04% WACC (8.58%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
         "wacc_pct": 7.58,
         "prices": {
-          "g=2.5%": 519.45,
-          "g=3.0%": 568.57,
-          "g=3.5%": 629.71
+          "g=2.5%": 666.84,
+          "g=3.0%": 723.42,
+          "g=3.5%": 793.83
         }
       },
       {
         "wacc_pct": 8.58,
         "prices": {
-          "g=2.5%": 439.92,
-          "g=3.0%": 473.14,
-          "g=3.5%": 512.91
+          "g=2.5%": 559.07,
+          "g=3.0%": 596.15,
+          "g=3.5%": 640.5
         }
       },
       {
         "wacc_pct": 9.58,
         "prices": {
-          "g=2.5%": 382.86,
-          "g=3.0%": 406.73,
-          "g=3.5%": 434.53
+          "g=2.5%": 481.92,
+          "g=3.0%": 507.75,
+          "g=3.5%": 537.8
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 8.0,
+      "moat": "Wide (93% membership renewal)",
+      "policy": "Net-cash AA fortress",
+      "catalyst": "International warehouse expansion & fee pricing power"
+    },
+    "sec_8k": {
+      "sic": "5331",
+      "sic_description": "Retail-Variety Stores",
+      "events_180d": [
+        {
+          "date": "2026-12-10",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000909832-26-000181"
+        },
+        {
+          "date": "2026-11-10",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000909832-26-000134"
+        },
+        {
+          "date": "2026-10-16",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000909832-26-000100"
+        },
+        {
+          "date": "2026-10-14",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0000909832-26-000096"
+        },
+        {
+          "date": "2026-09-24",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000909832-26-000084"
+        },
+        {
+          "date": "2026-07-08",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0000909832-26-000060"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 2,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000909832.json",
+      "source_sha256": "592534b5347c176515005ce50e02699cfb9039a7601af8161a13259914ad5921"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "3 Unstoppable Consumer Stocks to Hold Through 2030",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/3-unstoppable-consumer-stocks-hold-112402603.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Elizabeth Warren Slams Amazon, Other Retailers for Keeping Billions in Tariff Refunds: \u2018Big Corporations Are Scamming You\u2019",
+          "publisher": "Benzinga",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/economy/policy/articles/elizabeth-warren-slams-amazon-other-003006968.html",
+          "bucket": "REGULATORY_LEGAL",
+          "sentiment": -1.0
+        },
+        {
+          "title": "Costco's best perk is costing some members money",
+          "publisher": "TheStreet",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/small-business/articles/costcos-best-perk-costing-members-001700286.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Walmart (WMT) Is a Great Retailer, but Its Stock Is Priced like a Tech Company",
+          "publisher": "TipRanks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/walmart-wmt-great-retailer-stock-215021468.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Costco Stock Is About to Beat Walmart for the First Time Since 2023",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/costco-stock-beat-walmart-first-180232807.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Valued at $800 Million, TRIP Enters 2027 with 396% U.S. Growth and a Kendall Jenner-fronted Campaign",
+          "publisher": "PR Newswire",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/media-advertising/articles/valued-800-million-trip-enters-140000760.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=COST&newsCount=6&quotesCount=0",
+      "source_sha256": "7fb7f579ec0138336e133f1c03a09f56dc1c9d0d913ef99e69bb740cd2ef39ee"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": -1.19,
+      "stressed_int_cov_x": 99.03,
+      "stressed_rating": "AA-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 679.52,
+      "implied_return_pct": -35.7
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": -1.24,
+      "stressed_int_cov_x": 75.75,
+      "stressed_rating": "AA-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 591.18,
+      "implied_return_pct": -44.1
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": -1.48,
+      "stressed_int_cov_x": 67.71,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 489.25,
+      "implied_return_pct": -53.7
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": -1.35,
+      "stressed_int_cov_x": 61.16,
+      "stressed_rating": "AA-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 530.03,
+      "implied_return_pct": -49.8
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
     "edgar_source_sha256": "801dde1979d517ced9180c176c77af9a498ff80ef9706c2b9ba73d928b6c6654",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/COST?range=1mo&interval=1d",
-    "quote_source_sha256": "317a82652db0a52a4ebe2a4948f2fb4a3435cc66c0d15c256215f43b5c96077d",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/COST?range=1y&interval=1d",
+    "quote_source_sha256": "fcb4e6930664c8b72c9ffaed1c6a55157a9e471d137581d5bd876444fa7eae9c",
+    "consensus_source_sha256": "4f5558e7eeb1cd0cf0f2263b0e265bed70bf0562a2c3c6078cdfaad6ea0e4e10",
+    "sec_8k_source_sha256": "592534b5347c176515005ce50e02699cfb9039a7601af8161a13259914ad5921",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "1083c48aa1cc9a975fc0be76cccfaf4379960fe4d72d36a0bdde8c2f1f82ea01"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "cf54743af97e96c4ca5da55f97fc1d7ca61b5e2180abd0c3743252694cd28d54"
   }
 }

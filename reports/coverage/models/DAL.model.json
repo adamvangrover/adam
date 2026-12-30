@@ -1,24 +1,41 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "DAL",
   "entity_name": "DELTA AIR LINES, INC.",
   "cik": "0000027904",
-  "sector": "Travel & Autos",
+  "sic": "4512",
+  "sic_description": "Air Transportation, Scheduled",
+  "sector": "Travel & Gaming",
   "credit_tier": "CROSSOVER",
   "is_financial": false,
   "layer0_gate": {
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 26101.0,
+    "yahoo_debt_m": 19935.0,
+    "reconciled_debt_m": 26101.0,
+    "edgar_ebitda_m": 8265.0,
+    "yahoo_ebitda_m": 7507.0,
+    "reconciled_ebitda_m": 8265.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 83.14,
-    "change_1d_pct": -1.98,
+    "change_1d_pct": -0.53,
+    "return_3m_pct": -0.38,
+    "return_12m_pct": 19.9,
+    "max_drawdown_1y_pct": -23.11,
+    "vol_1y_ann": 0.3997,
+    "beta_1y_realized": 1.44,
     "fifty_two_week_low": 55.28,
     "fifty_two_week_high": 95.68,
     "market_cap_usd_m": 54698.64,
-    "enterprise_value_usd_m": 63016.64,
+    "enterprise_value_usd_m": 77012.64,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 63364.0,
-      "operating_income": 5822.0,
-      "da": 2443.0,
       "ebitda": 8265.0,
+      "operating_income": 5822.0,
       "net_income": 5005.0,
       "interest_expense": 396.0,
-      "operating_cash_flow": 8342.0,
-      "capex": 4499.0,
       "fcf": 3843.0,
-      "cash_and_st_investments": 3787.0,
-      "total_debt": 12105.0,
-      "net_debt": 8318.0,
-      "stockholders_equity": 22513.0
+      "cash": 3787.0,
+      "short_term_debt": 2981.0,
+      "long_term_debt": 9124.0,
+      "total_debt": 26101.0,
+      "net_debt": 22314.0,
+      "equity": 22513.0,
+      "total_assets": 86048.0,
+      "current_assets": 13490.0,
+      "current_liabilities": 33575.0,
+      "total_liabilities": 0.0,
+      "retained_earnings": 14883.0,
+      "shares": 657.91
     },
     "shares_millions": 657.91,
     "revenue_cagr_3y": 0.078,
@@ -69,75 +91,296 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 13.04,
-    "fcf_margin_pct": 6.06,
-    "gross_leverage_x": 1.46,
-    "net_leverage_x": 1.01,
+    "gross_leverage_x": 3.16,
+    "net_leverage_x": 2.7,
     "interest_coverage_x": 20.87,
-    "fcf_to_debt_pct": 31.75,
-    "roe_pct": 22.23,
-    "credit_score": 73.6,
-    "shadow_rating": "A",
-    "shadow_pd_1y_bps": 14.0,
+    "fcf_to_debt_pct": 14.72,
+    "roe_pct": 15.91,
+    "shadow_rating": "BBB",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 48,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 49.9,
+    "fair_spread_bps": 61.8,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 4,
+        "frp": 3,
+        "anchor_rating": "BB+",
+        "cicra": 4
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "INSUFFICIENT_DATA",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 13050.5,
+        "asset_value_m": 67107.7,
+        "asset_vol_ann": 0.3258,
+        "distance_to_default": 5.02,
+        "edf_1y_bps": 18.0,
+        "implied_rating": "A"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB-",
+        "moodys": "Baa3",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 1
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BB+",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "BBB"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 10.17,
-    "cost_of_equity_pct": 11.12,
-    "growth_y1_pct": 7.8,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 9.59,
+    "cost_of_equity_pct": 11.34,
+    "beta_used": 1.4,
+    "growth_near_pct": 14.0,
     "terminal_growth_pct": 2.0,
-    "peer_multiple": 6.8,
-    "ev_ebitda_x": 7.62,
-    "pe_ratio_x": 10.93,
-    "pb_ratio_x": 2.43,
-    "dcf_implied_price": 70.36,
-    "comps_implied_price": 72.78,
-    "bear_target_price": 57.26,
-    "target_price": 71.57,
-    "bull_target_price": 87.32,
-    "upside_pct": -13.92,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 7.73,
+    "dcf_10y_price": 105.07,
+    "comps_price": 76.79,
+    "fwd_pe_price": 66.22,
+    "reverse_dcf_implied_cagr_pct": 10.3,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 82.69,
+      "qualitative_overlay_pct": 5.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 86.82
+    },
+    "bear_target_price": 67.72,
+    "target_price": 86.82,
+    "bull_target_price": 107.66,
+    "upside_pct": 4.43,
+    "recommendation": "MARKET_PERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 101.9,
+      "target_high": 125.0,
+      "target_low": 53.0,
+      "analyst_count": 24,
+      "recommendation_key": "strong_buy",
+      "buy_count": 24,
+      "hold_count": 0,
+      "sell_count": 1,
+      "adam_vs_street_pct": -14.8,
+      "variance_attribution": "Aligned with Street consensus (-14.8% vs. mean $101.90)."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 9.17,
+        "wacc_pct": 8.59,
         "prices": {
-          "g=1.5%": 76.42,
-          "g=2.0%": 82.04,
-          "g=2.5%": 88.51
+          "g=1.5%": 118.92,
+          "g=2.0%": 128.07,
+          "g=2.5%": 138.71
         }
       },
       {
-        "wacc_pct": 10.17,
+        "wacc_pct": 9.59,
         "prices": {
-          "g=1.5%": 66.05,
-          "g=2.0%": 70.36,
-          "g=2.5%": 75.24
+          "g=1.5%": 98.41,
+          "g=2.0%": 105.07,
+          "g=2.5%": 112.65
         }
       },
       {
-        "wacc_pct": 11.17,
+        "wacc_pct": 10.59,
         "prices": {
-          "g=1.5%": 57.83,
-          "g=2.0%": 61.23,
-          "g=2.5%": 65.02
+          "g=1.5%": 82.49,
+          "g=2.0%": 87.49,
+          "g=2.5%": 93.11
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 5.0,
+      "moat": "Strong (Amex loyalty + hub fortress)",
+      "policy": "Restored IG balance sheet discipline",
+      "catalyst": "High-margin Amex remuneration & premium revenue mix"
+    },
+    "sec_8k": {
+      "sic": "4512",
+      "sic_description": "Air Transportation, Scheduled",
+      "events_180d": [
+        {
+          "date": "2026-11-06",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility",
+          "accession": "0001193125-26-451940"
+        },
+        {
+          "date": "2026-10-09",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000027904-26-000035"
+        },
+        {
+          "date": "2026-07-10",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000027904-26-000029"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000027904.json",
+      "source_sha256": "d4a5f60ed5bf65582d105896b5e0a7ec9b65f56a675078ff76f0a6e530f4f50e"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Berkshire Hathaway Buys $308 Million of Delta, but Its Bigger Purchase Is Berkshire Stock",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/berkshire-hathaway-buys-308-million-112636477.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Warren Buffett Sold Delta Near $24 in 2020 and Said \u2018the World Changed for Airlines.\u2019 This Month Greg Abel\u2019s Berkshire Paid $81 a Share for $308 Million More",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/warren-buffett-sold-delta-near-104300566.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "DAL And RCL Crushed Travel Peers In 2026 \u2013 How Delta Airlines And Royal Caribbean Outran Energy Shock",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/dal-rcl-crushed-travel-peers-091658017.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Delta Air Lines (DAL) Climbed While Profit Fell",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/delta-air-lines-dal-climbed-210745865.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Carnival's $2.3 Billion Fuel Bill Matters More Than Cuba",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/carnivals-2-3-billion-fuel-132524105.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Trump on $80 Oil: It\u2019s \u201cA Small Price to Pay.\u201d Exxon\u2019s War Premium Is Fading",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/energy/articles/trump-80-oil-small-price-123654367.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=DAL&newsCount=6&quotesCount=0",
+      "source_sha256": "ba8374470d42b8fb2fee2308b822eebcc26aa8569270f4ef2434f15c7d1cdcae"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 2.7,
+      "stressed_int_cov_x": 20.87,
+      "stressed_rating": "BBB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 86.82,
+      "implied_return_pct": 4.4
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 2.81,
+      "stressed_int_cov_x": 14.36,
+      "stressed_rating": "BBB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 75.53,
+      "implied_return_pct": -9.2
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 3.37,
+      "stressed_int_cov_x": 13.21,
+      "stressed_rating": "BBB-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 62.51,
+      "implied_return_pct": -24.8
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 3.07,
+      "stressed_int_cov_x": 11.07,
+      "stressed_rating": "BBB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 67.72,
+      "implied_return_pct": -18.5
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000027904.json",
     "edgar_source_sha256": "08a05d5964c562d66d720308669e646ae9c84b3cacb5b467c59b9db1947e04ba",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/DAL?range=1mo&interval=1d",
-    "quote_source_sha256": "276e79d199bc6d34265a59949618b12e34857ae1290cf2ed5b889bd16745beca",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/DAL?range=1y&interval=1d",
+    "quote_source_sha256": "15f9ffc2e5192d585a7ca00d92664f7c5529e042be35756405d719e70414e20c",
+    "consensus_source_sha256": "cb6078ff95633f40a883ea5a398ff0d53bba657cbd0f3a28d3ec8ba92ec5470c",
+    "sec_8k_source_sha256": "d4a5f60ed5bf65582d105896b5e0a7ec9b65f56a675078ff76f0a6e530f4f50e",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "41ebbcaf1931f409022b252a40098cfa812754f6f588ea073adfc3a1a2743ada"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "d777e55cb1d94224f06127348aac7f7ad8ea8bc275d066d40ea438ad1eec2962"
   }
 }

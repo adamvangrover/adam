@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "MSFT",
   "entity_name": "MICROSOFT CORP",
   "cik": "0000789019",
+  "sic": "7372",
+  "sic_description": "Services-Prepackaged Software",
   "sector": "Technology & AI",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,14 +13,31 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 31800.0,
+    "yahoo_debt_m": 133931.0,
+    "reconciled_debt_m": 133931.0,
+    "edgar_ebitda_m": 189537.0,
+    "yahoo_ebitda_m": 205690.99,
+    "reconciled_ebitda_m": 189537.0,
+    "notes": [
+      "Debt reconciled to Yahoo consolidated ($133,931M vs EDGAR $31,800M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 461.84,
-    "change_1d_pct": -6.29,
+    "change_1d_pct": -0.41,
+    "return_3m_pct": -9.96,
+    "return_12m_pct": -5.26,
+    "max_drawdown_1y_pct": -27.62,
+    "vol_1y_ann": 0.3535,
+    "beta_1y_realized": 0.98,
     "fifty_two_week_low": 349.2,
     "fifty_two_week_high": 559.15,
     "market_cap_usd_m": 3429711.59,
-    "enterprise_value_usd_m": 3400683.59,
+    "enterprise_value_usd_m": 3499133.59,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +51,23 @@
     },
     "usd_millions": {
       "revenue": 331839.0,
-      "operating_income": 155237.0,
-      "da": 34300.0,
       "ebitda": 189537.0,
+      "operating_income": 155237.0,
       "net_income": 133749.0,
       "interest_expense": 3051.0,
-      "operating_cash_flow": 182935.0,
-      "capex": 115948.0,
       "fcf": 66987.0,
-      "cash_and_st_investments": 64509.0,
-      "total_debt": 35481.0,
-      "net_debt": -29028.0,
-      "stockholders_equity": 470509.0
+      "cash": 64509.0,
+      "short_term_debt": 4391.0,
+      "long_term_debt": 31090.0,
+      "total_debt": 133931.0,
+      "net_debt": 69422.0,
+      "equity": 470509.0,
+      "total_assets": 779403.0,
+      "current_assets": 186137.0,
+      "current_liabilities": 151968.0,
+      "total_liabilities": 308894.0,
+      "retained_earnings": 354795.0,
+      "shares": 7426.19
     },
     "shares_millions": 7426.19,
     "revenue_cagr_3y": 0.1612,
@@ -69,75 +93,307 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 57.12,
-    "fcf_margin_pct": 20.19,
-    "gross_leverage_x": 0.19,
-    "net_leverage_x": -0.15,
+    "gross_leverage_x": 0.71,
+    "net_leverage_x": 0.37,
     "interest_coverage_x": 62.12,
-    "fcf_to_debt_pct": 188.8,
-    "roe_pct": 28.43,
-    "credit_score": 105.0,
+    "fcf_to_debt_pct": 50.02,
+    "roe_pct": 34.22,
     "shadow_rating": "AAA",
-    "shadow_pd_1y_bps": 2.0,
-    "lgd_assumed": 0.3,
-    "fair_spread_bps": 45.6,
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 2,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 45.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 1,
+        "frp": 1,
+        "anchor_rating": "AAA",
+        "cicra": 1
+      },
+      "altman_z": {
+        "z_score": 14.77,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 66965.5,
+        "asset_value_m": 3493385.7,
+        "asset_vol_ann": 0.3471,
+        "distance_to_default": 10.0,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AAA",
+        "moodys": "Aaa",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 0
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AAA",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AAA"
+    },
+    "arbitration_signal": "IN_LINE_WITH_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 9.71,
-    "cost_of_equity_pct": 9.77,
-    "growth_y1_pct": 16.12,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 9.45,
+    "cost_of_equity_pct": 9.63,
+    "beta_used": 1.02,
+    "growth_near_pct": 17.46,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 23.0,
-    "ev_ebitda_x": 17.94,
-    "pe_ratio_x": 25.64,
-    "pb_ratio_x": 7.29,
-    "dcf_implied_price": 202.12,
-    "comps_implied_price": 590.93,
-    "bear_target_price": 317.22,
-    "target_price": 396.52,
-    "bull_target_price": 483.75,
-    "upside_pct": -14.14,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 21.46,
+    "dcf_10y_price": 299.2,
+    "comps_price": 634.0,
+    "fwd_pe_price": 599.07,
+    "reverse_dcf_implied_cagr_pct": 26.7,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 510.76,
+      "qualitative_overlay_pct": 8.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 551.62
+    },
+    "bear_target_price": 430.26,
+    "target_price": 551.62,
+    "bull_target_price": 684.01,
+    "upside_pct": 19.44,
+    "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 635.32465,
+      "target_high": 870.0,
+      "target_low": 440.0,
+      "analyst_count": 54,
+      "recommendation_key": "strong_buy",
+      "buy_count": 55,
+      "hold_count": 3,
+      "sell_count": 0,
+      "adam_vs_street_pct": -13.2,
+      "variance_attribution": "Aligned with Street consensus (-13.2% vs. mean $635.32)."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 8.71,
+        "wacc_pct": 8.45,
         "prices": {
-          "g=3.0%": 221.23,
-          "g=3.5%": 240.71,
-          "g=4.0%": 264.32
+          "g=3.0%": 337.32,
+          "g=3.5%": 366.78,
+          "g=4.0%": 402.83
         }
       },
       {
-        "wacc_pct": 9.71,
+        "wacc_pct": 9.45,
         "prices": {
-          "g=3.0%": 188.41,
-          "g=3.5%": 202.12,
-          "g=4.0%": 218.23
+          "g=3.0%": 279.42,
+          "g=3.5%": 299.2,
+          "g=4.0%": 322.6
         }
       },
       {
-        "wacc_pct": 10.71,
+        "wacc_pct": 10.45,
         "prices": {
-          "g=3.0%": 164.1,
-          "g=3.5%": 174.24,
-          "g=4.0%": 185.89
+          "g=3.0%": 237.24,
+          "g=3.5%": 251.26,
+          "g=4.0%": 267.44
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 8.0,
+      "moat": "Wide (Cloud/Enterprise OS)",
+      "policy": "Disciplined AAA balance sheet",
+      "catalyst": "Azure AI monetization & recurring enterprise lock-in"
+    },
+    "sec_8k": {
+      "sic": "7372",
+      "sic_description": "Services-Prepackaged Software",
+      "events_180d": [
+        {
+          "date": "2026-12-09",
+          "form": "8-K",
+          "items": [
+            "5.07"
+          ],
+          "severity": "INFO",
+          "summary": "5.07",
+          "accession": "0001193125-26-492053"
+        },
+        {
+          "date": "2026-11-05",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001193125-26-448357"
+        },
+        {
+          "date": "2026-11-04",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-447173"
+        },
+        {
+          "date": "2026-10-28",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-436149"
+        },
+        {
+          "date": "2026-10-28",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001193125-26-436122"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000789019.json",
+      "source_sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4"
+    },
+    "news": {
+      "headline_count": 5,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "George Soros, Ken Fisher and 17 Other Big Funds Bought Nokia Last Quarter, While 6 Sold. Who\u2019s Right?",
+          "publisher": "TIKR",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/george-soros-ken-fisher-17-101150944.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Market Chatter: Oracle Arranges Up to $15.7 Billion Loan From Broadcom for OpenAI AI Chips",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/market-chatter-oracle-arranges-15-095349619.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Microsoft's Own Leaders Are Worried About AI. Should Stock Investors Be?",
+          "publisher": "BeInCrypto",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/microsofts-own-leaders-worried-ai-042838272.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "After 167%, Palo Alto Networks' Upside Starts Small",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/167-palo-alto-networks-upside-222319111.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Why IonQ's Sold-Out Year Doesn't Settle The Stock",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/why-ionqs-sold-doesnt-settle-220755167.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=MSFT&newsCount=6&quotesCount=0",
+      "source_sha256": "4981905054f5e4e6ba50c7edc857cacf11543f31aedf519df103066c60ce5b72"
+    },
+    "dislocation": {
+      "dislocation_type": "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT",
+      "dislocation_score": 89.6,
+      "rationale": "Fortress IG balance sheet & low default risk trading at meaningful discount to intrinsic target."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.37,
+      "stressed_int_cov_x": 62.12,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 551.62,
+      "implied_return_pct": 19.4
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.38,
+      "stressed_int_cov_x": 47.2,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 479.91,
+      "implied_return_pct": 3.9
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.46,
+      "stressed_int_cov_x": 42.28,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 397.17,
+      "implied_return_pct": -14.0
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.42,
+      "stressed_int_cov_x": 37.99,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 430.26,
+      "implied_return_pct": -6.8
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
     "edgar_source_sha256": "8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1mo&interval=1d",
-    "quote_source_sha256": "98c8c70ce91dfd317de2a97b7f3cc9d6e4cdf7b9d1e4de290212028232111a3b",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1y&interval=1d",
+    "quote_source_sha256": "74708fc411322d74f1746c083e830e3cc5861a6276a80d1ef0fe3f6503370e34",
+    "consensus_source_sha256": "a1b234f06d9bc598b59760eb621c1ab91b8dbf6d44059da0f205ac79893f1ff9",
+    "sec_8k_source_sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "cba0323a6b76aecab6d829aff425381e8f5e35654c8fdffac852f5f5b88765dc"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "63c5862c7c2e64b2631f574e61a7e8a8f53c976ec17b19347508b96668191972"
   }
 }

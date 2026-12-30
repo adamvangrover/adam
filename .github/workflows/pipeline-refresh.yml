@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tickers:
-        description: "Optional comma-separated ticker subset (leave blank for full 36-issuer universe)"
+        description: "Optional comma-separated ticker subset (leave blank for full 60-issuer IG-CCC universe)"
         required: false
         default: ""
 
@@ -22,7 +22,7 @@ jobs:
   refresh-pipeline:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
           python3 -m pip install --upgrade pip --quiet
           python3 -m pip install --quiet pyyaml pydantic json-logic-qubit pytest
 
-      - name: Stage 1 — Ingest live FRED macro, Yahoo equity quotes & SEC EDGAR XBRL
+      - name: Stage 1 — Ingest live FRED macro (11 series), 1Y equity vol/beta & SEC EDGAR XBRL
         env:
           TICKERS: ${{ github.event.inputs.tickers }}
         run: |
@@ -47,12 +47,22 @@ jobs:
             python3 scripts/pipeline/ingest_market_and_filings.py
           fi
 
-      - name: Stage 2 — Run deterministic PDIL credit, rating & valuation models
+      - name: Stage 1B — Ingest Wall Street consensus, SEC 8-K material events & news sentiment
+        env:
+          TICKERS: ${{ github.event.inputs.tickers }}
+        run: |
+          if [ -n "${TICKERS}" ]; then
+            python3 scripts/pipeline/ingest_intel.py --tickers "${TICKERS}"
+          else
+            python3 scripts/pipeline/ingest_intel.py
+          fi
+
+      - name: Stage 2 — Run v2 multi-model credit arbitration, valuation, stress & dislocation engine
         env:
           PYTHONPATH: .
         run: python3 scripts/pipeline/run_models.py
 
-      - name: Stage 3 — Generate reports, 16:9 IC decks, Macro Outlook & Run Ledger
+      - name: Stage 3 — Generate 60 reports (sliders), 8-slide IC decks, Stress Outlook & Run Ledger
         run: python3 scripts/pipeline/generate_artifacts.py
 
       - name: Verify institutional pipeline contract tests
@@ -63,7 +73,7 @@ jobs:
       - name: Commit refreshed data, models & deliverables
         id: commit
         run: |
-          git add data/fundamentals data/market_snapshots data/models data/pipeline_runs.json \
+          git add data/fundamentals data/market_snapshots data/intel data/models data/pipeline_runs.json \
             reports/coverage state/ratings_targets.jsonl state/pipeline_runs.jsonl
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -71,7 +81,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data(pipeline): refresh 36-issuer fundamentals, models, reports, IC decks & outlook"
+          git commit -m "data(pipeline): refresh 60-issuer IG-CCC fundamentals, intel, models, stress & decks"
           git pull --rebase
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

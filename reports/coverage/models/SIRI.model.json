@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "SIRI",
   "entity_name": "SIRIUS XM HOLDINGS INC.",
   "cik": "0000908937",
+  "sic": "4832",
+  "sic_description": "Radio Broadcasting Stations",
   "sector": "Telecom & Media",
   "credit_tier": "LEVERAGED_BSL",
   "is_financial": false,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 9323.0,
+    "yahoo_debt_m": 9507.0,
+    "reconciled_debt_m": 9323.0,
+    "edgar_ebitda_m": 1893.0,
+    "yahoo_ebitda_m": 2540.0,
+    "reconciled_ebitda_m": 1893.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 33.56,
-    "change_1d_pct": 1.68,
+    "change_1d_pct": 0.04,
+    "return_3m_pct": 29.69,
+    "return_12m_pct": 66.0,
+    "max_drawdown_1y_pct": -21.33,
+    "vol_1y_ann": 0.3245,
+    "beta_1y_realized": 0.32,
     "fifty_two_week_low": 19.77,
     "fifty_two_week_high": 34.45,
     "market_cap_usd_m": 11292.6,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 8558.0,
-      "operating_income": 1471.0,
-      "da": 422.0,
       "ebitda": 1893.0,
+      "operating_income": 1471.0,
       "net_income": 805.0,
       "interest_expense": 459.0,
-      "operating_cash_flow": 1898.0,
-      "capex": 653.0,
       "fcf": 1245.0,
-      "cash_and_st_investments": 210.0,
+      "cash": 210.0,
+      "short_term_debt": 1250.0,
+      "long_term_debt": 8066.0,
       "total_debt": 9323.0,
       "net_debt": 9113.0,
-      "stockholders_equity": 12147.0
+      "equity": 12147.0,
+      "total_assets": 27191.0,
+      "current_assets": 1191.0,
+      "current_liabilities": 3670.0,
+      "total_liabilities": 15044.0,
+      "retained_earnings": 12142.0,
+      "shares": 336.49
     },
     "shares_millions": 336.49,
     "revenue_cagr_3y": -0.0168,
@@ -69,75 +91,318 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 22.12,
-    "fcf_margin_pct": 14.55,
     "gross_leverage_x": 4.92,
     "net_leverage_x": 4.81,
     "interest_coverage_x": 4.12,
     "fcf_to_debt_pct": 13.35,
-    "roe_pct": 6.63,
-    "credit_score": 21.0,
-    "shadow_rating": "B+",
-    "shadow_pd_1y_bps": 440.0,
-    "lgd_assumed": 0.5,
-    "fair_spread_bps": 355.0,
-    "benchmark_oas_bps": 352.0,
+    "roe_pct": 7.59,
+    "shadow_rating": "BB-",
+    "credit_bucket": "BB",
+    "shadow_pd_1y_bps": 295,
+    "lgd_assumed": 0.45,
+    "fair_spread_bps": 262.8,
+    "benchmark_oas_bps": 205.0,
+    "benchmark_oas_series": "BAMLH0A1HYBB",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 4,
+        "frp": 5,
+        "anchor_rating": "BB-",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": 2.01,
+        "zone": "GREY",
+        "implied_rating": "BB-"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 5283.0,
+        "asset_value_m": 16315.9,
+        "asset_vol_ann": 0.2246,
+        "distance_to_default": 5.13,
+        "edf_1y_bps": 18.0,
+        "implied_rating": "A"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BB",
+        "moodys": "Ba3",
+        "outlook": "Negative",
+        "notch_diff_adam_vs_sp": -1
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BB-",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": -1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "BB-"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 8.57,
-    "cost_of_equity_pct": 9.99,
-    "growth_y1_pct": -1.68,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 7.61,
+    "cost_of_equity_pct": 8.24,
+    "beta_used": 0.71,
+    "growth_near_pct": -0.99,
     "terminal_growth_pct": 1.5,
-    "peer_multiple": 7.5,
-    "ev_ebitda_x": 10.78,
-    "pe_ratio_x": 14.03,
-    "pb_ratio_x": 0.93,
-    "dcf_implied_price": 22.24,
-    "comps_implied_price": 15.11,
-    "bear_target_price": 14.94,
-    "target_price": 18.67,
-    "bull_target_price": 22.78,
-    "upside_pct": -44.37,
+    "peer_multiple": 7.71,
+    "dcf_10y_price": 27.09,
+    "comps_price": 15.86,
+    "fwd_pe_price": 28.16,
+    "reverse_dcf_implied_cagr_pct": 1.2,
+    "distressed_waterfall": {
+      "stressed_ebitda_m": 1665.8,
+      "distressed_multiple_x": 6.5,
+      "distressed_ev_m": 10996.0,
+      "first_lien_recovery_pct": 100.0,
+      "unsecured_recovery_pct": 100.0,
+      "equity_stub_value_m": 1673.0,
+      "equity_stub_price": 4.97
+    },
+    "target_bridge": {
+      "quant_intrinsic_price": 23.7,
+      "qualitative_overlay_pct": -6.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 22.28
+    },
+    "bear_target_price": 17.38,
+    "target_price": 22.28,
+    "bull_target_price": 27.63,
+    "upside_pct": -33.61,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 34.30769,
+      "target_high": 47.0,
+      "target_low": 25.0,
+      "analyst_count": 13,
+      "recommendation_key": "buy",
+      "buy_count": 7,
+      "hold_count": 4,
+      "sell_count": 3,
+      "adam_vs_street_pct": -35.1,
+      "variance_attribution": "More conservative than Street (-35.1% vs. $34.31) due to live DGS10=5.04% WACC (7.61%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 7.57,
+        "wacc_pct": 6.61,
         "prices": {
-          "g=1.0%": 26.32,
-          "g=1.5%": 30.32,
-          "g=2.0%": 35.04
+          "g=1.0%": 33.04,
+          "g=1.5%": 37.48,
+          "g=2.0%": 42.89
         }
       },
       {
-        "wacc_pct": 8.57,
+        "wacc_pct": 7.61,
         "prices": {
-          "g=1.0%": 19.29,
-          "g=1.5%": 22.24,
-          "g=2.0%": 25.63
+          "g=1.0%": 24.07,
+          "g=1.5%": 27.09,
+          "g=2.0%": 30.64
         }
       },
       {
-        "wacc_pct": 9.57,
+        "wacc_pct": 8.61,
         "prices": {
-          "g=1.0%": 13.9,
-          "g=1.5%": 16.15,
-          "g=2.0%": 18.7
+          "g=1.0%": 17.45,
+          "g=1.5%": 19.61,
+          "g=2.0%": 22.09
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": -1,
+      "valuation_overlay_pct": -6.0,
+      "moat": "Narrow (In-car audio)",
+      "policy": "Liberty spin-merge leverage",
+      "catalyst": "Streaming competition & self-pay subscriber churn"
+    },
+    "sec_8k": {
+      "sic": "4832",
+      "sic_description": "Radio Broadcasting Stations",
+      "events_180d": [
+        {
+          "date": "2026-11-13",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000908937-26-000030"
+        },
+        {
+          "date": "2026-11-09",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001104659-26-124177"
+        },
+        {
+          "date": "2026-10-29",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition; 7.01: Regulation FD Disclosure",
+          "accession": "0000908937-26-000027"
+        },
+        {
+          "date": "2026-07-30",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition; 7.01: Regulation FD Disclosure",
+          "accession": "0000908937-26-000020"
+        },
+        {
+          "date": "2026-07-30",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001104659-26-088449"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 3,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000908937.json",
+      "source_sha256": "561babfc80e8598c3ebf72037c88c53cf72dc9b8a815b848c8481a64084885d3"
+    },
+    "news": {
+      "headline_count": 5,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Sirius XM (SIRI) Stock Could Be Undervalued On Future Cash Flow",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/sirius-xm-siri-stock-could-140559662.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Congressman vs. Buffett: Elected Official Cashes Out of One of Legendary Investor's Favorite Stocks",
+          "publisher": "Benzinga",
+          "date": "2026-12-22",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/congressman-vs-buffett-elected-official-023005272.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Have $10,000 to Invest? Here's How to Build Your Own Mini Berkshire Hathaway Portfolio Before 2027.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-21",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/10-000-invest-heres-build-190301137.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Sirius XM (SIRI) Gains But Lags Market: What You Should Know",
+          "publisher": "Zacks",
+          "date": "2026-12-17",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/sirius-xm-siri-gains-lags-221502627.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "The Cable Box, Local News and Car Radio You Never Turn Off: $90,000 Across These 3 Media Stocks Pays More Than $4,200 a Year",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-13",
+          "link": "https://finance.yahoo.com/media-advertising/articles/cable-box-local-news-car-203105173.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=SIRI&newsCount=6&quotesCount=0",
+      "source_sha256": "bb6613cfe207cb34a9a9a51da7a32d1041f1cfa87d4c22efa0d8928bf76a3c44"
+    },
+    "dislocation": {
+      "dislocation_type": "EQUITY_EUPHORIA_VS_CREDIT_STRESS",
+      "dislocation_score": 73.5,
+      "rationale": "Equity prices rich growth / Buy consensus while credit metrics, Altman, or Merton DD flash stress."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 4.81,
+      "stressed_int_cov_x": 4.12,
+      "stressed_rating": "BB-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 22.28,
+      "implied_return_pct": -33.6
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 5.01,
+      "stressed_int_cov_x": 3.53,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 19.38,
+      "implied_return_pct": -42.3
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 6.02,
+      "stressed_int_cov_x": 3.05,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 16.04,
+      "implied_return_pct": -52.2
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 5.47,
+      "stressed_int_cov_x": 3.02,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 17.38,
+      "implied_return_pct": -48.2
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000908937.json",
     "edgar_source_sha256": "09f15eff9b4668ef50a1db5df07bf61593ba9390dda53a930368daf93a54af83",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/SIRI?range=1mo&interval=1d",
-    "quote_source_sha256": "d31aacbfd27a65bf782bc7e5140c1e343af4bc042d3e87ed96d84b06af9a1c77",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/SIRI?range=1y&interval=1d",
+    "quote_source_sha256": "ce926cb1a72b74431e22aa06a1b5d9976dc025b9f63ca436dd6d0ba4de781807",
+    "consensus_source_sha256": "ae4428f5173c4c26eab716c7f74e4ac6310296737aa4345efb327e9b608e5289",
+    "sec_8k_source_sha256": "561babfc80e8598c3ebf72037c88c53cf72dc9b8a815b848c8481a64084885d3",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "1ca81e7aeb0f76985c8d55320d5ecc2fef9ffab2a90f3e94a6d9dd015854fe62"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "25e0d67d54b3b3d930f47082d4cc83c976850b9885b83413c25e8f394512eb75"
   }
 }

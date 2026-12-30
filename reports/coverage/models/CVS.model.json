@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "CVS",
   "entity_name": "CVS HEALTH Corp",
   "cik": "0000064803",
+  "sic": "5912",
+  "sic_description": "Retail-Drug Stores and Proprietary Stores",
   "sector": "Healthcare",
   "credit_tier": "IG_CORE",
   "is_financial": false,
@@ -11,10 +13,27 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 64570.0,
+    "yahoo_debt_m": 75297.0,
+    "reconciled_debt_m": 64570.0,
+    "edgar_ebitda_m": 9266.0,
+    "yahoo_ebitda_m": 17294.0,
+    "reconciled_ebitda_m": 17294.0,
+    "notes": [
+      "EBITDA reconciled to TTM ($17,294M vs FY10-K $9,266M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 80.39,
-    "change_1d_pct": -2.69,
+    "change_1d_pct": 0.5,
+    "return_3m_pct": -6.19,
+    "return_12m_pct": 0.68,
+    "max_drawdown_1y_pct": -30.61,
+    "vol_1y_ann": 0.3466,
+    "beta_1y_realized": 0.02,
     "fifty_two_week_low": 69.51,
     "fifty_two_week_high": 110.68,
     "market_cap_usd_m": 102856.59,
@@ -32,18 +51,23 @@
     },
     "usd_millions": {
       "revenue": 402067.0,
+      "ebitda": 17294.0,
       "operating_income": 4660.0,
-      "da": 4606.0,
-      "ebitda": 9266.0,
       "net_income": 1768.0,
       "interest_expense": 3119.0,
-      "operating_cash_flow": 10639.0,
-      "capex": 2832.0,
       "fcf": 7807.0,
-      "cash_and_st_investments": 14887.0,
+      "cash": 14887.0,
+      "short_term_debt": 3457.0,
+      "long_term_debt": 57223.0,
       "total_debt": 64570.0,
       "net_debt": 49683.0,
-      "stockholders_equity": 80497.0
+      "equity": 80497.0,
+      "total_assets": 258075.0,
+      "current_assets": 79392.0,
+      "current_liabilities": 93097.0,
+      "total_liabilities": 177386.0,
+      "retained_earnings": 66707.0,
+      "shares": 1279.47
     },
     "shares_millions": 1279.47,
     "revenue_cagr_3y": 0.0452,
@@ -64,76 +88,316 @@
   },
   "credit_calculated": {
     "epistemic": "CALCULATED",
-    "ebitda_margin_pct": 2.3,
-    "fcf_margin_pct": 1.94,
-    "gross_leverage_x": 6.97,
-    "net_leverage_x": 5.36,
-    "interest_coverage_x": 2.97,
+    "ebitda_margin_pct": 4.3,
+    "gross_leverage_x": 3.73,
+    "net_leverage_x": 2.87,
+    "interest_coverage_x": 5.54,
     "fcf_to_debt_pct": 12.09,
-    "roe_pct": 2.2,
-    "credit_score": 11.9,
-    "shadow_rating": "CCC+",
-    "shadow_pd_1y_bps": 1150.0,
-    "lgd_assumed": 0.6,
-    "fair_spread_bps": 825.0,
-    "benchmark_oas_bps": 352.0,
+    "roe_pct": 14.36,
+    "shadow_rating": "BB",
+    "credit_bucket": "BB",
+    "shadow_pd_1y_bps": 195,
+    "lgd_assumed": 0.45,
+    "fair_spread_bps": 217.8,
+    "benchmark_oas_bps": 205.0,
+    "benchmark_oas_series": "BAMLH0A1HYBB",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 4,
+        "frp": 4,
+        "anchor_rating": "BB",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": 1.22,
+        "zone": "GREY",
+        "implied_rating": "B+"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 32285.0,
+        "asset_value_m": 133554.7,
+        "asset_vol_ann": 0.2669,
+        "distance_to_default": 5.37,
+        "edf_1y_bps": 18.0,
+        "implied_rating": "A"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB",
+        "moodys": "Baa3",
+        "outlook": "Negative",
+        "notch_diff_adam_vs_sp": -3
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BB",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": -1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "BB"
+    },
+    "arbitration_signal": "FALLEN_ANGEL_RISK",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
     "wacc_pct": 7.21,
     "cost_of_equity_pct": 8.64,
-    "growth_y1_pct": 4.52,
+    "beta_used": 0.8,
+    "growth_near_pct": 4.96,
     "terminal_growth_pct": 2.0,
-    "peer_multiple": 8.5,
-    "ev_ebitda_x": 16.46,
-    "pe_ratio_x": 58.18,
-    "pb_ratio_x": 1.28,
-    "dcf_implied_price": 87.8,
-    "comps_implied_price": 22.73,
-    "bear_target_price": 44.22,
-    "target_price": 55.27,
-    "bull_target_price": 67.43,
-    "upside_pct": -31.25,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 8.97,
+    "dcf_10y_price": 100.11,
+    "comps_price": 88.43,
+    "fwd_pe_price": 89.99,
+    "reverse_dcf_implied_cagr_pct": 2.0,
+    "distressed_waterfall": {
+      "stressed_ebitda_m": 15218.7,
+      "distressed_multiple_x": 6.5,
+      "distressed_ev_m": 110831.3,
+      "first_lien_recovery_pct": 100.0,
+      "unsecured_recovery_pct": 100.0,
+      "equity_stub_value_m": 46261.3,
+      "equity_stub_price": 36.16
+    },
+    "target_bridge": {
+      "quant_intrinsic_price": 92.84,
+      "qualitative_overlay_pct": -5.0,
+      "news_sentiment_pct": 1.5,
+      "final_adam_target": 89.59
+    },
+    "bear_target_price": 69.88,
+    "target_price": 89.59,
+    "bull_target_price": 111.09,
+    "upside_pct": 11.44,
+    "recommendation": "MARKET_PERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 109.19077,
+      "target_high": 146.0,
+      "target_low": 86.0,
+      "analyst_count": 26,
+      "recommendation_key": "strong_buy",
+      "buy_count": 25,
+      "hold_count": 3,
+      "sell_count": 0,
+      "adam_vs_street_pct": -18.0,
+      "variance_attribution": "More conservative than Street (-18.0% vs. $109.19) due to live DGS10=5.04% WACC (7.21%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
         "wacc_pct": 6.21,
         "prices": {
-          "g=1.5%": 102.25,
-          "g=2.0%": 117.96,
-          "g=2.5%": 137.9
+          "g=1.5%": 118.48,
+          "g=2.0%": 133.74,
+          "g=2.5%": 153.11
         }
       },
       {
         "wacc_pct": 7.21,
         "prices": {
-          "g=1.5%": 77.47,
-          "g=2.0%": 87.8,
-          "g=2.5%": 100.32
+          "g=1.5%": 90.4,
+          "g=2.0%": 100.11,
+          "g=2.5%": 111.89
         }
       },
       {
         "wacc_pct": 8.21,
         "prices": {
-          "g=1.5%": 60.08,
-          "g=2.0%": 67.36,
-          "g=2.5%": 75.9
+          "g=1.5%": 70.7,
+          "g=2.0%": 77.34,
+          "g=2.5%": 85.13
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": -1,
+      "valuation_overlay_pct": -5.0,
+      "moat": "Integrated PBM/Payor/Retail",
+      "policy": "Deleveraging post-Oak Street/Signify",
+      "catalyst": "Medicare Advantage MLR pressure & retail pharmacy reimbursement"
+    },
+    "sec_8k": {
+      "sic": "5912",
+      "sic_description": "Retail-Drug Stores and Proprietary Stores",
+      "events_180d": [
+        {
+          "date": "2026-11-04",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-446150"
+        },
+        {
+          "date": "2026-11-04",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000064803-26-000107"
+        },
+        {
+          "date": "2026-08-17",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment; 7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-354096"
+        },
+        {
+          "date": "2026-08-05",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000064803-26-000097"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000064803.json",
+      "source_sha256": "1a4d3cb6bee71958be14b9799e108ff8fff3a87971230aa69605cf3bbe7b6b91"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.5,
+      "sentiment_label": "POSITIVE",
+      "headlines": [
+        {
+          "title": "Learn Why The Bull Case For McKesson Stock Could Change Following Fiscal 2027 Outlook",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/learn-why-bull-case-mckesson-021032127.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Mark Cuban: \u201cWhere You at, FTC?\u201d as He Criticizes UnitedHealth Surgery Partners Bid",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/mark-cuban-where-ftc-criticizes-213033236.html",
+          "bucket": "REGULATORY_LEGAL",
+          "sentiment": 1.0
+        },
+        {
+          "title": "3 US Value Stocks for Investors Looking Beyond the AI Trade",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/3-us-value-stocks-investors-201030821.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Holding UnitedHealth Five Years Turned $100,000 Into $77,600",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/holding-unitedhealth-five-years-turned-180005468.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "4 S&P 500 Healthcare Dividend Stocks That Struggled in 2026 and Can Rebound in 2027",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/4-p-500-healthcare-dividend-130512750.html",
+          "bucket": "CREDIT_BALANCE_SHEET",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Better Dividend Stock for Retirees: CVS vs. Watermark Utilities",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/better-dividend-stock-retirees-cvs-113750397.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=CVS&newsCount=6&quotesCount=0",
+      "source_sha256": "eeed3fbf2fe1fde17d62b89abad19c55ac53f58b1a63c0c33483fabdf982d34d"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 2.87,
+      "stressed_int_cov_x": 5.54,
+      "stressed_rating": "BB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 89.59,
+      "implied_return_pct": 11.4
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 2.99,
+      "stressed_int_cov_x": 4.73,
+      "stressed_rating": "BB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 77.94,
+      "implied_return_pct": -3.0
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 3.59,
+      "stressed_int_cov_x": 4.1,
+      "stressed_rating": "BB-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 64.5,
+      "implied_return_pct": -19.8
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 3.26,
+      "stressed_int_cov_x": 4.04,
+      "stressed_rating": "BB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 69.88,
+      "implied_return_pct": -13.1
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000064803.json",
     "edgar_source_sha256": "e2151290dfbb08cd7846cdaae3910d145e6181d2dba3320e0fa67461ae013589",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CVS?range=1mo&interval=1d",
-    "quote_source_sha256": "71acef8074bde863e61ae18a6d41949dd91ad72e8caa905b563091e8dd9a7a47",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CVS?range=1y&interval=1d",
+    "quote_source_sha256": "45670ecc9d7d42b9eb1470c00424e66e9737f5deb730799d0b7e8e8c745a822c",
+    "consensus_source_sha256": "aa26aecc7d55a92cdb7e728db63aef018a158d0bb0f2b78a241ad6fdb90ca699",
+    "sec_8k_source_sha256": "1a4d3cb6bee71958be14b9799e108ff8fff3a87971230aa69605cf3bbe7b6b91",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "9b76252b2b01b8e090a17005f705ecb8dd8a2aecedb65e92a7e54dbd18072070"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "b71af0e887f6135ebb618419d608ded74b08da45636a03450a161bce189691d9"
   }
 }

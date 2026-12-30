@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "AMD",
   "entity_name": "ADVANCED MICRO DEVICES INC",
   "cik": "0000002488",
+  "sic": "3674",
+  "sic_description": "Semiconductors & Related Devices",
   "sector": "Technology & AI",
   "credit_tier": "IG_CORE",
   "is_financial": false,
@@ -11,14 +13,31 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 7079.0,
+    "yahoo_debt_m": 9211.0,
+    "reconciled_debt_m": 7079.0,
+    "edgar_ebitda_m": 4215.0,
+    "yahoo_ebitda_m": 11143.0,
+    "reconciled_ebitda_m": 11143.0,
+    "notes": [
+      "EBITDA reconciled to TTM ($11,143M vs FY10-K $4,215M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 476.95,
-    "change_1d_pct": 12.35,
+    "change_1d_pct": -1.48,
+    "return_3m_pct": -22.04,
+    "return_12m_pct": 121.49,
+    "max_drawdown_1y_pct": -37.73,
+    "vol_1y_ann": 0.7854,
+    "beta_1y_realized": 3.26,
     "fifty_two_week_low": 188.22,
     "fifty_two_week_high": 658.52,
-    "market_cap_usd_m": 782240.93,
-    "enterprise_value_usd_m": 773543.93,
+    "market_cap_usd_m": 789385.64,
+    "enterprise_value_usd_m": 780688.64,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,20 +51,25 @@
     },
     "usd_millions": {
       "revenue": 34639.0,
+      "ebitda": 11143.0,
       "operating_income": 3694.0,
-      "da": 521.0,
-      "ebitda": 4215.0,
       "net_income": 4335.0,
       "interest_expense": 131.0,
-      "operating_cash_flow": 7709.0,
-      "capex": 974.0,
       "fcf": 6735.0,
-      "cash_and_st_investments": 15776.0,
+      "cash": 15776.0,
+      "short_term_debt": 0.0,
+      "long_term_debt": 7079.0,
       "total_debt": 7079.0,
       "net_debt": -8697.0,
-      "stockholders_equity": 68389.0
+      "equity": 68389.0,
+      "total_assets": 94812.0,
+      "current_assets": 39471.0,
+      "current_liabilities": 14486.0,
+      "total_liabilities": 0.0,
+      "retained_earnings": 6720.0,
+      "shares": 1655.07
     },
-    "shares_millions": 1640.09,
+    "shares_millions": 1655.07,
     "revenue_cagr_3y": 0.1364,
     "revenue_history_usd_m": [
       {
@@ -68,76 +92,321 @@
   },
   "credit_calculated": {
     "epistemic": "CALCULATED",
-    "ebitda_margin_pct": 12.17,
-    "fcf_margin_pct": 19.44,
-    "gross_leverage_x": 1.68,
-    "net_leverage_x": -2.06,
-    "interest_coverage_x": 32.18,
+    "ebitda_margin_pct": 32.17,
+    "gross_leverage_x": 0.64,
+    "net_leverage_x": -0.78,
+    "interest_coverage_x": 85.06,
     "fcf_to_debt_pct": 95.14,
-    "roe_pct": 6.34,
-    "credit_score": 88.3,
-    "shadow_rating": "AA",
-    "shadow_pd_1y_bps": 5.0,
-    "lgd_assumed": 0.32,
-    "fair_spread_bps": 46.6,
+    "roe_pct": 11.96,
+    "shadow_rating": "A",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 15,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 50.2,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 3,
+        "frp": 1,
+        "anchor_rating": "A",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "INSUFFICIENT_DATA",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 3539.5,
+        "asset_value_m": 792751.2,
+        "asset_vol_ann": 0.7821,
+        "distance_to_default": 6.59,
+        "edf_1y_bps": 8.0,
+        "implied_rating": "AA-"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "A",
+        "moodys": "A2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 0
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "A",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "A"
+    },
+    "arbitration_signal": "IN_LINE_WITH_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
     "wacc_pct": 11.73,
     "cost_of_equity_pct": 11.79,
-    "growth_y1_pct": 13.64,
+    "beta_used": 1.5,
+    "growth_near_pct": 14.0,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 22.0,
-    "ev_ebitda_x": 183.52,
-    "pe_ratio_x": 180.45,
-    "pb_ratio_x": 11.44,
-    "dcf_implied_price": 69.67,
-    "comps_implied_price": 61.84,
-    "bear_target_price": 52.6,
-    "target_price": 65.75,
-    "bull_target_price": 80.22,
-    "upside_pct": -86.21,
+    "peer_multiple": 20.16,
+    "dcf_10y_price": 88.69,
+    "comps_price": 159.99,
+    "fwd_pe_price": 409.26,
+    "reverse_dcf_implied_cagr_pct": 55.0,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 219.31,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 1.2,
+      "final_adam_target": 221.94
+    },
+    "bear_target_price": 173.11,
+    "target_price": 221.94,
+    "bull_target_price": 275.21,
+    "upside_pct": -53.47,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 643.3347,
+      "target_high": 1250.0,
+      "target_low": 500.0,
+      "analyst_count": 49,
+      "recommendation_key": "strong_buy",
+      "buy_count": 47,
+      "hold_count": 7,
+      "sell_count": 0,
+      "adam_vs_street_pct": -65.5,
+      "variance_attribution": "More conservative than Street (-65.5% vs. $643.33) due to live DGS10=5.04% WACC (11.73%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
         "wacc_pct": 10.73,
         "prices": {
-          "g=3.0%": 74.35,
-          "g=3.5%": 78.7,
-          "g=4.0%": 83.69
+          "g=3.0%": 96.36,
+          "g=3.5%": 101.19,
+          "g=4.0%": 106.74
         }
       },
       {
         "wacc_pct": 11.73,
         "prices": {
-          "g=3.0%": 66.33,
-          "g=3.5%": 69.67,
-          "g=4.0%": 73.43
+          "g=3.0%": 85.09,
+          "g=3.5%": 88.69,
+          "g=4.0%": 92.75
         }
       },
       {
         "wacc_pct": 12.73,
         "prices": {
-          "g=3.0%": 59.96,
-          "g=3.5%": 62.59,
-          "g=4.0%": 65.53
+          "g=3.0%": 76.18,
+          "g=3.5%": 78.93,
+          "g=4.0%": 82.0
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "3674",
+      "sic_description": "Semiconductors & Related Devices",
+      "events_180d": [
+        {
+          "date": "2026-12-08",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000002488-26-000223"
+        },
+        {
+          "date": "2026-11-20",
+          "form": "8-K",
+          "items": [
+            "5.03",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "5.03, 9.01",
+          "accession": "0000002488-26-000218"
+        },
+        {
+          "date": "2026-11-03",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition; 7.01: Regulation FD Disclosure",
+          "accession": "0000002488-26-000188"
+        },
+        {
+          "date": "2026-09-28",
+          "form": "8-K",
+          "items": [
+            "3.02"
+          ],
+          "severity": "INFO",
+          "summary": "3.02",
+          "accession": "0000002488-26-000182"
+        },
+        {
+          "date": "2026-08-19",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000002488-26-000163"
+        },
+        {
+          "date": "2026-08-17",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001193125-26-354029"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 2,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000002488.json",
+      "source_sha256": "52cdbe2a661456d66d72c69bee5104e7ca19bf1317044cf8924f715686827874"
+    },
+    "news": {
+      "headline_count": 5,
+      "sentiment_score": 0.4,
+      "sentiment_label": "POSITIVE",
+      "headlines": [
+        {
+          "title": "Prediction: A $1,000 Investment in AMD Stock Will Be Worth This Much in 5 Years",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/prediction-1-000-investment-amd-102601702.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "NVDA, INTC, MU Face Emboldened China In 2027 \u2014 Huawei Touts Record $150B Sales This Year, More Investment",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nvda-intc-mu-face-emboldened-082637308.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "NVDA Vs. AVGO \u2014 Strategist Picks Nvidia Over Broadcom Even As The Stocks \u2018Work Well As A Pair\u2019",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nvda-vs-avgo-strategist-picks-032407216.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "AMD vs. Nvidia: Here's the Deciding Factor on Which Is the Better Buy for 2027",
+          "publisher": "Motley Fool",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/amd-vs-nvidia-heres-deciding-232502625.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Baidu (BIDU) Stock Slides Nearly 4% as Trump\u2019s Chip Decision Puts AI Growth at Risk",
+          "publisher": "TipRanks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/technology/ai/articles/baidu-bidu-stock-slides-nearly-214757290.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=AMD&newsCount=6&quotesCount=0",
+      "source_sha256": "4d7c18d4df4a2446a6f8f558f30c28ca81c34fb5fe75a8affafb336b4dac0cbb"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": -0.78,
+      "stressed_int_cov_x": 85.06,
+      "stressed_rating": "A",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 221.94,
+      "implied_return_pct": -53.5
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": -0.81,
+      "stressed_int_cov_x": 61.67,
+      "stressed_rating": "A",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 193.09,
+      "implied_return_pct": -59.5
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": -0.98,
+      "stressed_int_cov_x": 55.95,
+      "stressed_rating": "A-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 159.8,
+      "implied_return_pct": -66.5
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": -0.89,
+      "stressed_int_cov_x": 48.59,
+      "stressed_rating": "A",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 173.11,
+      "implied_return_pct": -63.7
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
     "edgar_source_sha256": "dcde3491321ccee802ee64ede0c7253ea4f7e4708709122b685ba2a1d7488be8",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AMD?range=1mo&interval=1d",
-    "quote_source_sha256": "3c69cb8f665ee43d317669dcfeec104a963e0bf79a5fdb40e38e201238d1e6c4",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AMD?range=1y&interval=1d",
+    "quote_source_sha256": "1aba6beaa0f129da24c8cec2cb4dc83a1552bac93b15c8c953b517ed406aa4b1",
+    "consensus_source_sha256": "811b13a18b27ceea2d0a90b907e0ce4d403493c6a235cbb66b4524be60f2765f",
+    "sec_8k_source_sha256": "52cdbe2a661456d66d72c69bee5104e7ca19bf1317044cf8924f715686827874",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "1a0bcc0c893dc460795388877f98d7e96c7a8ef76a293606411a9f5bc649aee7"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "9311732a6725b5528e83d25ed2a8025ec51b394d03818f13189b456d3d7aab4f"
   }
 }

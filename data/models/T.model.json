@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "T",
   "entity_name": "AT&T INC.",
   "cik": "0000732717",
+  "sic": "4813",
+  "sic_description": "Telephone Communications (No Radiotelephone)",
   "sector": "Telecom & Media",
   "credit_tier": "IG_CORE",
   "is_financial": false,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 136100.0,
+    "yahoo_debt_m": 180612.01,
+    "reconciled_debt_m": 136100.0,
+    "edgar_ebitda_m": 45048.0,
+    "yahoo_ebitda_m": 45941.0,
+    "reconciled_ebitda_m": 45048.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 24.41,
-    "change_1d_pct": 5.17,
+    "change_1d_pct": -0.29,
+    "return_3m_pct": 0.04,
+    "return_12m_pct": -1.61,
+    "max_drawdown_1y_pct": -29.62,
+    "vol_1y_ann": 0.2951,
+    "beta_1y_realized": -0.25,
     "fifty_two_week_low": 19.89,
     "fifty_two_week_high": 29.44,
     "market_cap_usd_m": 164437.23,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 125648.0,
-      "operating_income": 24162.0,
-      "da": 20886.0,
       "ebitda": 45048.0,
+      "operating_income": 24162.0,
       "net_income": 21953.0,
       "interest_expense": 6804.0,
-      "operating_cash_flow": 40284.0,
-      "capex": 20842.0,
       "fcf": 19442.0,
-      "cash_and_st_investments": 12657.0,
+      "cash": 12657.0,
+      "short_term_debt": 9483.0,
+      "long_term_debt": 150144.0,
       "total_debt": 136100.0,
       "net_debt": 123443.0,
-      "stockholders_equity": 122754.0
+      "equity": 122754.0,
+      "total_assets": 445871.0,
+      "current_assets": 52345.0,
+      "current_liabilities": 60275.0,
+      "total_liabilities": 279032.0,
+      "retained_earnings": 19265.0,
+      "shares": 6736.47
     },
     "shares_millions": 6736.47,
     "revenue_cagr_3y": 0.0134,
@@ -69,75 +91,343 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 35.85,
-    "fcf_margin_pct": 15.47,
     "gross_leverage_x": 3.02,
     "net_leverage_x": 2.74,
     "interest_coverage_x": 6.62,
     "fcf_to_debt_pct": 14.29,
-    "roe_pct": 17.88,
-    "credit_score": 58.3,
-    "shadow_rating": "BBB",
-    "shadow_pd_1y_bps": 38.0,
-    "lgd_assumed": 0.4,
-    "fair_spread_bps": 60.2,
+    "roe_pct": 11.61,
+    "shadow_rating": "A-",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 22,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 52.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 3,
+        "anchor_rating": "A",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 1.01,
+        "zone": "DISTRESS",
+        "implied_rating": "B"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 84555.0,
+        "asset_value_m": 244836.3,
+        "asset_vol_ann": 0.1982,
+        "distance_to_default": 5.52,
+        "edf_1y_bps": 18.0,
+        "implied_rating": "A"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB",
+        "moodys": "Baa2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "A",
+      "merton_market_adj": 0,
+      "altman_distress_adj": -1,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "A-"
+    },
+    "arbitration_signal": "CONSTRUCTIVE_VS_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
     "wacc_pct": 6.86,
     "cost_of_equity_pct": 8.42,
-    "growth_y1_pct": 1.34,
+    "beta_used": 0.75,
+    "growth_near_pct": 3.32,
     "terminal_growth_pct": 1.5,
-    "peer_multiple": 7.2,
-    "ev_ebitda_x": 6.39,
-    "pe_ratio_x": 7.49,
-    "pb_ratio_x": 1.34,
-    "dcf_implied_price": 36.12,
-    "comps_implied_price": 29.82,
-    "bear_target_price": 26.38,
-    "target_price": 32.97,
-    "bull_target_price": 40.22,
-    "upside_pct": 35.07,
+    "peer_multiple": 7.52,
+    "dcf_10y_price": 41.67,
+    "comps_price": 33.63,
+    "fwd_pe_price": 22.44,
+    "reverse_dcf_implied_cagr_pct": -3.2,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 32.58,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.6,
+      "final_adam_target": 32.78
+    },
+    "bear_target_price": 25.57,
+    "target_price": 32.78,
+    "bull_target_price": 40.65,
+    "upside_pct": 34.29,
     "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 27.5,
+      "target_high": 34.0,
+      "target_low": 19.0,
+      "analyst_count": 22,
+      "recommendation_key": "buy",
+      "buy_count": 13,
+      "hold_count": 9,
+      "sell_count": 1,
+      "adam_vs_street_pct": 19.2,
+      "variance_attribution": "More constructive than Street (+19.2% vs. $27.50) driven by 10Y FCF compounding and peer-multiple rerating potential."
+    },
     "sensitivity_grid": [
       {
         "wacc_pct": 5.86,
         "prices": {
-          "g=1.0%": 42.14,
-          "g=1.5%": 48.61,
-          "g=2.0%": 56.76
+          "g=1.0%": 49.34,
+          "g=1.5%": 55.59,
+          "g=2.0%": 63.46
         }
       },
       {
         "wacc_pct": 6.86,
         "prices": {
-          "g=1.0%": 31.82,
-          "g=1.5%": 36.12,
-          "g=2.0%": 41.32
+          "g=1.0%": 37.64,
+          "g=1.5%": 41.67,
+          "g=2.0%": 46.52
         }
       },
       {
         "wacc_pct": 7.86,
         "prices": {
-          "g=1.0%": 24.5,
-          "g=1.5%": 27.56,
-          "g=2.0%": 31.15
+          "g=1.0%": 29.35,
+          "g=1.5%": 32.13,
+          "g=2.0%": 35.37
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "4813",
+      "sic_description": "Telephone Communications (No Radiotelephone)",
+      "events_180d": [
+        {
+          "date": "2026-12-09",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001193125-26-492125"
+        },
+        {
+          "date": "2026-10-21",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000732717-26-000370"
+        },
+        {
+          "date": "2026-10-16",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001193125-26-424057"
+        },
+        {
+          "date": "2026-09-09",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001193125-26-386534"
+        },
+        {
+          "date": "2026-08-17",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-354091"
+        },
+        {
+          "date": "2026-08-04",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-332110"
+        },
+        {
+          "date": "2026-07-28",
+          "form": "8-K",
+          "items": [
+            "2.03",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "2.03: Creation of Direct Financial Obligation / Debt Issuance; 7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-321053"
+        },
+        {
+          "date": "2026-07-22",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000732717-26-000294"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 3,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000732717.json",
+      "source_sha256": "62d7547ed86129d6e610de25ccaadc71d8ab45457d1da77248336676c9e815c6"
+    },
+    "news": {
+      "headline_count": 5,
+      "sentiment_score": 0.2,
+      "sentiment_label": "POSITIVE",
+      "headlines": [
+        {
+          "title": "AMZN, VZ, T Lead US Companies\u2019 Debt Ranking \u2014 AI Spending Pushes Amazon Past Telecom Giants",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/amzn-vz-t-lead-us-070229700.html",
+          "bucket": "CREDIT_BALANCE_SHEET",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Why Is AST SpaceMobile (ASTS) Central To A New Push To End Dead Zones?",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/technology/articles/why-ast-spacemobile-asts-central-180606924.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Here are Dallas-Fort Worth\u2019s top office leases of 2026",
+          "publisher": "The Real Deal",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/real-estate/articles/dallas-fort-worth-top-office-140000927.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Can T-Mobile US (TMUS) Still Justify Its Price On Earnings?",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/t-mobile-us-tmus-still-130619735.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "T-Mobile Only Started Paying Dividends in 2023 and Has Already Raised Its Payout 80%",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/t-mobile-only-started-paying-124712885.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=T&newsCount=6&quotesCount=0",
+      "source_sha256": "ffe769e68e81152741b13b86bfd62f68a6acef83b776b8b8b4a9ad2ef02e1d30"
+    },
+    "dislocation": {
+      "dislocation_type": "ASYMMETRIC_HY_DELEVERAGING_OPTION",
+      "dislocation_score": 65.6,
+      "rationale": "High-yield/leveraged equity offers torque if deleveraging succeeds, but credit tail risk remains elevated."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 2.74,
+      "stressed_int_cov_x": 6.62,
+      "stressed_rating": "A-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 32.78,
+      "implied_return_pct": 34.3
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 2.85,
+      "stressed_int_cov_x": 5.67,
+      "stressed_rating": "A-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 28.52,
+      "implied_return_pct": 16.8
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 3.43,
+      "stressed_int_cov_x": 4.9,
+      "stressed_rating": "BBB+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 23.6,
+      "implied_return_pct": -3.3
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 3.11,
+      "stressed_int_cov_x": 4.86,
+      "stressed_rating": "A-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 25.57,
+      "implied_return_pct": 4.8
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
     "edgar_source_sha256": "438d1c67733ab15339da5b9b964e209f8a496c484c62246af68d726c0b78285f",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/T?range=1mo&interval=1d",
-    "quote_source_sha256": "c645b609e5489801b4bb0b10996952d14dd0f18b7bcb024f7d93b4b0fc300b91",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/T?range=1y&interval=1d",
+    "quote_source_sha256": "181cc6af5b31a9b94a5eb59fb15c633fea6282dc76bd60927df89d523a45c90a",
+    "consensus_source_sha256": "76256edc62e0b85d925a1b6fcb73252a3c12be18faa822e135c10aad854907eb",
+    "sec_8k_source_sha256": "62d7547ed86129d6e610de25ccaadc71d8ab45457d1da77248336676c9e815c6",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "ae7d38a1f6bdbcb10158ede5cd78f9a26a5f8f4b9b954f4146b0e8d050f6cd97"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "7dfcf966d72b1d278b79421c8d9ce132a14d58a1aab5e29c88a05976a1f60f04"
   }
 }
