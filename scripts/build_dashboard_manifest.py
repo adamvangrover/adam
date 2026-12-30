@@ -34,7 +34,7 @@ _KINDS = (
 )
 # Ordered: first match wins, so specific families precede broad ones.
 _FAMILIES = tuple((name, re.compile(rx)) for name, rx in (
-    ("publications", r"editions_browser|price_target_explorer|review_panel"),
+    ("publications", r"editions_browser|price_target_explorer|review_panel|^publications?$"),
     ("market_mayhem", r"market_mayhem|mkt_myhm|^mm(\d|_|$)"),
     ("daily_briefing", r"daily_briefing|adam_daily|^brief$"),
     ("market_pulse", r"market_pulse|macro_pulse"),
@@ -45,7 +45,7 @@ _FAMILIES = tuple((name, re.compile(rx)) for name, rx in (
     ("credit", r"credit|snc|covenant|lending|banking|distress"),
     ("scenario", r"counterfactual|crisis|scenario|wargame|war_room|simulat|monte_carlo|stress"),
     ("research", r"report|review|outlook|thematic|tech_watch|conviction|macro_update|geopolitic|equity_research|deep_dive|sector|_cras_|fortress_hunt"),
-    ("eval_governance", r"eval|governance|policy|adversarial|harness|audit|provenance"),
+    ("eval_governance", r"eval|governance|policy|adversarial|harness|audit|provenance|benchmark"),
     ("agents", r"agent|swarm|neural|brain|cortex|nexus"),
     ("operations", r"mission_control|command_center|sentinel|monitor|radar|risk"),
     ("hub", r"hub|index|landing|navigator|archive|library|catalog"),
@@ -57,7 +57,7 @@ _FAMILIES = tuple((name, re.compile(rx)) for name, rx in (
     ("platform", r"workflow|deploy|bridge|system|evolution|changelog|api_docs|readme|jules|(^|_)ide($|_)|studio|repository"
                  r"|prompt|data|json|file_explorer|distribution|fallback|omega|holodeck|dream|chronos|chat|pocket|antigravity"
                  r"|quantum|oswm|modular|unified|enterprise|dashboard|prototype|digital_twin|world_model|memo_synthesizer"
-                 r"|strategic_command|schedule"),
+                 r"|strategic_command|schedule|architecture|console|domains|pipeline|quickstart"),
 ))
 _MONTHS = {m: i for i, m in enumerate(
     ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
