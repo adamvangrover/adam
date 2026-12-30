@@ -1,6 +1,6 @@
 # ADAM OS v30.3 — Institutional Field Guide, Rating Methodology & FAQ
 
-> **Snapshot:** `2026-12-30` | **Coverage:** `122` Issuers across 11 GICS Sectors (`IG=82`, `BB=16`, `B=10`, `CCC=14`) | **Audited Surfaces:** `1761`
+> **Snapshot:** `2026-12-30` | **Coverage:** `122` Issuers across 11 GICS Sectors (`IG=82`, `BB=16`, `B=10`, `CCC=14`) | **Audited Surfaces:** `1888`
 
 ## Live Flagship Pillars & Three-Cadence Publishing
 - **Launchpad:** `/adam/index.html`

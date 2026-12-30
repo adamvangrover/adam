@@ -60,40 +60,54 @@ def test_stage1_and_stage1b_observed_snapshots_have_sha256_provenance():
     assert events["issuer_count"] >= 60
 
 
-def test_stage2_v2_multimodel_credit_valuation_stress_and_dislocations():
+def test_stage2_v30_3_multimodel_credit_bridge_stress_and_rollups():
     summary = json.loads((REPO / "data" / "models" / "universe_summary.json").read_text(encoding="utf-8"))
     stress = json.loads((REPO / "data" / "models" / "stress_matrix.json").read_text(encoding="utf-8"))
     disl = json.loads((REPO / "data" / "models" / "dislocations.json").read_text(encoding="utf-8"))
+    sectors = json.loads((REPO / "data" / "models" / "sector_analytics.json").read_text(encoding="utf-8"))
+    dc = json.loads((REPO / "data" / "models" / "datacenter_monitor.json").read_text(encoding="utf-8"))
+    port = json.loads((REPO / "data" / "models" / "portfolio_analytics.json").read_text(encoding="utf-8"))
 
-    assert summary["issuer_count"] >= 60
-    assert summary["layer0_pass_count"] >= 58
+    assert summary["issuer_count"] >= 120
+    assert summary["gics_sector_count"] == 11
+    assert summary["layer0_pass_count"] >= 118
     assert summary["layer0_fail_count"] == 0
     buckets = summary["bucket_distribution"]
     for b in ("IG", "BB", "B", "CCC"):
-        assert buckets.get(b, 0) >= 4, f"Expected meaningful coverage in credit bucket {b}, got {buckets}"
+        assert buckets.get(b, 0) >= 8, f"Expected meaningful coverage in credit bucket {b}, got {buckets}"
 
-    assert len(stress["scenarios"]) == 4
-    assert {s["scenario_id"] for s in stress["scenarios"]} == {"BASE", "RATES_PLUS_150", "RECESSION_SHOCK", "REFI_CRUNCH"}
+    assert sectors["sector_count"] == 11
+    assert dc["monitored_count"] >= 30
+    assert port["issuer_count"] == summary["issuer_count"]
+    assert len(stress["scenarios"]) == 5
+    assert {s["scenario_id"] for s in stress["scenarios"]} == {
+        "BASE", "RATES_PLUS_150", "RECESSION_SHOCK", "REFI_CRUNCH", "SUPPLY_CHAIN_SHOCK"
+    }
     assert len(disl["dislocations"]) >= 1
 
+    valid_sectors = {s["sector"] for s in sectors["sectors"]}
     for item in summary["issuers"]:
         tkr = item["ticker"]
+        assert item["sector"] in valid_sectors, f"Broken sector foreign key for {tkr}: {item['sector']}"
         model = json.loads((REPO / "data" / "models" / f"{tkr}.model.json").read_text(encoding="utf-8"))
         c = model["credit_calculated"]
         v = model["valuation_calculated"]
+        rb = c["rating_bridge"]
         assert v["target_price"] > 0
         assert c["shadow_rating"] in VALID_RATINGS
         assert set(c["models"].keys()) == {"sp_anchor", "altman_z", "merton_structural", "agency_benchmark"}
-        assert "rating_bridge" in c and "target_bridge" in v and "street_consensus" in v
-        assert len(model["stress_scenarios"]) == 4
+        for k in ("quant_anchor", "cyclicality_adj", "secular_trend_adj", "policy_lmt_adj", "final_adam_rating", "confidence_band"):
+            assert k in rb, f"Missing rating_bridge field {k} on {tkr}"
+        assert "business_profile" in model and "strengths" in model["business_profile"]
+        assert "target_bridge" in v and "street_consensus" in v
+        assert len(model["stress_scenarios"]) == 5
         assert len(model["provenance"]["model_sha256"]) == 64
 
-    # Verify hash-chained append-only ratings ledger
     lines = [ln for ln in (REPO / "state" / "ratings_targets.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert len(lines) >= 1
     last = json.loads(lines[-1])
     assert last["record_hash"].startswith("sha256:")
-    assert last["event"]["issuer_count"] >= 60
+    assert last["event"]["issuer_count"] >= 120
 
 
 def test_stage3_deliverables_sliders_8slide_decks_and_5stage_ledger():
@@ -103,13 +117,13 @@ def test_stage3_deliverables_sliders_8slide_decks_and_5stage_ledger():
     assert (out / "process.html").is_file()
     assert (out / "outlooks" / "macro_credit_outlook.html").is_file()
     assert (out / "outlooks" / "macro_credit_outlook.md").is_file()
-    assert (out / "models" / "stress_matrix.json").is_file()
-    assert (out / "models" / "dislocations.json").is_file()
+    for fn in ("stress_matrix.json", "dislocations.json", "sector_analytics.json", "datacenter_monitor.json", "portfolio_analytics.json"):
+        assert (out / "models" / fn).is_file(), f"Missing model rollup export {fn}"
 
     with (out / "models" / "coverage_universe_models.csv").open(encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     assert len(rows) == summary["issuer_count"]
-    assert {"agency_sp", "merton_dd", "street_target_mean", "dislocation_type"}.issubset(rows[0].keys())
+    assert {"agency_sp", "merton_dd", "street_target_mean", "dislocation_type", "confidence_band", "is_data_center_ai"}.issubset(rows[0].keys())
 
     for item in summary["issuers"]:
         tkr = item["ticker"]
@@ -120,17 +134,20 @@ def test_stage3_deliverables_sliders_8slide_decks_and_5stage_ledger():
         assert deck_html.is_file()
         assert (out / "models" / f"{tkr}.model.json").is_file()
 
-    sample_rpt = (out / "reports" / "AAPL_report.html").read_text(encoding="utf-8")
-    assert 'id="adam-sandbox"' in sample_rpt and 'id="sl-wacc"' in sample_rpt
+    sample_rpt = (out / "reports" / "NVDA_report.html").read_text(encoding="utf-8")
+    assert 'id="adam-sandbox"' in sample_rpt and "Same-Sector Peer Comparison" in sample_rpt and "Cyclicality" in sample_rpt
     sample_deck = (out / "presentations" / "CYH_ic_deck.html").read_text(encoding="utf-8")
-    assert "SLIDE 7 // 4-SCENARIO MACRO" in sample_deck and "1 / 8" in sample_deck
+    assert "SLIDE 7 // 5-SCENARIO MACRO" in sample_deck and "1 / 8" in sample_deck
 
     runs = json.loads((REPO / "data" / "pipeline_runs.json").read_text(encoding="utf-8"))
     assert len(runs["latest"]["stages"]) == 5
 
 
-def test_stage3b_flagship_desks_handoff_and_surface_classification():
+def test_stage3b_3c_flagship_desks_analytics_hubs_skins_and_surface_classification():
     for rel in (
+        "public/sectors/index.html",
+        "public/datacenter/index.html",
+        "public/portfolio/index.html",
         "public/fortress-hunt/index.html",
         "public/market-mayhem/index.html",
         "public/daily/index.html",
@@ -139,20 +156,28 @@ def test_stage3b_flagship_desks_handoff_and_surface_classification():
         "data/surface_classification.json",
         "docs/FIELD_GUIDE.md",
         "docs/SURFACE_AUDIT_AND_LIFECYCLE.md",
+        "docs/V30_3_UPGRADE_LOG.md",
         "shared/ui/adam_handoff.js",
     ):
-        assert (REPO / rel).is_file(), f"Missing v30.2 artifact: {rel}"
+        assert (REPO / rel).is_file(), f"Missing v30.3 artifact: {rel}"
 
+    # Verify Three-Cadence editorial badges
+    assert "DAILY CADENCE" in (REPO / "public" / "daily" / "index.html").read_text(encoding="utf-8")
+    assert "WEEKLY CADENCE" in (REPO / "public" / "market-mayhem" / "index.html").read_text(encoding="utf-8")
+    assert "QUARTERLY CADENCE" in (REPO / "public" / "fortress-hunt" / "index.html").read_text(encoding="utf-8")
+
+    # Verify unified 6-skin nav spine
     shell_js = (REPO / "shared" / "ui" / "adam_shell.js").read_text(encoding="utf-8")
-    for nav_lbl in ("Coverage (60)", "Fortress & Hunt", "Market Mayhem", "ADAM Daily", "Workstation", "Guide & FAQ", "Directory", "Catalog", "Handoff ↗"):
+    for nav_lbl in ("Coverage (122)", "Sectors", "Data Centers", "Portfolio", "Fortress & Hunt", "Market Mayhem", "ADAM Daily", "Benchmarks", "Workstation", "Guide & FAQ", "Directory", "Catalog", "Handoff ↗"):
         assert nav_lbl in shell_js, f"Unified shell missing nav item: {nav_lbl}"
 
     cls = json.loads((REPO / "data" / "surface_classification.json").read_text(encoding="utf-8"))
     assert cls["total_html_surfaces"] >= 1000
-    assert cls["tier_counts"].get("CANONICAL_v30_2", 0) >= 140
+    assert cls["tier_counts"].get("CANONICAL_v30_2", 0) >= 260
     assert cls["canonical_external_cdn_violations"] == []
 
     daily = json.loads((REPO / "data" / "daily_briefing.json").read_text(encoding="utf-8"))
-    assert daily["issuer_count"] >= 60
+    assert daily["issuer_count"] >= 120
+    assert daily["cadence"] == "DAILY"
     assert len(daily["top_gainers"]) >= 5 and len(daily["top_decliners"]) >= 5
 

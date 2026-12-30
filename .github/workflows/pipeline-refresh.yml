@@ -57,18 +57,19 @@ jobs:
             python3 scripts/pipeline/ingest_intel.py
           fi
 
-      - name: Stage 2 — Run v2 multi-model credit arbitration, valuation, stress & dislocation engine
+      - name: Stage 2 — Run v30.3 multi-model credit bridge, valuation, 5-scenario stress & rollups
         env:
           PYTHONPATH: .
         run: python3 scripts/pipeline/run_models.py
 
-      - name: Stage 3 — Generate 60 reports (sliders), 8-slide IC decks, Stress Outlook & Run Ledger
+      - name: Stage 3 — Generate 122 reports (peers, drivers, sliders), 8-slide IC decks & Stress Outlook
         run: python3 scripts/pipeline/generate_artifacts.py
 
-      - name: Stage 3B — Refresh surface classification & live Fortress/Mayhem/Daily/Guide desks
+      - name: Stage 3B & 3C — Refresh surface classification, 3-cadence desks & Sector/DC/Portfolio hubs
         run: |
           python3 scripts/classify_site_surfaces.py
           python3 scripts/pipeline/generate_flagship_desks.py
+          python3 scripts/pipeline/generate_analytics_views.py
 
       - name: Verify institutional pipeline contract tests
         env:
@@ -80,7 +81,8 @@ jobs:
         run: |
           git add data/fundamentals data/market_snapshots data/intel data/models data/pipeline_runs.json \
             data/daily_briefing.json data/surface_classification.json \
-            reports/coverage public/fortress-hunt public/market-mayhem public/daily public/guide \
+            reports/coverage public/sectors public/datacenter public/portfolio \
+            public/fortress-hunt public/market-mayhem public/daily public/guide \
             docs/FIELD_GUIDE.md docs/SURFACE_AUDIT_AND_LIFECYCLE.md \
             state/ratings_targets.jsonl state/pipeline_runs.jsonl
           if git diff --cached --quiet; then
@@ -89,7 +91,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data(pipeline): refresh 60-issuer IG-CCC fundamentals, intel, models, stress & decks"
+          git commit -m "data(pipeline): refresh 122-issuer 11-GICS fundamentals, ratings, hubs & desks"
           git pull --rebase
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

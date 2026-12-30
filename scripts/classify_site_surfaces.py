@@ -46,6 +46,9 @@ CANONICAL_SHOWCASE = {
 
 CANONICAL_PREFIXES = (
     "reports/coverage/",
+    "public/sectors/",
+    "public/datacenter/",
+    "public/portfolio/",
     "public/fortress-hunt/",
     "public/market-mayhem/",
     "public/daily/",
@@ -62,18 +65,21 @@ CANONICAL_EXACT = {
 }
 
 SUCCESSOR_MAP = [
-    ("daily", "/adam/daily/", "ADAM Daily Live Morning Briefing (v30.2)"),
-    ("fortress", "/adam/fortress-hunt/", "Fortress & Hunt Live Credit Terminal (v30.2)"),
-    ("mayhem", "/adam/market-mayhem/", "Market Mayhem Live Macro & Volatility Desk (v30.2)"),
-    ("pulse", "/adam/market-mayhem/", "Market Mayhem Live Macro & Volatility Desk (v30.2)"),
-    ("house_view", "/adam/coverage/outlooks/macro_credit_outlook.html", "Macro & 60-Issuer Credit Stress Outlook (v30.2)"),
-    ("outlook", "/adam/coverage/outlooks/macro_credit_outlook.html", "Macro & 60-Issuer Credit Stress Outlook (v30.2)"),
-    ("credit", "/adam/coverage/index.html", "60-Issuer IG–CCC Coverage & Credit Hub (v30.2)"),
-    ("equity", "/adam/coverage/index.html", "60-Issuer IG–CCC Coverage & Target Hub (v30.2)"),
-    ("report", "/adam/coverage/index.html", "60-Issuer IG–CCC Coverage & Research Reports (v30.2)"),
-    ("portal", "/adam/index.html", "ADAM OS v30.2 Unified Launchpad"),
-    ("workstation", "/adam/workstation/index.html", "AFOS Universal Standalone Workstation Suite (v30.2)"),
-    ("terminal", "/adam/workstation/index.html", "AFOS Universal Standalone Workstation Suite (v30.2)"),
+    ("daily", "/adam/daily/", "ADAM Daily Live Morning Briefing (v30.3)"),
+    ("fortress", "/adam/fortress-hunt/", "Fortress & Hunt Quarterly Outlook & Waterfall (v30.3)"),
+    ("mayhem", "/adam/market-mayhem/", "Market Mayhem Weekly Macro & Shock Desk (v30.3)"),
+    ("pulse", "/adam/market-mayhem/", "Market Mayhem Weekly Macro & Shock Desk (v30.3)"),
+    ("sector", "/adam/sectors/", "11-GICS Sector & Industry Analytics (v30.3)"),
+    ("datacenter", "/adam/datacenter/", "Tech & Data Center / AI Infrastructure Monitor (v30.3)"),
+    ("portfolio", "/adam/portfolio/", "Portfolio Strengths & Tail-Risk Dashboard (v30.3)"),
+    ("house_view", "/adam/coverage/outlooks/macro_credit_outlook.html", "Macro & 122-Issuer 5-Scenario Stress Outlook (v30.3)"),
+    ("outlook", "/adam/coverage/outlooks/macro_credit_outlook.html", "Macro & 122-Issuer 5-Scenario Stress Outlook (v30.3)"),
+    ("credit", "/adam/coverage/index.html", "122-Issuer 11-GICS Coverage & Credit Hub (v30.3)"),
+    ("equity", "/adam/coverage/index.html", "122-Issuer 11-GICS Coverage & Target Hub (v30.3)"),
+    ("report", "/adam/coverage/index.html", "122-Issuer 11-GICS Coverage & Research Reports (v30.3)"),
+    ("portal", "/adam/index.html", "ADAM OS v30.3 Unified Launchpad"),
+    ("workstation", "/adam/workstation/index.html", "AFOS Universal Standalone Workstation Suite (v30.3)"),
+    ("terminal", "/adam/workstation/index.html", "AFOS Universal Standalone Workstation Suite (v30.3)"),
 ]
 
 VER_RE = re.compile(r"\bv(1[0-9]|2[0-9]|30(?:\.[0-9]+|\.next)?|31(?:\.[0-9]+)?)\b", re.I)
