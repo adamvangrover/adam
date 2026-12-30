@@ -14,18 +14,24 @@ except ImportError:
     # Fallback for environments without MCP installed (Mock implementation)
     logging.warning("MCP library not found. Using Mock FastMCP.")
     class FastMCP:
-        def __init__(self, name, dependencies=None): 
+        def __init__(self, name, dependencies=None):
             self.name = name
             self.tools = []
             self.resources = []
-        def resource(self, path): 
+            self.prompts = []
+        def resource(self, path):
             def decorator(f):
                 self.resources.append({"path": path, "func": f})
                 return f
             return decorator
-        def tool(self, name=None): 
+        def tool(self, name=None):
             def decorator(f):
                 self.tools.append({"name": name or f.__name__, "func": f})
+                return f
+            return decorator
+        def prompt(self, name=None):
+            def decorator(f):
+                self.prompts.append({"name": name or f.__name__, "func": f})
                 return f
             return decorator
         def run(self): 
@@ -694,5 +700,20 @@ def execute_python_sandbox(code: str) -> str:
             "error": f"Execution failed: {e!s}"
         })
 
+import importlib.util as _importlib_util
+from pathlib import Path as _Path
+
+_hb_spec = _importlib_util.spec_from_file_location(
+    "mcp_hotload_bindings", _Path(__file__).resolve().with_name("mcp_hotload_bindings.py")
+)
+_hb_mod = _importlib_util.module_from_spec(_hb_spec)
+assert _hb_spec and _hb_spec.loader
+_hb_spec.loader.exec_module(_hb_mod)
+
+HOTLOAD_BINDINGS = _hb_mod.register_hotload_bindings(mcp)
+
 if __name__ == "__main__":
-    mcp.run()
+    if "--list-tools" in sys.argv:
+        print(json.dumps(_hb_mod.collect_mcp_inventory(mcp), indent=2))
+    else:
+        mcp.run()

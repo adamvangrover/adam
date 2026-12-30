@@ -16,6 +16,7 @@ import yaml
 
 from src.adam.core.adapters.local import FileHaltLatch
 from src.adam.core.adapters.registry import REPO_ROOT, AdapterConfigError, load_adapters
+from src.adam.core.hotload import PRIMITIVE_KINDS, cmd_inspect, cmd_install
 from src.adam.core.slice import KitError, evaluate_kit
 from src.adam.core.verify import MANIFEST, build_manifest, load_manifest, manifest_findings
 
@@ -30,8 +31,8 @@ STREAMLIT_APPS = {
 }
 
 MCP_SERVERS = {
-    "cartridge": REPO_ROOT / "adam-os" / "mcp" / "cartridge_tools.py",
     "core": REPO_ROOT / "server" / "mcp_server.py",
+    "cartridge": REPO_ROOT / "adam-os" / "mcp" / "cartridge_tools.py",
     "legacy": REPO_ROOT / "server" / "server.py",
 }
 
@@ -54,8 +55,8 @@ def _parser() -> argparse.ArgumentParser:
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=5001)
 
-    mc = sub.add_parser("mcp", help="start an ADAM MCP server (cartridge|core|legacy)")
-    mc.add_argument("--server", choices=sorted(MCP_SERVERS), default="cartridge")
+    mc = sub.add_parser("mcp", help="start an ADAM MCP server (core|cartridge|legacy)")
+    mc.add_argument("--server", choices=sorted(MCP_SERVERS), default="core")
     mc.add_argument("--list-tools", action="store_true", help="print MCP tools/list JSON and exit")
 
     ide = sub.add_parser("ide", help="start Jules Web IDE (src/jules/ide/server.py)")
@@ -96,6 +97,15 @@ def _parser() -> argparse.ArgumentParser:
 
     doc = sub.add_parser("doctor", help="check kill latch, trusted manifest, surface entry points, and toolchains")
     doc.add_argument("--json", action="store_true", help="emit machine-readable diagnostics")
+
+    ins = sub.add_parser("inspect", help="inspect Path-A capabilities from adam.manifest.json")
+    ins.add_argument("--kind", choices=["all", *PRIMITIVE_KINDS], default="all")
+    ins.add_argument("--json", action="store_true", help="emit raw JSON slice")
+
+    inst = sub.add_parser("install", help="emit or write MCP + skill client config (claude|codex|gemini|mcp)")
+    inst.add_argument("--target", choices=["claude", "codex", "gemini", "mcp"], required=True)
+    inst.add_argument("--dest", type=Path, help="directory to write client config (prints to stdout when omitted)")
+    inst.add_argument("--dry-run", action="store_true", help="print generated config without writing files")
 
     return parser
 
@@ -213,7 +223,7 @@ def _dispatch_surface(args: argparse.Namespace) -> int:
     if args.command == "mcp":
         target = MCP_SERVERS[args.server]
         cmd = [py, str(target)]
-        if args.list_tools and args.server == "cartridge":
+        if args.list_tools and args.server in ("core", "cartridge"):
             cmd.append("--list-tools")
         return _run_subprocess(cmd)
     if args.command == "ide":
@@ -289,6 +299,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_list(args.json)
     if args.command == "doctor":
         return _cmd_doctor(args.json)
+    if args.command == "inspect":
+        return cmd_inspect(kind=args.kind, as_json=args.json)
+    if args.command == "install":
+        return cmd_install(target=args.target, dest=args.dest, dry_run=args.dry_run)
     if args.command != "slice":
         return _dispatch_surface(args)
     try:

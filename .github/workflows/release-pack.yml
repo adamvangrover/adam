@@ -1,0 +1,139 @@
+name: Release Hot-Load Pack Gate
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_label:
+        description: "Dry-run label for pack assembly (does not publish a GitHub Release)"
+        required: false
+        default: "dry-run"
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-pack:
+    name: Verify Deterministic Gates & Assemble Hot-Load Pack
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "analytical-os-template/package-lock.json"
+
+      - name: Build Analytical OS React app for Pages parity gate
+        working-directory: analytical-os-template
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Install verification dependencies
+        run: |
+          python3 -m pip install --upgrade pip --quiet
+          python3 -m pip install --quiet pyyaml pydantic jsonschema json-logic-qubit pytest ruff
+
+      - name: Gate 1 — Instruction, Manifest, Schema & Skill Symlink Parity
+        run: python3 scripts/build_instructions.py --verify
+
+      - name: Gate 2 — Ruff Lint on Hot-Load Control Plane
+        run: |
+          ruff check \
+            scripts/build_machine_index.py \
+            scripts/build_instructions.py \
+            server/mcp_hotload_bindings.py \
+            src/adam/core/hotload.py \
+            src/adam/core/cli.py
+
+      - name: Gate 3 — Architecture, Accessibility, Hot-Load & Pages Unit Suites
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest \
+            tests/unit/test_architecture_boundaries.py \
+            tests/unit/test_ai_agent_accessibility.py \
+            tests/unit/test_hotload_manifest.py \
+            tests/unit/test_readonly_endpoints.py \
+            tests/unit/test_pages_build.py \
+            tests/unit/test_site_map_v2.py \
+            -q
+
+      - name: Gate 4 — Deterministic GitHub Pages SHA-256 Parity
+        run: |
+          python3 scripts/build_pages_site.py --out _site --skip-npm --deterministic --verify-hash
+
+      - name: Assemble Immutable Hot-Load Pack & SHA-256 Attestation
+        id: pack
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${{ github.event.inputs.tag_label || 'dry-run' }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          mkdir -p dist/pack
+          cp adam.manifest.json llms.txt llms-full.txt AGENTS.md CONSTITUTION.md mcp.json dist/pack/
+          cp evals/registry.json dist/pack/evals-registry.json
+          cp schemas/adam_manifest.schema.json dist/pack/adam_manifest.schema.json
+          cp prompt_library/top50_adam_prompts.yaml dist/pack/top50_adam_prompts.yaml
+
+          TARBALL="dist/adam-hotload-pack-${TAG}.tar.gz"
+          tar --sort=name --mtime='UTC 2026-01-01' --owner=0 --group=0 --numeric-owner \
+            -czf "${TARBALL}" -C dist/pack .
+
+          cp adam.manifest.json dist/adam.manifest.json
+          cp llms.txt dist/llms.txt
+          cp evals/registry.json dist/evals-registry.json
+          (cd dist && sha256sum \
+            "adam-hotload-pack-${TAG}.tar.gz" \
+            adam.manifest.json \
+            llms.txt \
+            evals-registry.json > MANIFEST.sha256)
+          cat dist/MANIFEST.sha256
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: adam-hotload-pack-${{ steps.pack.outputs.tag }}
+          path: |
+            dist/adam-hotload-pack-*.tar.gz
+            dist/adam.manifest.json
+            dist/llms.txt
+            dist/evals-registry.json
+            dist/MANIFEST.sha256
+
+      - name: Publish GitHub Release on immutable tag
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.pack.outputs.tag }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" --clobber \
+              "dist/adam-hotload-pack-${TAG}.tar.gz" \
+              dist/adam.manifest.json \
+              dist/llms.txt \
+              dist/evals-registry.json \
+              dist/MANIFEST.sha256
+          else
+            gh release create "${TAG}" \
+              --title "ADAM ${TAG} — Verified Hot-Load Release" \
+              --notes "Deterministic Path-A hot-load release verified by build_instructions.py --verify, architecture boundary tests, hot-load manifest schema validation, and Pages SHA-256 parity." \
+              "dist/adam-hotload-pack-${TAG}.tar.gz" \
+              dist/adam.manifest.json \
+              dist/llms.txt \
+              dist/evals-registry.json \
+              dist/MANIFEST.sha256
+          fi
