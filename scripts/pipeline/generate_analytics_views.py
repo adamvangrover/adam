@@ -226,7 +226,7 @@ def _render_datacenter_page(dc_data: dict[str, Any]) -> str:
   </div>
   <div class="card">
     <h2>Verbatim SEC 10-K Evidence Ledger — Off-Balance-Sheet DC Leases &amp; MW Power Capacity</h2>
-    <p class="sub">Every dollar of uncommenced lease commitment and megawatt of power capacity above is extracted verbatim from official <code>sec.gov</code> 10-K filings by <code>scripts/pipeline/ingest_dc_filings.py</code>.</p>
+    <p class="sub">Every dollar of uncommenced lease commitment and megawatt of power capacity above is extracted verbatim out of official <code>sec.gov</code> 10-K filings by <code>scripts/pipeline/ingest_dc_filings.py</code>.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px">{''.join(evidence_cards)}</div>
   </div>
 </main>

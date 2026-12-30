@@ -130,7 +130,7 @@ def _sha256(raw: bytes) -> str:
 
 def _sec_get(url: str, timeout: int = 25) -> bytes:
     req = urllib.request.Request(url, headers=SEC_HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310 - official sec.gov API
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
         raw = resp.read()
         if resp.headers.get("Content-Encoding") == "gzip" or raw[:2] == b"\x1f\x8b":
             return gzip.decompress(raw)
