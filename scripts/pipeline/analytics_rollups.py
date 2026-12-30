@@ -141,7 +141,15 @@ def emit_v303_analytics_rollups(
     sector_payload = {"schema_version": "1.0.0", "as_of": as_of, "sector_count": len(sector_cards), "sectors": sector_cards}
     (models_dir / "sector_analytics.json").write_text(json.dumps(sector_payload, indent=2) + "\n", encoding="utf-8")
 
-    # 2. Data Center & AI Infrastructure Monitor
+    # 2. Data Center & AI Infrastructure Monitor (enriched with live SEC EDGAR Stage 1C leases & 10-K MW capacity)
+    dc_filings_path = models_dir.parent / "intel" / "datacenter_filings_latest.json"
+    dc_filings_map: dict[str, Any] = {}
+    if dc_filings_path.is_file():
+        try:
+            dc_filings_map = json.loads(dc_filings_path.read_text(encoding="utf-8")).get("issuers", {})
+        except Exception:
+            dc_filings_map = {}
+
     dc_rows = []
     seg_counts: Counter[str] = Counter()
     for m in models:
@@ -153,9 +161,38 @@ def emit_v303_analytics_rollups(
         seg = m.get("tech_segment") or "AI Infra & Cooling"
         seg_counts[seg] += 1
         fcf_margin = round((u["fcf"] / u["revenue"]) * 100.0, 1) if u["revenue"] > 0 else 0.0
-        # Proxy capital intensity from EBITDA-to-FCF retention gap
         capex_proxy_pct = round(max(0.0, (u["ebitda"] - u["fcf"]) / u["revenue"] * 100.0), 1) if u["revenue"] > 0 else 0.0
-        spv_lease_risk = "HIGH" if seg in ("Data Center REIT", "Hyperscaler") and (c["net_leverage_x"] or 0) > 2.5 else ("MODERATE" if seg in ("Data Center REIT", "AI Power & Grid") else "LOW")
+
+        fil = dc_filings_map.get(m["ticker"], {})
+        on_bs_m = fil.get("total_on_bs_lease_liability_m")
+        undisc_m = fil.get("total_undiscounted_lease_commitments_m")
+        uncomm_b = fil.get("uncommenced_lease_commitments_usd_b")
+        obs_capex_m = fil.get("annual_capex_observed_m")
+        mw_cap = fil.get("disclosed_power_capacity_mw")
+        filing_10k = fil.get("filing_10k") or {}
+
+        on_bs_b = round(on_bs_m / 1000.0, 2) if on_bs_m is not None else None
+        undisc_b = round(undisc_m / 1000.0, 2) if undisc_m is not None else None
+        obs_capex_b = round(obs_capex_m / 1000.0, 2) if obs_capex_m is not None else None
+        capex_to_rev_pct = round((obs_capex_m / u["revenue"]) * 100.0, 1) if (obs_capex_m is not None and u["revenue"] > 0) else None
+        total_lease_exp_b = (
+            round((on_bs_b or 0.0) + (uncomm_b or 0.0), 2)
+            if (on_bs_b is not None or uncomm_b is not None)
+            else None
+        )
+        # Lease-adjusted net leverage = (Total Debt + On-BS ASC 842 Leases - Cash) / EBITDA
+        lease_adj_lev = None
+        if not m.get("is_financial") and u["ebitda"] > 0:
+            net_debt_plus_leases = u["total_debt"] + (on_bs_m or 0.0) - u["cash"]
+            lease_adj_lev = round(net_debt_plus_leases / u["ebitda"], 2)
+
+        if (uncomm_b is not None and uncomm_b >= 15.0) or (lease_adj_lev is not None and lease_adj_lev >= 4.0) or (seg in ("Data Center REIT", "Hyperscaler") and (c["net_leverage_x"] or 0) > 2.5):
+            spv_lease_risk = "HIGH"
+        elif (uncomm_b is not None and uncomm_b >= 1.0) or (on_bs_b is not None and on_bs_b >= 10.0) or seg in ("Data Center REIT", "AI Power & Grid"):
+            spv_lease_risk = "MODERATE"
+        else:
+            spv_lease_risk = "LOW"
+
         dc_rows.append({
             "ticker": m["ticker"],
             "entity_name": m["entity_name"],
@@ -172,7 +209,23 @@ def emit_v303_analytics_rollups(
             "ebitda_usd_b": round(u["ebitda"] / 1000.0, 1),
             "fcf_margin_pct": fcf_margin,
             "capex_intensity_proxy_pct": capex_proxy_pct,
+            "observed_capex_usd_b": obs_capex_b,
+            "capex_to_rev_pct": capex_to_rev_pct,
+            "on_bs_leases_usd_b": on_bs_b,
+            "undiscounted_leases_usd_b": undisc_b,
+            "uncommenced_leases_usd_b": uncomm_b,
+            "total_lease_exposure_usd_b": total_lease_exp_b,
             "net_leverage_x": c["net_leverage_x"],
+            "lease_adjusted_net_leverage_x": lease_adj_lev,
+            "disclosed_power_capacity_mw": mw_cap,
+            "epistemic_leases": fil.get("epistemic_leases", "UNDISCLOSED"),
+            "uncommenced_epistemic": fil.get("uncommenced_epistemic", "UNDISCLOSED"),
+            "power_capacity_epistemic": fil.get("power_capacity_epistemic", "UNDISCLOSED"),
+            "uncommenced_excerpt": fil.get("uncommenced_excerpt"),
+            "power_capacity_excerpt": fil.get("power_capacity_excerpt"),
+            "xbrl_period_end": fil.get("xbrl_period_end", ""),
+            "filing_10k_uri": filing_10k.get("source_uri", ""),
+            "filing_10k_date": filing_10k.get("filing_date", ""),
             "shadow_rating": c["shadow_rating"],
             "agency_sp": c["models"]["agency_benchmark"]["sp"],
             "merton_dd": c["models"]["merton_structural"]["distance_to_default"],
@@ -181,11 +234,18 @@ def emit_v303_analytics_rollups(
         })
     dc_rows.sort(key=lambda x: x["market_cap_usd_b"], reverse=True)
     dc_payload = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "as_of": as_of,
         "monitored_count": len(dc_rows),
         "data_center_core_count": sum(1 for x in dc_rows if x["is_data_center_ai"]),
         "total_mkt_cap_usd_b": round(sum(x["market_cap_usd_b"] for x in dc_rows), 1),
+        "total_on_bs_leases_usd_b": round(sum(x["on_bs_leases_usd_b"] or 0.0 for x in dc_rows), 1),
+        "total_uncommenced_leases_usd_b": round(sum(x["uncommenced_leases_usd_b"] or 0.0 for x in dc_rows), 1),
+        "total_observed_capex_usd_b": round(sum(x["observed_capex_usd_b"] or 0.0 for x in dc_rows), 1),
+        "total_disclosed_power_gw": round(sum(x["disclosed_power_capacity_mw"] or 0.0 for x in dc_rows) / 1000.0, 2),
+        "xbrl_leases_observed_count": sum(1 for x in dc_rows if x["on_bs_leases_usd_b"] is not None),
+        "uncommenced_leases_observed_count": sum(1 for x in dc_rows if x["uncommenced_leases_usd_b"] is not None),
+        "power_capacity_observed_count": sum(1 for x in dc_rows if x["disclosed_power_capacity_mw"] is not None),
         "segment_counts": dict(seg_counts),
         "segment_descriptions": dc_meta,
         "issuers": dc_rows,

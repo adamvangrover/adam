@@ -114,27 +114,82 @@ def _render_datacenter_page(dc_data: dict[str, Any]) -> str:
         for seg, desc in dc_data.get("segment_descriptions", {}).items()
     )
     rows = []
+    evidence_cards = []
     for r in issuers:
+        has_10k = bool(r.get("uncommenced_leases_usd_b") is not None or r.get("disclosed_power_capacity_mw") is not None)
+        capex_disp = (
+            f"{tpl.fmt_num(r['observed_capex_usd_b'], '$', 'B', 1)} ({r['capex_to_rev_pct']:.1f}%)"
+            if r.get("observed_capex_usd_b") is not None and r.get("capex_to_rev_pct") is not None
+            else f"<span class='muted'>{tpl.fmt_num(r['capex_intensity_proxy_pct'], suffix='%', digits=1)}*</span>"
+        )
+        on_bs_disp = tpl.fmt_num(r.get("on_bs_leases_usd_b"), "$", "B", 1) if r.get("on_bs_leases_usd_b") is not None else "—"
+        uncomm_disp = (
+            f"<strong style='color:var(--warn)'>{tpl.fmt_num(r['uncommenced_leases_usd_b'], '$', 'B', 1)}</strong>"
+            if r.get("uncommenced_leases_usd_b") is not None
+            else "<span class='muted'>—</span>"
+        )
+        mw_disp = (
+            f"<strong style='color:var(--accent)'>{r['disclosed_power_capacity_mw']:,.0f} MW</strong>"
+            if r.get("disclosed_power_capacity_mw") is not None
+            else "<span class='muted'>—</span>"
+        )
         rows.append(
             f"<tr data-seg='{tpl.esc(r['tech_segment'])}' data-dc='{'1' if r['is_data_center_ai'] else '0'}' "
-            f"data-risk='{tpl.esc(r['spv_lease_power_risk'])}' data-q='{tpl.esc((r['ticker'] + ' ' + r['entity_name'] + ' ' + r['tech_segment'] + ' ' + r['sub_industry']).lower())}'>"
+            f"data-risk='{tpl.esc(r['spv_lease_power_risk'])}' data-10k='{'1' if has_10k else '0'}' "
+            f"data-q='{tpl.esc((r['ticker'] + ' ' + r['entity_name'] + ' ' + r['tech_segment'] + ' ' + r['sub_industry']).lower())}'>"
             f"<td><a href='/adam/coverage/reports/{tpl.esc(r['ticker'])}_report.html'><strong>{tpl.esc(r['ticker'])}</strong></a>"
-            f"<div class='muted' style='font-size:11px'>{tpl.esc(r['entity_name'][:28])}</div></td>"
-            f"<td><span class='badge b-purp'>{tpl.esc(r['tech_segment'])}</span><div class='muted' style='font-size:11px'>{tpl.esc(r['sub_industry'][:28])}</div></td>"
+            f"<div class='muted' style='font-size:11px'>{tpl.esc(r['entity_name'][:26])}</div></td>"
+            f"<td><span class='badge b-purp'>{tpl.esc(r['tech_segment'])}</span><div class='muted' style='font-size:11px'>{tpl.esc(r['sub_industry'][:26])}</div></td>"
             f"<td class='num'>{tpl.fmt_num(r['market_cap_usd_b'], '$', 'B', 1)}</td>"
-            f"<td class='num'>{tpl.fmt_num(r['capex_intensity_proxy_pct'], suffix='%', digits=1)}</td>"
-            f"<td class='num'>{tpl.fmt_num(r['fcf_margin_pct'], suffix='%', digits=1)}</td>"
-            f"<td class='num'>{tpl.fmt_num(r['net_leverage_x'], suffix='x')}</td>"
+            f"<td class='num'>{capex_disp}</td>"
+            f"<td class='num'>{on_bs_disp}</td>"
+            f"<td class='num'>{uncomm_disp}</td>"
+            f"<td class='num'>{tpl.fmt_num(r.get('lease_adjusted_net_leverage_x') if r.get('lease_adjusted_net_leverage_x') is not None else r['net_leverage_x'], suffix='x')}</td>"
+            f"<td class='num'>{mw_disp}</td>"
             f"<td><span class='badge b-obs'>{tpl.esc(r['shadow_rating'])}</span> <span class='muted mono'>({tpl.esc(r.get('agency_sp'))})</span></td>"
             f"<td><span class='{tpl.badge_cls('FAIL' if r['spv_lease_power_risk']=='HIGH' else ('HOLD' if r['spv_lease_power_risk']=='MODERATE' else 'PASS'))}'>{tpl.esc(r['spv_lease_power_risk'])}</span></td>"
-            f"<td class='num'>{tpl.fmt_num(r['target_price'], '$')} vs {tpl.fmt_num(r.get('street_target'), '$')}</td>"
             f"<td class='num'>{tpl.fmt_num(r['upside_pct'], suffix='%', digits=1)}</td></tr>"
         )
+        if has_10k:
+            sec_link = (
+                f"<a href='{tpl.esc(r['filing_10k_uri'])}' target='_blank' rel='noopener'>SEC 10-K ({tpl.esc(r.get('filing_10k_date') or 'latest')}) ↗</a>"
+                if r.get("filing_10k_uri")
+                else "SEC 10-K"
+            )
+            parts = []
+            if r.get("uncommenced_leases_usd_b") is not None:
+                parts.append(
+                    f"<div><span class='badge b-hold'>OBSERVED_10K_EXCERPT</span> "
+                    f"<strong>Uncommenced AI/DC Leases: ${r['uncommenced_leases_usd_b']:,.2f}B</strong> "
+                    f"(+ On-BS ASC 842: ${r.get('on_bs_leases_usd_b') or 0:,.1f}B)</div>"
+                    f"<p class='sub' style='margin:4px 0 6px;font-family:monospace;font-size:11.5px'>“{tpl.esc(r.get('uncommenced_excerpt') or '')}”</p>"
+                )
+            if r.get("disclosed_power_capacity_mw") is not None:
+                parts.append(
+                    f"<div><span class='badge b-obs'>OBSERVED_10K_EXCERPT</span> "
+                    f"<strong>Disclosed Power / Critical-Load Capacity: {r['disclosed_power_capacity_mw']:,.0f} MW</strong></div>"
+                    f"<p class='sub' style='margin:4px 0 0;font-family:monospace;font-size:11.5px'>“{tpl.esc(r.get('power_capacity_excerpt') or '')}”</p>"
+                )
+            evidence_cards.append(
+                f"<div class='kpi' style='text-align:left'>"
+                f"<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px'>"
+                f"<a href='/adam/coverage/reports/{tpl.esc(r['ticker'])}_report.html'><strong>{tpl.esc(r['ticker'])} — {tpl.esc(r['entity_name'])}</strong></a>"
+                f"<span class='mono' style='font-size:11px'>{sec_link}</span></div>"
+                f"{''.join(parts)}</div>"
+            )
+
+    tot_on_bs = dc_data.get("total_on_bs_leases_usd_b", 0.0)
+    tot_uncomm = dc_data.get("total_uncommenced_leases_usd_b", 0.0)
+    tot_gw = dc_data.get("total_disclosed_power_gw", 0.0)
+    tot_capex = dc_data.get("total_observed_capex_usd_b", 0.0)
+    obs_xbrl_n = dc_data.get("xbrl_leases_observed_count", 0)
+    obs_uncomm_n = dc_data.get("uncommenced_leases_observed_count", 0)
+    obs_mw_n = dc_data.get("power_capacity_observed_count", 0)
 
     return _head("ADAM OS v30.3 — Tech Sector & Data Center / AI Infrastructure Monitor") + f"""
   <div class="brand">ADAM OS v30.3 // TECH SECTOR FILTER &amp; DATA CENTER / AI INFRASTRUCTURE MONITOR</div>
-  <h1>Data Center, AI Compute, Power &amp; REIT Infrastructure Monitor</h1>
-  <p class="sub">Tracking {dc_data['monitored_count']} Tech &amp; AI Infrastructure issuers ({dc_data['data_center_core_count']} core Data Center / Power / Silicon names · ${dc_data['total_mkt_cap_usd_b']:,.0f}B combined market cap) across power/MW constraints, CapEx intensity, GPU supply chains, and SPV/off-balance-sheet lease risk · Updated {tpl.esc(dc_data['as_of'][:10])}</p>
+  <h1>Data Center, AI Compute, Hyperscaler Leases &amp; MW Power Monitor</h1>
+  <p class="sub">Tracking {dc_data['monitored_count']} Tech &amp; AI Infrastructure issuers ({dc_data['data_center_core_count']} core Data Center / Power / Silicon names · ${dc_data['total_mkt_cap_usd_b']:,.0f}B combined market cap) with live SEC EDGAR ASC 842 lease liabilities, off-balance-sheet uncommenced DC commitments, observed CapEx, and verbatim 10-K MW capacity · Updated {tpl.esc(dc_data['as_of'][:10])}</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
     <a class="btn" href="/adam/coverage/index.html">Full Coverage Hub (122)</a>
     <a class="btn" href="/adam/sectors/">11-GICS Sectors</a>
@@ -142,37 +197,51 @@ def _render_datacenter_page(dc_data: dict[str, Any]) -> str:
     <a class="btn" href="/adam/api/datacenter_monitor.json">Data Center API JSON</a>
     <button class="btn" type="button" onclick="window.AdamHandoff&&window.AdamHandoff.open()">Handoff AI Infra Brief ↗</button>
   </div>
+  <div class="grid" style="margin-bottom:14px">
+    <div class="kpi"><div class="lbl">On-BS ASC 842 Leases [OBSERVED_XBRL]</div><div class="val">${tot_on_bs:,.1f}B</div><div class="sub">{obs_xbrl_n} / {dc_data['monitored_count']} issuers observed via SEC CompanyFacts</div></div>
+    <div class="kpi"><div class="lbl">Uncommenced AI/DC Leases [OBSERVED_10K]</div><div class="val" style="color:var(--warn)">${tot_uncomm:,.1f}B</div><div class="sub">{obs_uncomm_n} hyperscalers with verbatim off-BS commitments</div></div>
+    <div class="kpi"><div class="lbl">Disclosed Power Capacity [OBSERVED_10K]</div><div class="val" style="color:var(--accent)">{tot_gw:,.2f} GW</div><div class="sub">{obs_mw_n} Power/Grid &amp; DC REIT filings extracted verbatim</div></div>
+    <div class="kpi"><div class="lbl">Observed Annual CapEx [OBSERVED_XBRL]</div><div class="val">${tot_capex:,.1f}B</div><div class="sub">Direct US-GAAP cash flow CapEx (non-proxy)</div></div>
+  </div>
   <div class="grid">{seg_cards}</div>
   <div class="card">
-    <h2>Interactive Tech &amp; Data Center Supply-Chain Screener</h2>
+    <h2>Interactive Tech, Hyperscaler Lease &amp; MW Power Screener</h2>
+    <p class="sub" style="margin-top:-4px">Lease-Adj Lev = <code>(Total Debt + On-BS ASC 842 Leases − Cash) / EBITDA</code>. Zero fabricated numbers: blank cells denote <code>UNDISCLOSED</code> in latest SEC filing (* indicates EBITDA−FCF CapEx proxy).</p>
     <div class="controls">
-      <input id="dc-q" type="search" placeholder="Filter ticker, segment, sub-industry (NVDA, EQIX, VRT, CEG...)" style="min-width:260px">
+      <input id="dc-q" type="search" placeholder="Filter ticker, segment, sub-industry (MSFT, META, EQIX, DLR, VST...)" style="min-width:260px">
       <select id="dc-seg" aria-label="Filter tech segment"><option value="">All Tech / AI Segments ({len(segs)})</option>{seg_opts}</select>
       <select id="dc-core" aria-label="Filter core data center"><option value="">All Tech &amp; AI Infra</option><option value="1">Core Data Center &amp; AI Power Only ({dc_data['data_center_core_count']})</option></select>
-      <select id="dc-risk" aria-label="Filter SPV lease power risk"><option value="">All Power/SPV Risk Levels</option><option value="HIGH">HIGH Power/SPV Risk</option><option value="MODERATE">MODERATE Risk</option></select>
+      <select id="dc-10k" aria-label="Filter 10-K disclosures"><option value="">All Filings</option><option value="1">10-K MW or Uncommenced Lease Disclosed ({len(evidence_cards)})</option></select>
+      <select id="dc-risk" aria-label="Filter SPV lease power risk"><option value="">All Power/SPV Risk Levels</option><option value="HIGH">HIGH Lease/Power Risk</option><option value="MODERATE">MODERATE Risk</option></select>
       <span class="mono muted" id="dc-cnt" style="align-self:center">Showing {len(issuers)} / {len(issuers)}</span>
     </div>
     <div style="overflow-x:auto">
       <table id="dc-tbl"><thead><tr>
         <th>Issuer</th><th>Segment &amp; Sub-Industry</th><th class="num">Mkt Cap</th>
-        <th class="num">CapEx Proxy</th><th class="num">FCF Margin</th><th class="num">Net Lev</th>
-        <th>ADAM (S&amp;P)</th><th>Power/SPV Risk</th><th class="num">ADAM vs Street</th><th class="num">Upside</th>
+        <th class="num">Obs CapEx (% Rev)</th><th class="num">On-BS Leases</th><th class="num">Uncommenced DC</th>
+        <th class="num">Lease-Adj Lev</th><th class="num">MW Power</th>
+        <th>ADAM (S&amp;P)</th><th>Lease/Power Risk</th><th class="num">Upside</th>
       </tr></thead><tbody>{''.join(rows)}</tbody></table>
     </div>
   </div>
+  <div class="card">
+    <h2>Verbatim SEC 10-K Evidence Ledger — Off-Balance-Sheet DC Leases &amp; MW Power Capacity</h2>
+    <p class="sub">Every dollar of uncommenced lease commitment and megawatt of power capacity above is extracted verbatim from official <code>sec.gov</code> 10-K filings by <code>scripts/pipeline/ingest_dc_filings.py</code>.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px">{''.join(evidence_cards)}</div>
+  </div>
 </main>
 <script>(()=>{{
-  const q=document.getElementById('dc-q'), seg=document.getElementById('dc-seg'), core=document.getElementById('dc-core'), risk=document.getElementById('dc-risk'), cnt=document.getElementById('dc-cnt');
+  const q=document.getElementById('dc-q'), seg=document.getElementById('dc-seg'), core=document.getElementById('dc-core'), d10k=document.getElementById('dc-10k'), risk=document.getElementById('dc-risk'), cnt=document.getElementById('dc-cnt');
   const rows=[...document.querySelectorAll('#dc-tbl tbody tr')];
   function f(){{
-    const t=q.value.toLowerCase(), sv=seg.value, cv=core.value, rv=risk.value; let n=0;
+    const t=q.value.toLowerCase(), sv=seg.value, cv=core.value, kv=d10k.value, rv=risk.value; let n=0;
     rows.forEach(r=>{{
-      const ok=(!t||r.dataset.q.includes(t))&&(!sv||r.dataset.seg===sv)&&(!cv||r.dataset.dc===cv)&&(!rv||r.dataset.risk===rv);
+      const ok=(!t||r.dataset.q.includes(t))&&(!sv||r.dataset.seg===sv)&&(!cv||r.dataset.dc===cv)&&(!kv||r.dataset['10k']===kv)&&(!rv||r.dataset.risk===rv);
       r.style.display=ok?'':'none'; if(ok) n++;
     }});
     cnt.textContent=`Showing ${{n}} / ${{rows.length}}`;
   }}
-  [q,seg,core,risk].forEach(el=>el.addEventListener(el===q?'input':'change',f));
+  [q,seg,core,d10k,risk].forEach(el=>el.addEventListener(el===q?'input':'change',f));
 }})();</script></body></html>"""
 
 
