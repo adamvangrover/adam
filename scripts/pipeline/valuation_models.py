@@ -334,13 +334,23 @@ def run_macro_stress_scenarios(
     total_debt_m: float,
     int_exp_m: float,
     is_financial: bool,
+    supply_chain_exposure: str = "Moderate",
+    is_data_center_ai: bool = False,
 ) -> list[dict[str, Any]]:
-    """Propagate 4 deterministic macro stress scenarios across an issuer."""
+    """Propagate 5 deterministic macro & exogenous supply-chain shock scenarios across an issuer."""
+    sc_eb = 0.82 if supply_chain_exposure == "High" else (0.90 if supply_chain_exposure == "Moderate" else 0.96)
+    sc_eq = 0.76 if (supply_chain_exposure == "High" or is_data_center_ai) else (0.86 if supply_chain_exposure == "Moderate" else 0.93)
+    sc_lbl = (
+        "Supply Chain / AI CapEx & Power Shock (High Exposure)"
+        if supply_chain_exposure == "High" or is_data_center_ai
+        else f"Exogenous Supply-Chain & Tariff Shock ({supply_chain_exposure} Exposure)"
+    )
     scenarios = [
         ("BASE", "Current Live FRED Curve & Observed EBITDA", 1.00, 0.00, 1.00),
         ("RATES_PLUS_150", "Higher-for-Longer: Rates +150 bps / WACC +150 bps", 0.96, 0.015, 0.87),
         ("RECESSION_SHOCK", "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x", 0.80, 0.010, 0.72),
         ("REFI_CRUNCH", "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps", 0.88, 0.025, 0.78),
+        ("SUPPLY_CHAIN_SHOCK", sc_lbl, sc_eb, 0.0075, sc_eq),
     ]
     out = []
     base_is_ig = rating_bucket(base_rating) == "IG"
@@ -357,7 +367,7 @@ def run_macro_stress_scenarios(
                 notch_drop = -1
             elif s_cov is not None and s_cov < 2.0:
                 notch_drop = -2
-            elif sid == "RECESSION_SHOCK":
+            elif sid in ("RECESSION_SHOCK", "SUPPLY_CHAIN_SHOCK") and eb_mult <= 0.85:
                 notch_drop = -1
         s_rating = shift_rating(base_rating, notch_drop)
         fallen_angel = base_is_ig and (rating_bucket(s_rating) != "IG")

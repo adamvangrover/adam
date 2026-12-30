@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "AMD",
   "entity_name": "ADVANCED MICRO DEVICES INC",
   "cik": "0000002488",
   "sic": "3674",
   "sic_description": "Semiconductors & Related Devices",
-  "sector": "Technology & AI",
+  "sector": "Information Technology",
+  "sub_industry": "Data Center GPUs & Server CPUs",
+  "tech_segment": "AI Silicon & Semis",
+  "is_data_center_ai": true,
+  "supply_chain_exposure": "High",
   "credit_tier": "IG_CORE",
   "is_financial": false,
   "layer0_gate": {
@@ -27,17 +31,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 476.95,
-    "change_1d_pct": -1.48,
-    "return_3m_pct": -22.04,
-    "return_12m_pct": 121.49,
+    "price": 475.8,
+    "change_1d_pct": -0.24,
+    "return_3m_pct": -22.73,
+    "return_12m_pct": 120.95,
     "max_drawdown_1y_pct": -37.73,
-    "vol_1y_ann": 0.7854,
+    "vol_1y_ann": 0.7839,
     "beta_1y_realized": 3.26,
     "fifty_two_week_low": 188.22,
     "fifty_two_week_high": 658.52,
-    "market_cap_usd_m": 789385.64,
-    "enterprise_value_usd_m": 780688.64,
+    "market_cap_usd_m": 787482.31,
+    "enterprise_value_usd_m": 778785.31,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -98,11 +102,11 @@
     "interest_coverage_x": 85.06,
     "fcf_to_debt_pct": 95.14,
     "roe_pct": 11.96,
-    "shadow_rating": "A",
+    "shadow_rating": "A+",
     "credit_bucket": "IG",
-    "shadow_pd_1y_bps": 15,
+    "shadow_pd_1y_bps": 10,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 50.2,
+    "fair_spread_bps": 48.5,
     "benchmark_oas_bps": 96.0,
     "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
@@ -123,9 +127,9 @@
       },
       "merton_structural": {
         "debt_barrier_m": 3539.5,
-        "asset_value_m": 792751.2,
-        "asset_vol_ann": 0.7821,
-        "distance_to_default": 6.59,
+        "asset_value_m": 790847.8,
+        "asset_vol_ann": 0.7806,
+        "distance_to_default": 6.6,
         "edf_1y_bps": 8.0,
         "implied_rating": "AA-"
       },
@@ -134,16 +138,20 @@
         "sp": "A",
         "moodys": "A2",
         "outlook": "Stable",
-        "notch_diff_adam_vs_sp": 0
+        "notch_diff_adam_vs_sp": 1
       }
     },
     "rating_bridge": {
       "quant_anchor": "A",
       "merton_market_adj": 0,
       "altman_distress_adj": 0,
-      "qualitative_overlay_adj": 0,
+      "cyclicality_adj": 0,
+      "secular_trend_adj": 1,
+      "policy_lmt_adj": 0,
+      "qualitative_overlay_adj": 1,
       "sec_8k_news_adj": 0,
-      "final_adam_rating": "A"
+      "final_adam_rating": "A+",
+      "confidence_band": "HIGH"
     },
     "arbitration_signal": "IN_LINE_WITH_AGENCY",
     "hitl_divergence_flag": false
@@ -156,22 +164,22 @@
     "beta_used": 1.5,
     "growth_near_pct": 14.0,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 20.16,
+    "peer_multiple": 21.13,
     "dcf_10y_price": 88.69,
-    "comps_price": 159.99,
-    "fwd_pe_price": 409.26,
+    "comps_price": 167.43,
+    "fwd_pe_price": 428.77,
     "reverse_dcf_implied_cagr_pct": 55.0,
     "distressed_waterfall": null,
     "target_bridge": {
-      "quant_intrinsic_price": 219.31,
+      "quant_intrinsic_price": 228.3,
       "qualitative_overlay_pct": 0.0,
-      "news_sentiment_pct": 1.2,
-      "final_adam_target": 221.94
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 228.3
     },
-    "bear_target_price": 173.11,
-    "target_price": 221.94,
-    "bull_target_price": 275.21,
-    "upside_pct": -53.47,
+    "bear_target_price": 178.07,
+    "target_price": 228.3,
+    "bull_target_price": 283.09,
+    "upside_pct": -52.02,
     "recommendation": "UNDERPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
@@ -183,8 +191,8 @@
       "buy_count": 47,
       "hold_count": 7,
       "sell_count": 0,
-      "adam_vs_street_pct": -65.5,
-      "variance_attribution": "More conservative than Street (-65.5% vs. $643.33) due to live DGS10=5.04% WACC (11.73%) and deterministic leverage/margin discipline."
+      "adam_vs_street_pct": -64.5,
+      "variance_attribution": "More conservative than Street (-64.5% vs. $643.33) due to live DGS10=5.04% WACC (11.73%) and deterministic leverage/margin discipline."
     },
     "sensitivity_grid": [
       {
@@ -298,53 +306,61 @@
       "source_sha256": "52cdbe2a661456d66d72c69bee5104e7ca19bf1317044cf8924f715686827874"
     },
     "news": {
-      "headline_count": 5,
-      "sentiment_score": 0.4,
-      "sentiment_label": "POSITIVE",
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
       "headlines": [
         {
-          "title": "Prediction: A $1,000 Investment in AMD Stock Will Be Worth This Much in 5 Years",
-          "publisher": "Motley Fool",
+          "title": "Arm Is Up 56% in 2026 but Slipped This Week. Our Model Sees 42% More Upside",
+          "publisher": "24/7 Wall St.",
           "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/prediction-1-000-investment-amd-102601702.html",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/arm-56-2026-slipped-week-160304436.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         },
         {
-          "title": "NVDA, INTC, MU Face Emboldened China In 2027 \u2014 Huawei Touts Record $150B Sales This Year, More Investment",
-          "publisher": "Stocktwits",
+          "title": "Wall St muted as megacaps, chips seesaw ahead of Fed minutes",
+          "publisher": "Reuters",
           "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/nvda-intc-mu-face-emboldened-082637308.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 1.0
-        },
-        {
-          "title": "NVDA Vs. AVGO \u2014 Strategist Picks Nvidia Over Broadcom Even As The Stocks \u2018Work Well As A Pair\u2019",
-          "publisher": "Stocktwits",
-          "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/nvda-vs-avgo-strategist-picks-032407216.html",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/wall-st-futures-subdued-ai-111502396.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         },
         {
-          "title": "AMD vs. Nvidia: Here's the Deciding Factor on Which Is the Better Buy for 2027",
-          "publisher": "Motley Fool",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/amd-vs-nvidia-heres-deciding-232502625.html",
+          "title": "Opinion: With Nvidia, \u201cYou Already Know a Guide Down Is Coming,\u201d per Dan Niles. Is the Dip a Trap?",
+          "publisher": "TIKR",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/opinion-nvidia-already-know-guide-153748410.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         },
         {
-          "title": "Baidu (BIDU) Stock Slides Nearly 4% as Trump\u2019s Chip Decision Puts AI Growth at Risk",
-          "publisher": "TipRanks",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/technology/ai/articles/baidu-bidu-stock-slides-nearly-214757290.html",
+          "title": "Google's AI Chip Production Could Catch Nvidia's Next Year",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/googles-ai-chip-production-could-152521834.html",
           "bucket": "MACRO_SECTOR",
-          "sentiment": 1.0
+          "sentiment": 0.0
+        },
+        {
+          "title": "Wedbush Has a bullish Message For TSMC Stock Investors",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/wedbush-bullish-message-tsmc-stock-152355570.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Nasdaq Composite Today: What Investors Need to Know at the Opening Bell",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nasdaq-composite-today-investors-know-145610254.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=AMD&newsCount=6&quotesCount=0",
-      "source_sha256": "4d7c18d4df4a2446a6f8f558f30c28ca81c34fb5fe75a8affafb336b4dac0cbb"
+      "source_sha256": "bde0f865a523b429634414c07ade2218199582855f5442966d4f69e10df59170"
     },
     "dislocation": {
       "dislocation_type": "ALIGNED",
@@ -358,55 +374,93 @@
       "label": "Current Live FRED Curve & Observed EBITDA",
       "stressed_net_leverage_x": -0.78,
       "stressed_int_cov_x": 85.06,
-      "stressed_rating": "A",
+      "stressed_rating": "A+",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 221.94,
-      "implied_return_pct": -53.5
+      "stressed_target_price": 228.3,
+      "implied_return_pct": -52.0
     },
     {
       "scenario_id": "RATES_PLUS_150",
       "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
       "stressed_net_leverage_x": -0.81,
       "stressed_int_cov_x": 61.67,
-      "stressed_rating": "A",
+      "stressed_rating": "A+",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 193.09,
-      "implied_return_pct": -59.5
+      "stressed_target_price": 198.62,
+      "implied_return_pct": -58.3
     },
     {
       "scenario_id": "RECESSION_SHOCK",
       "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
       "stressed_net_leverage_x": -0.98,
       "stressed_int_cov_x": 55.95,
-      "stressed_rating": "A-",
+      "stressed_rating": "A",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 159.8,
-      "implied_return_pct": -66.5
+      "stressed_target_price": 164.38,
+      "implied_return_pct": -65.5
     },
     {
       "scenario_id": "REFI_CRUNCH",
       "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
       "stressed_net_leverage_x": -0.89,
       "stressed_int_cov_x": 48.59,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 178.07,
+      "implied_return_pct": -62.6
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Supply Chain / AI CapEx & Power Shock (High Exposure)",
+      "stressed_net_leverage_x": -0.95,
+      "stressed_int_cov_x": 60.02,
       "stressed_rating": "A",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 173.11,
-      "implied_return_pct": -63.7
+      "stressed_target_price": 173.51,
+      "implied_return_pct": -63.5
     }
   ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
     "edgar_source_sha256": "dcde3491321ccee802ee64ede0c7253ea4f7e4708709122b685ba2a1d7488be8",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AMD?range=1y&interval=1d",
-    "quote_source_sha256": "1aba6beaa0f129da24c8cec2cb4dc83a1552bac93b15c8c953b517ed406aa4b1",
-    "consensus_source_sha256": "811b13a18b27ceea2d0a90b907e0ce4d403493c6a235cbb66b4524be60f2765f",
+    "quote_source_sha256": "e7ac79fbff52f28e2a415b37a5544d5f7a76faf21d50b75d0750d05ad218b794",
+    "consensus_source_sha256": "43c3ee3a173ef3f406bb67716ad043c729f2032584db2b7ea927c09c68f1f6f1",
     "sec_8k_source_sha256": "52cdbe2a661456d66d72c69bee5104e7ca19bf1317044cf8924f715686827874",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "9311732a6725b5528e83d25ed2a8025ec51b394d03818f13189b456d3d7aab4f"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "73c8c5e5cc0ca6c10f5ec8afc53a99796374c4b63547b340cb06529ef9c8d9f2"
+  },
+  "business_profile": {
+    "sub_industry": "Data Center GPUs & Server CPUs",
+    "tech_segment": "AI Silicon & Semis",
+    "is_data_center_ai": true,
+    "supply_chain_exposure": "High",
+    "cyclicality_profile": "Moderate-Cyclical (Semis High, Enterprise SaaS Low)",
+    "secular_driver": "Generative AI infrastructure capex, cloud migration, and cybersecurity consolidation",
+    "supply_chain_channel": "Leading-edge Taiwan foundry (CoWoS/HBM) & sovereign export controls",
+    "strengths": [
+      "High profitability: 32.2% EBITDA margin vs. corporate peers.",
+      "Fortress balance sheet: -0.78x net leverage.",
+      "Strong market-implied credit cushion (Merton DD 6.60\u03c3).",
+      "Robust free cash flow conversion (19.4% FCF margin)."
+    ],
+    "weaknesses": [
+      "Rich market pricing: -52.0% implied downside vs. deterministic target ($228.30).",
+      "High exogenous supply-chain sensitivity: Leading-edge Taiwan foundry (CoWoS/HBM) & sovereign export controls.",
+      "High trailing equity drawdown (-37.7% 1Y max DD)."
+    ],
+    "peer_tickers": [
+      "AAPL",
+      "MSFT",
+      "NVDA",
+      "ORCL",
+      "MU"
+    ]
   }
 }

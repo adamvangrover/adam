@@ -1,94 +1,1893 @@
-# Institutional Coverage Universe (60 Issuers + 11 Macro/Credit Series)
-# Covers AAA/AA/A/BBB Investment Grade, Crossover, BB, Single-B, and CCC / Stressed credits.
-version: "2026.12-v2-60"
-edgar_user_agent: "AdamFinancialOS contact@adamfinancialos.org"
-
+version: 2026.12-v30.3-120
+edgar_user_agent: AdamFinancialOS contact@adamfinancialos.org
 macro_series:
-  - { id: SOFR, name: "Secured Overnight Financing Rate (SOFR)", unit: percent, category: rates }
-  - { id: DGS2, name: "US 2-Year Treasury Yield", unit: percent, category: rates }
-  - { id: DGS10, name: "US 10-Year Treasury Yield", unit: percent, category: rates }
-  - { id: DGS30, name: "US 30-Year Treasury Yield", unit: percent, category: rates }
-  - { id: T10Y2Y, name: "US 10Y-2Y Treasury Curve Spread", unit: percent, category: curve }
-  - { id: BAMLC0A0CM, name: "ICE BofA US Corporate IG OAS", unit: percent, category: credit_spreads }
-  - { id: BAMLH0A0HYM2, name: "ICE BofA US High Yield Master II OAS", unit: percent, category: credit_spreads }
-  - { id: BAMLH0A1HYBB, name: "ICE BofA BB US High Yield OAS", unit: percent, category: credit_spreads }
-  - { id: BAMLH0A2HYB, name: "ICE BofA Single-B US High Yield OAS", unit: percent, category: credit_spreads }
-  - { id: BAMLH0A3HYC, name: "ICE BofA CCC & Lower US High Yield OAS", unit: percent, category: credit_spreads }
-  - { id: VIXCLS, name: "CBOE Volatility Index (VIX)", unit: index, category: volatility }
-
+- id: SOFR
+  name: Secured Overnight Financing Rate (SOFR)
+  unit: percent
+  category: rates
+- id: DGS2
+  name: US 2-Year Treasury Yield
+  unit: percent
+  category: rates
+- id: DGS10
+  name: US 10-Year Treasury Yield
+  unit: percent
+  category: rates
+- id: DGS30
+  name: US 30-Year Treasury Yield
+  unit: percent
+  category: rates
+- id: T10Y2Y
+  name: US 10Y-2Y Treasury Curve Spread
+  unit: percent
+  category: curve
+- id: BAMLC0A0CM
+  name: ICE BofA US Corporate IG OAS
+  unit: percent
+  category: credit_spreads
+- id: BAMLH0A0HYM2
+  name: ICE BofA US High Yield Master II OAS
+  unit: percent
+  category: credit_spreads
+- id: BAMLH0A1HYBB
+  name: ICE BofA BB US High Yield OAS
+  unit: percent
+  category: credit_spreads
+- id: BAMLH0A2HYB
+  name: ICE BofA Single-B US High Yield OAS
+  unit: percent
+  category: credit_spreads
+- id: BAMLH0A3HYC
+  name: ICE BofA CCC & Lower US High Yield OAS
+  unit: percent
+  category: credit_spreads
+- id: VIXCLS
+  name: CBOE Volatility Index (VIX)
+  unit: index
+  category: volatility
 issuers:
-  # --- 1. Technology, Cloud & AI Infrastructure (12) ---
-  - { ticker: AAPL, name: "Apple Inc.", cik: "0000320193", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 23.0, beta: 1.15, terminal_growth: 0.032, tax_rate: 0.16 }
-  - { ticker: MSFT, name: "Microsoft Corp.", cik: "0000789019", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 1, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 24.0, beta: 1.05, terminal_growth: 0.035, tax_rate: 0.18 }
-  - { ticker: NVDA, name: "NVIDIA Corp.", cik: "0001045810", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 26.0, beta: 1.50, terminal_growth: 0.040, tax_rate: 0.15 }
-  - { ticker: AMZN, name: "Amazon.com Inc.", cik: "0001018724", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.5, beta: 1.20, terminal_growth: 0.035, tax_rate: 0.19 }
-  - { ticker: GOOGL, name: "Alphabet Inc.", cik: "0001652044", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 17.0, beta: 1.10, terminal_growth: 0.035, tax_rate: 0.17 }
-  - { ticker: META, name: "Meta Platforms Inc.", cik: "0001326801", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 16.5, beta: 1.25, terminal_growth: 0.035, tax_rate: 0.17 }
-  - { ticker: ORCL, name: "Oracle Corp.", cik: "0001341439", sector: "Technology & AI", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 17.5, beta: 1.10, terminal_growth: 0.030, tax_rate: 0.19 }
-  - { ticker: MU, name: "Micron Technology Inc.", cik: "0000723125", sector: "Technology & AI", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 10.5, beta: 1.35, terminal_growth: 0.030, tax_rate: 0.18 }
-  - { ticker: AVGO, name: "Broadcom Inc.", cik: "0001730168", sector: "Technology & AI", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 21.0, beta: 1.20, terminal_growth: 0.035, tax_rate: 0.15 }
-  - { ticker: AMD, name: "Advanced Micro Devices Inc.", cik: "0000002488", sector: "Technology & AI", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 22.0, beta: 1.50, terminal_growth: 0.035, tax_rate: 0.16 }
-  - { ticker: UBER, name: "Uber Technologies Inc.", cik: "0001543151", sector: "Technology & AI", credit_tier: "CROSSOVER", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.0, beta: 1.30, terminal_growth: 0.035, tax_rate: 0.20 }
-  - { ticker: SNAP, name: "Snap Inc.", cik: "0001564408", sector: "Technology & AI", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.0, beta: 1.65, terminal_growth: 0.025, tax_rate: 0.21 }
-
-  # --- 2. Telecom, Cable & Media / Leveraged BSL & CCC (8) ---
-  - { ticker: CHTR, name: "Charter Communications Inc.", cik: "0001091667", sector: "Telecom & Media", credit_tier: "LEVERAGED_BSL", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 1.15, terminal_growth: 0.015, tax_rate: 0.23 }
-  - { ticker: SIRI, name: "Sirius XM Holdings Inc.", cik: "0000908937", sector: "Telecom & Media", credit_tier: "LEVERAGED_BSL", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 1.10, terminal_growth: 0.015, tax_rate: 0.23 }
-  - { ticker: T, name: "AT&T Inc.", cik: "0000732717", sector: "Telecom & Media", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.2, beta: 0.75, terminal_growth: 0.015, tax_rate: 0.22 }
-  - { ticker: VZ, name: "Verizon Communications Inc.", cik: "0000732712", sector: "Telecom & Media", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.4, beta: 0.65, terminal_growth: 0.015, tax_rate: 0.22 }
-  - { ticker: NFLX, name: "Netflix Inc.", cik: "0001065280", sector: "Telecom & Media", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 20.0, beta: 1.25, terminal_growth: 0.035, tax_rate: 0.16 }
-  - { ticker: DIS, name: "Walt Disney Co.", cik: "0001744489", sector: "Telecom & Media", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.5, beta: 1.15, terminal_growth: 0.025, tax_rate: 0.22 }
-  - { ticker: LUMN, name: "Lumen Technologies Inc.", cik: "0000018926", sector: "Telecom & Media", credit_tier: "CCC_STRESSED", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.0, beta: 1.55, terminal_growth: 0.005, tax_rate: 0.23 }
-  - { ticker: AMC, name: "AMC Entertainment Holdings Inc.", cik: "0001411579", sector: "Telecom & Media", credit_tier: "CCC_STRESSED", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.0, beta: 1.85, terminal_growth: 0.010, tax_rate: 0.21 }
-
-  # --- 3. Healthcare, Hospitals & Pharma / IG to CCC (8) ---
-  - { ticker: HCA, name: "HCA Healthcare Inc.", cik: "0000860730", sector: "Healthcare", credit_tier: "CROSSOVER", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 10.5, beta: 1.05, terminal_growth: 0.025, tax_rate: 0.22 }
-  - { ticker: UNH, name: "UnitedHealth Group Inc.", cik: "0000731766", sector: "Healthcare", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 13.5, beta: 0.75, terminal_growth: 0.030, tax_rate: 0.21 }
-  - { ticker: JNJ, name: "Johnson & Johnson", cik: "0000200406", sector: "Healthcare", credit_tier: "IG_ANCHOR", cicra: 1, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 14.0, beta: 0.60, terminal_growth: 0.025, tax_rate: 0.18 }
-  - { ticker: CVS, name: "CVS Health Corp.", cik: "0000064803", sector: "Healthcare", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.5, beta: 0.80, terminal_growth: 0.020, tax_rate: 0.23 }
-  - { ticker: LLY, name: "Eli Lilly & Co.", cik: "0000059478", sector: "Healthcare", credit_tier: "IG_ANCHOR", cicra: 1, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 25.0, beta: 0.70, terminal_growth: 0.035, tax_rate: 0.17 }
-  - { ticker: THC, name: "Tenet Healthcare Corp.", cik: "0000070318", sector: "Healthcare", credit_tier: "LEVERAGED_BSL", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.5, beta: 1.25, terminal_growth: 0.022, tax_rate: 0.23 }
-  - { ticker: CYH, name: "Community Health Systems Inc.", cik: "0001108109", sector: "Healthcare", credit_tier: "CCC_STRESSED", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 1.75, terminal_growth: 0.015, tax_rate: 0.23 }
-  - { ticker: BHC, name: "Bausch Health Companies Inc.", cik: "0000885590", sector: "Healthcare", credit_tier: "CCC_STRESSED", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.0, beta: 1.50, terminal_growth: 0.010, tax_rate: 0.22 }
-
-  # --- 4. Travel, Gaming & Leisure / HY & BB/B Benchmarks (8) ---
-  - { ticker: CCL, name: "Carnival Corp.", cik: "0000815097", sector: "Travel & Gaming", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 9.0, beta: 1.65, terminal_growth: 0.020, tax_rate: 0.12 }
-  - { ticker: RCL, name: "Royal Caribbean Cruises Ltd.", cik: "0000884887", sector: "Travel & Gaming", credit_tier: "CROSSOVER", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 11.0, beta: 1.55, terminal_growth: 0.025, tax_rate: 0.10 }
-  - { ticker: NCLH, name: "Norwegian Cruise Line Holdings Ltd.", cik: "0001513761", sector: "Travel & Gaming", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.8, beta: 1.75, terminal_growth: 0.020, tax_rate: 0.10 }
-  - { ticker: DAL, name: "Delta Air Lines Inc.", cik: "0000027904", sector: "Travel & Gaming", credit_tier: "CROSSOVER", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.8, beta: 1.35, terminal_growth: 0.020, tax_rate: 0.22 }
-  - { ticker: UAL, name: "United Airlines Holdings Inc.", cik: "0000100517", sector: "Travel & Gaming", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.45, terminal_growth: 0.020, tax_rate: 0.22 }
-  - { ticker: AAL, name: "American Airlines Group Inc.", cik: "0000006201", sector: "Travel & Gaming", credit_tier: "HY_SINGLE_B", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.2, beta: 1.60, terminal_growth: 0.015, tax_rate: 0.22 }
-  - { ticker: MGM, name: "MGM Resorts International", cik: "0000789570", sector: "Travel & Gaming", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.5, beta: 1.45, terminal_growth: 0.020, tax_rate: 0.22 }
-  - { ticker: CZR, name: "Caesars Entertainment Inc.", cik: "0001590895", sector: "Travel & Gaming", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.2, beta: 1.65, terminal_growth: 0.018, tax_rate: 0.22 }
-
-  # --- 5. Autos, Mobility & EV / IG to CCC (6) ---
-  - { ticker: F, name: "Ford Motor Co.", cik: "0000037996", sector: "Autos & Mobility", credit_tier: "CROSSOVER", cicra: 4, has_captive_finance: true, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.35, terminal_growth: 0.015, tax_rate: 0.20 }
-  - { ticker: GM, name: "General Motors Co.", cik: "0001467858", sector: "Autos & Mobility", credit_tier: "IG_CORE", cicra: 4, has_captive_finance: true, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.30, terminal_growth: 0.015, tax_rate: 0.19 }
-  - { ticker: GT, name: "Goodyear Tire & Rubber Co.", cik: "0000042582", sector: "Autos & Mobility", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.0, beta: 1.50, terminal_growth: 0.015, tax_rate: 0.22 }
-  - { ticker: CVNA, name: "Carvana Co.", cik: "0001690820", sector: "Autos & Mobility", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.0, beta: 2.10, terminal_growth: 0.030, tax_rate: 0.21 }
-  - { ticker: RIVN, name: "Rivian Automotive Inc.", cik: "0001874178", sector: "Autos & Mobility", credit_tier: "HY_SINGLE_B", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 10.0, beta: 1.90, terminal_growth: 0.030, tax_rate: 0.21 }
-  - { ticker: LCID, name: "Lucid Group Inc.", cik: "0001811210", sector: "Autos & Mobility", credit_tier: "CCC_STRESSED", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 9.0, beta: 1.85, terminal_growth: 0.025, tax_rate: 0.21 }
-
-  # --- 6. Energy, Metals & Industrials / IG to Single-B (8) ---
-  - { ticker: XOM, name: "Exxon Mobil Corp.", cik: "0000034088", alt_cik: "0002115436", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 0.90, terminal_growth: 0.020, tax_rate: 0.28 }
-  - { ticker: CVX, name: "Chevron Corp.", cik: "0000093410", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 0.95, terminal_growth: 0.020, tax_rate: 0.28 }
-  - { ticker: OXY, name: "Occidental Petroleum Corp.", cik: "0000797468", sector: "Energy & Industrials", credit_tier: "CROSSOVER", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.25, terminal_growth: 0.015, tax_rate: 0.25 }
-  - { ticker: APA, name: "APA Corp.", cik: "0001841666", sector: "Energy & Industrials", credit_tier: "CROSSOVER", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 5.5, beta: 1.40, terminal_growth: 0.015, tax_rate: 0.26 }
-  - { ticker: RIG, name: "Transocean Ltd.", cik: "0001451505", sector: "Energy & Industrials", credit_tier: "HY_SINGLE_B", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.75, terminal_growth: 0.010, tax_rate: 0.20 }
-  - { ticker: CLF, name: "Cleveland-Cliffs Inc.", cik: "0000764065", sector: "Energy & Industrials", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.65, terminal_growth: 0.015, tax_rate: 0.22 }
-  - { ticker: BA, name: "Boeing Co.", cik: "0000012927", sector: "Energy & Industrials", credit_tier: "CROSSOVER", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 14.0, beta: 1.40, terminal_growth: 0.025, tax_rate: 0.21 }
-  - { ticker: CAT, name: "Caterpillar Inc.", cik: "0000018230", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", cicra: 3, has_captive_finance: true, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 13.5, beta: 1.10, terminal_growth: 0.025, tax_rate: 0.22 }
-
-  # --- 7. Financials, Alts & Digital Markets (5) ---
-  - { ticker: JPM, name: "JPMorgan Chase & Co.", cik: "0000019617", sector: "Financials & Alts", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.5, beta: 1.10, terminal_growth: 0.025, tax_rate: 0.21, is_financial: true }
-  - { ticker: GS, name: "Goldman Sachs Group Inc.", cik: "0000886982", sector: "Financials & Alts", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.0, beta: 1.30, terminal_growth: 0.025, tax_rate: 0.22, is_financial: true }
-  - { ticker: BLK, name: "BlackRock Inc.", cik: "0001364742", alt_cik: "0002012383", sector: "Financials & Alts", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.0, beta: 1.20, terminal_growth: 0.030, tax_rate: 0.23, is_financial: true }
-  - { ticker: BX, name: "Blackstone Inc.", cik: "0001393818", sector: "Financials & Alts", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 20.0, beta: 1.35, terminal_growth: 0.035, tax_rate: 0.20, is_financial: true }
-  - { ticker: COIN, name: "Coinbase Global Inc.", cik: "0001679788", sector: "Financials & Alts", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 16.0, beta: 2.10, terminal_growth: 0.030, tax_rate: 0.21 }
-
-  # --- 8. Consumer Retail & Luxury/Gaming (5) ---
-  - { ticker: WMT, name: "Walmart Inc.", cik: "0000104169", sector: "Consumer & Retail", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 15.0, beta: 0.65, terminal_growth: 0.025, tax_rate: 0.24 }
-  - { ticker: COST, name: "Costco Wholesale Corp.", cik: "0000909832", sector: "Consumer & Retail", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 24.0, beta: 0.80, terminal_growth: 0.030, tax_rate: 0.25 }
-  - { ticker: WYNN, name: "Wynn Resorts Ltd.", cik: "0001174922", sector: "Consumer & Retail", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 9.5, beta: 1.45, terminal_growth: 0.020, tax_rate: 0.18 }
-  - { ticker: M, name: "Macy's Inc.", cik: "0000794367", sector: "Consumer & Retail", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 5.8, beta: 1.50, terminal_growth: 0.005, tax_rate: 0.24 }
-  - { ticker: KSS, name: "Kohl's Corp.", cik: "0000885639", sector: "Consumer & Retail", credit_tier: "HY_SINGLE_B", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 5.5, beta: 1.65, terminal_growth: 0.000, tax_rate: 0.24 }
+- ticker: AAPL
+  name: Apple Inc.
+  cik: 0000320193
+  sector: Information Technology
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 23.0
+  beta: 1.15
+  terminal_growth: 0.032
+  tax_rate: 0.16
+  sub_industry: Consumer Hardware & Ecosystem
+  tech_segment: Hyperscaler
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: MSFT
+  name: Microsoft Corp.
+  cik: 0000789019
+  sector: Information Technology
+  credit_tier: IG_ANCHOR
+  cicra: 1
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 24.0
+  beta: 1.05
+  terminal_growth: 0.035
+  tax_rate: 0.18
+  sub_industry: Hyperscale Cloud & Enterprise OS
+  tech_segment: Hyperscaler
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: NVDA
+  name: NVIDIA Corp.
+  cik: 0001045810
+  sector: Information Technology
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 26.0
+  beta: 1.5
+  terminal_growth: 0.04
+  tax_rate: 0.15
+  sub_industry: AI Silicon & Accelerated Compute
+  tech_segment: AI Silicon & Semis
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: AMZN
+  name: Amazon.com Inc.
+  cik: 0001018724
+  sector: Consumer Discretionary
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.5
+  beta: 1.2
+  terminal_growth: 0.035
+  tax_rate: 0.19
+  sub_industry: Hyperscale Cloud (AWS) & E-Commerce
+  tech_segment: Hyperscaler
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: GOOGL
+  name: Alphabet Inc.
+  cik: '0001652044'
+  sector: Communication Services
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 17.0
+  beta: 1.1
+  terminal_growth: 0.035
+  tax_rate: 0.17
+  sub_industry: Digital Ads & Hyperscale Cloud (GCP)
+  tech_segment: Hyperscaler
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: META
+  name: Meta Platforms Inc.
+  cik: 0001326801
+  sector: Communication Services
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 16.5
+  beta: 1.25
+  terminal_growth: 0.035
+  tax_rate: 0.17
+  sub_industry: Social Platforms & AI Ad Infrastructure
+  tech_segment: Hyperscaler
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: ORCL
+  name: Oracle Corp.
+  cik: 0001341439
+  sector: Information Technology
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 17.5
+  beta: 1.1
+  terminal_growth: 0.03
+  tax_rate: 0.19
+  sub_industry: Enterprise DB & OCI AI Clusters
+  tech_segment: Hyperscaler
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: MU
+  name: Micron Technology Inc.
+  cik: '0000723125'
+  sector: Information Technology
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 10.5
+  beta: 1.35
+  terminal_growth: 0.03
+  tax_rate: 0.18
+  sub_industry: HBM & DRAM Memory Semiconductors
+  tech_segment: AI Silicon & Semis
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: AVGO
+  name: Broadcom Inc.
+  cik: 0001730168
+  sector: Information Technology
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 21.0
+  beta: 1.2
+  terminal_growth: 0.035
+  tax_rate: 0.15
+  sub_industry: Custom AI ASICs, Networking & Software
+  tech_segment: Networking & Systems
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: AMD
+  name: Advanced Micro Devices Inc.
+  cik: 0000002488
+  sector: Information Technology
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 22.0
+  beta: 1.5
+  terminal_growth: 0.035
+  tax_rate: 0.16
+  sub_industry: Data Center GPUs & Server CPUs
+  tech_segment: AI Silicon & Semis
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: UBER
+  name: Uber Technologies Inc.
+  cik: '0001543151'
+  sector: Industrials
+  credit_tier: CROSSOVER
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 1.3
+  terminal_growth: 0.035
+  tax_rate: 0.2
+  sub_industry: Mobility & Delivery Platforms
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: SNAP
+  name: Snap Inc.
+  cik: 0001564408
+  sector: Communication Services
+  credit_tier: HY_SINGLE_B
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 12.0
+  beta: 1.65
+  terminal_growth: 0.025
+  tax_rate: 0.21
+  sub_industry: Digital Advertising & Social Media
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: CHTR
+  name: Charter Communications Inc.
+  cik: 0001091667
+  sector: Communication Services
+  credit_tier: LEVERAGED_BSL
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.5
+  beta: 1.15
+  terminal_growth: 0.015
+  tax_rate: 0.23
+  sub_industry: Cable Broadband & Video
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: SIRI
+  name: Sirius XM Holdings Inc.
+  cik: 0000908937
+  sector: Communication Services
+  credit_tier: LEVERAGED_BSL
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.5
+  beta: 1.1
+  terminal_growth: 0.015
+  tax_rate: 0.23
+  sub_industry: Satellite & In-Car Audio
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: T
+  name: AT&T Inc.
+  cik: '0000732717'
+  sector: Communication Services
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.2
+  beta: 0.75
+  terminal_growth: 0.015
+  tax_rate: 0.22
+  sub_industry: Wireless & Fiber Telecom
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: VZ
+  name: Verizon Communications Inc.
+  cik: '0000732712'
+  sector: Communication Services
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.4
+  beta: 0.65
+  terminal_growth: 0.015
+  tax_rate: 0.22
+  sub_industry: Wireless & Broadband Telecom
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: NFLX
+  name: Netflix Inc.
+  cik: 0001065280
+  sector: Communication Services
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 20.0
+  beta: 1.25
+  terminal_growth: 0.035
+  tax_rate: 0.16
+  sub_industry: Global Streaming Media
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: DIS
+  name: Walt Disney Co.
+  cik: 0001744489
+  sector: Communication Services
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 12.5
+  beta: 1.15
+  terminal_growth: 0.025
+  tax_rate: 0.22
+  sub_industry: Media, Parks & Entertainment
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: LUMN
+  name: Lumen Technologies Inc.
+  cik: 0000018926
+  sector: Communication Services
+  credit_tier: CCC_STRESSED
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.0
+  beta: 1.55
+  terminal_growth: 0.005
+  tax_rate: 0.23
+  sub_industry: Enterprise Fiber & AI Connectivity
+  tech_segment: Networking & Systems
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: AMC
+  name: AMC Entertainment Holdings Inc.
+  cik: 0001411579
+  sector: Communication Services
+  credit_tier: CCC_STRESSED
+  cicra: 5
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.0
+  beta: 1.85
+  terminal_growth: 0.01
+  tax_rate: 0.21
+  sub_industry: Theatrical Exhibition
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: HCA
+  name: HCA Healthcare Inc.
+  cik: 0000860730
+  sector: Health Care
+  credit_tier: CROSSOVER
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 10.5
+  beta: 1.05
+  terminal_growth: 0.025
+  tax_rate: 0.22
+  sub_industry: Acute Care Hospital Operators
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: UNH
+  name: UnitedHealth Group Inc.
+  cik: '0000731766'
+  sector: Health Care
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.5
+  beta: 0.75
+  terminal_growth: 0.03
+  tax_rate: 0.21
+  sub_industry: Managed Care & Health Services
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: JNJ
+  name: Johnson & Johnson
+  cik: '0000200406'
+  sector: Health Care
+  credit_tier: IG_ANCHOR
+  cicra: 1
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.0
+  beta: 0.6
+  terminal_growth: 0.025
+  tax_rate: 0.18
+  sub_industry: Innovative Medicine & MedTech
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: CVS
+  name: CVS Health Corp.
+  cik: 0000064803
+  sector: Health Care
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 8.5
+  beta: 0.8
+  terminal_growth: 0.02
+  tax_rate: 0.23
+  sub_industry: Integrated PBM, Payor & Pharmacy
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: LLY
+  name: Eli Lilly & Co.
+  cik: 0000059478
+  sector: Health Care
+  credit_tier: IG_ANCHOR
+  cicra: 1
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 25.0
+  beta: 0.7
+  terminal_growth: 0.035
+  tax_rate: 0.17
+  sub_industry: Biopharma & Metabolic (GLP-1)
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: THC
+  name: Tenet Healthcare Corp.
+  cik: 0000070318
+  sector: Health Care
+  credit_tier: LEVERAGED_BSL
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 8.5
+  beta: 1.25
+  terminal_growth: 0.022
+  tax_rate: 0.23
+  sub_industry: Hospitals & Ambulatory Surgery
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: CYH
+  name: Community Health Systems Inc.
+  cik: 0001108109
+  sector: Health Care
+  credit_tier: CCC_STRESSED
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.5
+  beta: 1.75
+  terminal_growth: 0.015
+  tax_rate: 0.23
+  sub_industry: Leveraged Regional Hospitals
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: BHC
+  name: Bausch Health Companies Inc.
+  cik: 0000885590
+  sector: Health Care
+  credit_tier: CCC_STRESSED
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.0
+  beta: 1.5
+  terminal_growth: 0.01
+  tax_rate: 0.22
+  sub_industry: Specialty Pharma & Eye Health
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: CCL
+  name: Carnival Corp.
+  cik: 0000815097
+  sector: Consumer Discretionary
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.0
+  beta: 1.65
+  terminal_growth: 0.02
+  tax_rate: 0.12
+  sub_industry: Global Cruise Lines
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: RCL
+  name: Royal Caribbean Cruises Ltd.
+  cik: 0000884887
+  sector: Consumer Discretionary
+  credit_tier: CROSSOVER
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 11.0
+  beta: 1.55
+  terminal_growth: 0.025
+  tax_rate: 0.1
+  sub_industry: Global Cruise Lines
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: NCLH
+  name: Norwegian Cruise Line Holdings Ltd.
+  cik: '0001513761'
+  sector: Consumer Discretionary
+  credit_tier: HY_SINGLE_B
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 8.8
+  beta: 1.75
+  terminal_growth: 0.02
+  tax_rate: 0.1
+  sub_industry: Global Cruise Lines
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: DAL
+  name: Delta Air Lines Inc.
+  cik: 0000027904
+  sector: Industrials
+  credit_tier: CROSSOVER
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.8
+  beta: 1.35
+  terminal_growth: 0.02
+  tax_rate: 0.22
+  sub_industry: Network Passenger Airlines
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: UAL
+  name: United Airlines Holdings Inc.
+  cik: '0000100517'
+  sector: Industrials
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.5
+  beta: 1.45
+  terminal_growth: 0.02
+  tax_rate: 0.22
+  sub_industry: Network Passenger Airlines
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: AAL
+  name: American Airlines Group Inc.
+  cik: '0000006201'
+  sector: Industrials
+  credit_tier: HY_SINGLE_B
+  cicra: 5
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.2
+  beta: 1.6
+  terminal_growth: 0.015
+  tax_rate: 0.22
+  sub_industry: Leveraged Passenger Airlines
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: MGM
+  name: MGM Resorts International
+  cik: 0000789570
+  sector: Consumer Discretionary
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 8.5
+  beta: 1.45
+  terminal_growth: 0.02
+  tax_rate: 0.22
+  sub_industry: Destination Resorts & iGaming
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: CZR
+  name: Caesars Entertainment Inc.
+  cik: 0001590895
+  sector: Consumer Discretionary
+  credit_tier: HY_SINGLE_B
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 8.2
+  beta: 1.65
+  terminal_growth: 0.018
+  tax_rate: 0.22
+  sub_industry: Regional & Strip Gaming
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: F
+  name: Ford Motor Co.
+  cik: 0000037996
+  sector: Consumer Discretionary
+  credit_tier: CROSSOVER
+  cicra: 4
+  has_captive_finance: true
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.5
+  beta: 1.35
+  terminal_growth: 0.015
+  tax_rate: 0.2
+  sub_industry: Legacy OEM & Commercial Auto
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: GM
+  name: General Motors Co.
+  cik: 0001467858
+  sector: Consumer Discretionary
+  credit_tier: IG_CORE
+  cicra: 4
+  has_captive_finance: true
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.5
+  beta: 1.3
+  terminal_growth: 0.015
+  tax_rate: 0.19
+  sub_industry: Legacy OEM & Autonomous Mobility
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: GT
+  name: Goodyear Tire & Rubber Co.
+  cik: 0000042582
+  sector: Consumer Discretionary
+  credit_tier: HY_SINGLE_B
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.0
+  beta: 1.5
+  terminal_growth: 0.015
+  tax_rate: 0.22
+  sub_industry: Replacement & OEM Tires
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: CVNA
+  name: Carvana Co.
+  cik: 0001690820
+  sector: Consumer Discretionary
+  credit_tier: HY_SINGLE_B
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 2.1
+  terminal_growth: 0.03
+  tax_rate: 0.21
+  sub_industry: Online Used Auto Retail
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: RIVN
+  name: Rivian Automotive Inc.
+  cik: 0001874178
+  sector: Consumer Discretionary
+  credit_tier: HY_SINGLE_B
+  cicra: 5
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 10.0
+  beta: 1.9
+  terminal_growth: 0.03
+  tax_rate: 0.21
+  sub_industry: Pure-Play EV Manufacturing
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: LCID
+  name: Lucid Group Inc.
+  cik: 0001811210
+  sector: Consumer Discretionary
+  credit_tier: CCC_STRESSED
+  cicra: 5
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.0
+  beta: 1.85
+  terminal_growth: 0.025
+  tax_rate: 0.21
+  sub_industry: Luxury EV Manufacturing
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: XOM
+  name: Exxon Mobil Corp.
+  cik: 0000034088
+  alt_cik: '0002115436'
+  sector: Energy
+  credit_tier: IG_ANCHOR
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.5
+  beta: 0.9
+  terminal_growth: 0.02
+  tax_rate: 0.28
+  sub_industry: Integrated Oil, Gas & Refining
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: CVX
+  name: Chevron Corp.
+  cik: 0000093410
+  sector: Energy
+  credit_tier: IG_ANCHOR
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.5
+  beta: 0.95
+  terminal_growth: 0.02
+  tax_rate: 0.28
+  sub_industry: Integrated Oil & Gas
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: OXY
+  name: Occidental Petroleum Corp.
+  cik: 0000797468
+  sector: Energy
+  credit_tier: CROSSOVER
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.5
+  beta: 1.25
+  terminal_growth: 0.015
+  tax_rate: 0.25
+  sub_industry: Permian E&P & Carbon Capture
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: APA
+  name: APA Corp.
+  cik: 0001841666
+  sector: Energy
+  credit_tier: CROSSOVER
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 5.5
+  beta: 1.4
+  terminal_growth: 0.015
+  tax_rate: 0.26
+  sub_industry: Independent Oil & Gas E&P
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: RIG
+  name: Transocean Ltd.
+  cik: '0001451505'
+  sector: Energy
+  credit_tier: HY_SINGLE_B
+  cicra: 5
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.5
+  beta: 1.75
+  terminal_growth: 0.01
+  tax_rate: 0.2
+  sub_industry: Offshore Contract Drilling
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: CLF
+  name: Cleveland-Cliffs Inc.
+  cik: '0000764065'
+  sector: Materials
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.5
+  beta: 1.65
+  terminal_growth: 0.015
+  tax_rate: 0.22
+  sub_industry: Integrated Flat-Rolled Steel
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: BA
+  name: Boeing Co.
+  cik: 0000012927
+  sector: Industrials
+  credit_tier: CROSSOVER
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.0
+  beta: 1.4
+  terminal_growth: 0.025
+  tax_rate: 0.21
+  sub_industry: Commercial Airframes & Defense
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: CAT
+  name: Caterpillar Inc.
+  cik: 0000018230
+  sector: Industrials
+  credit_tier: IG_ANCHOR
+  cicra: 3
+  has_captive_finance: true
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.5
+  beta: 1.1
+  terminal_growth: 0.025
+  tax_rate: 0.22
+  sub_industry: Heavy Machinery & Power Generation
+  tech_segment: AI Infra & Cooling
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: JPM
+  name: JPMorgan Chase & Co.
+  cik: 0000019617
+  sector: Financials
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 12.5
+  beta: 1.1
+  terminal_growth: 0.025
+  tax_rate: 0.21
+  is_financial: true
+  sub_industry: Global Systemically Important Bank
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: GS
+  name: Goldman Sachs Group Inc.
+  cik: 0000886982
+  sector: Financials
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 12.0
+  beta: 1.3
+  terminal_growth: 0.025
+  tax_rate: 0.22
+  is_financial: true
+  sub_industry: Investment Banking & Markets
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: BLK
+  name: BlackRock Inc.
+  cik: '0001364742'
+  alt_cik: 0002012383
+  sector: Financials
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 1.2
+  terminal_growth: 0.03
+  tax_rate: 0.23
+  is_financial: true
+  sub_industry: Global Asset Management & Aladdin
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: BX
+  name: Blackstone Inc.
+  cik: 0001393818
+  sector: Financials
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 20.0
+  beta: 1.35
+  terminal_growth: 0.035
+  tax_rate: 0.2
+  is_financial: true
+  sub_industry: Alternative Asset Management
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: COIN
+  name: Coinbase Global Inc.
+  cik: 0001679788
+  sector: Financials
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 16.0
+  beta: 2.1
+  terminal_growth: 0.03
+  tax_rate: 0.21
+  sub_industry: Digital Asset Exchange & Custody
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: WMT
+  name: Walmart Inc.
+  cik: 0000104169
+  sector: Consumer Staples
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 15.0
+  beta: 0.65
+  terminal_growth: 0.025
+  tax_rate: 0.24
+  sub_industry: Omnichannel Mass Retail
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: COST
+  name: Costco Wholesale Corp.
+  cik: 0000909832
+  sector: Consumer Staples
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 24.0
+  beta: 0.8
+  terminal_growth: 0.03
+  tax_rate: 0.25
+  sub_industry: Membership Warehouse Clubs
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: WYNN
+  name: Wynn Resorts Ltd.
+  cik: 0001174922
+  sector: Consumer Discretionary
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.5
+  beta: 1.45
+  terminal_growth: 0.02
+  tax_rate: 0.18
+  sub_industry: Luxury Gaming & Macau Resorts
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: M
+  name: Macy's Inc.
+  cik: 0000794367
+  sector: Consumer Discretionary
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 5.8
+  beta: 1.5
+  terminal_growth: 0.005
+  tax_rate: 0.24
+  sub_industry: Department Store Retail
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: KSS
+  name: Kohl's Corp.
+  cik: 0000885639
+  sector: Consumer Discretionary
+  credit_tier: HY_SINGLE_B
+  cicra: 5
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 5.5
+  beta: 1.65
+  terminal_growth: 0.0
+  tax_rate: 0.24
+  sub_industry: Mid-Tier Department Retail
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: ANET
+  name: Arista Networks Inc.
+  cik: 0001596532
+  sector: Information Technology
+  sub_industry: AI Ethernet Switching & Networking
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 24.0
+  beta: 1.3
+  terminal_growth: 0.035
+  tax_rate: 0.17
+  tech_segment: Networking & Systems
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: VRT
+  name: Vertiv Holdings Co.
+  cik: '0001674101'
+  sector: Industrials
+  sub_industry: Data Center Thermal & Liquid Cooling
+  credit_tier: CROSSOVER
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 1.45
+  terminal_growth: 0.035
+  tax_rate: 0.21
+  tech_segment: AI Infra & Cooling
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: ETN
+  name: Eaton Corp. plc
+  cik: 0001551182
+  sector: Industrials
+  sub_industry: Electrical Switchgear & Grid Power
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.5
+  beta: 1.1
+  terminal_growth: 0.032
+  tax_rate: 0.18
+  tech_segment: AI Infra & Cooling
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: DELL
+  name: Dell Technologies Inc.
+  cik: 0001571996
+  sector: Information Technology
+  sub_industry: AI Servers & Enterprise Infrastructure
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 11.5
+  beta: 1.35
+  terminal_growth: 0.025
+  tax_rate: 0.2
+  tech_segment: AI Infra & Cooling
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: HPE
+  name: Hewlett Packard Enterprise Co.
+  cik: 0001645590
+  sector: Information Technology
+  sub_industry: Enterprise Servers & Hybrid Cloud
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.0
+  beta: 1.2
+  terminal_growth: 0.02
+  tax_rate: 0.19
+  tech_segment: AI Infra & Cooling
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: SMCI
+  name: Super Micro Computer Inc.
+  cik: '0001375365'
+  sector: Information Technology
+  sub_industry: Liquid-Cooled AI Rack Systems
+  credit_tier: CROSSOVER
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 12.0
+  beta: 1.85
+  terminal_growth: 0.03
+  tax_rate: 0.18
+  tech_segment: AI Infra & Cooling
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: INTC
+  name: Intel Corp.
+  cik: 0000050863
+  sector: Information Technology
+  sub_industry: x86 CPUs & Foundry Turnaround
+  credit_tier: CROSSOVER
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 11.0
+  beta: 1.35
+  terminal_growth: 0.02
+  tax_rate: 0.15
+  tech_segment: AI Silicon & Semis
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: QCOM
+  name: Qualcomm Inc.
+  cik: 0000804328
+  sector: Information Technology
+  sub_industry: Mobile, Auto & Edge AI Silicon
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.0
+  beta: 1.25
+  terminal_growth: 0.028
+  tax_rate: 0.15
+  tech_segment: AI Silicon & Semis
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: TXN
+  name: Texas Instruments Inc.
+  cik: 0000097476
+  sector: Information Technology
+  sub_industry: Analog & Embedded Semiconductors
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 19.0
+  beta: 1.05
+  terminal_growth: 0.03
+  tax_rate: 0.15
+  tech_segment: AI Silicon & Semis
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: AMAT
+  name: Applied Materials Inc.
+  cik: 0000006951
+  sector: Information Technology
+  sub_industry: Wafer Fab Semiconductor Equipment
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 17.5
+  beta: 1.35
+  terminal_growth: 0.032
+  tax_rate: 0.15
+  tech_segment: AI Silicon & Semis
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: LRCX
+  name: Lam Research Corp.
+  cik: 0000707549
+  sector: Information Technology
+  sub_industry: Etch & Deposition Wafer Equipment
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 17.5
+  beta: 1.4
+  terminal_growth: 0.032
+  tax_rate: 0.15
+  tech_segment: AI Silicon & Semis
+  is_data_center_ai: true
+  supply_chain_exposure: High
+- ticker: CRM
+  name: Salesforce Inc.
+  cik: 0001108524
+  sector: Information Technology
+  sub_industry: Enterprise CRM & Agentic SaaS
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 1.15
+  terminal_growth: 0.032
+  tax_rate: 0.19
+  tech_segment: Software & Cyber
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: NOW
+  name: ServiceNow Inc.
+  cik: '0001373715'
+  sector: Information Technology
+  sub_industry: Enterprise Workflow & AI Platform
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 26.0
+  beta: 1.2
+  terminal_growth: 0.038
+  tax_rate: 0.19
+  tech_segment: Software & Cyber
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: PANW
+  name: Palo Alto Networks Inc.
+  cik: '0001327567'
+  sector: Information Technology
+  sub_industry: Zero-Trust Network & Cloud Security
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 24.0
+  beta: 1.25
+  terminal_growth: 0.035
+  tax_rate: 0.18
+  tech_segment: Software & Cyber
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: CRWD
+  name: CrowdStrike Holdings Inc.
+  cik: '0001535527'
+  sector: Information Technology
+  sub_industry: Endpoint & Cloud Cybersecurity
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 26.0
+  beta: 1.35
+  terminal_growth: 0.035
+  tax_rate: 0.19
+  tech_segment: Software & Cyber
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: PLTR
+  name: Palantir Technologies Inc.
+  cik: '0001321655'
+  sector: Information Technology
+  sub_industry: Enterprise & Defense AIP Software
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 28.0
+  beta: 1.65
+  terminal_growth: 0.038
+  tax_rate: 0.18
+  tech_segment: Software & Cyber
+  is_data_center_ai: true
+  supply_chain_exposure: Low
+- ticker: EQIX
+  name: Equinix Inc.
+  cik: 0001101239
+  sector: Real Estate
+  sub_industry: Interconnection Data Center REIT
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 21.0
+  beta: 0.85
+  terminal_growth: 0.032
+  tax_rate: 0.12
+  tech_segment: Data Center REIT
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: DLR
+  name: Digital Realty Trust Inc.
+  cik: 0001297996
+  sector: Real Estate
+  sub_industry: Hyperscale Wholesale Data Center REIT
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 20.0
+  beta: 0.85
+  terminal_growth: 0.03
+  tax_rate: 0.1
+  tech_segment: Data Center REIT
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: IRM
+  name: Iron Mountain Inc.
+  cik: 0001020569
+  sector: Real Estate
+  sub_industry: Records Storage & Data Center REIT
+  credit_tier: LEVERAGED_BSL
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 15.0
+  beta: 0.95
+  terminal_growth: 0.025
+  tax_rate: 0.15
+  tech_segment: Data Center REIT
+  is_data_center_ai: true
+  supply_chain_exposure: Low
+- ticker: AMT
+  name: American Tower Corp.
+  cik: '0001053507'
+  sector: Real Estate
+  sub_industry: Cell Towers & CoreSite Data Centers
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 0.8
+  terminal_growth: 0.028
+  tax_rate: 0.12
+  tech_segment: Data Center REIT
+  is_data_center_ai: true
+  supply_chain_exposure: Low
+- ticker: PLD
+  name: Prologis Inc.
+  cik: 0001045609
+  sector: Real Estate
+  sub_industry: Global Industrial & Logistics REIT
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 20.0
+  beta: 0.95
+  terminal_growth: 0.03
+  tax_rate: 0.08
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: SPG
+  name: Simon Property Group Inc.
+  cik: '0001063761'
+  sector: Real Estate
+  sub_industry: Class-A Retail Malls REIT
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.5
+  beta: 1.05
+  terminal_growth: 0.022
+  tax_rate: 0.08
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: BXP
+  name: BXP Inc.
+  cik: '0001037540'
+  sector: Real Estate
+  sub_industry: Premier Coastal Office CRE REIT
+  credit_tier: CROSSOVER
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.0
+  beta: 1.25
+  terminal_growth: 0.015
+  tax_rate: 0.08
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: VNO
+  name: Vornado Realty Trust
+  cik: 0000899689
+  sector: Real Estate
+  sub_industry: Manhattan Office & Retail CRE REIT
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.0
+  beta: 1.45
+  terminal_growth: 0.015
+  tax_rate: 0.08
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: SLG
+  name: SL Green Realty Corp.
+  cik: 0001040971
+  sector: Real Estate
+  sub_industry: Manhattan Leveraged Office REIT
+  credit_tier: LEVERAGED_BSL
+  cicra: 5
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.0
+  beta: 1.55
+  terminal_growth: 0.012
+  tax_rate: 0.08
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: VST
+  name: Vistra Corp.
+  cik: 0001692819
+  sector: Utilities
+  sub_industry: Nuclear & Gas Independent Power (AI Load)
+  credit_tier: CROSSOVER
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 11.5
+  beta: 1.3
+  terminal_growth: 0.03
+  tax_rate: 0.21
+  tech_segment: AI Power & Grid
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: CEG
+  name: Constellation Energy Corp.
+  cik: 0001868275
+  sector: Utilities
+  sub_industry: Zero-Carbon Nuclear Fleet (AI PPAs)
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.5
+  beta: 1.15
+  terminal_growth: 0.032
+  tax_rate: 0.21
+  tech_segment: AI Power & Grid
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: NRG
+  name: NRG Energy Inc.
+  cik: 0001013871
+  sector: Utilities
+  sub_industry: Retail Power & Gas Generation
+  credit_tier: LEVERAGED_BSL
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.5
+  beta: 1.2
+  terminal_growth: 0.022
+  tax_rate: 0.22
+  tech_segment: AI Power & Grid
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: NEE
+  name: NextEra Energy Inc.
+  cik: 0000753308
+  sector: Utilities
+  sub_industry: Regulated Utility & Renewables Leader
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.5
+  beta: 0.75
+  terminal_growth: 0.03
+  tax_rate: 0.16
+  tech_segment: AI Power & Grid
+  is_data_center_ai: true
+  supply_chain_exposure: Moderate
+- ticker: SO
+  name: Southern Co.
+  cik: 0000092122
+  sector: Utilities
+  sub_industry: Southeast Regulated Electric & Nuclear
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 12.5
+  beta: 0.6
+  terminal_growth: 0.025
+  tax_rate: 0.18
+  tech_segment: AI Power & Grid
+  is_data_center_ai: true
+  supply_chain_exposure: Low
+- ticker: DUK
+  name: Duke Energy Corp.
+  cik: '0001326160'
+  sector: Utilities
+  sub_industry: Regulated Electric & Gas Utility
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 12.0
+  beta: 0.6
+  terminal_growth: 0.025
+  tax_rate: 0.18
+  tech_segment: AI Power & Grid
+  is_data_center_ai: true
+  supply_chain_exposure: Low
+- ticker: PCG
+  name: PG&E Corp.
+  cik: 0001004980
+  sector: Utilities
+  sub_industry: California Electric & Wildfire-Hardened Grid
+  credit_tier: LEVERAGED_BSL
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 10.5
+  beta: 0.95
+  terminal_growth: 0.025
+  tax_rate: 0.2
+  tech_segment: AI Power & Grid
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: LIN
+  name: Linde plc
+  cik: 0001707925
+  sector: Materials
+  sub_industry: Global Industrial Gases
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 17.5
+  beta: 0.85
+  terminal_growth: 0.03
+  tax_rate: 0.22
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: FCX
+  name: Freeport-McMoRan Inc.
+  cik: 0000831259
+  sector: Materials
+  sub_industry: Copper & Gold Mining (Grid Electrification)
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 8.5
+  beta: 1.45
+  terminal_growth: 0.025
+  tax_rate: 0.28
+  tech_segment: AI Power & Grid
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: NEM
+  name: Newmont Corp.
+  cik: '0001164727'
+  sector: Materials
+  sub_industry: Global Gold & Copper Producer
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 8.0
+  beta: 0.9
+  terminal_growth: 0.02
+  tax_rate: 0.26
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: NUE
+  name: Nucor Corp.
+  cik: 0000073309
+  sector: Materials
+  sub_industry: Electric-Arc Furnace Steel
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.5
+  beta: 1.3
+  terminal_growth: 0.02
+  tax_rate: 0.23
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: AA
+  name: Alcoa Corp.
+  cik: 0001675149
+  sector: Materials
+  sub_industry: Bauxite, Alumina & Aluminum Smelting
+  credit_tier: LEVERAGED_BSL
+  cicra: 4
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.0
+  beta: 1.55
+  terminal_growth: 0.015
+  tax_rate: 0.25
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: CCK
+  name: Crown Holdings Inc.
+  cik: 0001219601
+  sector: Materials
+  sub_industry: Beverage Cans & Metal Packaging
+  credit_tier: LEVERAGED_BSL
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 8.5
+  beta: 1.05
+  terminal_growth: 0.02
+  tax_rate: 0.24
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: GE
+  name: GE Aerospace
+  cik: '0000040545'
+  sector: Industrials
+  sub_industry: Jet Engines & Aftermarket Services
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 1.15
+  terminal_growth: 0.032
+  tax_rate: 0.21
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: DE
+  name: Deere & Co.
+  cik: 0000315189
+  sector: Industrials
+  sub_industry: Precision Ag & Construction Equipment
+  credit_tier: IG_ANCHOR
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.0
+  beta: 1.05
+  terminal_growth: 0.025
+  tax_rate: 0.22
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+  has_captive_finance: true
+- ticker: HON
+  name: Honeywell International Inc.
+  cik: 0000773840
+  sector: Industrials
+  sub_industry: Aerospace, Building & Industrial Automation
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.5
+  beta: 0.95
+  terminal_growth: 0.028
+  tax_rate: 0.21
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: UNP
+  name: Union Pacific Corp.
+  cik: 0000100885
+  sector: Industrials
+  sub_industry: Class-I Freight Railroad
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.0
+  beta: 0.95
+  terminal_growth: 0.025
+  tax_rate: 0.23
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: RTX
+  name: RTX Corp.
+  cik: 0000101829
+  sector: Industrials
+  sub_industry: Defense Systems & Pratt Engines
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.5
+  beta: 0.85
+  terminal_growth: 0.028
+  tax_rate: 0.19
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: LMT
+  name: Lockheed Martin Corp.
+  cik: 0000936468
+  sector: Industrials
+  sub_industry: Prime Defense & Space Contractor
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.5
+  beta: 0.65
+  terminal_growth: 0.025
+  tax_rate: 0.17
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: PG
+  name: Procter & Gamble Co.
+  cik: 0000080424
+  sector: Consumer Staples
+  sub_industry: Household & Personal Care
+  credit_tier: IG_ANCHOR
+  cicra: 1
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 16.5
+  beta: 0.55
+  terminal_growth: 0.025
+  tax_rate: 0.2
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: KO
+  name: Coca-Cola Co.
+  cik: '0000021344'
+  sector: Consumer Staples
+  sub_industry: Global Non-Alcoholic Beverages
+  credit_tier: IG_ANCHOR
+  cicra: 1
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 0.6
+  terminal_growth: 0.025
+  tax_rate: 0.19
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: PEP
+  name: PepsiCo Inc.
+  cik: '0000077476'
+  sector: Consumer Staples
+  sub_industry: Global Snacks & Beverages
+  credit_tier: IG_ANCHOR
+  cicra: 1
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.5
+  beta: 0.6
+  terminal_growth: 0.025
+  tax_rate: 0.2
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: PM
+  name: Philip Morris International Inc.
+  cik: 0001413329
+  sector: Consumer Staples
+  sub_industry: Smoke-Free Nicotine & Tobacco
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.0
+  beta: 0.7
+  terminal_growth: 0.025
+  tax_rate: 0.22
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: KHC
+  name: Kraft Heinz Co.
+  cik: 0001637459
+  sector: Consumer Staples
+  sub_industry: Packaged Foods & Condiments
+  credit_tier: CROSSOVER
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.0
+  beta: 0.65
+  terminal_growth: 0.015
+  tax_rate: 0.22
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+- ticker: BAC
+  name: Bank of America Corp.
+  cik: 0000070858
+  sector: Financials
+  sub_industry: Global Systemically Important Bank
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 11.5
+  beta: 1.15
+  terminal_growth: 0.025
+  tax_rate: 0.18
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+  is_financial: true
+- ticker: WFC
+  name: Wells Fargo & Co.
+  cik: 0000072971
+  sector: Financials
+  sub_industry: US Commercial & Consumer Bank
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 11.0
+  beta: 1.1
+  terminal_growth: 0.025
+  tax_rate: 0.2
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+  is_financial: true
+- ticker: C
+  name: Citigroup Inc.
+  cik: 0000831001
+  sector: Financials
+  sub_industry: Global Treasury & Markets Bank
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.5
+  beta: 1.25
+  terminal_growth: 0.022
+  tax_rate: 0.22
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+  is_financial: true
+- ticker: MS
+  name: Morgan Stanley
+  cik: 0000895421
+  sector: Financials
+  sub_industry: Wealth Management & Institutional IB
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 12.5
+  beta: 1.2
+  terminal_growth: 0.028
+  tax_rate: 0.21
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+  is_financial: true
+- ticker: SCHW
+  name: Charles Schwab Corp.
+  cik: 0000316709
+  sector: Financials
+  sub_industry: Retail Brokerage & Custodial Bank
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 14.0
+  beta: 1.1
+  terminal_growth: 0.028
+  tax_rate: 0.22
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low
+  is_financial: true
+- ticker: COP
+  name: ConocoPhillips
+  cik: '0001163165'
+  sector: Energy
+  sub_industry: Low-Cost Global Oil & Gas E&P
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 7.0
+  beta: 1.1
+  terminal_growth: 0.02
+  tax_rate: 0.25
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: EOG
+  name: EOG Resources Inc.
+  cik: 0000821189
+  sector: Energy
+  sub_industry: Shale Oil & Natural Gas E&P
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 6.5
+  beta: 1.1
+  terminal_growth: 0.02
+  tax_rate: 0.23
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: SLB
+  name: SLB (Schlumberger)
+  cik: 0000087347
+  sector: Energy
+  sub_industry: Global Oilfield Services & Tech
+  credit_tier: IG_CORE
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.0
+  beta: 1.2
+  terminal_growth: 0.022
+  tax_rate: 0.21
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: High
+- ticker: WMB
+  name: Williams Companies Inc.
+  cik: '0000107263'
+  sector: Energy
+  sub_industry: Natural Gas Midstream (AI Power Feeder)
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 11.5
+  beta: 0.85
+  terminal_growth: 0.025
+  tax_rate: 0.22
+  tech_segment: AI Power & Grid
+  is_data_center_ai: true
+  supply_chain_exposure: Low
+- ticker: PFE
+  name: Pfizer Inc.
+  cik: 0000078003
+  sector: Health Care
+  sub_industry: Global Biopharma & Oncology
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 10.5
+  beta: 0.7
+  terminal_growth: 0.02
+  tax_rate: 0.16
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: ABBV
+  name: AbbVie Inc.
+  cik: '0001551152'
+  sector: Health Care
+  sub_industry: Immunology & Aesthetics Biopharma
+  credit_tier: IG_CORE
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 13.5
+  beta: 0.7
+  terminal_growth: 0.025
+  tax_rate: 0.17
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: TMO
+  name: Thermo Fisher Scientific Inc.
+  cik: 0000097745
+  sector: Health Care
+  sub_industry: Life Sciences Tools & Diagnostics
+  credit_tier: IG_ANCHOR
+  cicra: 2
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 18.0
+  beta: 0.85
+  terminal_growth: 0.03
+  tax_rate: 0.15
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Moderate
+- ticker: DVA
+  name: DaVita Inc.
+  cik: 0000927066
+  sector: Health Care
+  sub_industry: Kidney Dialysis Services
+  credit_tier: LEVERAGED_BSL
+  cicra: 3
+  covenant_ruleset: example-first-lien-v1
+  peer_ev_ebitda: 9.0
+  beta: 1.05
+  terminal_growth: 0.02
+  tax_rate: 0.23
+  tech_segment: null
+  is_data_center_ai: false
+  supply_chain_exposure: Low

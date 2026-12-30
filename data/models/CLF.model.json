@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "CLF",
   "entity_name": "CLEVELAND-CLIFFS INC.",
   "cik": "0000764065",
   "sic": "1000",
   "sic_description": "Metal Mining",
-  "sector": "Energy & Industrials",
+  "sector": "Materials",
+  "sub_industry": "Integrated Flat-Rolled Steel",
+  "tech_segment": null,
+  "is_data_center_ai": false,
+  "supply_chain_exposure": "High",
   "credit_tier": "LEVERAGED_BSL",
   "is_financial": false,
   "layer0_gate": {
@@ -27,17 +31,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 13.81,
-    "change_1d_pct": 0.8,
-    "return_3m_pct": 25.43,
-    "return_12m_pct": 2.98,
+    "price": 13.77,
+    "change_1d_pct": -0.29,
+    "return_3m_pct": 20.05,
+    "return_12m_pct": 2.68,
     "max_drawdown_1y_pct": -48.18,
-    "vol_1y_ann": 0.6804,
+    "vol_1y_ann": 0.6791,
     "beta_1y_realized": 1.77,
     "fifty_two_week_low": 7.73,
     "fifty_two_week_high": 15.35,
-    "market_cap_usd_m": 7879.71,
-    "enterprise_value_usd_m": 13178.71,
+    "market_cap_usd_m": 7856.89,
+    "enterprise_value_usd_m": 13155.89,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -103,7 +107,7 @@
     "shadow_pd_1y_bps": 1450,
     "lgd_assumed": 0.62,
     "fair_spread_bps": 1119.0,
-    "benchmark_oas_bps": 1339.0,
+    "benchmark_oas_bps": 1335.0,
     "benchmark_oas_series": "BAMLH0A3HYC",
     "covenant_gate": {
       "status": "HOLD",
@@ -123,8 +127,8 @@
       },
       "merton_structural": {
         "debt_barrier_m": 3848.5,
-        "asset_value_m": 11489.3,
-        "asset_vol_ann": 0.4684,
+        "asset_value_m": 11467.0,
+        "asset_vol_ann": 0.467,
         "distance_to_default": 2.21,
         "edf_1y_bps": 210.0,
         "implied_rating": "BB"
@@ -141,9 +145,13 @@
       "quant_anchor": "B-",
       "merton_market_adj": 0,
       "altman_distress_adj": 0,
+      "cyclicality_adj": -1,
+      "secular_trend_adj": 0,
+      "policy_lmt_adj": 0,
       "qualitative_overlay_adj": -1,
       "sec_8k_news_adj": 0,
-      "final_adam_rating": "CCC+"
+      "final_adam_rating": "CCC+",
+      "confidence_band": "REVIEW_HITL"
     },
     "arbitration_signal": "MODEL_DIVERGENCE_HITL",
     "hitl_divergence_flag": true
@@ -156,7 +164,7 @@
     "beta_used": 1.71,
     "growth_near_pct": 5.85,
     "terminal_growth_pct": 1.5,
-    "peer_multiple": 7.13,
+    "peer_multiple": 7.44,
     "dcf_10y_price": null,
     "comps_price": 0.89,
     "fwd_pe_price": null,
@@ -173,13 +181,13 @@
     "target_bridge": {
       "quant_intrinsic_price": 0.89,
       "qualitative_overlay_pct": -5.0,
-      "news_sentiment_pct": 1.0,
-      "final_adam_target": 0.85
+      "news_sentiment_pct": 1.5,
+      "final_adam_target": 0.86
     },
-    "bear_target_price": 0.66,
-    "target_price": 0.85,
-    "bull_target_price": 1.05,
-    "upside_pct": -93.85,
+    "bear_target_price": 0.67,
+    "target_price": 0.86,
+    "bull_target_price": 1.07,
+    "upside_pct": -93.75,
     "recommendation": "UNDERPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
@@ -191,8 +199,8 @@
       "buy_count": 4,
       "hold_count": 9,
       "sell_count": 0,
-      "adam_vs_street_pct": -94.3,
-      "variance_attribution": "More conservative than Street (-94.3% vs. $14.80) due to live DGS10=5.04% WACC (10.38%) and deterministic leverage/margin discipline."
+      "adam_vs_street_pct": -94.2,
+      "variance_attribution": "More conservative than Street (-94.2% vs. $14.80) due to live DGS10=5.04% WACC (10.38%) and deterministic leverage/margin discipline."
     },
     "sensitivity_grid": [
       {
@@ -294,9 +302,17 @@
     },
     "news": {
       "headline_count": 6,
-      "sentiment_score": 0.33,
+      "sentiment_score": 0.5,
       "sentiment_label": "POSITIVE",
       "headlines": [
+        {
+          "title": "Can CMC's North America Steel Group Sustain Its Margin Growth?",
+          "publisher": "Zacks",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/cmcs-north-america-steel-group-122600447.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 1.0
+        },
         {
           "title": "FSLR, CLF, AGX, CCL, SPHR Stocks Among Goldman Sachs\u2019 Top Picks For 2027",
           "publisher": "Stocktwits",
@@ -336,18 +352,10 @@
           "link": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-flags-hidden-opportunity-211300761.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
-        },
-        {
-          "title": "\u2018Higher for Longer\u2019: Goldman Sachs Says Buy These 2 Steel Stocks for the Year Ahead",
-          "publisher": "TipRanks",
-          "date": "2026-12-23",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/higher-longer-goldman-sachs-says-185930908.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=CLF&newsCount=6&quotesCount=0",
-      "source_sha256": "8663dc1cfffdbb685bab91675cf0323ee284482910e30fea4f26fb43088f2781"
+      "source_sha256": "47d63aabdea02fe2efb5b064c95dd643a1efccdd359d7eec8bc836b3394291c6"
     },
     "dislocation": {
       "dislocation_type": "EQUITY_EUPHORIA_VS_CREDIT_STRESS",
@@ -364,7 +372,7 @@
       "stressed_rating": "CCC+",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 0.85,
+      "stressed_target_price": 0.86,
       "implied_return_pct": -93.8
     },
     {
@@ -375,7 +383,7 @@
       "stressed_rating": "CCC-",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 0.74,
+      "stressed_target_price": 0.75,
       "implied_return_pct": -94.6
     },
     {
@@ -386,8 +394,8 @@
       "stressed_rating": "CCC-",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 0.61,
-      "implied_return_pct": -95.6
+      "stressed_target_price": 0.62,
+      "implied_return_pct": -95.5
     },
     {
       "scenario_id": "REFI_CRUNCH",
@@ -397,19 +405,55 @@
       "stressed_rating": "CCC-",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 0.66,
-      "implied_return_pct": -95.2
+      "stressed_target_price": 0.67,
+      "implied_return_pct": -95.1
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Supply Chain / AI CapEx & Power Shock (High Exposure)",
+      "stressed_net_leverage_x": 6.35,
+      "stressed_int_cov_x": 3.59,
+      "stressed_rating": "CCC-",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 0.65,
+      "implied_return_pct": -95.3
     }
   ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000764065.json",
     "edgar_source_sha256": "32d8ebee3800e6c9de0ee45d262312465699bfd05fb92423d9167f4f4a7a44ab",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CLF?range=1y&interval=1d",
-    "quote_source_sha256": "60c6b94bf8fcdfc1710a1e6799ba6cc134f9841b68cf56b738f965f6744a9f98",
-    "consensus_source_sha256": "7c0648c50c183ba9e72afcd9b4677602004498e316744014da2d3cca2cb89537",
+    "quote_source_sha256": "e5c9bbf70ea064b32ce3f5743301397c99b52090f9e56acf21e1d00352f272e9",
+    "consensus_source_sha256": "c00a91d9309d77fd693ef6a3590cbec4fe72ee94005f7ec3663da65f864abd68",
     "sec_8k_source_sha256": "3be9127f90c8669c57fc2321a0ec35389efeb950703219a2570d6aedca43312d",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "52e6d521c3f64e3fc826927f0a88b897df8a3f973c302c5759431eb6002f8177"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "8faee37876651c00bebbcdd65780021444a2ef3e3ea11369fe964e401f409ef4"
+  },
+  "business_profile": {
+    "sub_industry": "Integrated Flat-Rolled Steel",
+    "tech_segment": null,
+    "is_data_center_ai": false,
+    "supply_chain_exposure": "High",
+    "cyclicality_profile": "High-Cyclical (Metals, Steel, Chemicals)",
+    "secular_driver": "Copper & industrial gas demand from AI data centers & grid buildout vs. Chinese steel overcapacity",
+    "supply_chain_channel": "Mining jurisdictions (LatAm/Indonesia), metallurgical coal/scrap, and energy-intensive smelting",
+    "strengths": [
+      "Competitive position: Integrated blast-furnace auto steel."
+    ],
+    "weaknesses": [
+      "Thin operating margin (5.5% EBITDA) limits shock absorption.",
+      "Elevated leverage (5.21x Net Debt/EBITDA) constrains refinancing flexibility.",
+      "Negative observed Free Cash Flow ($-1,023M) weighs on self-funding capacity.",
+      "Rich market pricing: -93.8% implied downside vs. deterministic target ($0.86)."
+    ],
+    "peer_tickers": [
+      "LIN",
+      "FCX",
+      "NEM",
+      "NUE",
+      "AA"
+    ]
   }
 }

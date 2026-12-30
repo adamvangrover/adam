@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "AMC",
   "entity_name": "AMC ENTERTAINMENT HOLDINGS, INC.",
   "cik": "0001411579",
   "sic": "7830",
   "sic_description": "Services-Motion Picture Theaters",
-  "sector": "Telecom & Media",
+  "sector": "Communication Services",
+  "sub_industry": "Theatrical Exhibition",
+  "tech_segment": null,
+  "is_data_center_ai": false,
+  "supply_chain_exposure": "Moderate",
   "credit_tier": "CCC_STRESSED",
   "is_financial": false,
   "layer0_gate": {
@@ -28,17 +32,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 3.8,
-    "change_1d_pct": 0.53,
-    "return_3m_pct": 26.67,
-    "return_12m_pct": 136.02,
+    "price": 3.79,
+    "change_1d_pct": -0.26,
+    "return_3m_pct": 37.32,
+    "return_12m_pct": 135.4,
     "max_drawdown_1y_pct": -45.09,
-    "vol_1y_ann": 0.877,
+    "vol_1y_ann": 0.8753,
     "beta_1y_realized": 1.55,
     "fifty_two_week_low": 0.93,
     "fifty_two_week_high": 3.97,
-    "market_cap_usd_m": 3391.88,
-    "enterprise_value_usd_m": 10199.98,
+    "market_cap_usd_m": 3382.95,
+    "enterprise_value_usd_m": 10191.05,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -104,7 +108,7 @@
     "shadow_pd_1y_bps": 3200,
     "lgd_assumed": 0.62,
     "fair_spread_bps": 2204.0,
-    "benchmark_oas_bps": 1339.0,
+    "benchmark_oas_bps": 1335.0,
     "benchmark_oas_series": "BAMLH0A3HYC",
     "covenant_gate": {
       "status": "HOLD",
@@ -124,8 +128,8 @@
       },
       "merton_structural": {
         "debt_barrier_m": 3780.0,
-        "asset_value_m": 6195.7,
-        "asset_vol_ann": 0.5315,
+        "asset_value_m": 6190.8,
+        "asset_vol_ann": 0.5293,
         "distance_to_default": 0.76,
         "edf_1y_bps": 1050.0,
         "implied_rating": "B-"
@@ -142,9 +146,13 @@
       "quant_anchor": "CCC",
       "merton_market_adj": -2,
       "altman_distress_adj": 0,
+      "cyclicality_adj": -1,
+      "secular_trend_adj": -1,
+      "policy_lmt_adj": -1,
       "qualitative_overlay_adj": -2,
       "sec_8k_news_adj": 0,
-      "final_adam_rating": "CCC-"
+      "final_adam_rating": "CCC-",
+      "confidence_band": "HIGH"
     },
     "arbitration_signal": "CAUTIOUS_VS_AGENCY",
     "hitl_divergence_flag": false
@@ -157,7 +165,7 @@
     "beta_used": 1.7,
     "growth_near_pct": 14.0,
     "terminal_growth_pct": 1.0,
-    "peer_multiple": 7.38,
+    "peer_multiple": 8.75,
     "dcf_10y_price": null,
     "comps_price": 1.12,
     "fwd_pe_price": null,
@@ -173,14 +181,14 @@
     },
     "target_bridge": {
       "quant_intrinsic_price": 1.12,
-      "qualitative_overlay_pct": -15.0,
+      "qualitative_overlay_pct": -12.0,
       "news_sentiment_pct": 1.0,
-      "final_adam_target": 0.96
+      "final_adam_target": 1.0
     },
-    "bear_target_price": 0.75,
-    "target_price": 0.96,
-    "bull_target_price": 1.19,
-    "upside_pct": -74.74,
+    "bear_target_price": 0.78,
+    "target_price": 1.0,
+    "bull_target_price": 1.24,
+    "upside_pct": -73.61,
     "recommendation": "UNDERPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
@@ -192,8 +200,8 @@
       "buy_count": 2,
       "hold_count": 4,
       "sell_count": 1,
-      "adam_vs_street_pct": -75.8,
-      "variance_attribution": "More conservative than Street (-75.8% vs. $3.98) due to live DGS10=5.04% WACC (11.31%) and deterministic leverage/margin discipline."
+      "adam_vs_street_pct": -74.8,
+      "variance_attribution": "More conservative than Street (-74.8% vs. $3.98) due to live DGS10=5.04% WACC (11.31%) and deterministic leverage/margin discipline."
     },
     "sensitivity_grid": [
       {
@@ -224,11 +232,14 @@
   },
   "qualitative_and_intel": {
     "overlay": {
+      "cyclicality_adj": -1,
+      "secular_trend_adj": -1,
+      "policy_lmt_adj": -1,
       "credit_notch_adj": -2,
-      "valuation_overlay_pct": -15.0,
-      "moat": "Weak (Theatrical exhibition)",
-      "policy": "Serial equity dilution & LME restructuring",
-      "catalyst": "Heavy debt load, maturity wall & thin box-office cushion"
+      "valuation_overlay_pct": -12.0,
+      "moat": "Weak (Theatrical box office)",
+      "policy": "Repeated LME/equity dilution; high debt load",
+      "catalyst": "2026-2027 maturity wall & box-office attendance"
     },
     "sec_8k": {
       "sic": "7830",
@@ -368,7 +379,7 @@
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=AMC&newsCount=6&quotesCount=0",
-      "source_sha256": "26657294c370c714a2162f11390bbb7476b8d281f2d4c46bd41fd5f9ca2f7dc8"
+      "source_sha256": "6f5f36ccaa30dc7948029e67888c986a4fd81f7ccb6335fd31c48b943064382f"
     },
     "dislocation": {
       "dislocation_type": "EQUITY_EUPHORIA_VS_CREDIT_STRESS",
@@ -385,8 +396,8 @@
       "stressed_rating": "CCC-",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 0.96,
-      "implied_return_pct": -74.7
+      "stressed_target_price": 1.0,
+      "implied_return_pct": -73.6
     },
     {
       "scenario_id": "RATES_PLUS_150",
@@ -396,8 +407,8 @@
       "stressed_rating": "CCC-",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 0.84,
-      "implied_return_pct": -77.9
+      "stressed_target_price": 0.87,
+      "implied_return_pct": -77.0
     },
     {
       "scenario_id": "RECESSION_SHOCK",
@@ -407,8 +418,8 @@
       "stressed_rating": "CCC-",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 0.69,
-      "implied_return_pct": -81.8
+      "stressed_target_price": 0.72,
+      "implied_return_pct": -81.0
     },
     {
       "scenario_id": "REFI_CRUNCH",
@@ -418,19 +429,55 @@
       "stressed_rating": "CCC-",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 0.75,
-      "implied_return_pct": -80.3
+      "stressed_target_price": 0.78,
+      "implied_return_pct": -79.4
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Exogenous Supply-Chain & Tariff Shock (Moderate Exposure)",
+      "stressed_net_leverage_x": 9.54,
+      "stressed_int_cov_x": 1.48,
+      "stressed_rating": "CCC-",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 0.86,
+      "implied_return_pct": -77.3
     }
   ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001411579.json",
     "edgar_source_sha256": "27be2ebfbc0a6de4154d1b194706a76ca6fb3a36804e7d33d15a45f7cf165953",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AMC?range=1y&interval=1d",
-    "quote_source_sha256": "67b7731985bcda5f617d5801c1da018328039a137d7342b0ef7895c7f43bbc31",
-    "consensus_source_sha256": "75bff85c32024a7b6edc8ac3e073bf3a9d4a00fb1ce1b67b985a827d331f2742",
+    "quote_source_sha256": "08786424f26e2cdcd5a72a86a5d621daee3bd69e44fe11bdea886b9d204ed47c",
+    "consensus_source_sha256": "379d41f61db5f64b395e6231618e83137beb2123261df04f01161ed2b795d0df",
     "sec_8k_source_sha256": "2d912d59f0f7d9ca45a464a5a5773d80c7052fd3f4bf81d78751df3568da8d28",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "ce81878cbb4d2dcdbdfdd5b1d291b4f037df05a54ebc7405671e2c264876e486"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "b2fe351c7b71aa53a9d0bf1ff128eb3aed48cdf5ca8b312e0cc456418f415c0c"
+  },
+  "business_profile": {
+    "sub_industry": "Theatrical Exhibition",
+    "tech_segment": null,
+    "is_data_center_ai": false,
+    "supply_chain_exposure": "Moderate",
+    "cyclicality_profile": "Low-to-Moderate (Wireless Defensive, Ad/Media Cyclical)",
+    "secular_driver": "AI-targeted digital advertising & fiber/5G convergence vs. linear TV & legacy copper decay",
+    "supply_chain_channel": "Spectrum auctions, fiber buildout equipment, and content production costs",
+    "strengths": [
+      "Competitive position: Weak (Theatrical box office)."
+    ],
+    "weaknesses": [
+      "Elevated leverage (8.59x Net Debt/EBITDA) constrains refinancing flexibility.",
+      "Tight Merton Distance-to-Default (0.76\u03c3) indicates elevated equity-implied default sensitivity.",
+      "Negative observed Free Cash Flow ($-366M) weighs on self-funding capacity.",
+      "Rich market pricing: -73.6% implied downside vs. deterministic target ($1.00)."
+    ],
+    "peer_tickers": [
+      "GOOGL",
+      "META",
+      "SNAP",
+      "CHTR",
+      "SIRI"
+    ]
   }
 }
