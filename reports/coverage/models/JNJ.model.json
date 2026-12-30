@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-12-30T10:59:35Z",
+  "ticker": "JNJ",
+  "entity_name": "Johnson & Johnson",
+  "cik": "0000200406",
+  "sector": "Healthcare",
+  "credit_tier": "IG_ANCHOR",
+  "is_financial": false,
+  "layer0_gate": {
+    "status": "PASS",
+    "reasons": []
+  },
+  "market_observed": {
+    "epistemic": "OBSERVED",
+    "price": 259.8,
+    "change_1d_pct": -5.7,
+    "fifty_two_week_low": 200.91,
+    "fifty_two_week_high": 290.25,
+    "market_cap_usd_m": 625419.14,
+    "enterprise_value_usd_m": 652842.14,
+    "risk_free_10y_pct": 5.04
+  },
+  "fundamentals_observed": {
+    "epistemic": "OBSERVED",
+    "filing": {
+      "period_end": "2025-12-28",
+      "filed": "2026-02-11",
+      "form": "10-K",
+      "accession": "0000200406-26-000016",
+      "fiscal_year": 2025
+    },
+    "usd_millions": {
+      "revenue": 94193.0,
+      "operating_income": 32581.0,
+      "da": 7503.0,
+      "ebitda": 40084.0,
+      "net_income": 26804.0,
+      "interest_expense": 971.0,
+      "operating_cash_flow": 24530.0,
+      "capex": 4832.0,
+      "fcf": 19698.0,
+      "cash_and_st_investments": 17228.0,
+      "total_debt": 44651.0,
+      "net_debt": 27423.0,
+      "stockholders_equity": 81529.0
+    },
+    "shares_millions": 2407.31,
+    "revenue_cagr_3y": 0.056,
+    "revenue_history_usd_m": [
+      {
+        "period_end": "2023-01-01",
+        "revenue_usd_m": 79990.0
+      },
+      {
+        "period_end": "2023-12-31",
+        "revenue_usd_m": 85159.0
+      },
+      {
+        "period_end": "2024-12-29",
+        "revenue_usd_m": 88821.0
+      },
+      {
+        "period_end": "2025-12-28",
+        "revenue_usd_m": 94193.0
+      }
+    ]
+  },
+  "credit_calculated": {
+    "epistemic": "CALCULATED",
+    "ebitda_margin_pct": 42.56,
+    "fcf_margin_pct": 20.91,
+    "gross_leverage_x": 1.11,
+    "net_leverage_x": 0.68,
+    "interest_coverage_x": 41.28,
+    "fcf_to_debt_pct": 44.12,
+    "roe_pct": 32.88,
+    "credit_score": 91.7,
+    "shadow_rating": "AA",
+    "shadow_pd_1y_bps": 5.0,
+    "lgd_assumed": 0.32,
+    "fair_spread_bps": 46.6,
+    "benchmark_oas_bps": 96.0,
+    "covenant_gate": {
+      "status": "HOLD",
+      "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
+    }
+  },
+  "valuation_calculated": {
+    "epistemic": "CALCULATED",
+    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
+    "wacc_pct": 7.54,
+    "cost_of_equity_pct": 7.74,
+    "growth_y1_pct": 5.6,
+    "terminal_growth_pct": 2.5,
+    "peer_multiple": 13.5,
+    "ev_ebitda_x": 16.29,
+    "pe_ratio_x": 23.33,
+    "pb_ratio_x": 7.67,
+    "dcf_implied_price": 167.33,
+    "comps_implied_price": 213.4,
+    "bear_target_price": 152.3,
+    "target_price": 190.37,
+    "bull_target_price": 232.25,
+    "upside_pct": -26.72,
+    "recommendation": "UNDERPERFORM",
+    "sensitivity_grid": [
+      {
+        "wacc_pct": 6.54,
+        "prices": {
+          "g=2.0%": 188.46,
+          "g=2.5%": 211.71,
+          "g=3.0%": 241.54
+        }
+      },
+      {
+        "wacc_pct": 7.54,
+        "prices": {
+          "g=2.0%": 152.26,
+          "g=2.5%": 167.33,
+          "g=3.0%": 185.72
+        }
+      },
+      {
+        "wacc_pct": 8.54,
+        "prices": {
+          "g=2.0%": 127.14,
+          "g=2.5%": 137.65,
+          "g=3.0%": 150.06
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+    "edgar_source_sha256": "9ce98e50414e9a6704eaf485e1868c2298c6ae36acc85a82c0a3737485303be7",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/JNJ?range=1mo&interval=1d",
+    "quote_source_sha256": "f5c0288042d8197cf3bf44f3234d257c1c5a3ffd53e5db57c61011232f06a77a",
+    "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
+    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
+    "model_sha256": "c07a83eebe2c0b79811e21f103b4e2769eddfcda9cd6021c658366f724540ee6"
+  }
+}

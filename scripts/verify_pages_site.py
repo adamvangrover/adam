@@ -263,10 +263,11 @@ def main(argv: list[str] | None = None) -> int:
             str(REPO_ROOT / "scripts" / "build_pages_site.py"),
             "--out",
             str(args.site),
-            "--skip-npm",
             "--deterministic",
             "--verify-hash",
         ]
+        if (REPO_ROOT / "analytical-os-template" / "dist").is_dir():
+            cmd.append("--skip-npm")
         proc = subprocess.run(cmd, cwd=str(REPO_ROOT), check=False)
         if proc.returncode != 0:
             print("FAIL: build_pages_site.py --deterministic --verify-hash failed.", file=sys.stderr)

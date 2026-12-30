@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-12-30T10:59:35Z",
+  "ticker": "AAPL",
+  "entity_name": "Apple Inc.",
+  "cik": "0000320193",
+  "sector": "Technology & AI",
+  "credit_tier": "IG_ANCHOR",
+  "is_financial": false,
+  "layer0_gate": {
+    "status": "PASS",
+    "reasons": []
+  },
+  "market_observed": {
+    "epistemic": "OBSERVED",
+    "price": 343.4,
+    "change_1d_pct": -4.22,
+    "fifty_two_week_low": 243.42,
+    "fifty_two_week_high": 360.83,
+    "market_cap_usd_m": 4990350.61,
+    "enterprise_value_usd_m": 5011742.61,
+    "risk_free_10y_pct": 5.04
+  },
+  "fundamentals_observed": {
+    "epistemic": "OBSERVED",
+    "filing": {
+      "period_end": "2026-09-26",
+      "filed": "2026-11-03",
+      "form": "10-K",
+      "accession": "0000320193-26-000026",
+      "fiscal_year": 2026
+    },
+    "usd_millions": {
+      "revenue": 478834.0,
+      "operating_income": 158063.0,
+      "da": 13423.0,
+      "ebitda": 171486.0,
+      "net_income": 132175.0,
+      "interest_expense": 3933.0,
+      "operating_cash_flow": 145097.0,
+      "capex": 9041.0,
+      "fcf": 136056.0,
+      "cash_and_st_investments": 56722.0,
+      "total_debt": 78114.0,
+      "net_debt": 21392.0,
+      "stockholders_equity": 112093.0
+    },
+    "shares_millions": 14532.18,
+    "revenue_cagr_3y": 0.077,
+    "revenue_history_usd_m": [
+      {
+        "period_end": "2023-09-30",
+        "revenue_usd_m": 383285.0
+      },
+      {
+        "period_end": "2024-09-28",
+        "revenue_usd_m": 391035.0
+      },
+      {
+        "period_end": "2025-09-27",
+        "revenue_usd_m": 416161.0
+      },
+      {
+        "period_end": "2026-09-26",
+        "revenue_usd_m": 478834.0
+      }
+    ]
+  },
+  "credit_calculated": {
+    "epistemic": "CALCULATED",
+    "ebitda_margin_pct": 35.81,
+    "fcf_margin_pct": 28.41,
+    "gross_leverage_x": 0.46,
+    "net_leverage_x": 0.12,
+    "interest_coverage_x": 43.6,
+    "fcf_to_debt_pct": 174.18,
+    "roe_pct": 117.92,
+    "credit_score": 96.3,
+    "shadow_rating": "AAA",
+    "shadow_pd_1y_bps": 2.0,
+    "lgd_assumed": 0.3,
+    "fair_spread_bps": 45.6,
+    "benchmark_oas_bps": 96.0,
+    "covenant_gate": {
+      "status": "HOLD",
+      "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
+    }
+  },
+  "valuation_calculated": {
+    "epistemic": "CALCULATED",
+    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
+    "wacc_pct": 10.13,
+    "cost_of_equity_pct": 10.21,
+    "growth_y1_pct": 7.7,
+    "terminal_growth_pct": 3.0,
+    "peer_multiple": 22.0,
+    "ev_ebitda_x": 29.23,
+    "pe_ratio_x": 37.76,
+    "pb_ratio_x": 44.52,
+    "dcf_implied_price": 148.79,
+    "comps_implied_price": 258.14,
+    "bear_target_price": 162.77,
+    "target_price": 203.46,
+    "bull_target_price": 248.22,
+    "upside_pct": -40.75,
+    "recommendation": "UNDERPERFORM",
+    "sensitivity_grid": [
+      {
+        "wacc_pct": 9.13,
+        "prices": {
+          "g=2.5%": 161.28,
+          "g=3.0%": 173.46,
+          "g=3.5%": 187.79
+        }
+      },
+      {
+        "wacc_pct": 10.13,
+        "prices": {
+          "g=2.5%": 139.81,
+          "g=3.0%": 148.79,
+          "g=3.5%": 159.12
+        }
+      },
+      {
+        "wacc_pct": 11.13,
+        "prices": {
+          "g=2.5%": 123.32,
+          "g=3.0%": 130.19,
+          "g=3.5%": 137.96
+        }
+      }
+    ]
+  },
+  "provenance": {
+    "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+    "edgar_source_sha256": "f085735b4d08fb116ade18d24247ffabe11df8eb52eae6556b165831f15ef1ad",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=1mo&interval=1d",
+    "quote_source_sha256": "a8c0308b918e62161c326ac2b2473050ab3a5add57d9eac5bb12e0622508ed08",
+    "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
+    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
+    "model_sha256": "8c39f83b25a50a8d3ef4baa7541fca6a7d9400915376f8dc7431e29704c6bb0e"
+  }
+}

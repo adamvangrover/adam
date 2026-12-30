@@ -896,6 +896,8 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             "ag-ui.json",
             "adam.manifest.json",
             "api/evals_registry.json",
+            "api/ratings_targets.json",
+            "api/pipeline_runs.json",
             ".well-known/agent.json",
             "llms.txt",
             "llms-full.txt",
@@ -1079,6 +1081,9 @@ def generate_ag_ui_manifest(
             "agentCard": ".well-known/agent.json",
             "adamManifest": "adam.manifest.json",
             "evalsRegistry": "api/evals_registry.json",
+            "ratingsTargets": "api/ratings_targets.json",
+            "pipelineRuns": "api/pipeline_runs.json",
+            "coverageHub": "coverage/index.html",
         },
         "featuredSurfaces": site_map.get("featured", {}),
     }
@@ -1101,6 +1106,9 @@ def generate_ag_ui_manifest(
             "agUi": f"{BASE_PATH}ag-ui.json",
             "adamManifest": f"{BASE_PATH}adam.manifest.json",
             "evalsRegistry": f"{BASE_PATH}api/evals_registry.json",
+            "ratingsTargets": f"{BASE_PATH}api/ratings_targets.json",
+            "pipelineRuns": f"{BASE_PATH}api/pipeline_runs.json",
+            "coverageHub": f"{BASE_PATH}coverage/index.html",
             "siteMap": f"{BASE_PATH}site_map.json",
             "evalTraces": f"{BASE_PATH}eval_traces.json",
             "llmsTxt": f"{BASE_PATH}llms.txt",
@@ -1114,15 +1122,23 @@ def generate_ag_ui_manifest(
     manifest_src = repo / "adam.manifest.json"
     if manifest_src.is_file():
         (out / "adam.manifest.json").write_text(manifest_src.read_text(encoding="utf-8"), encoding="utf-8")
-    evals_reg_src = repo / "evals" / "registry.json"
-    if evals_reg_src.is_file():
-        (out / "api").mkdir(parents=True, exist_ok=True)
-        (out / "api" / "evals_registry.json").write_text(evals_reg_src.read_text(encoding="utf-8"), encoding="utf-8")
+    (out / "api").mkdir(parents=True, exist_ok=True)
+    for src_rel, dst_name in (
+        ("evals/registry.json", "evals_registry.json"),
+        ("data/models/universe_summary.json", "ratings_targets.json"),
+        ("data/pipeline_runs.json", "pipeline_runs.json"),
+    ):
+        src_f = repo / src_rel
+        if src_f.is_file():
+            (out / "api" / dst_name).write_text(src_f.read_text(encoding="utf-8"), encoding="utf-8")
 
     llms_src = repo / "llms.txt"
     llms_base = llms_src.read_text(encoding="utf-8").rstrip() if llms_src.is_file() else "# ADAM OS"
     pages_addendum = (
         "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
+        f"- Live 36-Issuer Coverage, Reports, IC Decks & Target Prices: `{BASE_PATH}coverage/`\n"
+        f"- Live Ratings & Target Prices API JSON: `{BASE_PATH}api/ratings_targets.json`\n"
+        f"- Live Pipeline Run Ledger & Process Inspector: `{BASE_PATH}coverage/process.html` (`{BASE_PATH}api/pipeline_runs.json`)\n"
         f"- Unified Hot-Load Capability Manifest (Path A): `{BASE_PATH}adam.manifest.json`\n"
         f"- Canonical Eval & Benchmark Registry: `{BASE_PATH}api/evals_registry.json`\n"
         f"- AG-UI Manifest (`ag-ui/1.0`, deterministic PDIL tools): `{BASE_PATH}ag-ui.json`\n"
@@ -1355,6 +1371,9 @@ def build(
         _copy_file(manifest_src, out_r / "manifest.yaml")
 
     build_workstation_suite(repo, out_r, deterministic=(epoch is not None))
+    coverage_src = repo / "reports" / "coverage"
+    if coverage_src.is_dir():
+        _copy_tree(coverage_src, out_r / "coverage")
     compiled_publications = compile_publications(repo, out_r, epoch=epoch)
     rendered_dossiers = render_dossiers(repo, out_r, cartridge)
     render_launchpad(repo, out_r, epoch=epoch)
