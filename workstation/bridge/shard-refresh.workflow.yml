@@ -1,0 +1,35 @@
+# Automated Shard Refresh & Multi-Target Workstation Rebuild Pipeline
+# Copy into .github/workflows/workstation-shard-refresh.yml when ready to enable scheduled CI builds.
+name: AFOS Workstation Shard Refresh & Build
+
+on:
+  schedule:
+    - cron: "0 6 * * 1-5" # Weekdays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Rebuild Pre-Staged Bitemporal Shards
+        run: node workstation/scripts/build_shards.mjs
+      - name: Verify Signed Shard Checksums
+        run: (cd workstation/shards && sha256sum -c manifest.sha256)
+      - name: Compile Multi-Target HTML & PWA Suite
+        run: node workstation/scripts/build_workstation.mjs
+      - name: Verify Zero-Trust Air-Gap CSP Variant
+        run: grep -q "connect-src 'none'" _site/workstation/afos_workstation_airgap.html
+      - name: Run Offline Regression Golden Suite
+        run: node --test workstation/tests/golden_suite.test.mjs
+      - name: Upload Compiled Workstation Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: afos-workstation-suite
+          path: _site/workstation/

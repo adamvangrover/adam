@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AFOS Workstation",
+  "version": "0.1.0",
+  "identifier": "ai.adam.afos.workstation",
+  "build": {
+    "beforeDevCommand": "node ../../../workstation/scripts/build_workstation.mjs",
+    "beforeBuildCommand": "node ../../../workstation/scripts/build_workstation.mjs",
+    "frontendDist": "../../../_site/workstation"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "AFOS Universal Standalone Workstation",
+        "url": "afos_workstation_full.html",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 390,
+        "minHeight": 640,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' http://127.0.0.1:* http://localhost:* https:;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all"
+  }
+}

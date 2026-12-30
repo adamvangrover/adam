@@ -1,0 +1,13 @@
+{
+  "name": "afos-workstation",
+  "private": true,
+  "type": "module",
+  "description": "AFOS Universal Standalone Workstation Suite — modular multi-target offline-to-hosted build",
+  "scripts": {
+    "build:shards": "node scripts/build_shards.mjs",
+    "build": "node scripts/build_shards.mjs && node scripts/build_workstation.mjs",
+    "test": "node --test tests/golden_suite.test.mjs",
+    "verify:headless": "python3 scripts/verify_headless.py",
+    "bridge": "python3 bridge/afos_bridge_server.py --port 8787"
+  }
+}
