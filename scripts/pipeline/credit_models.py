@@ -267,14 +267,15 @@ def arbitrate_credit_models(
     sec_8k: dict[str, Any] | None,
     news: dict[str, Any] | None,
     macro_series: dict[str, Any],
+    sector_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Combine all 4 credit models + bounded qualitative/8-K/sentiment modifiers into an auditable bridge."""
+    """Combine all 4 credit models + decomposed cyclical/secular/policy/LMT/8-K modifiers into an auditable bridge."""
     base_rating = sp_anchor["anchor_rating"]
     base_idx = LADDER_IDX[base_rating]
     merton_idx = LADDER_IDX.get(merton["implied_rating"], base_idx)
 
     # 1. Market-implied structural nudge (bounded to +/-1 notch unless severe distress DD < 1.5 -> -2)
-    merton_gap = base_idx - merton_idx  # positive means Merton stronger than fundamental; negative means Merton weaker
+    merton_gap = base_idx - merton_idx
     if merton["distance_to_default"] < 1.5:
         market_adj = -2
     elif merton_gap <= -3:
@@ -287,9 +288,24 @@ def arbitrate_credit_models(
     # 2. Altman distress warning cap
     altman_adj = -1 if altman.get("zone") == "DISTRESS" and base_idx < LADDER_IDX["B+"] else 0
 
-    # 3. Bounded qualitative overlay [-2, +2]
-    raw_qual = int((overlay or {}).get("credit_notch_adj", 0))
-    qual_adj = max(-2, min(2, raw_qual))
+    # 3. Decomposed Qualitative & Macro Modifiers (Cyclicality + Secular Trend + Financial Policy / LMT) capped at [-2, +2]
+    ov = overlay or {}
+    sm = sector_meta or {}
+    if "cyclicality_adj" in ov or "secular_trend_adj" in ov or "policy_lmt_adj" in ov:
+        cyc_adj = max(-1, min(1, int(ov.get("cyclicality_adj", 0))))
+        sec_adj = max(-1, min(1, int(ov.get("secular_trend_adj", 0))))
+        pol_adj = max(-1, min(1, int(ov.get("policy_lmt_adj", 0))))
+        qual_adj = max(-2, min(2, cyc_adj + sec_adj + pol_adj))
+    else:
+        raw_qual = max(-2, min(2, int(ov.get("credit_notch_adj", 0))))
+        cyc_adj = max(-1, min(1, int(sm.get("cyclicality_adj_default", 0))))
+        sec_adj = max(-1, min(1, int(sm.get("secular_adj_default", 0))))
+        if raw_qual != 0:
+            pol_adj = max(-1, min(1, raw_qual - (cyc_adj + sec_adj)))
+            qual_adj = raw_qual
+        else:
+            pol_adj = 0
+            qual_adj = max(-1, min(1, cyc_adj + sec_adj))
 
     # 4. SEC 8-K Material Event & News Sentiment adjustment
     red_flags = int((sec_8k or {}).get("red_flag_count", 0))
@@ -306,9 +322,10 @@ def arbitrate_credit_models(
     agency_outlook = (agency or {}).get("outlook", "N/A")
     notch_vs_agency = (LADDER_IDX[agency_sp] - LADDER_IDX[final_rating]) if agency_sp in LADDER_IDX else None
 
-    # Divergence & Credit Signal Classification
+    # Divergence, Confidence Band & Credit Signal Classification
     model_spread = abs(base_idx - merton_idx)
     hitl_divergence = model_spread >= 4 or (notch_vs_agency is not None and abs(notch_vs_agency) >= 3)
+    confidence_band = "REVIEW_HITL" if hitl_divergence else ("HIGH" if model_spread <= 2 else "MEDIUM")
     if notch_vs_agency is not None and notch_vs_agency >= 2 and rating_bucket(final_rating) == "IG" and rating_bucket(agency_sp) != "IG":
         signal = "RISING_STAR_CANDIDATE"
     elif notch_vs_agency is not None and notch_vs_agency <= -2 and rating_bucket(agency_sp) == "IG" and rating_bucket(final_rating) != "IG":
@@ -322,7 +339,6 @@ def arbitrate_credit_models(
     else:
         signal = "IN_LINE_WITH_AGENCY"
 
-    # Benchmark OAS from live FRED IG / BB / B / CCC curve
     bucket = rating_bucket(final_rating)
     oas_key = {"IG": "BAMLC0A0CM", "BB": "BAMLH0A1HYBB", "B": "BAMLH0A2HYB", "CCC": "BAMLH0A3HYC"}[bucket]
     bench_oas_bps = round(float(macro_series.get(oas_key, {}).get("value", 3.5)) * 100.0, 1)
@@ -352,9 +368,13 @@ def arbitrate_credit_models(
             "quant_anchor": base_rating,
             "merton_market_adj": market_adj,
             "altman_distress_adj": altman_adj,
+            "cyclicality_adj": cyc_adj,
+            "secular_trend_adj": sec_adj,
+            "policy_lmt_adj": pol_adj,
             "qualitative_overlay_adj": qual_adj,
             "sec_8k_news_adj": event_adj,
             "final_adam_rating": final_rating,
+            "confidence_band": confidence_band,
         },
         "arbitration_signal": signal,
         "hitl_divergence_flag": hitl_divergence,

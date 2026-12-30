@@ -762,30 +762,26 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
                 "featured": True,
             }
         )
-    if (out / "daily" / "index.html").is_file():
-        items.append(
-            {
-                "title": "ADAM Daily — Automated Institutional Morning Briefing",
-                "archetype": "dossier",
-                "category": "Daily Briefing",
-                "path": "daily/index.html",
-                "mtime": _mtime(out / "daily" / "index.html"),
-                "skins": True,
-                "featured": True,
-            }
-        )
-    if (out / "guide" / "index.html").is_file():
-        items.append(
-            {
-                "title": "ADAM OS v30.2 Field Guide, User Guide, Walkthrough & FAQ",
-                "archetype": "tutorial",
-                "category": "Field Guide & FAQ",
-                "path": "guide/index.html",
-                "mtime": _mtime(out / "guide" / "index.html"),
-                "skins": True,
-                "featured": True,
-            }
-        )
+    for sub_dir, title, cat in (
+        ("daily", "ADAM Daily — Automated Daily Market, Credit & Data Center Pulse", "Daily Briefing"),
+        ("sectors", "ADAM OS v30.3 — 11-GICS Sector & Industry Analytics", "Sector Analytics"),
+        ("datacenter", "ADAM OS v30.3 — Tech Sector & Data Center / AI Infrastructure Monitor", "Data Center Monitor"),
+        ("portfolio", "ADAM OS v30.3 — Portfolio Strengths, Weaknesses & Tail-Risk Analytics", "Portfolio Analytics"),
+        ("guide", "ADAM OS v30.3 Field Guide, Rating Methodology, Walkthrough & FAQ", "Field Guide & FAQ"),
+    ):
+        idx_f = out / sub_dir / "index.html"
+        if idx_f.is_file():
+            items.append(
+                {
+                    "title": title,
+                    "archetype": "dossier" if sub_dir != "guide" else "tutorial",
+                    "category": cat,
+                    "path": f"{sub_dir}/index.html",
+                    "mtime": _mtime(idx_f),
+                    "skins": True,
+                    "featured": True,
+                }
+            )
     if (out / "catalog" / "index.html").is_file():
         items.append(
             {
@@ -954,6 +950,9 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             "adam.manifest.json",
             "api/evals_registry.json",
             "api/ratings_targets.json",
+            "api/sector_analytics.json",
+            "api/datacenter_monitor.json",
+            "api/portfolio_analytics.json",
             "api/stress_matrix.json",
             "api/dislocations.json",
             "api/daily_briefing.json",
@@ -1143,12 +1142,18 @@ def generate_ag_ui_manifest(
             "adamManifest": "adam.manifest.json",
             "evalsRegistry": "api/evals_registry.json",
             "ratingsTargets": "api/ratings_targets.json",
+            "sectorAnalytics": "api/sector_analytics.json",
+            "datacenterMonitor": "api/datacenter_monitor.json",
+            "portfolioAnalytics": "api/portfolio_analytics.json",
             "stressMatrix": "api/stress_matrix.json",
             "dislocations": "api/dislocations.json",
             "dailyBriefing": "api/daily_briefing.json",
             "surfaceClassification": "api/surface_classification.json",
             "pipelineRuns": "api/pipeline_runs.json",
             "coverageHub": "coverage/index.html",
+            "sectorsHub": "sectors/",
+            "datacenterHub": "datacenter/",
+            "portfolioHub": "portfolio/",
             "adamDaily": "daily/",
             "fieldGuide": "guide/",
         },
@@ -1161,7 +1166,7 @@ def generate_ag_ui_manifest(
     well_known.mkdir(parents=True, exist_ok=True)
     agent_card = {
         "schemaVersion": "1.0.0",
-        "name": "ADAM OS // v30.2",
+        "name": "ADAM OS // v30.3",
         "url": f"https://adamvangrover.github.io{BASE_PATH}",
         "protocols": ["ag-ui/1.0", "w3c-prov-o", "pdil-jsonlogic"],
         "capabilities": {
@@ -1174,12 +1179,18 @@ def generate_ag_ui_manifest(
             "adamManifest": f"{BASE_PATH}adam.manifest.json",
             "evalsRegistry": f"{BASE_PATH}api/evals_registry.json",
             "ratingsTargets": f"{BASE_PATH}api/ratings_targets.json",
+            "sectorAnalytics": f"{BASE_PATH}api/sector_analytics.json",
+            "datacenterMonitor": f"{BASE_PATH}api/datacenter_monitor.json",
+            "portfolioAnalytics": f"{BASE_PATH}api/portfolio_analytics.json",
             "stressMatrix": f"{BASE_PATH}api/stress_matrix.json",
             "dislocations": f"{BASE_PATH}api/dislocations.json",
             "dailyBriefing": f"{BASE_PATH}api/daily_briefing.json",
             "surfaceClassification": f"{BASE_PATH}api/surface_classification.json",
             "pipelineRuns": f"{BASE_PATH}api/pipeline_runs.json",
             "coverageHub": f"{BASE_PATH}coverage/index.html",
+            "sectorsHub": f"{BASE_PATH}sectors/",
+            "datacenterHub": f"{BASE_PATH}datacenter/",
+            "portfolioHub": f"{BASE_PATH}portfolio/",
             "adamDaily": f"{BASE_PATH}daily/",
             "fieldGuide": f"{BASE_PATH}guide/",
             "siteMap": f"{BASE_PATH}site_map.json",
@@ -1199,6 +1210,9 @@ def generate_ag_ui_manifest(
     for src_rel, dst_name in (
         ("evals/registry.json", "evals_registry.json"),
         ("data/models/universe_summary.json", "ratings_targets.json"),
+        ("data/models/sector_analytics.json", "sector_analytics.json"),
+        ("data/models/datacenter_monitor.json", "datacenter_monitor.json"),
+        ("data/models/portfolio_analytics.json", "portfolio_analytics.json"),
         ("data/models/stress_matrix.json", "stress_matrix.json"),
         ("data/models/dislocations.json", "dislocations.json"),
         ("data/daily_briefing.json", "daily_briefing.json"),
@@ -1213,13 +1227,16 @@ def generate_ag_ui_manifest(
     llms_base = llms_src.read_text(encoding="utf-8").rstrip() if llms_src.is_file() else "# ADAM OS"
     pages_addendum = (
         "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
-        f"- Live 60-Issuer IG–CCC Coverage, Reports (Interactive Sliders & Handoff), 8-Slide IC Decks & Targets: `{BASE_PATH}coverage/`\n"
-        f"- Live Fortress & Hunt Credit Waterfall Terminal: `{BASE_PATH}fortress-hunt/`\n"
-        f"- Live Market Mayhem Macro & Dislocation Desk: `{BASE_PATH}market-mayhem/`\n"
+        f"- Live 122-Issuer 11-GICS Coverage, Reports (Interactive Sliders & Handoff), 8-Slide IC Decks & Targets: `{BASE_PATH}coverage/`\n"
+        f"- Live 11-GICS Sector & Industry Analytics Heatmap: `{BASE_PATH}sectors/` (`{BASE_PATH}api/sector_analytics.json`)\n"
+        f"- Live Tech Sector & Data Center / AI Infrastructure Monitor: `{BASE_PATH}datacenter/` (`{BASE_PATH}api/datacenter_monitor.json`)\n"
+        f"- Live Portfolio Strengths, Weaknesses & Tail-Risk Dashboard: `{BASE_PATH}portfolio/` (`{BASE_PATH}api/portfolio_analytics.json`)\n"
+        f"- Live Fortress & Hunt Quarterly Outlook & Waterfall Terminal: `{BASE_PATH}fortress-hunt/`\n"
+        f"- Live Market Mayhem Weekly Macro & Dislocation Desk: `{BASE_PATH}market-mayhem/`\n"
         f"- Live ADAM Daily Morning Briefing: `{BASE_PATH}daily/` (`{BASE_PATH}api/daily_briefing.json`)\n"
-        f"- Unified Field Guide, User Guide, Walkthrough & FAQ: `{BASE_PATH}guide/`\n"
+        f"- Unified Field Guide, Rating Methodology, Walkthrough & FAQ: `{BASE_PATH}guide/`\n"
         f"- Live Ratings & Target Prices API JSON: `{BASE_PATH}api/ratings_targets.json`\n"
-        f"- Live 4-Scenario Macro & Credit Stress Matrix API JSON: `{BASE_PATH}api/stress_matrix.json`\n"
+        f"- Live 5-Scenario Macro & Supply-Chain Stress Matrix API JSON: `{BASE_PATH}api/stress_matrix.json`\n"
         f"- Live Credit-vs-Equity Dislocation Scanner API JSON: `{BASE_PATH}api/dislocations.json`\n"
         f"- Surface Provenance & Lifecycle Classification Audit JSON: `{BASE_PATH}api/surface_classification.json`\n"
         f"- Live Pipeline Run Ledger & Process Inspector: `{BASE_PATH}coverage/process.html` (`{BASE_PATH}api/pipeline_runs.json`)\n"
@@ -1430,7 +1447,7 @@ def build(
 
     # Mirror public/market-mayhem, public/fortress-hunt, and shared root assets into out/
     # Note: public/market-mayhem takes precedence over root market-mayhem/ on filename collisions.
-    for sub in ("market-mayhem", "fortress-hunt", "outlook-2027", "tutorials", "daily", "guide"):
+    for sub in ("market-mayhem", "fortress-hunt", "outlook-2027", "tutorials", "daily", "guide", "sectors", "datacenter", "portfolio"):
         _copy_tree(repo / "public" / sub, out_r / sub)
         _rebase_mirrored_public_subdir(out_r, sub)
 

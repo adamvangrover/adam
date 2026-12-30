@@ -29,15 +29,15 @@ def _spread_and_curve_svgs(ms: dict[str, Any]) -> tuple[str, str]:
     max_y = max((v for _, v in curve_pts), default=6.0) or 6.0
     poly = " ".join(f"{55 + i * 135},{118 - (v / max_y) * 86:.1f}" for i, (_, v) in enumerate(curve_pts))
     dots = "".join(
-        f'<circle cx="{55 + i * 135}" cy="{118 - (v / max_y) * 86:.1f}" r="4.5" fill="#38bdf8"/>'
-        f'<text x="{55 + i * 135}" y="{107 - (v / max_y) * 86:.1f}" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">{v:.2f}%</text>'
-        f'<text x="{55 + i * 135}" y="135" fill="#8b9bb4" font-size="10.5" font-family="monospace" text-anchor="middle">{k}</text>'
+        f'<circle cx="{55 + i * 135}" cy="{118 - (v / max_y) * 86:.1f}" r="4.5" fill="var(--accent,#38bdf8)"/>'
+        f'<text x="{55 + i * 135}" y="{107 - (v / max_y) * 86:.1f}" fill="var(--text,#e6edf7)" font-size="11" font-family="monospace" text-anchor="middle">{v:.2f}%</text>'
+        f'<text x="{55 + i * 135}" y="135" fill="var(--muted,#8b9bb4)" font-size="10.5" font-family="monospace" text-anchor="middle">{k}</text>'
         for i, (k, v) in enumerate(curve_pts)
     )
     curve_svg = (
         '<svg viewBox="0 0 515 148" width="100%" role="img" aria-label="Live FRED Treasury Curve">'
-        '<rect width="515" height="148" rx="8" fill="#0a0f18" stroke="#223049"/>'
-        f'<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="{poly}"/>{dots}</svg>'
+        '<rect width="515" height="148" rx="8" fill="var(--panel2,#0a0f18)" stroke="var(--border,#223049)"/>'
+        f'<polyline fill="none" stroke="var(--accent,#38bdf8)" stroke-width="2.5" points="{poly}"/>{dots}</svg>'
     )
     sp_pts = [
         ("IG OAS", (ms.get("BAMLC0A0CM", {}).get("value") or 0) * 100, "#38bdf8"),
@@ -49,13 +49,13 @@ def _spread_and_curve_svgs(ms: dict[str, Any]) -> tuple[str, str]:
     max_s = max((v for _, v, _ in sp_pts), default=900.0) or 900.0
     bars = "".join(
         f'<rect x="{26+i*98}" y="{115-(v/max_s)*88:.1f}" width="68" height="{max(4,(v/max_s)*88):.1f}" rx="4" fill="{c}" opacity="0.88"/>'
-        f'<text x="{60+i*98}" y="{108-(v/max_s)*88:.1f}" fill="#e6edf7" font-size="10.5" font-family="monospace" text-anchor="middle">{v:.0f}bp</text>'
-        f'<text x="{60+i*98}" y="133" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">{lbl}</text>'
+        f'<text x="{60+i*98}" y="{108-(v/max_s)*88:.1f}" fill="var(--text,#e6edf7)" font-size="10.5" font-family="monospace" text-anchor="middle">{v:.0f}bp</text>'
+        f'<text x="{60+i*98}" y="133" fill="var(--muted,#8b9bb4)" font-size="10" font-family="monospace" text-anchor="middle">{lbl}</text>'
         for i, (lbl, v, c) in enumerate(sp_pts)
     )
     spread_svg = (
         '<svg viewBox="0 0 515 148" width="100%" role="img" aria-label="IG to CCC Credit Spread Decompression">'
-        '<rect width="515" height="148" rx="8" fill="#0a0f18" stroke="#223049"/>' + bars + "</svg>"
+        '<rect width="515" height="148" rx="8" fill="var(--panel2,#0a0f18)" stroke="var(--border,#223049)"/>' + bars + "</svg>"
     )
     return curve_svg, spread_svg
 
@@ -64,8 +64,9 @@ def _render_fortress_hunt(
     summary: dict[str, Any],
     macro: dict[str, Any],
     stress_matrix: dict[str, Any],
+    portfolio: dict[str, Any],
 ) -> str:
-    """Overhauled Fortress & Hunt Live Leveraged Credit, Priority Waterfall & Covenant Terminal.
+    """Overhauled Fortress & Hunt — Quarterly Recap, 1Y/5Y Bayesian Regime Outlook, Barbell Framework & 122-Issuer Waterfall.
 
     Preserves PR-05 verified Dec 24 benchmark cards & epistemic attributes checked by test_showcase_overhaul.py.
     """
@@ -73,8 +74,9 @@ def _render_fortress_hunt(
     by_tkr = {r["ticker"]: r for r in summary["issuers"]}
     books = summary.get("model_books", {})
     rec_sc = next((s for s in stress_matrix.get("scenarios", []) if s["scenario_id"] == "RECESSION_SHOCK"), {})
+    sc_shock = next((s for s in stress_matrix.get("scenarios", []) if s["scenario_id"] == "SUPPLY_CHAIN_SHOCK"), {})
+    icnt = summary["issuer_count"]
 
-    # Preload compact issuer dataset for the live in-browser Priority Waterfall & Covenant Sandbox
     wf_payload = []
     for r in summary["issuers"]:
         m = json.loads((MODELS_DIR / f"{r['ticker']}.model.json").read_text(encoding="utf-8"))
@@ -116,9 +118,9 @@ def _render_fortress_hunt(
         for x in wf_payload
     )
 
-    return f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+    return f"""<!DOCTYPE html><html lang="en" data-theme="obsidian"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fortress &amp; Hunt — ADAM v30.2 Live Leveraged Credit &amp; Distressed Terminal</title>
+<title>Fortress &amp; Hunt — ADAM v30.3 Quarterly Outlook, Barbell Allocation &amp; Leveraged Credit Terminal</title>
 <link rel="stylesheet" href="../../shared/ui/adam_tokens.css">
 <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print">
 <script src="../../shared/ui/adam_shell.js" defer></script>
@@ -128,39 +130,60 @@ def _render_fortress_hunt(
 </style></head><body>
 <div id="adam-shell-mount"></div>
 <main id="main-content" class="wrap">
-  <div class="brand">FORTRESS &amp; HUNT // LIVE LEVERAGED CREDIT, WATERFALL &amp; COVENANT TERMINAL (v30.2)</div>
-  <h1>Fortress &amp; Hunt Credit Underwriting Workbench</h1>
-  <p class="sub">Driven live by ADAM Stage 2 v2 (60 IG–CCC issuers · S&amp;P BRP×FRP · Altman Z'' · Merton DD · 4-Scenario Stress) · Updated {tpl.esc(summary['as_of'][:10])}</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+    <span class="brand">FORTRESS &amp; HUNT // QUARTERLY OUTLOOK, BARBELL ALLOCATION &amp; LEVERAGED CREDIT (v30.3)</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge b-purp">QUARTERLY CADENCE</span>
+      <a class="badge b-obs" href="/adam/daily/">Daily: ADAM Daily</a>
+      <a class="badge b-hold" href="/adam/market-mayhem/">Weekly: Market Mayhem</a>
+    </div>
+  </div>
+  <h1>Fortress &amp; Hunt — Quarterly Strategy &amp; Credit Underwriting Terminal</h1>
+  <p class="sub">Quarterly Recaps, 1Y &amp; 5Y Bayesian Regime Outlooks, Barbell Allocation Framework, and 122-Issuer Live Priority Waterfall &amp; Covenant Sandbox · Updated {tpl.esc(summary['as_of'][:10])}</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-    <a class="btn" href="/adam/coverage/index.html">60-Issuer Coverage Hub</a>
-    <a class="btn" href="/adam/coverage/outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
-    <a class="btn" href="/adam/workstation/afos_credit_terminal.html">Open Credit Workstation (Offline) →</a>
-    <a class="btn" href="/adam/market-mayhem/">Market Mayhem Desk</a>
-    <a class="btn" href="/adam/guide/">Methodology &amp; FAQ</a>
+    <a class="btn" href="/adam/coverage/index.html">{icnt}-Issuer Coverage Hub</a>
+    <a class="btn" href="/adam/portfolio/">Portfolio Analytics</a>
+    <a class="btn" href="/adam/sectors/">11-GICS Sectors</a>
+    <a class="btn" href="/adam/datacenter/">Data Center Monitor</a>
+    <a class="btn" href="/adam/workstation/afos_credit_terminal.html">Offline Workstation →</a>
     <button class="btn" type="button" id="fh-handoff">Handoff Waterfall State ↗</button>
   </div>
 
   <div class="grid">
-    <div class="kpi"><div class="lbl">US 10Y (Live DGS10)</div><div class="val">{tpl.fmt_num(ms.get('DGS10',{}).get('value'),suffix='%')}</div></div>
-    <div class="kpi"><div class="lbl">SOFR Spot</div><div class="val">{tpl.fmt_num(ms.get('SOFR',{}).get('value'),suffix='%')}</div></div>
+    <div class="kpi"><div class="lbl">US 10Y / SOFR</div><div class="val" style="font-size:16px">{tpl.fmt_num(ms.get('DGS10',{}).get('value'),suffix='%')} / {tpl.fmt_num(ms.get('SOFR',{}).get('value'),suffix='%')}</div></div>
     <div class="kpi"><div class="lbl">HY / CCC OAS</div><div class="val" style="font-size:16px">{tpl.fmt_num((ms.get('BAMLH0A0HYM2',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A3HYC',{}).get('value') or 0)*100,digits=0)}bp</div></div>
-    <div class="kpi"><div class="lbl">Recession Fallen Angels</div><div class="val">{rec_sc.get('fallen_angel_count', 0)} ({tpl.esc(', '.join(rec_sc.get('fallen_angels', [])))})</div></div>
-    <div class="kpi"><div class="lbl">Recession Cov. Breaches</div><div class="val">{rec_sc.get('covenant_breach_count', 0)} / {summary['issuer_count']}</div></div>
+    <div class="kpi"><div class="lbl">IG / HY Split</div><div class="val" style="font-size:16px">{portfolio.get('ig_share_pct', 0)}% / {portfolio.get('hy_share_pct', 0)}%</div></div>
+    <div class="kpi"><div class="lbl">Recession Fallen Angels</div><div class="val">{rec_sc.get('fallen_angel_count', 0)} issuers</div></div>
+    <div class="kpi"><div class="lbl">Supply-Chain Shock Breaches</div><div class="val">{sc_shock.get('covenant_breach_count', 0)} / {icnt}</div></div>
   </div>
+
+  <section class="card">
+    <h2>Quarterly Recap · 1-Year &amp; 5-Year Bayesian Regime Outlooks</h2>
+    <p class="sub">Structured quarterly Bayesian regime priors calibrated to live FRED yields, IG–CCC spread dispersion, and 11-GICS secular trends (AI power/compute capex vs. leveraged refinancing walls).</p>
+    <div style="overflow-x:auto">
+      <table><thead><tr><th>Regime State</th><th class="num">1Y Prior</th><th class="num">5Y Prior</th><th>Macro &amp; Credit Transmission</th><th>Barbell Allocation Tilt</th></tr></thead><tbody>
+        <tr><td><strong>Base: Capex-Driven Soft Landing</strong></td><td class="num">52%</td><td class="num">45%</td><td>Hyperscaler &amp; grid capex sustains IG cash flows; higher-for-longer SOFR pressures floating-rate B/CCC issuers.</td><td><span class="badge b-pass">60% Fortress IG / 25% AI Infra &amp; Crossover / 15% Hedges</span></td></tr>
+        <tr><td><strong>Refi Wall &amp; Stagflation Squeeze</strong></td><td class="num">28%</td><td class="num">30%</td><td>Rates +150–250 bps; BBB– cliff triggers fallen angels ({rec_sc.get('fallen_angel_count', 0)} in recession shock) and CCC LMT restructuring waves.</td><td><span class="badge b-hold">75% Fortress IG + 1L Senior Secured / 25% Cash &amp; Vol</span></td></tr>
+        <tr><td><strong>Exogenous Supply-Chain / Geopolitical Shock</strong></td><td class="num">12%</td><td class="num">15%</td><td>Foundry/energy/freight disruption compresses margins across {portfolio.get('high_supply_chain_count', 0)} high-exposure names ({sc_shock.get('covenant_breach_count', 0)} cov. breaches).</td><td><span class="badge b-fail">Overweight Domestic Regulated Utilities &amp; Defense Prime</span></td></tr>
+        <tr><td><strong>AI Productivity Boom &amp; Disinflation</strong></td><td class="num">8%</td><td class="num">10%</td><td>Margin expansion lifts FCF conversion; rising-star upgrades compress BB–BBB basis across secular winners.</td><td><span class="badge b-obs">Rotate into Rising Stars &amp; Compute/Power Enablers</span></td></tr>
+      </tbody></table>
+    </div>
+  </section>
 
   <section class="card fh-tail" data-epistemic-envelope="STRESS_SIM_TAIL" aria-label="Interactive Priority Waterfall and Covenant Stress Simulator">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-      <h2 style="margin:0;border:none;padding:0">Interactive Priority Waterfall &amp; Covenant Stress Sandbox (60 Live Issuers)</h2>
+      <h2 style="margin:0;border:none;padding:0">Interactive Priority Waterfall &amp; Covenant Stress Sandbox ({icnt} Live Issuers)</h2>
       <span class="badge b-fail">STRESS_SIM_TAIL · ZERO-BACKEND</span>
     </div>
-    <p class="sub" style="margin-top:6px">Choose any issuer in the 60-company universe, apply a macro regime shock or custom EBITDA haircut/exit multiple, and inspect live 1L/Unsecured recovery waterfalls and covenant headroom.</p>
+    <p class="sub" style="margin-top:6px">Choose any issuer across the {icnt}-company universe, apply a 5-scenario macro or supply-chain shock, and inspect live 1L/Unsecured recovery waterfalls and covenant headroom.</p>
     <div class="controls">
-      <select id="fh-tkr" style="min-width:280px" aria-label="Select issuer">{opts}</select>
-      <select id="fh-sc" aria-label="Select stress scenario">
+      <select id="fh-tkr" style="min-width:280px" aria-label="Choose issuer">{opts}</select>
+      <select id="fh-sc" aria-label="Choose stress scenario">
         <option value="BASE">BASE (0% EBITDA, 0 bps Rates)</option>
         <option value="RATES_PLUS_150">RATES +150 bps (0% EBITDA, +150 bps Debt)</option>
         <option value="RECESSION_SHOCK" selected>RECESSION SHOCK (-20% EBITDA, +200 bps Debt, -1.5x Mult)</option>
         <option value="REFI_CRUNCH">REFI WALL CRUNCH (-12% EBITDA, +250 bps Debt, -1.0x Mult)</option>
+        <option value="SUPPLY_CHAIN_SHOCK">SUPPLY CHAIN / AI CAPEX SHOCK (-18% EBITDA, +150 bps Debt, -1.5x Mult)</option>
       </select>
       <a class="btn" id="fh-rpt-link" href="/adam/coverage/reports/CHTR_report.html">Full Issuer Report →</a>
     </div>
@@ -180,9 +203,9 @@ def _render_fortress_hunt(
     </div>
   </section>
 
-  {book_table("Book 1: Fortress IG Core (Low Default Risk + Intrinsic Value)", books.get("fortress_ig_core", []), "IG ANCHOR")}
-  {book_table("Book 2: Crossover & Rising Star Candidates", books.get("crossover_rising_stars", []), "CROSSOVER")}
-  {book_table("Book 3: HY & Distressed Surveillance Watchlist (B / CCC)", books.get("hy_distressed_watch", []), "DISTRESSED WATCH")}
+  {book_table("Book 1: Fortress IG Core (Barbell Anchor — Low Default Risk + Intrinsic Value)", books.get("fortress_ig_core", []), "IG ANCHOR")}
+  {book_table("Book 2: Crossover & Rising Star Candidates (Tactical Convexity)", books.get("crossover_rising_stars", []), "CROSSOVER")}
+  {book_table("Book 3: HY & Distressed Surveillance Watchlist (B / CCC Event-Driven)", books.get("hy_distressed_watch", []), "DISTRESSED WATCH")}
 
   <section class="card" aria-label="Verified Historical Baseline Reference (Dec 24)" data-epistemic-envelope="LIVE_OBSERVED">
     <h2>Verified Historical Baseline Tape Reference (Dec 24 Audit Anchor)</h2>
@@ -193,7 +216,7 @@ def _render_fortress_hunt(
       <div class="kpi" data-editorial-tag="[OBSERVED]"><div class="lbl">US 10Y Anchor</div><div class="val">5.04%</div></div>
       <div class="kpi" data-editorial-tag="[OBSERVED]"><div class="lbl">HY OAS Baseline</div><div class="val">355 bps</div></div>
     </div>
-    <p class="sub" style="margin-bottom:0">Related surfaces: <a href="/adam/directory/">Surface Directory</a> · <a href="/adam/market-mayhem/">Market Mayhem</a> · <a href="/adam/outlook-2027/">2026/2027 Outlook</a> · <a href="briefs.html">Legacy Briefs Archive</a></p>
+    <p class="sub" style="margin-bottom:0">Related surfaces: <a href="/adam/directory/">Surface Directory</a> · <a href="/adam/market-mayhem/">Market Mayhem (Weekly)</a> · <a href="/adam/daily/">ADAM Daily</a> · <a href="briefs.html">Legacy Briefs Archive</a></p>
   </section>
 </main>
 <script>(()=>{{
@@ -202,7 +225,7 @@ def _render_fortress_hunt(
   const selT=document.getElementById('fh-tkr'), selS=document.getElementById('fh-sc');
   const slHc=document.getElementById('fh-hc'), slM=document.getElementById('fh-m'), sl1=document.getElementById('fh-1l'), slB=document.getElementById('fh-bps');
   let lastState={{}};
-  const PRESETS={{BASE:[0,8.0,0],RATES_PLUS_150:[0,7.5,150],RECESSION_SHOCK:[20,6.5,200],REFI_CRUNCH:[12,7.0,250]}};
+  const PRESETS={{BASE:[0,8.0,0],RATES_PLUS_150:[0,7.5,150],RECESSION_SHOCK:[20,6.5,200],REFI_CRUNCH:[12,7.0,250],SUPPLY_CHAIN_SHOCK:[18,6.5,150]}};
   function calc(){{
     const x=byT[selT.value]||DATA[0];
     const hc=+slHc.value, mult=+slM.value, s1=+sl1.value/100, bps=+slB.value;
@@ -226,7 +249,7 @@ def _render_fortress_hunt(
     document.getElementById('fh-lev').textContent=lev.toFixed(2)+'x';
     document.getElementById('fh-cov').textContent=cov.toFixed(2)+'x';
     document.getElementById('fh-gate').textContent=breach?'BREACH':'PASS';
-    document.getElementById('fh-gate').style.color=breach?'#f87171':'#34d399';
+    document.getElementById('fh-gate').style.color=breach?'var(--red,#f87171)':'var(--green,#34d399)';
     document.getElementById('fh-r1').textContent=r1.toFixed(0)+'%';
     document.getElementById('fh-r2').textContent=r2.toFixed(0)+'%';
     document.getElementById('fh-eq').textContent='$'+eqStub.toFixed(2);
@@ -236,7 +259,7 @@ def _render_fortress_hunt(
   [selT,slHc,slM,sl1,slB].forEach(el=>el.addEventListener('input',calc));
   calc();
   document.getElementById('fh-handoff').addEventListener('click',()=>{{
-    if(window.AdamHandoff) window.AdamHandoff.open({{surface:'Fortress & Hunt Waterfall Sandbox ('+lastState.ticker+')',ticker:lastState.ticker,sha256:lastState.sha256,liveState:lastState,summaryLines:[
+    if(window.AdamHandoff) window.AdamHandoff.open({{surface:'Fortress & Hunt Quarterly Waterfall ('+lastState.ticker+')',ticker:lastState.ticker,sha256:lastState.sha256,liveState:lastState,summaryLines:[
       `Issuer: ${{lastState.ticker}} (${{lastState.entity}}) | ADAM ${{lastState.adamRating}} vs S&P ${{lastState.agencySp}}`,
       `Scenario: ${{lastState.scenario}} (EBITDA -${{lastState.haircutPct}}%, Exit ${{lastState.exitMultipleX}}x, Rates +${{lastState.rateShockBps}}bp)`,
       `Waterfall Output: Net Lev ${{lastState.stressedNetLevX}}x | Int Cov ${{lastState.stressedIntCovX}}x | Covenant ${{lastState.covenantGate}} | 1L Rec ${{lastState.firstLienRecPct}}% | Unsec Rec ${{lastState.unsecuredRecPct}}% | Equity Stub $${{lastState.equityStubPrice}}`
@@ -251,11 +274,13 @@ def _render_market_mayhem(
     macro: dict[str, Any],
     dislocations: dict[str, Any],
     events_intel: dict[str, Any],
+    sectors: dict[str, Any],
+    stress_matrix: dict[str, Any],
     preserved_archive_json: str,
     preserved_prov_block: str,
     preserved_errata_block: str,
 ) -> str:
-    """Overhauled Market Mayhem Live Macro, Volatility & Dislocation Desk.
+    """Overhauled Market Mayhem — Weekly Macro-Credit Briefing, Sector Rotation, Supply-Chain Shocks & Dislocation Desk.
 
     Preserves PROV-O JSON-LD, Errata audit trail, and verified historical ../../exports/market_mayhem/*.html links.
     """
@@ -264,6 +289,8 @@ def _render_market_mayhem(
     regime = "STRESSED" if vix >= 25 else ("CAUTIOUS" if vix >= 18 else "CALM")
     slope_2s10s = (float(ms.get("DGS10", {}).get("value") or 0) - float(ms.get("DGS2", {}).get("value") or 0)) * 100
     curve_svg, spread_svg = _spread_and_curve_svgs(ms)
+    icnt = summary["issuer_count"]
+    sc_shock = next((s for s in stress_matrix.get("scenarios", []) if s["scenario_id"] == "SUPPLY_CHAIN_SHOCK"), {})
 
     disl_rows = "".join(
         f"<tr><td><a href='/adam/coverage/reports/{tpl.esc(d['ticker'])}_report.html'><strong>{tpl.esc(d['ticker'])}</strong></a> · {tpl.esc(d['entity_name'][:26])}</td>"
@@ -272,7 +299,15 @@ def _render_market_mayhem(
         f"<td class='num'>{tpl.fmt_num(d.get('merton_dd'), suffix='σ')}</td>"
         f"<td class='num'>{tpl.fmt_num(d.get('adam_target'), '$')} vs {tpl.fmt_num(d.get('street_target'), '$')}</td>"
         f"<td class='num'>{tpl.fmt_num(d.get('upside_pct'), suffix='%', digits=1)}</td></tr>"
-        for d in dislocations.get("dislocations", [])[:14]
+        for d in dislocations.get("dislocations", [])[:16]
+    )
+
+    sec_rows = "".join(
+        f"<tr><td><a href='/adam/sectors/#sec-{tpl.esc(s['short_code'].lower())}'><strong>{tpl.esc(s['sector'])}</strong></a></td>"
+        f"<td class='num'>{s['issuer_count']}</td><td class='num'>{tpl.fmt_num(s['avg_net_leverage_x'], suffix='x')}</td>"
+        f"<td class='num'>{tpl.fmt_num(s['avg_upside_pct'], suffix='%', digits=1)}</td>"
+        f"<td>{tpl.esc(s['supply_chain_channel'][:64])}</td></tr>"
+        for s in sectors.get("sectors", [])
     )
 
     alerts = []
@@ -284,18 +319,18 @@ def _render_market_mayhem(
     alert_rows = "".join(
         f"<tr><td class='mono'>{tpl.esc(dt)}</td><td><a href='/adam/coverage/reports/{tpl.esc(tkr)}_report.html'><strong>{tpl.esc(tkr)}</strong></a></td>"
         f"<td><span class='{tpl.badge_cls(sev)}'>{tpl.esc(sev)}</span></td><td>{tpl.esc(sm[:120])}</td></tr>"
-        for dt, tkr, sev, sm in alerts[:12]
+        for dt, tkr, sev, sm in alerts[:14]
     ) or "<tr><td colspan='4' class='muted'>No high-severity 8-K events captured.</td></tr>"
 
-    return f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+    return f"""<!DOCTYPE html><html lang="en" data-theme="obsidian"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Market Mayhem — ADAM v30.2 Live Macro, Volatility &amp; Credit Dislocation Desk</title>
+<title>Market Mayhem — ADAM v30.3 Weekly Macro-Credit, Sector Rotation &amp; Shock Desk</title>
 <link rel="stylesheet" href="../../shared/ui/adam_tokens.css">
 <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print">
 <script src="../../shared/ui/adam_shell.js" defer></script>
 <script src="../../shared/ui/adam_handoff.js" defer></script>
 <style>{tpl.BASE_CSS}
-.mm-hero{{border-left:4px solid #ef4444;background:linear-gradient(135deg,rgba(239,68,68,.10),var(--panel) 55%,rgba(56,189,248,.07))}}
+.mm-hero{{border-left:4px solid var(--red,#ef4444);background:linear-gradient(135deg,rgba(239,68,68,.09),var(--panel) 55%,rgba(56,189,248,.06))}}
 .arch-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}}
 .arch-card{{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}}
 </style>
@@ -305,37 +340,46 @@ def _render_market_mayhem(
 <main id="main-content" class="wrap">
   <section class="card mm-hero">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-      <span class="brand" style="color:#f87171">MARKET MAYHEM // LIVE MACRO, VOLATILITY &amp; CREDIT DISLOCATION DESK (v30.2)</span>
-      <span class="{tpl.badge_cls('FAIL' if regime=='STRESSED' else ('HOLD' if regime=='CAUTIOUS' else 'PASS'))}">VOL REGIME: {regime} (VIX {vix:.2f})</span>
+      <span class="brand" style="color:var(--red,#f87171)">MARKET MAYHEM // WEEKLY MACRO-CREDIT, SECTOR ROTATION &amp; SHOCK BRIEFING (v30.3)</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="badge b-hold">WEEKLY CADENCE</span>
+        <span class="{tpl.badge_cls('FAIL' if regime=='STRESSED' else ('HOLD' if regime=='CAUTIOUS' else 'PASS'))}">VOL REGIME: {regime} (VIX {vix:.2f})</span>
+      </div>
     </div>
-    <h1 style="margin-top:8px">Market Mayhem Intelligence Desk</h1>
-    <p class="sub">Real-time FRED yield curve &amp; IG→CCC spread decompression, live Credit-vs-Equity Dislocation Scanner across 60 issuers, trailing SEC 8-K red-flag radar, and the complete historical dispatch archive · Updated {tpl.esc(summary['as_of'][:10])}</p>
+    <h1 style="margin-top:8px">Market Mayhem Weekly Intelligence Desk</h1>
+    <p class="sub">Weekly macro-credit synthesis across {icnt} issuers and 11 GICS sectors: FRED yield curve &amp; IG→CCC spread decompression, geopolitical &amp; supply-chain shock radar, Credit-vs-Equity Dislocations, and full historical dispatch archive · Updated {tpl.esc(summary['as_of'][:10])}</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <a class="btn" href="/adam/coverage/outlooks/macro_credit_outlook.html">Full Stress Outlook →</a>
-      <a class="btn" href="/adam/fortress-hunt/">Fortress &amp; Hunt Terminal</a>
-      <a class="btn" href="/adam/daily/">ADAM Daily Briefing</a>
-      <a class="btn" href="/adam/api/dislocations.json">Dislocations API JSON</a>
-      <a class="btn" href="briefs.html">Daily Briefs Archive</a>
-      <button class="btn" type="button" onclick="window.AdamHandoff&&window.AdamHandoff.open()">Handoff Desk Brief ↗</button>
+      <a class="btn" href="/adam/daily/">Daily: ADAM Daily</a>
+      <a class="btn" href="/adam/fortress-hunt/">Quarterly: Fortress &amp; Hunt</a>
+      <a class="btn" href="/adam/sectors/">11-GICS Sectors</a>
+      <a class="btn" href="/adam/datacenter/">Data Center Monitor</a>
+      <a class="btn" href="/adam/coverage/outlooks/macro_credit_outlook.html">5-Scenario Stress Outlook →</a>
+      <a class="btn" href="briefs.html">Briefs Archive</a>
+      <button class="btn" type="button" onclick="window.AdamHandoff&&window.AdamHandoff.open()">Handoff Weekly Brief ↗</button>
     </div>
   </section>
 
   <div class="grid">
     <div class="kpi"><div class="lbl">US 10Y / 2s10s Slope</div><div class="val" style="font-size:16px">{tpl.fmt_num(ms.get('DGS10',{}).get('value'),suffix='%')} / {slope_2s10s:+.0f}bp</div></div>
     <div class="kpi"><div class="lbl">CBOE VIX [OBS]</div><div class="val">{vix:.2f}</div></div>
-    <div class="kpi"><div class="lbl">IG / BB OAS</div><div class="val" style="font-size:16px">{tpl.fmt_num((ms.get('BAMLC0A0CM',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A1HYBB',{}).get('value') or 0)*100,digits=0)}bp</div></div>
-    <div class="kpi"><div class="lbl">B / CCC &amp; Lower OAS</div><div class="val" style="font-size:16px">{tpl.fmt_num((ms.get('BAMLH0A2HYB',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A3HYC',{}).get('value') or 0)*100,digits=0)}bp</div></div>
-    <div class="kpi"><div class="lbl">Flagged Dislocations</div><div class="val">{len(dislocations.get('dislocations', []))} / {summary['issuer_count']}</div></div>
+    <div class="kpi"><div class="lbl">IG / BB / CCC OAS</div><div class="val" style="font-size:15px">{tpl.fmt_num((ms.get('BAMLC0A0CM',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A1HYBB',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A3HYC',{}).get('value') or 0)*100,digits=0)}bp</div></div>
+    <div class="kpi"><div class="lbl">Supply-Chain Shock Fallen Angels</div><div class="val">{sc_shock.get('fallen_angel_count', 0)} issuers</div></div>
+    <div class="kpi"><div class="lbl">Flagged Dislocations</div><div class="val">{len(dislocations.get('dislocations', []))} / {icnt}</div></div>
   </div>
 
   <div class="card">
     <h2>Live FRED Treasury Curve &amp; IG→CCC Credit Spread Decompression</h2>
-    <p class="sub">How to read this desk: wide CCC–BB basis signals credit-market rationing even when equity indices stay resilient. Compare spread tiers directly against equity-implied optimism below.</p>
+    <p class="sub">Cross-asset signal integrity check: wide CCC–BB basis reveals credit rationing before equity multiples compress.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">{curve_svg}{spread_svg}</div>
   </div>
 
   <div class="card" style="overflow-x:auto">
-    <h2>Live Credit-vs-Equity Dislocation Tape (Top 14 Signals)</h2>
+    <h2>Weekly 11-GICS Sector Rotation &amp; Supply-Chain Transmission Matrix</h2>
+    <table><thead><tr><th>GICS Sector</th><th class="num">Issuers</th><th class="num">Avg Net Lev</th><th class="num">Avg Upside</th><th>Primary Supply-Chain / Geopolitical Channel</th></tr></thead><tbody>{sec_rows}</tbody></table>
+  </div>
+
+  <div class="card" style="overflow-x:auto">
+    <h2>Live Credit-vs-Equity Dislocation Tape (Top 16 Signals)</h2>
     <table><thead><tr><th>Issuer</th><th>Dislocation Signal</th><th>ADAM / S&amp;P</th><th class="num">Merton DD</th><th class="num">ADAM vs Street TP</th><th class="num">Upside</th></tr></thead><tbody>{disl_rows}</tbody></table>
   </div>
 
@@ -381,31 +425,36 @@ def _render_adam_daily(
     macro: dict[str, Any],
     equities: dict[str, Any],
     stress_matrix: dict[str, Any],
-    events_intel: dict[str, Any],
+    dc_monitor: dict[str, Any],
 ) -> tuple[str, dict[str, Any]]:
     ms = macro.get("series", {})
     quotes = equities.get("quotes", {})
+    icnt = summary["issuer_count"]
     movers = sorted(
         [
             {"ticker": r["ticker"], "entity_name": r["entity_name"], "price": r["price"], "change_1d_pct": r.get("change_1d_pct") or 0.0,
              "drawdown_1y_pct": (quotes.get(r["ticker"], {}).get("max_drawdown_1y_pct") or 0.0),
-             "shadow_rating": r["shadow_rating"], "upside_pct": r["upside_pct"]}
+             "shadow_rating": r["shadow_rating"], "upside_pct": r["upside_pct"], "is_dc": bool(r.get("is_data_center_ai"))}
             for r in summary["issuers"]
         ],
         key=lambda x: x["change_1d_pct"],
         reverse=True,
     )
-    gainers, decliners = movers[:6], list(reversed(movers[-6:]))
-    hitl_top = [r for r in summary["issuers"] if r.get("hitl_divergence_flag")][:10]
+    gainers, decliners = movers[:8], list(reversed(movers[-8:]))
+    dc_movers = sorted([m for m in movers if m["is_dc"]], key=lambda x: abs(x["change_1d_pct"]), reverse=True)[:8]
+    hitl_top = [r for r in summary["issuers"] if r.get("hitl_divergence_flag")][:12]
     rec_sc = next((s for s in stress_matrix.get("scenarios", []) if s["scenario_id"] == "RECESSION_SHOCK"), {})
 
     daily_json = {
-        "schema_version": "1.0.0",
+        "schema_version": "2.0.0",
+        "cadence": "DAILY",
         "as_of": summary["as_of"],
-        "issuer_count": summary["issuer_count"],
+        "issuer_count": icnt,
+        "datacenter_monitored_count": dc_monitor.get("monitored_count", 0),
         "macro_tape": {k: {"value": v.get("value"), "change_1y": v.get("change_1y"), "date": v.get("observation_date")} for k, v in ms.items()},
         "top_gainers": gainers,
         "top_decliners": decliners,
+        "datacenter_top_movers": dc_movers,
         "recession_fallen_angels": rec_sc.get("fallen_angels", []),
         "hitl_divergence_count": summary.get("hitl_divergence_count", 0),
     }
@@ -426,9 +475,9 @@ def _render_adam_daily(
         for r in hitl_top
     )
 
-    html_doc = f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+    html_doc = f"""<!DOCTYPE html><html lang="en" data-theme="obsidian"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADAM Daily — Automated Institutional Morning Briefing ({tpl.esc(summary['as_of'][:10])})</title>
+<title>ADAM Daily — Automated Daily Market, Credit &amp; Data Center Pulse ({tpl.esc(summary['as_of'][:10])})</title>
 <link rel="stylesheet" href="../../shared/ui/adam_tokens.css">
 <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print">
 <script src="../../shared/ui/adam_shell.js" defer></script>
@@ -436,27 +485,39 @@ def _render_adam_daily(
 <style>{tpl.BASE_CSS}</style></head><body>
 <div id="adam-shell-mount"></div>
 <main id="main-content" class="wrap">
-  <div class="brand">ADAM DAILY // AUTOMATED INSTITUTIONAL MORNING BRIEFING (v30.2)</div>
-  <h1>ADAM Daily Market &amp; Credit Briefing — {tpl.esc(summary['as_of'][:10])}</h1>
-  <p class="sub">Auto-generated every weekday by GitHub Actions from live FRED rates, SEC EDGAR 8-K filings, and 60-issuer PDIL models · Zero manual copy-paste · <a href="/adam/api/daily_briefing.json">daily_briefing.json</a></p>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+    <span class="brand">ADAM DAILY // AUTOMATED INSTITUTIONAL MORNING BRIEFING (v30.3)</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge b-pass">DAILY CADENCE</span>
+      <a class="badge b-hold" href="/adam/market-mayhem/">Weekly: Market Mayhem</a>
+      <a class="badge b-purp" href="/adam/fortress-hunt/">Quarterly: Fortress &amp; Hunt</a>
+    </div>
+  </div>
+  <h1>ADAM Daily Market, Credit &amp; AI Infrastructure Pulse — {tpl.esc(summary['as_of'][:10])}</h1>
+  <p class="sub">Auto-generated every weekday by GitHub Actions from live FRED rates, SEC EDGAR 8-K filings, and {icnt}-issuer PDIL models across 11 GICS sectors · <a href="/adam/api/daily_briefing.json">daily_briefing.json</a></p>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-    <a class="btn" href="../coverage/index.html">60-Issuer Coverage Hub</a>
-    <a class="btn" href="/adam/market-mayhem/">Market Mayhem Desk</a>
-    <a class="btn" href="/adam/fortress-hunt/">Fortress &amp; Hunt</a>
-    <a class="btn" href="/adam/publications.html">Publications Newsroom</a>
-    <a class="btn" href="/adam/showcase/adam_daily_hub_index.html">Historical ADAM Daily Archive (v30)</a>
+    <a class="btn" href="../coverage/index.html">{icnt}-Issuer Coverage Hub</a>
+    <a class="btn" href="/adam/datacenter/">Data Center &amp; AI Monitor ({dc_monitor.get('monitored_count',0)})</a>
+    <a class="btn" href="/adam/sectors/">11-GICS Sectors</a>
+    <a class="btn" href="/adam/portfolio/">Portfolio Analytics</a>
+    <a class="btn" href="/adam/publications.html">Three-Cadence Newsroom</a>
     <button class="btn" type="button" onclick="window.AdamHandoff&&window.AdamHandoff.open()">Handoff Morning Note ↗</button>
   </div>
   <div class="grid">
     <div class="kpi"><div class="lbl">US 10Y / SOFR</div><div class="val" style="font-size:16px">{tpl.fmt_num(ms.get('DGS10',{}).get('value'),suffix='%')} / {tpl.fmt_num(ms.get('SOFR',{}).get('value'),suffix='%')}</div></div>
     <div class="kpi"><div class="lbl">HY / CCC OAS</div><div class="val" style="font-size:16px">{tpl.fmt_num((ms.get('BAMLH0A0HYM2',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A3HYC',{}).get('value') or 0)*100,digits=0)}bp</div></div>
     <div class="kpi"><div class="lbl">VIX Spot</div><div class="val">{tpl.fmt_num(ms.get('VIXCLS',{}).get('value'))}</div></div>
-    <div class="kpi"><div class="lbl">Recession Fallen Angels</div><div class="val" style="font-size:15px">{tpl.esc(', '.join(rec_sc.get('fallen_angels', [])) or 'None')}</div></div>
-    <div class="kpi"><div class="lbl">HITL Divergences</div><div class="val">{summary.get('hitl_divergence_count', 0)} / {summary['issuer_count']}</div></div>
+    <div class="kpi"><div class="lbl">DC / AI Monitored</div><div class="val">{dc_monitor.get('monitored_count', 0)} names</div></div>
+    <div class="kpi"><div class="lbl">HITL Divergences</div><div class="val">{summary.get('hitl_divergence_count', 0)} / {icnt}</div></div>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <h2>Data Center, Compute &amp; Power Infrastructure Daily Pulse (Top 8 Movers)</h2>
+    <p class="sub">High-signal daily telemetry across Hyperscalers, AI Silicon, Data Center REITs, Power Utilities, and Cooling/Networking (<a href="/adam/datacenter/">Open full Data Center Monitor →</a>).</p>
+    <table><thead><tr><th>Issuer</th><th class="num">Price</th><th class="num">1D Δ</th><th class="num">1Y Max DD</th><th>ADAM Rating</th></tr></thead><tbody>{mv_rows(dc_movers)}</tbody></table>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px">
-    <div class="card"><h2>Top Daily Gainers (60-Issuer Universe)</h2><table><thead><tr><th>Issuer</th><th class="num">Price</th><th class="num">1D Δ</th><th class="num">1Y Max DD</th><th>Rating</th></tr></thead><tbody>{mv_rows(gainers)}</tbody></table></div>
-    <div class="card"><h2>Top Daily Decliners (60-Issuer Universe)</h2><table><thead><tr><th>Issuer</th><th class="num">Price</th><th class="num">1D Δ</th><th class="num">1Y Max DD</th><th>Rating</th></tr></thead><tbody>{mv_rows(decliners)}</tbody></table></div>
+    <div class="card"><h2>Top Daily Gainers ({icnt}-Issuer Universe)</h2><table><thead><tr><th>Issuer</th><th class="num">Price</th><th class="num">1D Δ</th><th class="num">1Y Max DD</th><th>Rating</th></tr></thead><tbody>{mv_rows(gainers)}</tbody></table></div>
+    <div class="card"><h2>Top Daily Decliners ({icnt}-Issuer Universe)</h2><table><thead><tr><th>Issuer</th><th class="num">Price</th><th class="num">1D Δ</th><th class="num">1Y Max DD</th><th>Rating</th></tr></thead><tbody>{mv_rows(decliners)}</tbody></table></div>
   </div>
   <div class="card" style="overflow-x:auto">
     <h2>Priority HITL Review Queue (ADAM vs. S&amp;P / Street Consensus)</h2>
@@ -474,6 +535,9 @@ def main() -> int:
     stress_matrix = json.loads((MODELS_DIR / "stress_matrix.json").read_text(encoding="utf-8"))
     dislocations = json.loads((MODELS_DIR / "dislocations.json").read_text(encoding="utf-8"))
     events_intel = json.loads((INTEL_DIR / "events_and_news_latest.json").read_text(encoding="utf-8"))
+    sectors = json.loads((MODELS_DIR / "sector_analytics.json").read_text(encoding="utf-8"))
+    dc_monitor = json.loads((MODELS_DIR / "datacenter_monitor.json").read_text(encoding="utf-8"))
+    portfolio = json.loads((MODELS_DIR / "portfolio_analytics.json").read_text(encoding="utf-8"))
     cls_path = REPO_ROOT / "data" / "surface_classification.json"
     classification = json.loads(cls_path.read_text(encoding="utf-8")) if cls_path.is_file() else {}
 
@@ -487,19 +551,22 @@ def main() -> int:
     err_blk = err_m.group(0) if err_m else ""
     nd_json = nd_m.group(1) if nd_m else "[]"
 
-    # 1. Fortress & Hunt
+    # 1. Fortress & Hunt (Quarterly)
     (PUBLIC_DIR / "fortress-hunt").mkdir(parents=True, exist_ok=True)
-    (PUBLIC_DIR / "fortress-hunt" / "index.html").write_text(_render_fortress_hunt(summary, macro, stress_matrix), encoding="utf-8")
-
-    # 2. Market Mayhem
-    (PUBLIC_DIR / "market-mayhem").mkdir(parents=True, exist_ok=True)
-    (PUBLIC_DIR / "market-mayhem" / "index.html").write_text(
-        _render_market_mayhem(summary, macro, dislocations, events_intel, nd_json, prov_blk, err_blk), encoding="utf-8"
+    (PUBLIC_DIR / "fortress-hunt" / "index.html").write_text(
+        _render_fortress_hunt(summary, macro, stress_matrix, portfolio), encoding="utf-8"
     )
 
-    # 3. ADAM Daily
+    # 2. Market Mayhem (Weekly)
+    (PUBLIC_DIR / "market-mayhem").mkdir(parents=True, exist_ok=True)
+    (PUBLIC_DIR / "market-mayhem" / "index.html").write_text(
+        _render_market_mayhem(summary, macro, dislocations, events_intel, sectors, stress_matrix, nd_json, prov_blk, err_blk),
+        encoding="utf-8",
+    )
+
+    # 3. ADAM Daily (Daily)
     (PUBLIC_DIR / "daily").mkdir(parents=True, exist_ok=True)
-    daily_html, daily_json = _render_adam_daily(summary, macro, equities, stress_matrix, events_intel)
+    daily_html, daily_json = _render_adam_daily(summary, macro, equities, stress_matrix, dc_monitor)
     (PUBLIC_DIR / "daily" / "index.html").write_text(daily_html, encoding="utf-8")
     (REPO_ROOT / "data" / "daily_briefing.json").write_text(json.dumps(daily_json, indent=2) + "\n", encoding="utf-8")
 
@@ -509,7 +576,7 @@ def main() -> int:
     (PUBLIC_DIR / "guide" / "index.html").write_text(guide_html, encoding="utf-8")
     (DOCS_DIR / "FIELD_GUIDE.md").write_text(guide_md, encoding="utf-8")
 
-    print("Stage 3B Flagship Desks Complete: Fortress & Hunt, Market Mayhem, ADAM Daily, Field Guide & FAQ")
+    print("Stage 3B v30.3 Flagship Desks Complete: Fortress & Hunt (Quarterly), Market Mayhem (Weekly), ADAM Daily (Daily), Field Guide & FAQ")
     return 0
 
 

@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "MSFT",
   "entity_name": "MICROSOFT CORP",
   "cik": "0000789019",
   "sic": "7372",
   "sic_description": "Services-Prepackaged Software",
-  "sector": "Technology & AI",
+  "sector": "Information Technology",
+  "sub_industry": "Hyperscale Cloud & Enterprise OS",
+  "tech_segment": "Hyperscaler",
+  "is_data_center_ai": true,
+  "supply_chain_exposure": "Moderate",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
   "layer0_gate": {
@@ -27,17 +31,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 461.84,
-    "change_1d_pct": -0.41,
-    "return_3m_pct": -9.96,
-    "return_12m_pct": -5.26,
+    "price": 462.77,
+    "change_1d_pct": 0.2,
+    "return_3m_pct": -9.76,
+    "return_12m_pct": -5.07,
     "max_drawdown_1y_pct": -27.62,
-    "vol_1y_ann": 0.3535,
+    "vol_1y_ann": 0.3528,
     "beta_1y_realized": 0.98,
     "fifty_two_week_low": 349.2,
     "fifty_two_week_high": 559.15,
-    "market_cap_usd_m": 3429711.59,
-    "enterprise_value_usd_m": 3499133.59,
+    "market_cap_usd_m": 3436617.95,
+    "enterprise_value_usd_m": 3506039.95,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -117,14 +121,14 @@
         "cicra": 1
       },
       "altman_z": {
-        "z_score": 14.77,
+        "z_score": 14.79,
         "zone": "SAFE",
         "implied_rating": "AAA"
       },
       "merton_structural": {
         "debt_barrier_m": 66965.5,
-        "asset_value_m": 3493385.7,
-        "asset_vol_ann": 0.3471,
+        "asset_value_m": 3500292.0,
+        "asset_vol_ann": 0.3464,
         "distance_to_default": 10.0,
         "edf_1y_bps": 2.0,
         "implied_rating": "AAA"
@@ -141,9 +145,13 @@
       "quant_anchor": "AAA",
       "merton_market_adj": 0,
       "altman_distress_adj": 0,
+      "cyclicality_adj": 0,
+      "secular_trend_adj": 1,
+      "policy_lmt_adj": 0,
       "qualitative_overlay_adj": 1,
       "sec_8k_news_adj": 0,
-      "final_adam_rating": "AAA"
+      "final_adam_rating": "AAA",
+      "confidence_band": "HIGH"
     },
     "arbitration_signal": "IN_LINE_WITH_AGENCY",
     "hitl_divergence_flag": false
@@ -156,22 +164,22 @@
     "beta_used": 1.02,
     "growth_near_pct": 17.46,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 21.46,
+    "peer_multiple": 22.43,
     "dcf_10y_price": 299.2,
-    "comps_price": 634.0,
-    "fwd_pe_price": 599.07,
+    "comps_price": 663.08,
+    "fwd_pe_price": 626.27,
     "reverse_dcf_implied_cagr_pct": 26.7,
     "distressed_waterfall": null,
     "target_bridge": {
-      "quant_intrinsic_price": 510.76,
+      "quant_intrinsic_price": 529.52,
       "qualitative_overlay_pct": 8.0,
-      "news_sentiment_pct": 0.0,
-      "final_adam_target": 551.62
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 574.53
     },
-    "bear_target_price": 430.26,
-    "target_price": 551.62,
-    "bull_target_price": 684.01,
-    "upside_pct": 19.44,
+    "bear_target_price": 448.13,
+    "target_price": 574.53,
+    "bull_target_price": 712.42,
+    "upside_pct": 24.15,
     "recommendation": "OUTPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
@@ -183,8 +191,8 @@
       "buy_count": 55,
       "hold_count": 3,
       "sell_count": 0,
-      "adam_vs_street_pct": -13.2,
-      "variance_attribution": "Aligned with Street consensus (-13.2% vs. mean $635.32)."
+      "adam_vs_street_pct": -9.6,
+      "variance_attribution": "Aligned with Street consensus (-9.6% vs. mean $635.32)."
     },
     "sensitivity_grid": [
       {
@@ -215,11 +223,14 @@
   },
   "qualitative_and_intel": {
     "overlay": {
+      "cyclicality_adj": 0,
+      "secular_trend_adj": 1,
+      "policy_lmt_adj": 0,
       "credit_notch_adj": 1,
       "valuation_overlay_pct": 8.0,
-      "moat": "Wide (Cloud/Enterprise OS)",
+      "moat": "Wide (Azure + Enterprise OS)",
       "policy": "Disciplined AAA balance sheet",
-      "catalyst": "Azure AI monetization & recurring enterprise lock-in"
+      "catalyst": "AI cloud monetization vs. $80B+ data center CapEx intensity"
     },
     "sec_8k": {
       "sic": "7372",
@@ -285,57 +296,65 @@
       "source_sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4"
     },
     "news": {
-      "headline_count": 5,
-      "sentiment_score": 0.0,
+      "headline_count": 6,
+      "sentiment_score": 0.17,
       "sentiment_label": "NEUTRAL",
       "headlines": [
         {
-          "title": "George Soros, Ken Fisher and 17 Other Big Funds Bought Nokia Last Quarter, While 6 Sold. Who\u2019s Right?",
-          "publisher": "TIKR",
+          "title": "What Is Constellation Energy (CEG) Doing With AI In Its Nuclear Fleet?",
+          "publisher": "Simply Wall St.",
           "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/george-soros-ken-fisher-17-101150944.html",
-          "bucket": "EARNINGS_GUIDANCE",
-          "sentiment": 0.0
-        },
-        {
-          "title": "Market Chatter: Oracle Arranges Up to $15.7 Billion Loan From Broadcom for OpenAI AI Chips",
-          "publisher": "MT Newswires",
-          "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/technology/ai/articles/market-chatter-oracle-arranges-15-095349619.html",
+          "link": "https://finance.yahoo.com/technology/ai/articles/constellation-energy-ceg-doing-ai-160536462.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         },
         {
-          "title": "Microsoft's Own Leaders Are Worried About AI. Should Stock Investors Be?",
-          "publisher": "BeInCrypto",
-          "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/technology/ai/articles/microsofts-own-leaders-worried-ai-042838272.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
-        },
-        {
-          "title": "After 167%, Palo Alto Networks' Upside Starts Small",
+          "title": "How Far Could Microsoft Stock Fall Next Year?",
           "publisher": "Trefis",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/167-palo-alto-networks-upside-222319111.html",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/far-could-microsoft-stock-fall-160004461.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         },
         {
-          "title": "Why IonQ's Sold-Out Year Doesn't Settle The Stock",
-          "publisher": "Trefis",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/why-ionqs-sold-doesnt-settle-220755167.html",
+          "title": "Intel Is Trapped at $57 With China Orders Piling Up\u2014Why 2027 Breaks the Lock",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/intel-trapped-57-china-orders-154720251.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Nasdaq's Record 15-Year Streak Faces a Major Test",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nasdaqs-record-15-streak-faces-154220269.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Morgan Stanley Says Oracle Would Crack First if AI Spending Stops. Our Model Still Sees 44% Upside",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/morgan-stanley-says-oracle-crack-153439786.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "OpenAI Lost More Money in 3 Months Than Anthropic Has in Its Entire History \u2014 and It Still Wants to Go Public.",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/technology/ai/articles/openai-lost-more-money-3-151944771.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=MSFT&newsCount=6&quotesCount=0",
-      "source_sha256": "4981905054f5e4e6ba50c7edc857cacf11543f31aedf519df103066c60ce5b72"
+      "source_sha256": "28a6e4f6af2e9d8350b1c0427bc0808aa18b8079d33b6bfb69ac8612ba993787"
     },
     "dislocation": {
       "dislocation_type": "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT",
-      "dislocation_score": 89.6,
+      "dislocation_score": 93.3,
       "rationale": "Fortress IG balance sheet & low default risk trading at meaningful discount to intrinsic target."
     }
   },
@@ -348,8 +367,8 @@
       "stressed_rating": "AAA",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 551.62,
-      "implied_return_pct": 19.4
+      "stressed_target_price": 574.53,
+      "implied_return_pct": 24.2
     },
     {
       "scenario_id": "RATES_PLUS_150",
@@ -359,8 +378,8 @@
       "stressed_rating": "AAA",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 479.91,
-      "implied_return_pct": 3.9
+      "stressed_target_price": 499.84,
+      "implied_return_pct": 8.0
     },
     {
       "scenario_id": "RECESSION_SHOCK",
@@ -370,8 +389,8 @@
       "stressed_rating": "AA+",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 397.17,
-      "implied_return_pct": -14.0
+      "stressed_target_price": 413.66,
+      "implied_return_pct": -10.6
     },
     {
       "scenario_id": "REFI_CRUNCH",
@@ -381,19 +400,55 @@
       "stressed_rating": "AAA",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 430.26,
-      "implied_return_pct": -6.8
+      "stressed_target_price": 448.13,
+      "implied_return_pct": -3.2
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Supply Chain / AI CapEx & Power Shock (High Exposure)",
+      "stressed_net_leverage_x": 0.41,
+      "stressed_int_cov_x": 49.4,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 436.64,
+      "implied_return_pct": -5.6
     }
   ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
     "edgar_source_sha256": "8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1y&interval=1d",
-    "quote_source_sha256": "74708fc411322d74f1746c083e830e3cc5861a6276a80d1ef0fe3f6503370e34",
-    "consensus_source_sha256": "a1b234f06d9bc598b59760eb621c1ab91b8dbf6d44059da0f205ac79893f1ff9",
+    "quote_source_sha256": "f73b759acd24009bc0ec34e5c50054bcb4789f2874873cf74df5e930ec4a2ccc",
+    "consensus_source_sha256": "41decf576186de8eb59063be59ad4347ea749998b57d41130a4a159be5203f24",
     "sec_8k_source_sha256": "79ffac766dceefdf0106ec4152e1b7d401cb804c791cf99c05abe3f59dbf1ff4",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "63c5862c7c2e64b2631f574e61a7e8a8f53c976ec17b19347508b96668191972"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "476db54236ca01b3f20e94b4a9d96507be4dbba15cb13b04294e98156f2d5c23"
+  },
+  "business_profile": {
+    "sub_industry": "Hyperscale Cloud & Enterprise OS",
+    "tech_segment": "Hyperscaler",
+    "is_data_center_ai": true,
+    "supply_chain_exposure": "Moderate",
+    "cyclicality_profile": "Moderate-Cyclical (Semis High, Enterprise SaaS Low)",
+    "secular_driver": "Generative AI infrastructure capex, cloud migration, and cybersecurity consolidation",
+    "supply_chain_channel": "Leading-edge Taiwan foundry (CoWoS/HBM) & sovereign export controls",
+    "strengths": [
+      "High profitability: 57.1% EBITDA margin vs. corporate peers.",
+      "Fortress balance sheet: 0.37x net leverage.",
+      "Strong market-implied credit cushion (Merton DD 10.00\u03c3).",
+      "Robust free cash flow conversion (20.2% FCF margin)."
+    ],
+    "weaknesses": [
+      "Standard macro rate and spread cycle sensitivity."
+    ],
+    "peer_tickers": [
+      "AAPL",
+      "NVDA",
+      "ORCL",
+      "MU",
+      "AVGO"
+    ]
   }
 }

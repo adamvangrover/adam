@@ -1,54 +1,380 @@
-# Bounded S&P-Style Qualitative, Materiality, Management & Idiosyncratic Overlays
-# Governance Rule (Path A):
-#   - credit_notch_adj is strictly bounded to [-2, +2] notches (positive = stronger credit)
-#   - valuation_overlay_pct is strictly bounded to [-15.0, +15.0]%
-# Every overlay requires explicit materiality rationale across 5 institutional dimensions.
-version: "2026.12-v1"
+version: 2026.12-v1
 bounds:
   max_credit_notches: 2
   max_valuation_overlay_pct: 15.0
-
 overlays:
-  MSFT:  { credit_notch_adj: 1,  valuation_overlay_pct: 8.0,   moat: "Wide (Cloud/Enterprise OS)", policy: "Disciplined AAA balance sheet", catalyst: "Azure AI monetization & recurring enterprise lock-in" }
-  NVDA:  { credit_notch_adj: 0,  valuation_overlay_pct: 10.0,  moat: "Wide (CUDA/AI silicon ecosystem)", policy: "Net-cash fortress", catalyst: "Hyperscaler AI CapEx cycle; cyclicality caps rating below AAA" }
-  AAPL:  { credit_notch_adj: 1,  valuation_overlay_pct: 6.0,   moat: "Wide (Ecosystem/Services)", policy: "Capital return balanced with >$100B FCF", catalyst: "Services mix expansion & installed-base retention" }
-  GOOGL: { credit_notch_adj: 0,  valuation_overlay_pct: 4.0,   moat: "Wide (Search/YouTube/Cloud)", policy: "Net-cash discipline", catalyst: "Cloud margin inflection offset by antitrust overhang" }
-  META:  { credit_notch_adj: 0,  valuation_overlay_pct: 5.0,   moat: "Wide (Social graph & AI ad targeting)", policy: "Heavy AI CapEx self-funded by FCF", catalyst: "Ad pricing strength vs. CapEx intensity" }
-  AMZN:  { credit_notch_adj: 1,  valuation_overlay_pct: 7.0,   moat: "Wide (AWS + Logistics)", policy: "Deleveraging post-logistics buildout", catalyst: "AWS + Ads margin mix driving FCF inflection" }
-  LLY:   { credit_notch_adj: 1,  valuation_overlay_pct: 10.0,  moat: "Wide (GLP-1 patent runway)", policy: "High-ROIC R&D reinvestment", catalyst: "Obesity/metabolic TAM expansion through 2030+" }
-  JNJ:   { credit_notch_adj: 1,  valuation_overlay_pct: 2.0,   moat: "Wide (MedTech + Innovative Medicine)", policy: "Historic AAA financial discipline", catalyst: "Talc litigation containment & MedTech growth" }
-  ORCL:  { credit_notch_adj: -1, valuation_overlay_pct: 4.0,   moat: "Strong (Mission-critical DB/OCI)", policy: "Elevated CapEx/debt for AI data centers", catalyst: "OCI backlog conversion vs. near-term FCF drag" }
-  BA:    { credit_notch_adj: -2, valuation_overlay_pct: -8.0,  moat: "Duopoly (Commercial Airframes)", policy: "Defense of IG rating via equity issuance", catalyst: "FAA production caps, cash burn & execution turnaround risk" }
-  CHTR:  { credit_notch_adj: -1, valuation_overlay_pct: -5.0,  moat: "Narrowing (Broadband vs. FWA/Fiber)", policy: "Target 4.0x-4.5x leverage + buybacks", catalyst: "Rural buildout CapEx & broadband subscriber competition" }
-  SIRI:  { credit_notch_adj: -1, valuation_overlay_pct: -6.0,  moat: "Narrow (In-car audio)", policy: "Liberty spin-merge leverage", catalyst: "Streaming competition & self-pay subscriber churn" }
-  CVS:   { credit_notch_adj: -1, valuation_overlay_pct: -5.0,  moat: "Integrated PBM/Payor/Retail", policy: "Deleveraging post-Oak Street/Signify", catalyst: "Medicare Advantage MLR pressure & retail pharmacy reimbursement" }
-  LUMN:  { credit_notch_adj: -2, valuation_overlay_pct: -10.0, moat: "Weak (Legacy copper/enterprise)", policy: "Prior LME/TSA debt exchanges; refi wall", catalyst: "AI private-connectivity PCF deals vs. steep legacy revenue decay" }
-  AMC:   { credit_notch_adj: -2, valuation_overlay_pct: -15.0, moat: "Weak (Theatrical exhibition)", policy: "Serial equity dilution & LME restructuring", catalyst: "Heavy debt load, maturity wall & thin box-office cushion" }
-  CYH:   { credit_notch_adj: -2, valuation_overlay_pct: -12.0, moat: "Weak (Non-urban hospitals)", policy: "Distressed leverage >7x; asset divestitures", catalyst: "Labor inflation, refi wall & thin FCF coverage" }
-  BHC:   { credit_notch_adj: -2, valuation_overlay_pct: -12.0, moat: "Mixed (Xifaxan cliff vs. B+L stake)", policy: "Complex LME / unrestricted subsidiary risk", catalyst: "Xifaxan patent cliff & ~$20B+ debt stack overhang" }
-  LCID:  { credit_notch_adj: -2, valuation_overlay_pct: -12.0, moat: "Narrow (Luxury EV tech)", policy: "PIF sovereign backstop mitigates near-term default", catalyst: "Severe negative gross margin & scale execution risk" }
-  RIVN:  { credit_notch_adj: -1, valuation_overlay_pct: -5.0,  moat: "Emerging (EV software/VW JV)", policy: "Cash burn cushioned by VW partnership + DOE loan", catalyst: "R2 platform launch & unit-cost breakeven milestone" }
-  CVNA:  { credit_notch_adj: 0,  valuation_overlay_pct: 5.0,   moat: "Improving (Vertically integrated used auto)", policy: "Post-2023 PIK/debt restructuring deleveraging", catalyst: "Unit GPU expansion & rapid EBITDA recovery vs. high valuation" }
-  AAL:   { credit_notch_adj: -1, valuation_overlay_pct: -6.0,  moat: "Weak (Network carrier, high leverage)", policy: "Gradual debt reduction from peak COVID debt", catalyst: "Fuel/labor cost sensitivity & corporate travel share recovery" }
-  UAL:   { credit_notch_adj: 1,  valuation_overlay_pct: 5.0,   moat: "Strong (International hubs + loyalty)", policy: "Active deleveraging toward IG", catalyst: "Premium cabin mix & loyalty cash-flow durability" }
-  DAL:   { credit_notch_adj: 1,  valuation_overlay_pct: 5.0,   moat: "Strong (Amex loyalty + hub fortress)", policy: "Restored IG balance sheet discipline", catalyst: "High-margin Amex remuneration & premium revenue mix" }
-  CCL:   { credit_notch_adj: 1,  valuation_overlay_pct: 4.0,   moat: "Scale leader (Global cruise)", policy: "Aggressive post-COVID debt paydown", catalyst: "Record booking yields driving rapid deleveraging toward BB+" }
-  RCL:   { credit_notch_adj: 1,  valuation_overlay_pct: 6.0,   moat: "Strong (Modern fleet yield premium)", policy: "Achieved IG/Crossover metrics", catalyst: "Private destination ROI & industry-leading EBITDA margins" }
-  NCLH:  { credit_notch_adj: -1, valuation_overlay_pct: -4.0,  moat: "Moderate (Premium cruise)", policy: "Higher leverage than RCL/CCL", catalyst: "Cost rationalization & deleveraging trajectory" }
-  CZR:   { credit_notch_adj: -1, valuation_overlay_pct: -5.0,  moat: "Regional + Vegas casino footprint", policy: "High lease-adjusted leverage (VICI)", catalyst: "Digital/sportsbook EBITDA ramp vs. regional competition" }
-  MGM:   { credit_notch_adj: 0,  valuation_overlay_pct: 2.0,   moat: "Trophy Vegas Strip + Macau", policy: "Active buybacks balanced with rent obligations", catalyst: "Macau recovery + BetMGM inflection" }
-  THC:   { credit_notch_adj: 1,  valuation_overlay_pct: 6.0,   moat: "Strong (USPI ambulatory surgery centers)", policy: "Hospital divestitures funding rapid deleveraging", catalyst: "High-margin ASC mix shift driving Rising Star profile" }
-  HCA:   { credit_notch_adj: 1,  valuation_overlay_pct: 4.0,   moat: "Strong (Scale urban hospital network)", policy: "Consistent 3.0x-3.5x leverage discipline", catalyst: "Demographics & acuity mix offset by labor cost management" }
-  F:     { credit_notch_adj: -1, valuation_overlay_pct: -6.0,  moat: "Strong (Ford Pro commercial)", policy: "Captive finance debt separated; EV losses weigh", catalyst: "Warranty cost remediation & EV capex discipline" }
-  GM:    { credit_notch_adj: 0,  valuation_overlay_pct: 3.0,   moat: "Strong (North America trucks/SUVs)", policy: "Disciplined ICE margins + aggressive buybacks", catalyst: "Captive finance separation & tariff/EV policy exposure" }
-  GT:    { credit_notch_adj: -1, valuation_overlay_pct: -8.0,  moat: "Narrow (Replacement tires)", policy: "Goodyear Forward asset sales to cut leverage", catalyst: "Raw material volatility & low-cost Asian tire imports" }
-  M:     { credit_notch_adj: -1, valuation_overlay_pct: -6.0,  moat: "Weak (Department store secular headwind)", policy: "Real estate monetization supports debt coverage", catalyst: "Store rationalization & Bloomingdale's/Bluemercury resilience" }
-  KSS:   { credit_notch_adj: -2, valuation_overlay_pct: -10.0, moat: "Weak (Mid-tier apparel retail)", policy: "High lease-adjusted leverage & shrinking comps", catalyst: "Sephora shop-in-shop offset by core traffic erosion" }
-  RIG:   { credit_notch_adj: -1, valuation_overlay_pct: -6.0,  moat: "High-spec ultra-deepwater fleet", policy: "Heavy debt stack + 2027-2029 refi wall", catalyst: "Offshore dayrate cycle vs. high cash interest burden" }
-  CLF:   { credit_notch_adj: -1, valuation_overlay_pct: -5.0,  moat: "Integrated blast-furnace auto steel", policy: "Elevated leverage post-Stelco acquisition", catalyst: "Steel pricing cyclicality & domestic tariff tailwinds" }
-  OXY:   { credit_notch_adj: 0,  valuation_overlay_pct: 2.0,   moat: "Permian scale + Berkshire backing", policy: "Asset sales targeting post-CrownRock debt paydown", catalyst: "Crude price sensitivity & deleveraging execution" }
-  COIN:  { credit_notch_adj: 0,  valuation_overlay_pct: 5.0,   moat: "Regulated US crypto custody/exchange", policy: "Strong cash cushion offsets cyclical volume swings", catalyst: "Institutional ETF custody + Base L2 revenue diversification" }
-  UBER:  { credit_notch_adj: 1,  valuation_overlay_pct: 6.0,   moat: "Wide (Global mobility & delivery network)", policy: "Transitioned to IG credit profile + FCF scale", catalyst: "Advertising attach rate vs. autonomous vehicle narrative" }
-  SNAP:  { credit_notch_adj: -1, valuation_overlay_pct: -5.0,  moat: "Narrow (Youth messaging)", policy: "Convertible debt manageable vs. cash", catalyst: "Direct-response ad monetization vs. Meta/TikTok scale" }
-  WMT:   { credit_notch_adj: 1,  valuation_overlay_pct: 5.0,   moat: "Wide (Scale grocery & omnichannel)", policy: "AA balance sheet + high-margin ad/membership mix", catalyst: "Walmart Connect + automation margin expansion" }
-  COST:  { credit_notch_adj: 1,  valuation_overlay_pct: 8.0,   moat: "Wide (93% membership renewal)", policy: "Net-cash AA fortress", catalyst: "International warehouse expansion & fee pricing power" }
+  MSFT:
+    cyclicality_adj: 0
+    secular_trend_adj: 1
+    policy_lmt_adj: 0
+    credit_notch_adj: 1
+    valuation_overlay_pct: 8.0
+    moat: Wide (Azure + Enterprise OS)
+    policy: Disciplined AAA balance sheet
+    catalyst: AI cloud monetization vs. $80B+ data center CapEx intensity
+  NVDA:
+    cyclicality_adj: -1
+    secular_trend_adj: 1
+    policy_lmt_adj: 0
+    credit_notch_adj: 0
+    valuation_overlay_pct: 10.0
+    moat: Wide (CUDA/NVLink AI ecosystem)
+    policy: Net-cash fortress; R&D self-funded
+    catalyst: Hyperscaler AI CapEx cycle vs. Taiwan CoWoS concentration
+  AAPL:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 6.0
+    moat: Wide (Ecosystem/Services)
+    policy: Capital return balanced with >$100B FCF
+    catalyst: Services mix expansion & installed-base retention
+  GOOGL:
+    credit_notch_adj: 0
+    valuation_overlay_pct: 4.0
+    moat: Wide (Search/YouTube/Cloud)
+    policy: Net-cash discipline
+    catalyst: Cloud margin inflection offset by antitrust overhang
+  META:
+    credit_notch_adj: 0
+    valuation_overlay_pct: 5.0
+    moat: Wide (Social graph & AI ad targeting)
+    policy: Heavy AI CapEx self-funded by FCF
+    catalyst: Ad pricing strength vs. CapEx intensity
+  AMZN:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 7.0
+    moat: Wide (AWS + Logistics)
+    policy: Deleveraging post-logistics buildout
+    catalyst: AWS + Ads margin mix driving FCF inflection
+  LLY:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 10.0
+    moat: Wide (GLP-1 patent runway)
+    policy: High-ROIC R&D reinvestment
+    catalyst: Obesity/metabolic TAM expansion through 2030+
+  JNJ:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 2.0
+    moat: Wide (MedTech + Innovative Medicine)
+    policy: Historic AAA financial discipline
+    catalyst: Talc litigation containment & MedTech growth
+  ORCL:
+    credit_notch_adj: -1
+    valuation_overlay_pct: 4.0
+    moat: Strong (Mission-critical DB/OCI)
+    policy: Elevated CapEx/debt for AI data centers
+    catalyst: OCI backlog conversion vs. near-term FCF drag
+  BA:
+    credit_notch_adj: -2
+    valuation_overlay_pct: -8.0
+    moat: Duopoly (Commercial Airframes)
+    policy: Defense of IG rating via equity issuance
+    catalyst: FAA production caps, cash burn & execution turnaround risk
+  CHTR:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -5.0
+    moat: Narrowing (Broadband vs. FWA/Fiber)
+    policy: Target 4.0x-4.5x leverage + buybacks
+    catalyst: Rural buildout CapEx & broadband subscriber competition
+  SIRI:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -6.0
+    moat: Narrow (In-car audio)
+    policy: Liberty spin-merge leverage
+    catalyst: Streaming competition & self-pay subscriber churn
+  CVS:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -5.0
+    moat: Integrated PBM/Payor/Retail
+    policy: Deleveraging post-Oak Street/Signify
+    catalyst: Medicare Advantage MLR pressure & retail pharmacy reimbursement
+  LUMN:
+    cyclicality_adj: 0
+    secular_trend_adj: -1
+    policy_lmt_adj: -1
+    credit_notch_adj: -2
+    valuation_overlay_pct: -10.0
+    moat: Weak (Legacy copper/enterprise)
+    policy: Prior LME/TSA debt exchanges; subordination risk
+    catalyst: AI private-connectivity PCF deals vs. steep legacy decay
+  AMC:
+    cyclicality_adj: -1
+    secular_trend_adj: -1
+    policy_lmt_adj: -1
+    credit_notch_adj: -2
+    valuation_overlay_pct: -12.0
+    moat: Weak (Theatrical box office)
+    policy: Repeated LME/equity dilution; high debt load
+    catalyst: 2026-2027 maturity wall & box-office attendance
+  CYH:
+    cyclicality_adj: 0
+    secular_trend_adj: -1
+    policy_lmt_adj: -1
+    credit_notch_adj: -2
+    valuation_overlay_pct: -10.0
+    moat: Weak (Non-urban leveraged hospitals)
+    policy: Distressed debt exchanges & hospital divestitures
+    catalyst: Nursing labor costs & interest coverage squeeze
+  BHC:
+    cyclicality_adj: 0
+    secular_trend_adj: -1
+    policy_lmt_adj: -1
+    credit_notch_adj: -2
+    valuation_overlay_pct: -10.0
+    moat: Narrow (Xifaxan cliff + B+L stake)
+    policy: Complex holdco/opco LMT structural subordination
+    catalyst: Xifaxan LOE & Bausch + Lomb separation litigation
+  LCID:
+    credit_notch_adj: -2
+    valuation_overlay_pct: -12.0
+    moat: Narrow (Luxury EV tech)
+    policy: PIF sovereign backstop mitigates near-term default
+    catalyst: Severe negative gross margin & scale execution risk
+  RIVN:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -5.0
+    moat: Emerging (EV software/VW JV)
+    policy: Cash burn cushioned by VW partnership + DOE loan
+    catalyst: R2 platform launch & unit-cost breakeven milestone
+  CVNA:
+    credit_notch_adj: 0
+    valuation_overlay_pct: 5.0
+    moat: Improving (Vertically integrated used auto)
+    policy: Post-2023 PIK/debt restructuring deleveraging
+    catalyst: Unit GPU expansion & rapid EBITDA recovery vs. high valuation
+  AAL:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -6.0
+    moat: Weak (Network carrier, high leverage)
+    policy: Gradual debt reduction from peak COVID debt
+    catalyst: Fuel/labor cost sensitivity & corporate travel share recovery
+  UAL:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 5.0
+    moat: Strong (International hubs + loyalty)
+    policy: Active deleveraging toward IG
+    catalyst: Premium cabin mix & loyalty cash-flow durability
+  DAL:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 5.0
+    moat: Strong (Amex loyalty + hub fortress)
+    policy: Restored IG balance sheet discipline
+    catalyst: High-margin Amex remuneration & premium revenue mix
+  CCL:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 4.0
+    moat: Scale leader (Global cruise)
+    policy: Aggressive post-COVID debt paydown
+    catalyst: Record booking yields driving rapid deleveraging toward BB+
+  RCL:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 6.0
+    moat: Strong (Modern fleet yield premium)
+    policy: Achieved IG/Crossover metrics
+    catalyst: Private destination ROI & industry-leading EBITDA margins
+  NCLH:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -4.0
+    moat: Moderate (Premium cruise)
+    policy: Higher leverage than RCL/CCL
+    catalyst: Cost rationalization & deleveraging trajectory
+  CZR:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -5.0
+    moat: Regional + Vegas casino footprint
+    policy: High lease-adjusted leverage (VICI)
+    catalyst: Digital/sportsbook EBITDA ramp vs. regional competition
+  MGM:
+    credit_notch_adj: 0
+    valuation_overlay_pct: 2.0
+    moat: Trophy Vegas Strip + Macau
+    policy: Active buybacks balanced with rent obligations
+    catalyst: Macau recovery + BetMGM inflection
+  THC:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 6.0
+    moat: Strong (USPI ambulatory surgery centers)
+    policy: Hospital divestitures funding rapid deleveraging
+    catalyst: High-margin ASC mix shift driving Rising Star profile
+  HCA:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 4.0
+    moat: Strong (Scale urban hospital network)
+    policy: Consistent 3.0x-3.5x leverage discipline
+    catalyst: Demographics & acuity mix offset by labor cost management
+  F:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -6.0
+    moat: Strong (Ford Pro commercial)
+    policy: Captive finance debt separated; EV losses weigh
+    catalyst: Warranty cost remediation & EV capex discipline
+  GM:
+    credit_notch_adj: 0
+    valuation_overlay_pct: 3.0
+    moat: Strong (North America trucks/SUVs)
+    policy: Disciplined ICE margins + aggressive buybacks
+    catalyst: Captive finance separation & tariff/EV policy exposure
+  GT:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -8.0
+    moat: Narrow (Replacement tires)
+    policy: Goodyear Forward asset sales to cut leverage
+    catalyst: Raw material volatility & low-cost Asian tire imports
+  M:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -6.0
+    moat: Weak (Department store secular headwind)
+    policy: Real estate monetization supports debt coverage
+    catalyst: Store rationalization & Bloomingdale's/Bluemercury resilience
+  KSS:
+    credit_notch_adj: -2
+    valuation_overlay_pct: -10.0
+    moat: Weak (Mid-tier apparel retail)
+    policy: High lease-adjusted leverage & shrinking comps
+    catalyst: Sephora shop-in-shop offset by core traffic erosion
+  RIG:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -6.0
+    moat: High-spec ultra-deepwater fleet
+    policy: Heavy debt stack + 2027-2029 refi wall
+    catalyst: Offshore dayrate cycle vs. high cash interest burden
+  CLF:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -5.0
+    moat: Integrated blast-furnace auto steel
+    policy: Elevated leverage post-Stelco acquisition
+    catalyst: Steel pricing cyclicality & domestic tariff tailwinds
+  OXY:
+    credit_notch_adj: 0
+    valuation_overlay_pct: 2.0
+    moat: Permian scale + Berkshire backing
+    policy: Asset sales targeting post-CrownRock debt paydown
+    catalyst: Crude price sensitivity & deleveraging execution
+  COIN:
+    credit_notch_adj: 0
+    valuation_overlay_pct: 5.0
+    moat: Regulated US crypto custody/exchange
+    policy: Strong cash cushion offsets cyclical volume swings
+    catalyst: Institutional ETF custody + Base L2 revenue diversification
+  UBER:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 6.0
+    moat: Wide (Global mobility & delivery network)
+    policy: Transitioned to IG credit profile + FCF scale
+    catalyst: Advertising attach rate vs. autonomous vehicle narrative
+  SNAP:
+    credit_notch_adj: -1
+    valuation_overlay_pct: -5.0
+    moat: Narrow (Youth messaging)
+    policy: Convertible debt manageable vs. cash
+    catalyst: Direct-response ad monetization vs. Meta/TikTok scale
+  WMT:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 5.0
+    moat: Wide (Scale grocery & omnichannel)
+    policy: AA balance sheet + high-margin ad/membership mix
+    catalyst: Walmart Connect + automation margin expansion
+  COST:
+    credit_notch_adj: 1
+    valuation_overlay_pct: 8.0
+    moat: Wide (93% membership renewal)
+    policy: Net-cash AA fortress
+    catalyst: International warehouse expansion & fee pricing power
+  EQIX:
+    cyclicality_adj: 0
+    secular_trend_adj: 1
+    policy_lmt_adj: 0
+    credit_notch_adj: 1
+    valuation_overlay_pct: 7.0
+    moat: Wide (Global interconnection ecosystems)
+    policy: REIT leverage ~3.5x-4.0x; xScale JV off-BS funding
+    catalyst: AI inference colocation pricing & MW power backlog
+  DLR:
+    cyclicality_adj: 0
+    secular_trend_adj: 1
+    policy_lmt_adj: 0
+    credit_notch_adj: 1
+    valuation_overlay_pct: 6.0
+    moat: Strong (Hyperscale wholesale campuses)
+    policy: JV capital recycling lowering leverage
+    catalyst: Record AI leasing spreads vs. utility grid interconnect waitlists
+  VRT:
+    cyclicality_adj: 0
+    secular_trend_adj: 1
+    policy_lmt_adj: 0
+    credit_notch_adj: 1
+    valuation_overlay_pct: 9.0
+    moat: Strong (Liquid cooling & thermal power)
+    policy: Rapid organic deleveraging toward IG
+    catalyst: High-density Blackwell/Rubin rack liquid-cooling attach rates
+  CEG:
+    cyclicality_adj: 0
+    secular_trend_adj: 1
+    policy_lmt_adj: 0
+    credit_notch_adj: 1
+    valuation_overlay_pct: 8.0
+    moat: Wide (Largest US nuclear fleet)
+    policy: Investment-grade balance sheet + PTC floor
+    catalyst: 20-year behind-the-meter hyperscaler nuclear PPAs
+  VST:
+    cyclicality_adj: -1
+    secular_trend_adj: 1
+    policy_lmt_adj: 0
+    credit_notch_adj: 0
+    valuation_overlay_pct: 7.0
+    moat: Strong (Texas/PJM baseload nuclear+gas)
+    policy: Deleveraging post-Energy Harbor; rising star path
+    catalyst: ERCOT/PJM AI data center load growth & capacity auctions
+  SMCI:
+    cyclicality_adj: -1
+    secular_trend_adj: 1
+    policy_lmt_adj: -1
+    credit_notch_adj: -1
+    valuation_overlay_pct: -8.0
+    moat: Narrow (Fast-to-market liquid-cooled servers)
+    policy: Working-capital swings & governance remediation
+    catalyst: Gross margin compression vs. Dell/HPE competition
+  INTC:
+    cyclicality_adj: -1
+    secular_trend_adj: -1
+    policy_lmt_adj: 0
+    credit_notch_adj: -2
+    valuation_overlay_pct: -10.0
+    moat: Narrowing (Legacy x86 + Foundry capex drag)
+    policy: Dividend suspended; CHIPS Act & JV funding
+    catalyst: 18A node yield execution vs. server CPU share loss
+  SLG:
+    cyclicality_adj: -1
+    secular_trend_adj: -1
+    policy_lmt_adj: 0
+    credit_notch_adj: -2
+    valuation_overlay_pct: -10.0
+    moat: Narrow (Manhattan trophy/Class-A office)
+    policy: Asset sales & debt modifications managing wall
+    catalyst: Urban office cap-rate resets & CMBS refinancing spreads
+  VNO:
+    cyclicality_adj: -1
+    secular_trend_adj: -1
+    policy_lmt_adj: 0
+    credit_notch_adj: -2
+    valuation_overlay_pct: -8.0
+    moat: Narrow (NYC office & Penn District)
+    policy: Liquidity preservation vs. elevated leverage
+    catalyst: Midtown leasing recovery vs. secular hybrid-work drag
+  BXP:
+    cyclicality_adj: -1
+    secular_trend_adj: -1
+    policy_lmt_adj: 0
+    credit_notch_adj: -1
+    valuation_overlay_pct: -6.0
+    moat: Moderate (Premier coastal Class-A office)
+    policy: Unencumbered IG asset base defending BBB
+    catalyst: Flight-to-quality leasing vs. higher refinancing coupons
+  PCG:
+    cyclicality_adj: 0
+    secular_trend_adj: 0
+    policy_lmt_adj: -1
+    credit_notch_adj: -1
+    valuation_overlay_pct: -4.0
+    moat: Regulated monopoly (Northern CA)
+    policy: Wildfire fund & undergrounding capex discipline
+    catalyst: Deleveraging back toward IG vs. wildfire tail risk

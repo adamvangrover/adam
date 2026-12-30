@@ -46,6 +46,44 @@
       </div>
     </section>
 
+    <section class="afos-section" aria-label="Three-Cadence Institutional Publishing Architecture">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">THREE-CADENCE EDITORIAL ARCHITECTURE (v30.3)</div>
+          <h2>Daily Pulse · Weekly Macro-Credit · Quarterly Regime Outlook</h2>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+            <span class="badge badge-pass">DAILY CADENCE</span>
+            <span class="mono" style="font-size:0.7rem;color:var(--afos-muted);">AUTOMATED WEEKDAYS</span>
+          </div>
+          <h3>ADAM Daily Briefing</h3>
+          <p style="font-size:0.84rem;">Daily FRED yield/spread moves, Data Center &amp; AI Infrastructure movers, 122-issuer gainers/decliners, and HITL divergence alerts.</p>
+          <a class="btn btn-sm btn-primary" href="/adam/daily/">Open ADAM Daily →</a>
+        </article>
+        <article class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+            <span class="badge badge-hold">WEEKLY CADENCE</span>
+            <span class="mono" style="font-size:0.7rem;color:var(--afos-muted);">MACRO &amp; DISLOCATIONS</span>
+          </div>
+          <h3>Market Mayhem</h3>
+          <p style="font-size:0.84rem;">Weekly macro-credit intelligence briefing, 11-GICS sector rotation, supply-chain &amp; geopolitical shock watch, and historical dispatches.</p>
+          <a class="btn btn-sm btn-primary" href="/adam/market-mayhem/">Open Market Mayhem →</a>
+        </article>
+        <article class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+            <span class="badge badge-core">QUARTERLY CADENCE</span>
+            <span class="mono" style="font-size:0.7rem;color:var(--afos-muted);">REGIME &amp; BARBELL</span>
+          </div>
+          <h3>Fortress &amp; Hunt</h3>
+          <p style="font-size:0.84rem;">Quarterly recaps, 1Y &amp; 5Y Bayesian regime outlooks, Barbell allocation frameworks, and 122-issuer Priority Waterfall simulator.</p>
+          <a class="btn btn-sm btn-primary" href="/adam/fortress-hunt/">Open Fortress &amp; Hunt →</a>
+        </article>
+      </div>
+    </section>
+
     <section class="afos-section" aria-label="Publication Coverage Telemetry">
       <div class="afos-section-head">
         <div>
@@ -84,15 +122,15 @@
       function renderChart(list) {
         while (chart.firstChild) chart.removeChild(chart.firstChild);
         const brands = ["Market Mayhem", "Fortress & Hunt", "Credit Dossier"];
-        const colors = { "Market Mayhem": "#C8A24A", "Fortress & Hunt": "#10B981", "Credit Dossier": "#94A3B8" };
+        const colors = { "Market Mayhem": "var(--afos-gold)", "Fortress & Hunt": "var(--afos-emerald)", "Credit Dossier": "var(--afos-text-2)" };
         const maxVal = Math.max(1, ...brands.map((b) => list.filter((p) => p.brand === b).length));
         brands.forEach((b, i) => {
           const count = list.filter((p) => p.brand === b).length;
           const y = 16 + i * 32;
           const w = Math.max(24, (count / maxVal) * 680);
-          chart.appendChild(sEl("text", { x: 10, y: y + 15, fill: "#F1F5F9", "font-family": "JetBrains Mono,monospace", "font-size": 11 }, b));
+          chart.appendChild(sEl("text", { x: 10, y: y + 15, fill: "var(--afos-text)", "font-family": "JetBrains Mono,monospace", "font-size": 11 }, b));
           chart.appendChild(sEl("rect", { x: 190, y: y + 2, width: w, height: 18, fill: colors[b] }));
-          chart.appendChild(sEl("text", { x: 198 + w, y: y + 15, fill: "#94A3B8", "font-family": "JetBrains Mono,monospace", "font-size": 11 }, `${count} compiled`));
+          chart.appendChild(sEl("text", { x: 198 + w, y: y + 15, fill: "var(--afos-text-2)", "font-family": "JetBrains Mono,monospace", "font-size": 11 }, `${count} compiled`));
         });
       }
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ADAM OS // v30.2 Unified Gateway Launchpad</title>
+  <title>ADAM OS // v30.3 Unified Gateway Launchpad</title>
   <link rel="alternate" type="application/json" title="ADAM OS AG-UI Manifest" href="ag-ui.json" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>" />
   <link rel="stylesheet" href="assets/skins/tokens.css" />
@@ -20,28 +20,25 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "ADAM OS // v30.2 Unified Institutional Launchpad",
+    "name": "ADAM OS // v30.3 Unified Institutional Launchpad",
     "url": "https://adamvangrover.github.io/adam/",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Web",
-    "description": "Unified Human UI & Machine AG-UI institutional operating system for 60-issuer IG-CCC credit & equity research, leveraged finance underwriting, macro dislocations, offline sandboxes, and deterministic LLM handoffs."
+    "description": "Unified Human UI & Machine AG-UI institutional operating system for 122-issuer 11-GICS credit & equity research, Data Center & AI Infrastructure monitoring, cyclical/secular rating bridges, Three-Cadence publishing, and deterministic LLM handoffs."
   }
   </script>
   <style>
-    :root, html[data-skin] {
-      --adam-bg: var(--bg-app, #0b0f17);
-      --adam-bg-elevated: var(--bg-surface, #111827);
-      --adam-bg-subtle: var(--bg-elevated, #162033);
-      --adam-fg: var(--text-primary, #e5edf8);
-      --adam-fg-muted: var(--text-muted, #94a3b8);
-      --adam-border: var(--border-color, #24324a);
-      --adam-accent: var(--accent-primary, #38bdf8);
-      --adam-accent-2: var(--accent-secondary, #818cf8);
-      --adam-ok: var(--accent-secondary, #34d399);
-      --adam-warn: var(--accent-warn, #fbbf24);
-      --adam-danger: var(--accent-danger, #f87171);
+    :root, html[data-skin], html[data-theme] {
+      --adam-bg-elevated: var(--adam-surface, var(--bg-surface, #111827));
+      --adam-bg-subtle: var(--adam-surface-2, var(--bg-elevated, #162033));
+      --adam-fg: var(--adam-text, var(--text-primary, #e5edf8));
+      --adam-fg-muted: var(--adam-muted, var(--text-muted, #94a3b8));
+      --adam-accent-2: var(--adam-purple, var(--accent-secondary, #818cf8));
+      --adam-ok: var(--adam-green, var(--accent-secondary, #34d399));
+      --adam-warn: var(--adam-amber, var(--accent-warn, #fbbf24));
+      --adam-danger: var(--adam-red, var(--accent-danger, #f87171));
       --adam-radius: var(--radius-panel, 6px);
-      --adam-font-sans: var(--font-ui, "Inter", system-ui, sans-serif);
+      --adam-font-sans: var(--adam-font-body, var(--font-ui, "Inter", system-ui, sans-serif));
       --adam-font-mono: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
       --adam-font-serif: var(--font-serif, "Newsreader", Georgia, serif);
     }
@@ -52,8 +49,7 @@
     .surface { background: var(--adam-bg-elevated); border: 1px solid var(--adam-border); border-radius: var(--adam-radius); }
     .btn { font-family: var(--adam-font-mono); font-size: 0.75rem; padding: 0.35rem 0.65rem; border-radius: var(--adam-radius); border: 1px solid var(--adam-border); background: var(--adam-bg-subtle); color: var(--adam-fg); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; }
     .btn:hover { border-color: var(--adam-accent); }
-    .btn-primary { background: var(--adam-accent); color: #06101a; border-color: var(--adam-accent); font-weight: 700; }
-    html[data-skin="swiss-editorial"] .btn-primary { color: #ffffff; }
+    .btn-primary { background: var(--adam-accent); color: var(--adam-accent-ink, #06101a); border-color: var(--adam-accent); font-weight: 700; }
     .badge { font-family: var(--adam-font-mono); font-size: 0.65rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 999px; border: 1px solid var(--adam-border); text-transform: uppercase; }
     .badge-ok { color: var(--adam-ok); border-color: var(--adam-ok); }
     .badge-warn { color: var(--adam-warn); border-color: var(--adam-warn); }
@@ -82,7 +78,7 @@
     .outlook-banner {
       margin-top: 1.1rem; padding: 1.35rem 1.5rem;
       display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.1rem; align-items: center;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--adam-accent) 13%, var(--adam-bg-elevated)), var(--adam-bg-elevated) 55%, color-mix(in srgb, var(--adam-accent-2) 12%, var(--adam-bg-elevated)));
+      background: linear-gradient(135deg, color-mix(in srgb, var(--adam-accent) 12%, var(--adam-bg-elevated)), var(--adam-bg-elevated) 55%, color-mix(in srgb, var(--adam-accent-2) 10%, var(--adam-bg-elevated)));
     }
     @media (max-width: 860px) { .outlook-banner { grid-template-columns: 1fr; } }
     .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.65rem; margin-top: 0.9rem; }
@@ -93,7 +89,7 @@
     @media (max-width: 860px) { .visual-gallery { grid-template-columns: 1fr; } }
     .visual-card { padding: 0.7rem; display: flex; flex-direction: column; gap: 0.45rem; cursor: pointer; transition: border-color 0.15s ease; }
     .visual-card:hover { border-color: var(--adam-accent); }
-    .visual-card img { width: 100%; height: 156px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adam-border); background: #070b12; }
+    .visual-card img { width: 100%; height: 156px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adam-border); background: var(--adam-bg-subtle); }
   </style>
 </head>
 <body>
@@ -105,9 +101,9 @@
     <div class="wrap">
       <div class="topbar-row">
         <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
-          <strong class="mono" style="color:var(--adam-accent);letter-spacing:0.06em;">ADAM OS // v30.2 PRODUCTION</strong>
-          <span class="badge badge-ok" data-epistemic="LIVE_OBSERVED">60 ISSUERS · L0 PASS</span>
-          <span class="badge badge-warn" data-epistemic="STRESS_SIM_TAIL">PDIL v30.2</span>
+          <strong class="mono" style="color:var(--adam-accent);letter-spacing:0.06em;">ADAM OS // v30.3 INSTITUTIONAL</strong>
+          <span class="badge badge-ok" data-epistemic="LIVE_OBSERVED">122 ISSUERS · 11 GICS · L0 PASS</span>
+          <span class="badge badge-warn" data-epistemic="STRESS_SIM_TAIL">41 DC/AI · 5 SHOCKS</span>
         </div>
         <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
           <button id="open-cmdk" type="button" class="btn">⌘K Palette</button>
@@ -127,30 +123,31 @@
   </section>
 
   <main id="main-content" class="wrap" style="flex:1;padding-bottom:2rem;">
-    <!-- Primary Live Flagship Banner: 60-Issuer IG-CCC Coverage + Field Guide -->
-    <section class="surface outlook-banner" aria-label="Live 60-Issuer Institutional Coverage Engine">
+    <!-- Primary Live Flagship Banner: 122-Issuer 11-GICS Coverage + Analytics Hubs -->
+    <section class="surface outlook-banner" aria-label="Live 122-Issuer Institutional Coverage Engine">
       <div>
         <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
           <span class="mono muted" style="font-size:0.7rem;">LIVE INSTITUTIONAL ENGINE // SEC EDGAR · FRED · STREET CONSENSUS · 8-K/NEWS</span>
           <span class="badge badge-ok">LIVE_OBSERVED</span>
-          <span class="badge" style="color:var(--adam-accent);border-color:var(--adam-accent);">ZERO-HALLUCINATION PDIL</span>
+          <span class="badge" style="color:var(--adam-accent);border-color:var(--adam-accent);">CYCLICAL/SECULAR RATING BRIDGE</span>
         </div>
-        <h1 style="margin:0.45rem 0 0.4rem;font-size:1.6rem;line-height:1.2;">60-Issuer IG–CCC Credit, Valuation, Stress &amp; Dislocation Platform</h1>
+        <h1 style="margin:0.45rem 0 0.4rem;font-size:1.6rem;line-height:1.2;">122-Issuer 11-GICS Credit, Valuation, Data Center &amp; Portfolio Platform</h1>
         <p class="muted" style="margin:0 0 0.8rem;font-size:0.88rem;line-height:1.5;">
-          Real SEC EDGAR XBRL fundamentals, 11 live FRED rate &amp; IG→CCC spread series, 4 credit models (S&amp;P BRP×FRP, Altman Z'', Merton DD, Agency OAS), 5 valuation methods, interactive client-side sliders, 8-slide IC decks, and 4-lane Offline→Live LLM Handoffs.
+          Stratified S&amp;P + HY/CCC coverage across all 11 GICS sectors and 6 rating bands (AAA/AA→CCC), 41 Tech/Data Center &amp; AI Infrastructure issuers, agency-grade cyclical/secular rating bridges, 5-scenario supply-chain stress testing, and 4-lane Offline→Live LLM Handoffs.
         </p>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <a href="coverage/index.html" class="btn btn-primary">Open 60-Issuer Coverage Hub →</a>
-          <a href="coverage/outlooks/macro_credit_outlook.html" class="btn">Macro &amp; Stress Outlook</a>
-          <a href="coverage/process.html" class="btn">Show the Process (5 Stages)</a>
-          <a href="guide/" class="btn">Field Guide &amp; FAQ</a>
-          <a href="api/ratings_targets.json" class="btn">Ratings API</a>
+          <a href="coverage/index.html" class="btn btn-primary">Open 122-Issuer Coverage Hub →</a>
+          <a href="sectors/" class="btn btn-primary">11-GICS Sectors</a>
+          <a href="datacenter/" class="btn btn-primary">Data Center Monitor</a>
+          <a href="portfolio/" class="btn">Portfolio Analytics</a>
+          <a href="benchmarks.html" class="btn">AdamBench &amp; LLM Guides</a>
+          <a href="guide/#rating-methodology" class="btn">Rating Methodology</a>
         </div>
         <div class="kpi-strip">
-          <div class="kpi-mini"><div class="lbl">Coverage (IG/BB/B/CCC)</div><div class="val">34 / 8 / 7 / 11</div></div>
-          <div class="kpi-mini"><div class="lbl">Credit / Val Models</div><div class="val">4 Credit · 5 Val</div></div>
-          <div class="kpi-mini"><div class="lbl">Stress Scenarios</div><div class="val">4 Live Shocks</div></div>
-          <div class="kpi-mini"><div class="lbl">Deliverables</div><div class="val">60 Reports + Decks</div></div>
+          <div class="kpi-mini"><div class="lbl">Coverage (IG/BB/B/CCC)</div><div class="val">82 / 16 / 10 / 14</div></div>
+          <div class="kpi-mini"><div class="lbl">GICS Sectors / DC-AI</div><div class="val">11 Sectors · 41 DC</div></div>
+          <div class="kpi-mini"><div class="lbl">Stress Scenarios</div><div class="val">5 Live Shocks</div></div>
+          <div class="kpi-mini"><div class="lbl">Deliverables</div><div class="val">122 Reports + Decks</div></div>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:0.6rem;">
@@ -167,17 +164,17 @@
       </div>
     </section>
 
-    <!-- 4-Card Live Flagship Desks Grid -->
-    <section class="hero-grid" aria-label="Live Flagship Intelligence Desks">
+    <!-- 4-Card Three-Cadence Editorial & Operator Desks Grid -->
+    <section class="hero-grid" aria-label="Live Three-Cadence Intelligence Desks">
       <article class="surface hero-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="mono muted" style="font-size:0.7rem;">FLAGSHIP DESK // MACRO &amp; VOLATILITY</span>
-            <span class="badge badge-ok">LIVE_OBSERVED</span>
+            <span class="mono muted" style="font-size:0.7rem;">WEEKLY BRIEFING // MACRO, SECTORS &amp; SHOCKS</span>
+            <span class="badge badge-warn">WEEKLY CADENCE</span>
           </div>
           <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">Market Mayhem</h2>
           <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
-            Live FRED Treasury &amp; IG→CCC spread decompression radar, Credit-vs-Equity Dislocation Tape, trailing SEC 8-K red-flag alerts, and preserved historical dispatch archive.
+            Weekly macro-credit synthesis: FRED yield curve &amp; IG→CCC spread decompression, 11-GICS sector rotation, supply-chain shock watch, Credit-vs-Equity Dislocations, and preserved dispatch archive.
           </p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
@@ -190,12 +187,12 @@
       <article class="surface hero-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="mono muted" style="font-size:0.7rem;">CREDIT UNDERWRITING // WATERFALL SANDBOX</span>
-            <span class="badge badge-warn">STRESS_SIM_TAIL</span>
+            <span class="mono muted" style="font-size:0.7rem;">QUARTERLY OUTLOOK // BARBELL &amp; WATERFALL</span>
+            <span class="badge" style="color:var(--adam-accent-2);border-color:var(--adam-accent-2);">QUARTERLY CADENCE</span>
           </div>
           <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">Fortress &amp; Hunt</h2>
           <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
-            Interactive 60-issuer Priority Waterfall &amp; Covenant Breach Simulator, 3 live Model Books (Fortress IG, Crossover, HY/CCC Distressed Watch), and 4-scenario macro stress toggles.
+            Quarterly recaps, 1Y &amp; 5Y Bayesian regime outlooks, Barbell allocation framework, 3 live Model Books, and interactive 122-issuer 5-scenario Priority Waterfall &amp; Covenant Simulator.
           </p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
@@ -208,17 +205,17 @@
       <article class="surface hero-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="mono muted" style="font-size:0.7rem;">MORNING BRIEFING // AUTO-REFRESHED DAILY</span>
-            <span class="badge badge-ok">AUTOMATED</span>
+            <span class="mono muted" style="font-size:0.7rem;">DAILY BRIEFING // MARKET &amp; DATA CENTER PULSE</span>
+            <span class="badge badge-ok">DAILY CADENCE</span>
           </div>
           <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">ADAM Daily Briefing</h2>
           <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
-            Automated institutional morning note: overnight FRED rate/spread deltas, 60-issuer top gainers &amp; decliners, recession fallen-angel surveillance, and HITL divergence review queue.
+            Automated daily institutional pulse: overnight FRED yields &amp; spreads, Data Center &amp; AI Infrastructure top movers, 122-issuer gainers/decliners, and priority HITL divergence review queue.
           </p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
           <a href="daily/" class="btn btn-primary">Read Today's Briefing →</a>
-          <a href="publications.html" class="btn">Publications Newsroom</a>
+          <a href="publications.html" class="btn">3-Cadence Newsroom</a>
           <a href="api/daily_briefing.json" class="btn">Daily JSON</a>
         </div>
       </article>
@@ -226,18 +223,18 @@
       <article class="surface hero-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="mono muted" style="font-size:0.7rem;">MANUAL, WALKTHROUGH &amp; GOVERNANCE</span>
+            <span class="mono muted" style="font-size:0.7rem;">ADAMBENCH, PARETO ROUTING &amp; LLM GUIDES</span>
             <span class="badge badge-ok">HUMAN + AGENT</span>
           </div>
-          <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">Field Guide, Tutorials &amp; FAQ</h2>
+          <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">Benchmarks, Guides &amp; Methodology</h2>
           <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
-            Start here to understand the 5-stage pipeline, credit &amp; valuation math, Offline→Live LLM Handoffs (ChatGPT/Claude/Gemini/Ollama/MCP), repo version history, and interactive labs.
+            Explore Quality-vs-Cost &amp; Latency Pareto curves, multi-family model routing unit economics, neuro-symbolic LLM operator playbooks, Top-50 prompts, and the full Field Guide &amp; FAQ.
           </p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <a href="guide/" class="btn btn-primary">Open Field Guide &amp; FAQ →</a>
+          <a href="benchmarks.html" class="btn btn-primary">AdamBench &amp; Pareto →</a>
+          <a href="guide/" class="btn">Field Guide &amp; FAQ</a>
           <a href="tutorials/" class="btn">Interactive Tutorials</a>
-          <a href="showcase/" class="btn">AFOS Showcase</a>
         </div>
       </article>
     </section>
@@ -246,24 +243,23 @@
     <section class="surface ribbon" aria-label="Quick-Jump Ribbon">
       <span class="mono muted" style="font-size:0.72rem;align-self:center;margin-right:0.25rem;">QUICK JUMP:</span>
       <div id="quick-jump-links" style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-        <a href="coverage/index.html" class="btn btn-primary">Coverage (60)</a>
-        <a href="fortress-hunt/" class="btn btn-primary">Fortress &amp; Hunt</a>
-        <a href="market-mayhem/" class="btn btn-primary">Market Mayhem</a>
-        <a href="daily/" class="btn btn-primary">ADAM Daily</a>
-        <a href="workstation/" class="btn btn-primary">Workstation Suite</a>
+        <a href="coverage/index.html" class="btn btn-primary">Coverage (122)</a>
+        <a href="sectors/" class="btn btn-primary">11-GICS Sectors</a>
+        <a href="datacenter/" class="btn btn-primary">Data Centers</a>
+        <a href="portfolio/" class="btn btn-primary">Portfolio</a>
+        <a href="daily/" class="btn">ADAM Daily</a>
+        <a href="market-mayhem/" class="btn">Market Mayhem</a>
+        <a href="fortress-hunt/" class="btn">Fortress &amp; Hunt</a>
+        <a href="benchmarks.html" class="btn">AdamBench &amp; Pareto</a>
+        <a href="workstation/" class="btn">Workstation Suite</a>
         <a href="showcase/" class="btn">AFOS Showcase</a>
-        <a href="console.html" class="btn">Operator Console</a>
         <a href="publications.html" class="btn">Publications</a>
         <a href="guide/" class="btn">Field Guide &amp; FAQ</a>
-        <a href="tutorials/" class="btn">Tutorials</a>
         <a href="directory/" class="btn">Directory</a>
-        <a href="directory/archive.html" class="btn">Complete Archive</a>
         <a href="catalog/" class="btn">Machine Catalog</a>
         <a href="governance.html" class="btn">2LoD Safety Gate</a>
-        <a href="benchmarks.html" class="btn">Benchmarks</a>
         <a href="workflows.html" class="btn">Top 50 Prompts</a>
         <a href="outlook-2027/" class="btn">2026/2027 Outlook</a>
-        <a href="analytical-os/" class="btn">Analytical OS (React)</a>
         <a href="adam.manifest.json" class="btn">adam.manifest.json</a>
         <a href="llms.txt" class="btn">llms.txt</a>
       </div>

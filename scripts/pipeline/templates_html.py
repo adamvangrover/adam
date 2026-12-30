@@ -8,34 +8,34 @@ import html
 from typing import Any
 
 BASE_CSS = """
-:root{--bg:#070a0f;--panel:#0e1420;--panel2:#131b2b;--border:#223049;--text:#e6edf7;--muted:#8b9bb4;
---accent:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--purple:#a78bfa;--mono:'JetBrains Mono',ui-monospace,monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+:root{--bg:var(--adam-bg,#070a0f);--panel:var(--adam-surface,#0e1420);--panel2:var(--adam-surface-2,#131b2b);--border:var(--adam-border,#223049);--text:var(--adam-text,#e6edf7);--muted:var(--adam-muted,#8b9bb4);
+--accent:var(--adam-accent,#38bdf8);--green:var(--adam-green,#10b981);--amber:var(--adam-amber,#f59e0b);--red:var(--adam-red,#ef4444);--purple:var(--adam-purple,#a78bfa);--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--adam-font-body,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif)}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
+.wrap{max-width:1260px;margin:0 auto;padding:24px 20px 64px}
 .topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:22px}
 .brand{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
 .nav{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
-h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}h2{margin:22px 0 10px;font-size:15px;color:#cbd5e1;border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em;color:var(--text)}h2{margin:22px 0 10px;font-size:15px;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
 .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}
 .kpi{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
 .kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
-.kpi .val{font-size:19px;font-weight:700;margin-top:4px;font-family:var(--mono)}
+.kpi .val{font-size:19px;font-weight:700;margin-top:4px;font-family:var(--mono);color:var(--text)}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin:14px 0}
 .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;white-space:nowrap}
-.b-pass,.b-out{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.35)}
-.b-hold,.b-mkt{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
-.b-fail,.b-und{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35)}
-.b-obs{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)}
-.b-purp{background:rgba(167,139,250,.15);color:#c4b5fd;border:1px solid rgba(167,139,250,.35)}
+.b-pass,.b-out{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.35)}
+.b-hold,.b-mkt{background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.35)}
+.b-fail,.b-und{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.35)}
+.b-obs{background:rgba(56,189,248,.14);color:var(--accent);border:1px solid rgba(56,189,248,.3)}
+.b-purp{background:rgba(167,139,250,.15);color:var(--purple);border:1px solid rgba(167,139,250,.35)}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
-th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;color:var(--text)}
 th{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2)}
 td.num,th.num{text-align:right;font-family:var(--mono)}
-tr:hover td{background:rgba(56,189,248,.04)}
+tr:hover td{background:rgba(56,189,248,.05)}
 .mono{font-family:var(--mono);font-size:12px}.muted{color:var(--muted)}
-.prov{background:#0a0f18;border:1px dashed var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
+.prov{background:var(--panel2);border:1px dashed var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
 .controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 input,select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px}
 .sandbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:12px 0}
@@ -43,7 +43,7 @@ input,select{background:var(--panel);color:var(--text);border:1px solid var(--bo
 .sl-box label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px}
 .sl-box input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-family:var(--mono);font-size:12px}
-.btn:hover{border-color:var(--accent)}
+.btn:hover{border-color:var(--accent);text-decoration:none}
 @media print{body{background:#fff;color:#111}.card,.kpi,.prov{border-color:#ccc;background:#fff}a{color:#111}}
 """.strip()
 
@@ -54,9 +54,9 @@ def esc(v: Any) -> str:
 
 def badge_cls(label: str) -> str:
     u = str(label or "").upper()
-    if u in ("PASS", "OUTPERFORM", "OVERWEIGHT_CREDIT", "SAFE", "RECONCILED", "CONSTRUCTIVE", "RISING_STAR_CANDIDATE", "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT", "POSITIVE", "IN_LINE_WITH_AGENCY", "ALIGNED"):
+    if u in ("PASS", "OUTPERFORM", "OVERWEIGHT_CREDIT", "SAFE", "RECONCILED", "CONSTRUCTIVE", "RISING_STAR_CANDIDATE", "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT", "POSITIVE", "IN_LINE_WITH_AGENCY", "ALIGNED", "HIGH"):
         return "badge b-pass"
-    if u in ("HOLD", "MARKET_PERFORM", "NEUTRAL", "GREY", "WATCH", "RECONCILED_CAPTIVE_FINANCE", "CONTESTED_RECONCILED", "CAUTIOUS_VS_AGENCY", "MODEL_DIVERGENCE_HITL", "BB"):
+    if u in ("HOLD", "MARKET_PERFORM", "NEUTRAL", "GREY", "WATCH", "RECONCILED_CAPTIVE_FINANCE", "CONTESTED_RECONCILED", "CAUTIOUS_VS_AGENCY", "MODEL_DIVERGENCE_HITL", "BB", "MEDIUM", "REVIEW_HITL"):
         return "badge b-hold"
     if u in ("FAIL", "UNDERPERFORM", "DISTRESS", "RED_FLAG", "FALLEN_ANGEL_RISK", "EQUITY_EUPHORIA_VS_CREDIT_STRESS", "NEGATIVE", "CCC", "B"):
         return "badge b-fail"
@@ -79,17 +79,17 @@ def svg_football_field(model: dict[str, Any]) -> str:
     v = model["valuation_calculated"]
     st = v.get("street_consensus", {})
     points = [
-        ("52W Range", m.get("fifty_two_week_low") or 0.0, m.get("fifty_two_week_high") or 0.0, "#475569"),
-        ("ADAM Bear/Bull", v.get("bear_target_price") or 0.0, v.get("bull_target_price") or 0.0, "#38bdf8"),
+        ("52W Range", m.get("fifty_two_week_low") or 0.0, m.get("fifty_two_week_high") or 0.0, "#64748b"),
+        ("ADAM Bear/Bull", v.get("bear_target_price") or 0.0, v.get("bull_target_price") or 0.0, "var(--accent,#38bdf8)"),
     ]
     if st.get("target_low") and st.get("target_high"):
-        points.append(("Street Range", float(st["target_low"]), float(st["target_high"]), "#a78bfa"))
+        points.append(("Street Range", float(st["target_low"]), float(st["target_high"]), "var(--purple,#a78bfa)"))
     markers = [
-        ("Live", m.get("price") or 0.0, "#f59e0b"),
-        ("DCF", v.get("dcf_10y_price"), "#10b981"),
-        ("Comps", v.get("comps_price"), "#818cf8"),
-        ("Street", st.get("target_mean"), "#c084fc"),
-        ("ADAM", v.get("target_price") or 0.0, "#38bdf8"),
+        ("Live", m.get("price") or 0.0, "var(--amber,#f59e0b)"),
+        ("DCF", v.get("dcf_10y_price"), "var(--green,#10b981)"),
+        ("Comps", v.get("comps_price"), "#6366f1"),
+        ("Street", st.get("target_mean"), "var(--purple,#a78bfa)"),
+        ("ADAM", v.get("target_price") or 0.0, "var(--accent,#38bdf8)"),
     ]
     vals = [x for _, lo, hi, _ in points for x in (lo, hi) if x and x > 0] + [x for _, x, _ in markers if x and x > 0]
     if not vals:
@@ -105,10 +105,10 @@ def svg_football_field(model: dict[str, Any]) -> str:
         y = 24 + idx * 30
         x1, x2 = sx(lo), sx(hi)
         rows.append(
-            f'<text x="10" y="{y+13}" fill="#8b9bb4" font-size="11" font-family="monospace">{esc(lbl)}</text>'
+            f'<text x="10" y="{y+13}" fill="var(--muted,#8b9bb4)" font-size="11" font-family="monospace">{esc(lbl)}</text>'
             f'<rect x="{x1:.1f}" y="{y}" width="{max(4.0, x2-x1):.1f}" height="16" rx="4" fill="{col}" opacity="0.55"/>'
-            f'<text x="{x1:.1f}" y="{y-4}" fill="#cbd5e1" font-size="10" font-family="monospace">${lo:.0f}</text>'
-            f'<text x="{x2:.1f}" y="{y-4}" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="end">${hi:.0f}</text>'
+            f'<text x="{x1:.1f}" y="{y-4}" fill="var(--text,#cbd5e1)" font-size="10" font-family="monospace">${lo:.0f}</text>'
+            f'<text x="{x2:.1f}" y="{y-4}" fill="var(--text,#cbd5e1)" font-size="10" font-family="monospace" text-anchor="end">${hi:.0f}</text>'
         )
     y_m = 24 + len(points) * 30 + 12
     h = y_m + 34
@@ -125,7 +125,7 @@ def svg_football_field(model: dict[str, Any]) -> str:
     return (
         f'<svg viewBox="0 0 650 {h}" width="100%" style="max-width:720px;display:block;margin:8px 0" '
         'role="img" aria-label="Valuation Football Field">'
-        f'<rect width="650" height="{h}" rx="8" fill="#0a0f18" stroke="#223049"/>'
+        f'<rect width="650" height="{h}" rx="8" fill="var(--panel2,#0a0f18)" stroke="var(--border,#223049)"/>'
         + "".join(rows) + "</svg>"
     )
 
@@ -142,13 +142,13 @@ def svg_revenue_bars(history: list[dict[str, Any]]) -> str:
         x = 36 + idx * (w + 26)
         y = 112 - bh
         bars.append(
-            f'<rect x="{x}" y="{y:.1f}" width="{w}" height="{bh:.1f}" rx="4" fill="#38bdf8" opacity="0.8"/>'
-            f'<text x="{x+w/2:.1f}" y="{y-6:.1f}" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">${val/1000:.1f}B</text>'
-            f'<text x="{x+w/2:.1f}" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">{esc(h["period_end"][:7])}</text>'
+            f'<rect x="{x}" y="{y:.1f}" width="{w}" height="{bh:.1f}" rx="4" fill="var(--accent,#38bdf8)" opacity="0.82"/>'
+            f'<text x="{x+w/2:.1f}" y="{y-6:.1f}" fill="var(--text,#e6edf7)" font-size="11" font-family="monospace" text-anchor="middle">${val/1000:.1f}B</text>'
+            f'<text x="{x+w/2:.1f}" y="128" fill="var(--muted,#8b9bb4)" font-size="10" font-family="monospace" text-anchor="middle">{esc(h["period_end"][:7])}</text>'
         )
     return (
         '<svg viewBox="0 0 500 140" width="100%" style="max-width:520px;display:block;margin:8px 0" role="img" aria-label="Historical Revenue">'
-        '<rect width="500" height="140" rx="8" fill="#0a0f18" stroke="#223049"/>'
+        '<rect width="500" height="140" rx="8" fill="var(--panel2,#0a0f18)" stroke="var(--border,#223049)"/>'
         + "".join(bars) + "</svg>"
     )
 
@@ -261,18 +261,21 @@ def render_ic_deck_html(model: dict[str, Any]) -> str:
     ) or "<tr><td colspan='3' class='muted'>No material 8-K events in trailing 180 days.</td></tr>"
 
     deck_css = BASE_CSS + """
-.deck-bar{position:sticky;top:0;z-index:10;background:#0a0f18;border-bottom:1px solid var(--border);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.deck-bar{position:sticky;top:0;z-index:10;background:var(--panel2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .slide{max-width:1080px;min-height:570px;margin:22px auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:32px 38px;display:none;flex-direction:column;justify-content:space-between}
 .slide.active{display:flex}
 @media print{.deck-bar{display:none}.slide{display:flex!important;page-break-after:always;margin:0;border:none;min-height:92vh}}
 """
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(tkr)} — ADAM 8-Slide Institutional IC Deck</title><style>{deck_css}</style></head><body>
+    return f"""<!DOCTYPE html><html lang="en" data-theme="obsidian"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(tkr)} — ADAM v30.3 8-Slide Institutional IC Deck</title>
+<link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
+<style>{deck_css}</style></head><body>
 <div class="deck-bar">
-  <span class="brand">ADAM OS v2 // IC PRESENTATION · {esc(tkr)} ({esc(model['sector'])})</span>
-  <div style="display:flex;gap:8px;align-items:center">
-    <a class="btn" href="../index.html">Coverage Hub (60)</a>
+  <span class="brand">ADAM OS v30.3 // IC PRESENTATION · {esc(tkr)} ({esc(model['sector'])})</span>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <a class="btn" href="../index.html">Coverage Hub (122)</a>
     <a class="btn" href="../reports/{esc(tkr)}_report.html">Full Report</a>
+    <a class="btn" href="/adam/sectors/">Sectors</a>
     <button class="btn" id="prev">← Prev</button>
     <span class="mono muted" id="counter">1 / 8</span>
     <button class="btn" id="next">Next →</button>
@@ -283,10 +286,11 @@ def render_ic_deck_html(model: dict[str, Any]) -> str:
 <section class="slide active"><div>
   <div class="brand">INVESTMENT COMMITTEE DOSSIER · {esc(model['as_of'][:10])} · SIC {esc(model.get('sic'))}</div>
   <h1 style="font-size:36px;margin-top:12px">{esc(model['entity_name'])} ({esc(tkr)})</h1>
-  <p class="sub">{esc(model['sector'])} · Bucket: {esc(c['credit_bucket'])} · {esc(model.get('sic_description'))} · CIK {esc(model['cik'])}</p>
+  <p class="sub">{esc(model['sector'])} · {esc(model.get('sub_industry') or '')} · Bucket: {esc(c['credit_bucket'])} · CIK {esc(model['cik'])}</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0">
     <span class="{badge_cls(v['recommendation'])}">{esc(v['recommendation'])}</span>
     <span class="badge b-obs">ADAM: {esc(c['shadow_rating'])} vs S&amp;P {esc(cm['agency_benchmark']['sp'])}</span>
+    <span class="{badge_cls(rb.get('confidence_band','MEDIUM'))}">Confidence: {esc(rb.get('confidence_band','MEDIUM'))}</span>
     <span class="{badge_cls(c['arbitration_signal'])}">{esc(c['arbitration_signal'])}</span>
     <span class="{badge_cls(qi['dislocation']['dislocation_type'])}">{esc(qi['dislocation']['dislocation_type'])}</span>
     <span class="{badge_cls(model['layer0_gate']['status'])}">Layer 0: {esc(model['layer0_gate']['status'])}</span>
@@ -298,7 +302,7 @@ def render_ic_deck_html(model: dict[str, Any]) -> str:
     <div class="kpi"><div class="lbl">Implied Upside</div><div class="val">{fmt_num(v['upside_pct'], suffix='%', digits=1)}</div></div>
     <div class="kpi"><div class="lbl">Merton DD / 1Y PD</div><div class="val">{fmt_num(cm['merton_structural'].get('distance_to_default'), suffix='σ')} / {fmt_num(c['shadow_pd_1y_bps'], digits=0)}bp</div></div>
   </div>
-</div><div class="mono muted">Deterministic PDIL v2 Engine · 4 Credit Models · 5 Valuation Methods · SHA: {esc(p['model_sha256'][:16])}</div></section>
+</div><div class="mono muted">Deterministic PDIL v30.3 Engine · 4 Credit Models · Cyclical/Secular Bridge · SHA: {esc(p['model_sha256'][:16])}</div></section>
 
 <section class="slide"><div>
   <div class="brand">SLIDE 2 // OBSERVED FUNDAMENTALS &amp; CROSS-SOURCE RECONCILIATION</div>
@@ -329,7 +333,7 @@ def render_ic_deck_html(model: dict[str, Any]) -> str:
 </div><div class="mono muted">EDGAR SHA-256: {esc(p['edgar_source_sha256'][:24])}…</div></section>
 
 <section class="slide"><div>
-  <div class="brand">SLIDE 4 // 4-MODEL CREDIT ARBITRATION &amp; RATING BRIDGE</div>
+  <div class="brand">SLIDE 4 // 4-MODEL CREDIT ARBITRATION &amp; CYCLICAL/SECULAR RATING BRIDGE</div>
   <h1>ADAM {esc(c['shadow_rating'])} vs. S&amp;P {esc(cm['agency_benchmark']['sp'])} / Moody's {esc(cm['agency_benchmark']['moodys'])}</h1>
   <table><thead><tr><th>Credit Model</th><th>Signal / Output</th><th>Implied Rating</th></tr></thead><tbody>
     <tr><td>Model A: S&amp;P 6×6 BRP×FRP Matrix</td><td>BRP={esc(cm['sp_anchor']['brp'])} (CICRA {esc(cm['sp_anchor']['cicra'])}) · FRP={esc(cm['sp_anchor']['frp'])} · Net Lev {fmt_num(c['net_leverage_x'], suffix='x')}</td><td><span class="badge b-obs">{esc(cm['sp_anchor']['anchor_rating'])}</span></td></tr>
@@ -337,7 +341,7 @@ def render_ic_deck_html(model: dict[str, Any]) -> str:
     <tr><td>Model C: Merton / KMV Structural</td><td>DD = {fmt_num(cm['merton_structural'].get('distance_to_default'), suffix='σ')} · 1Y EDF = {fmt_num(cm['merton_structural'].get('edf_1y_bps'), suffix=' bps', digits=0)}</td><td><span class="badge b-obs">{esc(cm['merton_structural'].get('implied_rating') or 'N/A')}</span></td></tr>
     <tr><td>Model D: Agency &amp; FRED OAS ({esc(c['benchmark_oas_series'])})</td><td>Fair {fmt_num(c['fair_spread_bps'], digits=0)} bps vs OAS {fmt_num(c['benchmark_oas_bps'], digits=0)} bps · Outlook: {esc(cm['agency_benchmark']['outlook'])}</td><td><span class="badge b-purp">{esc(cm['agency_benchmark']['sp'])}</span></td></tr>
   </tbody></table>
-  <p class="sub"><strong>Rating Bridge:</strong> Anchor <code>{esc(rb['quant_anchor'])}</code> → Merton <code>{rb['merton_market_adj']:+d}</code> → Altman <code>{rb['altman_distress_adj']:+d}</code> → Qual Overlay <code>{rb['qualitative_overlay_adj']:+d}</code> → 8-K/News <code>{rb['sec_8k_news_adj']:+d}</code> = <strong>{esc(rb['final_adam_rating'])}</strong> (Covenant Gate: {esc(c['covenant_gate'].get('status'))})</p>
+  <p class="sub"><strong>Rating Bridge:</strong> Anchor <code>{esc(rb['quant_anchor'])}</code> → Merton <code>{rb['merton_market_adj']:+d}</code> → Altman <code>{rb['altman_distress_adj']:+d}</code> → Cyclical <code>{rb.get('cyclicality_adj',0):+d}</code> → Secular <code>{rb.get('secular_trend_adj',0):+d}</code> → Policy/LMT <code>{rb.get('policy_lmt_adj',0):+d}</code> → Qual <code>{rb['qualitative_overlay_adj']:+d}</code> → 8-K/News <code>{rb['sec_8k_news_adj']:+d}</code> = <strong>{esc(rb['final_adam_rating'])}</strong> (Confidence: {esc(rb.get('confidence_band','MEDIUM'))})</p>
 </div><div class="mono muted">Arbitration Signal: {esc(c['arbitration_signal'])} · HITL Divergence Flag: {esc(c['hitl_divergence_flag'])}</div></section>
 
 <section class="slide"><div>
@@ -362,8 +366,8 @@ def render_ic_deck_html(model: dict[str, Any]) -> str:
 </div><div class="mono muted">Bounded Qualitative Overlay: Credit {qi['overlay']['credit_notch_adj']:+d} notches (cap ±2) · Valuation {qi['overlay']['valuation_overlay_pct']:+.1f}% (cap ±15%)</div></section>
 
 <section class="slide"><div>
-  <div class="brand">SLIDE 7 // 4-SCENARIO MACRO &amp; CREDIT STRESS MATRIX</div>
-  <h1>Rates, Recession &amp; Refinancing Wall Impact</h1>
+  <div class="brand">SLIDE 7 // 5-SCENARIO MACRO &amp; SUPPLY-CHAIN CREDIT STRESS MATRIX</div>
+  <h1>Rates, Recession, Refi Wall &amp; Supply-Chain Shock Impact</h1>
   <table><thead><tr><th>Scenario</th><th>Macro Shock</th><th class="num">Stressed Lev</th><th>Rating</th><th class="num">Stressed TP</th><th class="num">Return</th></tr></thead><tbody>{stress_rows}</tbody></table>
   <p class="sub">Dislocation Assessment: <span class="{badge_cls(qi['dislocation']['dislocation_type'])}">{esc(qi['dislocation']['dislocation_type'])}</span> — {esc(qi['dislocation']['rationale'])}</p>
 </div><div class="mono muted">Distressed Waterfall 1L Recovery: {fmt_num((v.get('distressed_waterfall') or {}).get('first_lien_recovery_pct'), suffix='%', digits=0)} · Unsecured Recovery: {fmt_num((v.get('distressed_waterfall') or {}).get('unsecured_recovery_pct'), suffix='%', digits=0)}</div></section>

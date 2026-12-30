@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "NVDA",
   "entity_name": "NVIDIA CORP",
   "cik": "0001045810",
   "sic": "3674",
   "sic_description": "Semiconductors & Related Devices",
-  "sector": "Technology & AI",
+  "sector": "Information Technology",
+  "sub_industry": "AI Silicon & Accelerated Compute",
+  "tech_segment": "AI Silicon & Semis",
+  "is_data_center_ai": true,
+  "supply_chain_exposure": "High",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
   "layer0_gate": {
@@ -28,17 +32,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 140.11,
-    "change_1d_pct": -1.23,
-    "return_3m_pct": -38.65,
-    "return_12m_pct": -25.29,
+    "price": 137.07,
+    "change_1d_pct": -2.17,
+    "return_3m_pct": -40.63,
+    "return_12m_pct": -26.91,
     "max_drawdown_1y_pct": -50.17,
-    "vol_1y_ann": 0.5514,
+    "vol_1y_ann": 0.5507,
     "beta_1y_realized": 2.5,
     "fifty_two_week_low": 118.25,
     "fifty_two_week_high": 243.37,
-    "market_cap_usd_m": 3362640.0,
-    "enterprise_value_usd_m": 3316800.0,
+    "market_cap_usd_m": 3289680.0,
+    "enterprise_value_usd_m": 3243840.0,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -118,15 +122,15 @@
         "cicra": 2
       },
       "altman_z": {
-        "z_score": 41.01,
+        "z_score": 40.29,
         "zone": "SAFE",
         "implied_rating": "AAA"
       },
       "merton_structural": {
         "debt_barrier_m": 16185.5,
-        "asset_value_m": 3378030.0,
-        "asset_vol_ann": 0.5489,
-        "distance_to_default": 9.55,
+        "asset_value_m": 3305070.0,
+        "asset_vol_ann": 0.5481,
+        "distance_to_default": 9.52,
         "edf_1y_bps": 2.0,
         "implied_rating": "AAA"
       },
@@ -142,9 +146,13 @@
       "quant_anchor": "AAA",
       "merton_market_adj": 0,
       "altman_distress_adj": 0,
+      "cyclicality_adj": -1,
+      "secular_trend_adj": 1,
+      "policy_lmt_adj": 0,
       "qualitative_overlay_adj": 0,
       "sec_8k_news_adj": 0,
-      "final_adam_rating": "AAA"
+      "final_adam_rating": "AAA",
+      "confidence_band": "REVIEW_HITL"
     },
     "arbitration_signal": "MODEL_DIVERGENCE_HITL",
     "hitl_divergence_flag": true
@@ -157,26 +165,26 @@
     "beta_used": 2.0,
     "growth_near_pct": 24.0,
     "terminal_growth_pct": 4.0,
-    "peer_multiple": 22.76,
+    "peer_multiple": 23.73,
     "dcf_10y_price": 103.83,
-    "comps_price": 283.38,
-    "fwd_pe_price": 435.55,
-    "reverse_dcf_implied_cagr_pct": 31.2,
+    "comps_price": 295.37,
+    "fwd_pe_price": 453.85,
+    "reverse_dcf_implied_cagr_pct": 30.7,
     "distressed_waterfall": null,
     "target_bridge": {
-      "quant_intrinsic_price": 274.25,
+      "quant_intrinsic_price": 281.84,
       "qualitative_overlay_pct": 10.0,
       "news_sentiment_pct": 0.0,
-      "final_adam_target": 301.68
+      "final_adam_target": 310.02
     },
-    "bear_target_price": 235.31,
-    "target_price": 301.68,
-    "bull_target_price": 374.08,
-    "upside_pct": 115.32,
+    "bear_target_price": 241.82,
+    "target_price": 310.02,
+    "bull_target_price": 384.42,
+    "upside_pct": 126.18,
     "recommendation": "OUTPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
-      "target_mean": 233.3939,
+      "target_mean": 231.90237,
       "target_high": 360.0,
       "target_low": 135.0,
       "analyst_count": 59,
@@ -184,8 +192,8 @@
       "buy_count": 51,
       "hold_count": 12,
       "sell_count": 2,
-      "adam_vs_street_pct": 29.3,
-      "variance_attribution": "More constructive than Street (+29.3% vs. $233.39) driven by 10Y FCF compounding and peer-multiple rerating potential."
+      "adam_vs_street_pct": 33.7,
+      "variance_attribution": "More constructive than Street (+33.7% vs. $231.90) driven by 10Y FCF compounding and peer-multiple rerating potential."
     },
     "sensitivity_grid": [
       {
@@ -216,11 +224,14 @@
   },
   "qualitative_and_intel": {
     "overlay": {
+      "cyclicality_adj": -1,
+      "secular_trend_adj": 1,
+      "policy_lmt_adj": 0,
       "credit_notch_adj": 0,
       "valuation_overlay_pct": 10.0,
-      "moat": "Wide (CUDA/AI silicon ecosystem)",
-      "policy": "Net-cash fortress",
-      "catalyst": "Hyperscaler AI CapEx cycle; cyclicality caps rating below AAA"
+      "moat": "Wide (CUDA/NVLink AI ecosystem)",
+      "policy": "Net-cash fortress; R&D self-funded",
+      "catalyst": "Hyperscaler AI CapEx cycle vs. Taiwan CoWoS concentration"
     },
     "sec_8k": {
       "sic": "3674",
@@ -314,56 +325,56 @@
       "sentiment_label": "NEUTRAL",
       "headlines": [
         {
-          "title": "Social Buzz: Wallstreetbets Stocks Mostly Advancing Premarket Wednesday; Gartner, Sandisk to Open Higher",
-          "publisher": "MT Newswires",
+          "title": "Chip stocks face further 10% to 15% downside as BofA warns of slowing AI spending",
+          "publisher": "Proactive",
           "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/social-buzz-wallstreetbets-stocks-mostly-113244874.html",
+          "link": "https://finance.yahoo.com/technology/articles/chip-stocks-face-further-10-161000673.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         },
         {
-          "title": "If You Have $100 a Month to Invest, Here's the No. 1 ETF I'd Start With",
+          "title": "Why the Global X Cybersecurity ETF Jumped Nearly 6% Today",
           "publisher": "Motley Fool",
           "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/100-month-invest-heres-no-112402459.html",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/why-global-x-cybersecurity-etf-160917553.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         },
         {
-          "title": "Prediction: Sandisk Stock Has Bottomed Out, and Now Is the Time to Buy",
+          "title": "Arm Is Up 56% in 2026 but Slipped This Week. Our Model Sees 42% More Upside",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/arm-56-2026-slipped-week-160304436.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Prediction: Here's Where Nvidia Stock Will Be at the End of 2028 If Its Best AI Chips Stay Off-Limits to China",
           "publisher": "Motley Fool",
           "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/prediction-sandisk-stock-bottomed-now-112402383.html",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/prediction-heres-where-nvidia-stock-160302066.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         },
         {
-          "title": "3 Unstoppable Consumer Stocks to Hold Through 2030",
+          "title": "Broadcom Agreed To Lend Up To $15.7 Billion, Reportedly To Oracle. The Loan Isn't The Real Risk",
+          "publisher": "Trefis",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/broadcom-agreed-lend-15-7-160004527.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "3 Stocks Down 30% or More That Can Rebound in 2027",
           "publisher": "Motley Fool",
           "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/3-unstoppable-consumer-stocks-hold-112402603.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
-        },
-        {
-          "title": "4 Financial Stocks to Buy That Haven't Had a Losing Year Since 2022",
-          "publisher": "Motley Fool",
-          "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/4-financial-stocks-buy-havent-112402823.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
-        },
-        {
-          "title": "Power shift on Capitol Hill next year provides insulation around Fed independence",
-          "publisher": "Yahoo Finance",
-          "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/economy/policy/article/power-shift-on-capitol-hill-next-year-provides-insulation-around-fed-independence-110000954.html",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/3-stocks-down-30-more-155902687.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=NVDA&newsCount=6&quotesCount=0",
-      "source_sha256": "9547ea2ec88286ffed6a3b87783b12e11a50fe295d98df6ce0df96ae03558677"
+      "source_sha256": "0af2aaaf63c86a5ba41eeb236afe652f930c9aef199a7f0ff401f3a380bccd22"
     },
     "dislocation": {
       "dislocation_type": "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT",
@@ -380,8 +391,8 @@
       "stressed_rating": "AAA",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 301.68,
-      "implied_return_pct": 115.3
+      "stressed_target_price": 310.02,
+      "implied_return_pct": 126.2
     },
     {
       "scenario_id": "RATES_PLUS_150",
@@ -391,8 +402,8 @@
       "stressed_rating": "AAA",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 262.46,
-      "implied_return_pct": 87.3
+      "stressed_target_price": 269.72,
+      "implied_return_pct": 96.8
     },
     {
       "scenario_id": "RECESSION_SHOCK",
@@ -402,8 +413,8 @@
       "stressed_rating": "AA+",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 217.21,
-      "implied_return_pct": 55.0
+      "stressed_target_price": 223.21,
+      "implied_return_pct": 62.8
     },
     {
       "scenario_id": "REFI_CRUNCH",
@@ -413,19 +424,57 @@
       "stressed_rating": "AAA",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 235.31,
-      "implied_return_pct": 67.9
+      "stressed_target_price": 241.82,
+      "implied_return_pct": 76.4
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Supply Chain / AI CapEx & Power Shock (High Exposure)",
+      "stressed_net_leverage_x": -0.23,
+      "stressed_int_cov_x": 560.19,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 235.62,
+      "implied_return_pct": 71.9
     }
   ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
     "edgar_source_sha256": "7988499a02062e73c52c5e49154dcd9c69f82a1d0809af3b5432f087e701de66",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=1y&interval=1d",
-    "quote_source_sha256": "7615c794476b93a5ca320206d7b7c2c377fee96e6d5683d657f3da6f2eb23983",
-    "consensus_source_sha256": "263c0b0f70bbfa2814727a3f28f58497428839041828099d8f284f4e66417697",
+    "quote_source_sha256": "941143743236c419ab16c82f27143e738ecbd3959f27a7d10a07109e9fd70cdc",
+    "consensus_source_sha256": "7d15a0fd84519662e67f60d0019317304063a679ad6752fdefe751ca4231cef4",
     "sec_8k_source_sha256": "eb8fee5ad3a03994d7bab7b41140ed84d7a3db7ba2887be2b3d6363b7dccde71",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "f3219ad7a8ccf8b9170c7333ba228d3bb5b193b910b072c8a96379b66a3da96b"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "fe835d16f61553218a58ff0c175ae84eac7c1af86713d925679293b3579c9e43"
+  },
+  "business_profile": {
+    "sub_industry": "AI Silicon & Accelerated Compute",
+    "tech_segment": "AI Silicon & Semis",
+    "is_data_center_ai": true,
+    "supply_chain_exposure": "High",
+    "cyclicality_profile": "Moderate-Cyclical (Semis High, Enterprise SaaS Low)",
+    "secular_driver": "Generative AI infrastructure capex, cloud migration, and cybersecurity consolidation",
+    "supply_chain_channel": "Leading-edge Taiwan foundry (CoWoS/HBM) & sovereign export controls",
+    "strengths": [
+      "High profitability: 67.2% EBITDA margin vs. corporate peers.",
+      "Fortress balance sheet: -0.19x net leverage.",
+      "Strong market-implied credit cushion (Merton DD 9.52\u03c3).",
+      "Robust free cash flow conversion (26.7% FCF margin)."
+    ],
+    "weaknesses": [
+      "Model/Agency/Street divergence flagged (MODEL_DIVERGENCE_HITL) \u2014 warrants HITL diligence.",
+      "High exogenous supply-chain sensitivity: Leading-edge Taiwan foundry (CoWoS/HBM) & sovereign export controls.",
+      "High trailing equity drawdown (-50.2% 1Y max DD)."
+    ],
+    "peer_tickers": [
+      "AAPL",
+      "MSFT",
+      "ORCL",
+      "MU",
+      "AVGO"
+    ]
   }
 }

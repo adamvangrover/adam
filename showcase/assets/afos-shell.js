@@ -18,15 +18,16 @@
 
   const CANONICAL_NAV = [
     { label: "Launchpad", path: "index.html" },
-    { label: "Coverage (60)", path: "coverage/index.html" },
+    { label: "Coverage (122)", path: "coverage/index.html" },
+    { label: "Sectors", path: "sectors/" },
+    { label: "Data Centers", path: "datacenter/" },
+    { label: "Portfolio", path: "portfolio/" },
     { label: "Fortress & Hunt", path: "fortress-hunt/" },
     { label: "Market Mayhem", path: "market-mayhem/" },
     { label: "ADAM Daily", path: "daily/" },
-    { label: "Workstation", path: "workstation/index.html" },
-    { label: "Showcase", path: "showcase/index.html" },
-    { label: "Console", path: "console.html" },
+    { label: "Benchmarks", path: "benchmarks.html" },
     { label: "Publications", path: "publications.html" },
-    { label: "Governance", path: "governance.html" },
+    { label: "Workstation", path: "workstation/index.html" },
     { label: "Guide & FAQ", path: "guide/" },
     { label: "Directory", path: "directory/" },
     { label: "Catalog", path: "catalog/" },
@@ -110,13 +111,31 @@
 
   async function loadSearchData() {
     if (cachedSearchIndex) return cachedSearchIndex;
-    const [siteMap, pubs, prompts] = await Promise.all([
+    const [siteMap, pubs, prompts, rtRes, secRes] = await Promise.all([
       fetch(url("data/site_map.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(url("data/publications.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(url("data/prompts_index.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(url("api/ratings_targets.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(url("api/sector_analytics.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     if (siteMap && siteMap.git_sha) cachedGitSha = siteMap.git_sha;
     const rows = [];
+    for (const iss of (rtRes?.issuers || [])) {
+      rows.push({
+        kind: `ISSUER · ${iss.credit_bucket}`,
+        title: `${iss.ticker} — ${iss.entity_name} (${iss.shadow_rating} · TP $${iss.target_price})`,
+        subtitle: `${iss.sector}${iss.is_data_center_ai ? " · Data Center / AI" : ""}`,
+        href: url(iss.report_path || `coverage/reports/${iss.ticker}_report.html`),
+      });
+    }
+    for (const s of (secRes?.sectors || [])) {
+      rows.push({
+        kind: "GICS SECTOR",
+        title: `${s.sector} (${s.issuer_count} issuers)`,
+        subtitle: `$${Math.round(s.total_mkt_cap_usd_b)}B · ${s.cyclicality_profile || ""}`,
+        href: url(`sectors/#sec-${String(s.short_code || "").toLowerCase()}`),
+      });
+    }
     for (const r of (siteMap?.routes || siteMap?.items || [])) {
       rows.push({
         kind: r.category || "SURFACE",
@@ -252,9 +271,9 @@
     if (!cmdkResults) return;
     clear(cmdkResults);
     const term = q.trim().toLowerCase();
-    const matches = rows.filter((r) => !term || `${r.kind} ${r.title} ${r.subtitle}`.toLowerCase().includes(term)).slice(0, 20);
+    const matches = rows.filter((r) => !term || `${r.kind} ${r.title} ${r.subtitle}`.toLowerCase().includes(term)).slice(0, 24);
     if (!matches.length) {
-      cmdkResults.appendChild(el("div", { class: "mono", style: "padding:0.8rem;color:var(--afos-muted);font-size:0.78rem;" }, "No matching surfaces, publications, or prompts."));
+      cmdkResults.appendChild(el("div", { class: "mono", style: "padding:0.8rem;color:var(--afos-muted);font-size:0.78rem;" }, "No matching issuers, sectors, publications, or prompts."));
       return;
     }
     matches.forEach((m) => {
@@ -277,7 +296,7 @@
     const header = el("header", { class: "afos-topbar" });
     const inner = el("div", { class: "afos-topbar-inner" });
 
-    const brand = el("a", { class: "afos-brand", href: url("showcase/index.html") });
+    const brand = el("a", { class: "afos-brand", href: url("index.html") });
     brand.appendChild(el("span", { class: "afos-brand-mark" }, "//A:"));
     brand.appendChild(el("span", {}, "AFOS"));
     inner.appendChild(brand);
@@ -289,7 +308,6 @@
       const a = el("a", { href: url(item.path), class: isActive ? "active" : "" }, item.label);
       nav.appendChild(a);
     });
-    nav.appendChild(el("a", { href: url("workstation/"), title: "AFOS Standalone Workstation Suite" }, "Workstation"));
     inner.appendChild(nav);
 
     const actions = el("div", { class: "afos-shell-actions" });

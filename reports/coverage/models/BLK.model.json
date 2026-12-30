@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "BLK",
   "entity_name": "BLACKROCK FINANCE, INC.",
   "cik": "0001364742",
   "sic": "6211",
   "sic_description": "Security Brokers, Dealers & Flotation Companies",
-  "sector": "Financials & Alts",
+  "sector": "Financials",
+  "sub_industry": "Global Asset Management & Aladdin",
+  "tech_segment": null,
+  "is_data_center_ai": false,
+  "supply_chain_exposure": "Low",
   "credit_tier": "IG_ANCHOR",
   "is_financial": true,
   "layer0_gate": {
@@ -29,17 +33,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 1138.94,
-    "change_1d_pct": -0.23,
-    "return_3m_pct": 7.62,
-    "return_12m_pct": 5.14,
+    "price": 1126.63,
+    "change_1d_pct": -1.08,
+    "return_3m_pct": 5.85,
+    "return_12m_pct": 4.0,
     "max_drawdown_1y_pct": -20.66,
-    "vol_1y_ann": 0.2888,
+    "vol_1y_ann": 0.2885,
     "beta_1y_realized": 1.14,
     "fifty_two_week_low": 917.39,
     "fifty_two_week_high": 1242.12,
-    "market_cap_usd_m": 175875.11,
-    "enterprise_value_usd_m": 175875.11,
+    "market_cap_usd_m": 173974.2,
+    "enterprise_value_usd_m": 173974.2,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -124,8 +128,8 @@
       },
       "merton_structural": {
         "debt_barrier_m": 7492.5,
-        "asset_value_m": 182999.3,
-        "asset_vol_ann": 0.2776,
+        "asset_value_m": 181098.4,
+        "asset_vol_ann": 0.2772,
         "distance_to_default": 10.0,
         "edf_1y_bps": 2.0,
         "implied_rating": "AAA"
@@ -142,9 +146,13 @@
       "quant_anchor": "A",
       "merton_market_adj": 1,
       "altman_distress_adj": 0,
+      "cyclicality_adj": 0,
+      "secular_trend_adj": 0,
+      "policy_lmt_adj": 0,
       "qualitative_overlay_adj": 0,
       "sec_8k_news_adj": 0,
-      "final_adam_rating": "A+"
+      "final_adam_rating": "A+",
+      "confidence_band": "REVIEW_HITL"
     },
     "arbitration_signal": "MODEL_DIVERGENCE_HITL",
     "hitl_divergence_flag": true
@@ -152,27 +160,27 @@
   "valuation_calculated": {
     "epistemic": "CALCULATED",
     "methodology": "FINANCIALS_EXCESS_RETURN_PB_AND_FWD_PE",
-    "wacc_pct": 9.85,
+    "wacc_pct": 9.84,
     "cost_of_equity_pct": 10.3,
     "beta_used": 1.17,
     "growth_near_pct": 11.2,
     "terminal_growth_pct": 3.0,
-    "peer_multiple": 17.08,
+    "peer_multiple": 16.08,
     "dcf_10y_price": 305.98,
     "comps_price": 641.34,
-    "fwd_pe_price": 1262.02,
+    "fwd_pe_price": 1188.06,
     "reverse_dcf_implied_cagr_pct": null,
     "distressed_waterfall": null,
     "target_bridge": {
-      "quant_intrinsic_price": 736.45,
+      "quant_intrinsic_price": 711.79,
       "qualitative_overlay_pct": 0.0,
       "news_sentiment_pct": 0.0,
-      "final_adam_target": 736.45
+      "final_adam_target": 711.79
     },
-    "bear_target_price": 574.43,
-    "target_price": 736.45,
-    "bull_target_price": 913.2,
-    "upside_pct": -35.34,
+    "bear_target_price": 555.2,
+    "target_price": 711.79,
+    "bull_target_price": 882.62,
+    "upside_pct": -36.82,
     "recommendation": "UNDERPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
@@ -184,8 +192,8 @@
       "buy_count": 18,
       "hold_count": 1,
       "sell_count": 0,
-      "adam_vs_street_pct": -46.4,
-      "variance_attribution": "More conservative than Street (-46.4% vs. $1372.78) due to live DGS10=5.04% WACC (9.85%) and deterministic leverage/margin discipline."
+      "adam_vs_street_pct": -48.1,
+      "variance_attribution": "More conservative than Street (-48.1% vs. $1372.78) due to live DGS10=5.04% WACC (9.84%) and deterministic leverage/margin discipline."
     },
     "sensitivity_grid": [
       {
@@ -237,6 +245,14 @@
       "sentiment_label": "NEUTRAL",
       "headlines": [
         {
+          "title": "Circle Is Down 68% From Its May High. What Will It Take to Get Back to $140?",
+          "publisher": "TIKR",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/crypto/articles/circle-down-68-may-high-145147201.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
           "title": "The Year in Crypto ETFs 2026: Wall Street Built More Doors as Investors Headed for the Exits",
           "publisher": "decrypt",
           "date": "2026-12-30",
@@ -269,24 +285,16 @@
           "sentiment": 0.0
         },
         {
-          "title": "BlackRock\u00ae Canada Announces Final December Cash Distributions for the iShares\u00ae ETFs",
-          "publisher": "GlobeNewswire",
+          "title": "BlackRock Canada Announces Final December Cash Distributions for iShares ETFs",
+          "publisher": "CanadianMarkets.news",
           "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/news/blackrock-canada-announces-final-december-051500467.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
-        },
-        {
-          "title": "The World\u2019s Biggest Bitcoin ETF Has Given Up All Its Gains. Is It Time to Buy, or Is the Quantum Risk Too Great?",
-          "publisher": "Motley Fool",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/markets/crypto/articles/world-biggest-bitcoin-etf-given-202002370.html",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/blackrock-canada-announces-final-december-051506424.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=BLK&newsCount=6&quotesCount=0",
-      "source_sha256": "855140a58b2a610fd425ebbdd184db5888ee50d68d03d6a7b6074b7c1186699a"
+      "source_sha256": "0a86143722bc65f71c1e77bd297171aac1163f6ef3108a667b402e20bcfbf769"
     },
     "dislocation": {
       "dislocation_type": "ALIGNED",
@@ -303,8 +311,8 @@
       "stressed_rating": "A+",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 736.45,
-      "implied_return_pct": -35.3
+      "stressed_target_price": 711.79,
+      "implied_return_pct": -36.8
     },
     {
       "scenario_id": "RATES_PLUS_150",
@@ -314,8 +322,8 @@
       "stressed_rating": "A+",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 640.71,
-      "implied_return_pct": -43.7
+      "stressed_target_price": 619.26,
+      "implied_return_pct": -45.0
     },
     {
       "scenario_id": "RECESSION_SHOCK",
@@ -325,8 +333,8 @@
       "stressed_rating": "A",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 530.24,
-      "implied_return_pct": -53.4
+      "stressed_target_price": 512.49,
+      "implied_return_pct": -54.5
     },
     {
       "scenario_id": "REFI_CRUNCH",
@@ -336,19 +344,55 @@
       "stressed_rating": "A+",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 574.43,
-      "implied_return_pct": -49.6
+      "stressed_target_price": 555.2,
+      "implied_return_pct": -50.7
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Exogenous Supply-Chain & Tariff Shock (Low Exposure)",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 661.96,
+      "implied_return_pct": -41.2
     }
   ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001364742.json",
     "edgar_source_sha256": "a23441fcb996d7ea4f7290dced87bc7644542fa8b55977b388c20f9f2f6c3f8b",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/BLK?range=1y&interval=1d",
-    "quote_source_sha256": "31ea746c4afb63797640ddd99e12141126d49ccd066afcd0af450b4e7d3fdb0e",
-    "consensus_source_sha256": "8f6c53029c17899fb57208d5a679d5cab2febfeba04528f03cd13149a4ef4f82",
+    "quote_source_sha256": "59b0e6c286c8c8477a31bff24d4a47ba7324df7ef4a38f9250b5d82a672f678c",
+    "consensus_source_sha256": "5ac4a2bbe34714e69bd10c41c6e68458489e79385c474d97d3084c267153eae8",
     "sec_8k_source_sha256": "86e7a9cef80695045c996c3df157bb31acface084c307d338538f2ad1d7ae68c",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "dc820b7be9e3ca3f3d709ff48b28e1daca666276af41c743230ad6c926c05c07"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "de08c80da9ef541136ea2fcb0e84eec5283764ce2db531e70c8b4d2181eb9936"
+  },
+  "business_profile": {
+    "sub_industry": "Global Asset Management & Aladdin",
+    "tech_segment": null,
+    "is_data_center_ai": false,
+    "supply_chain_exposure": "Low",
+    "cyclicality_profile": "Moderate-Cyclical (Credit Cycle & Rate Curve)",
+    "secular_driver": "Private credit expansion, wealth/alternatives fee growth, and digital market structure",
+    "supply_chain_channel": "Wholesale funding liquidity, Treasury collateral markets, and regulatory capital (Basel III)",
+    "strengths": [
+      "High profitability: 42.0% EBITDA margin vs. corporate peers.",
+      "Fortress balance sheet: 0.40x net leverage.",
+      "Strong market-implied credit cushion (Merton DD 10.00\u03c3)."
+    ],
+    "weaknesses": [
+      "Rich market pricing: -36.8% implied downside vs. deterministic target ($711.79).",
+      "Model/Agency/Street divergence flagged (MODEL_DIVERGENCE_HITL) \u2014 warrants HITL diligence."
+    ],
+    "peer_tickers": [
+      "JPM",
+      "GS",
+      "BX",
+      "COIN",
+      "BAC"
+    ]
   }
 }

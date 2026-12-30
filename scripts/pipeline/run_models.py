@@ -28,6 +28,7 @@ for p in (str(REPO_ROOT), str(Path(__file__).resolve().parent)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from analytics_rollups import build_issuer_business_profile, emit_v303_analytics_rollups  # noqa: E402
 from credit_models import (  # noqa: E402
     LADDER_IDX,
     arbitrate_credit_models,
@@ -41,6 +42,7 @@ from valuation_models import compute_valuation, run_macro_stress_scenarios  # no
 UNIVERSE_CFG = REPO_ROOT / "config" / "coverage_universe.yaml"
 AGENCY_CFG = REPO_ROOT / "config" / "agency_ratings.yaml"
 OVERLAY_CFG = REPO_ROOT / "config" / "qualitative_overlays.yaml"
+TAXONOMY_CFG = REPO_ROOT / "config" / "sector_taxonomy.yaml"
 FUNDAMENTALS_DIR = REPO_ROOT / "data" / "fundamentals"
 SNAPSHOTS_DIR = REPO_ROOT / "data" / "market_snapshots"
 INTEL_DIR = REPO_ROOT / "data" / "intel"
@@ -222,6 +224,11 @@ def main(argv: list[str] | None = None) -> int:
     sector_medians = {s: round(statistics.median(v), 2) for s, v in sec_mults.items()}
 
     rf = float(macro.get("series", {}).get("DGS10", {}).get("value", 4.5)) / 100.0
+    taxonomy = yaml.safe_load(TAXONOMY_CFG.read_text(encoding="utf-8")) if TAXONOMY_CFG.is_file() else {}
+    gics_meta_map = taxonomy.get("gics_sectors", {})
+    sector_tickers_map: dict[str, list[str]] = {}
+    for _i in issuers:
+        sector_tickers_map.setdefault(_i["sector"], []).append(_i["ticker"])
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     models: list[dict[str, Any]] = []
     as_of = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -239,6 +246,7 @@ def main(argv: list[str] | None = None) -> int:
         news = intel.get("news", {})
         agency = agency_map.get(tkr)
         overlay = overlay_map.get(tkr)
+        sec_meta = gics_meta_map.get(issuer["sector"], {})
 
         vals, recon = _reconcile_financials(issuer, fund, cons)
         price = float(quote.get("price", 0.0))
@@ -307,6 +315,7 @@ def main(argv: list[str] | None = None) -> int:
             sec_8k=sec_8k,
             news=news,
             macro_series=macro.get("series", {}),
+            sector_meta=sec_meta,
         )
 
         # 5-Approach Valuation Engine + Street Consensus Benchmark
@@ -336,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
             altman_zone=str(altman.get("zone", "SAFE")),
         )
 
-        # 4-Scenario Macro Stress Test
+        # 5-Scenario Macro & Supply-Chain Stress Test
         stress = run_macro_stress_scenarios(
             base_rating=credit_arb["final_rating"],
             base_target=val_block["target_price"],
@@ -346,6 +355,8 @@ def main(argv: list[str] | None = None) -> int:
             total_debt_m=vals["total_debt"],
             int_exp_m=vals["interest_expense"],
             is_financial=is_fin,
+            supply_chain_exposure=str(issuer.get("supply_chain_exposure", "Moderate")),
+            is_data_center_ai=bool(issuer.get("is_data_center_ai", False)),
         )
 
         # Credit vs Equity Dislocation Scanner
@@ -362,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
         l0_status = "PASS" if not l0_reasons else ("HOLD" if price > 0 else "FAIL")
 
         model_body = {
-            "schema_version": "2.0.0",
+            "schema_version": "3.0.0",
             "as_of": as_of,
             "ticker": tkr,
             "entity_name": fund.get("entity_name") or issuer["name"],
@@ -370,6 +381,10 @@ def main(argv: list[str] | None = None) -> int:
             "sic": sec_8k.get("sic", ""),
             "sic_description": sec_8k.get("sic_description", ""),
             "sector": issuer["sector"],
+            "sub_industry": issuer.get("sub_industry", ""),
+            "tech_segment": issuer.get("tech_segment"),
+            "is_data_center_ai": bool(issuer.get("is_data_center_ai", False)),
+            "supply_chain_exposure": str(issuer.get("supply_chain_exposure", "Moderate")),
             "credit_tier": issuer["credit_tier"],
             "is_financial": is_fin,
             "layer0_gate": {"status": l0_status, "reasons": l0_reasons},
@@ -439,14 +454,16 @@ def main(argv: list[str] | None = None) -> int:
                 "consensus_source_sha256": cons.get("source_sha256", ""),
                 "sec_8k_source_sha256": sec_8k.get("source_sha256", ""),
                 "fred_dgs10_sha256": macro.get("series", {}).get("DGS10", {}).get("source_sha256", ""),
-                "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+                "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
             },
         }
+        peers = [p for p in sector_tickers_map.get(issuer["sector"], []) if p != tkr]
+        model_body["business_profile"] = build_issuer_business_profile(model_body, sec_meta, peers)
         model_body["provenance"]["model_sha256"] = _sha256_obj(model_body)
         (MODELS_DIR / f"{tkr}.model.json").write_text(json.dumps(model_body, indent=2) + "\n", encoding="utf-8")
         models.append(model_body)
 
-    # Rollups: sectors, rating buckets, 4-scenario stress matrix, dislocations, 3 model books
+    # Rollups: 11 GICS sectors, rating buckets, 5-scenario stress matrix, dislocations, 3 model books
     sectors: dict[str, list[dict[str, Any]]] = {}
     bucket_dist = {"IG": 0, "BB": 0, "B": 0, "CCC": 0}
     rating_dist: dict[str, int] = {}
@@ -470,9 +487,9 @@ def main(argv: list[str] | None = None) -> int:
             "total_mkt_cap_usd_b": round(sum(x["market_observed"]["market_cap_usd_m"] for x in rows) / 1000.0, 1),
         })
 
-    # Book-wide 4-Scenario Stress Matrix
+    # Book-wide 5-Scenario Stress Matrix
     stress_rollup = []
-    for s_idx, sid in enumerate(("BASE", "RATES_PLUS_150", "RECESSION_SHOCK", "REFI_CRUNCH")):
+    for s_idx, sid in enumerate(("BASE", "RATES_PLUS_150", "RECESSION_SHOCK", "REFI_CRUNCH", "SUPPLY_CHAIN_SHOCK")):
         s_rows = [m["stress_scenarios"][s_idx] for m in models]
         fa = [m["ticker"] for m, sr in zip(models, s_rows) if sr["fallen_angel"]]
         breaches = [m["ticker"] for m, sr in zip(models, s_rows) if sr["covenant_breach"]]
@@ -483,10 +500,10 @@ def main(argv: list[str] | None = None) -> int:
             "fallen_angel_count": len(fa),
             "fallen_angels": fa,
             "covenant_breach_count": len(breaches),
-            "covenant_breaches": breaches[:15],
+            "covenant_breaches": breaches[:20],
             "avg_equity_return_pct": avg_ret,
         })
-    (MODELS_DIR / "stress_matrix.json").write_text(json.dumps({"schema_version": "1.0.0", "as_of": as_of, "issuer_count": len(models), "scenarios": stress_rollup}, indent=2) + "\n", encoding="utf-8")
+    (MODELS_DIR / "stress_matrix.json").write_text(json.dumps({"schema_version": "2.0.0", "as_of": as_of, "issuer_count": len(models), "scenarios": stress_rollup}, indent=2) + "\n", encoding="utf-8")
 
     # Credit-vs-Equity Dislocations + Model Books
     disloc_rows = sorted(
@@ -513,20 +530,32 @@ def main(argv: list[str] | None = None) -> int:
         reverse=True,
     )
     model_books = {
-        "fortress_ig_core": [m["ticker"] for m in sorted(models, key=lambda x: x["valuation_calculated"]["upside_pct"], reverse=True) if m["credit_calculated"]["credit_bucket"] == "IG" and m["valuation_calculated"]["upside_pct"] >= 5.0][:8],
-        "crossover_rising_stars": [m["ticker"] for m in models if m["credit_calculated"]["credit_bucket"] in ("BB", "IG") and m["credit_calculated"]["arbitration_signal"] in ("RISING_STAR_CANDIDATE", "CONSTRUCTIVE_VS_AGENCY")][:8],
-        "hy_distressed_watch": [m["ticker"] for m in sorted(models, key=lambda x: x["credit_calculated"]["models"]["merton_structural"]["distance_to_default"]) if m["credit_calculated"]["credit_bucket"] in ("B", "CCC")][:10],
+        "fortress_ig_core": [m["ticker"] for m in sorted(models, key=lambda x: x["valuation_calculated"]["upside_pct"], reverse=True) if m["credit_calculated"]["credit_bucket"] == "IG" and m["valuation_calculated"]["upside_pct"] >= 5.0][:10],
+        "crossover_rising_stars": [m["ticker"] for m in models if m["credit_calculated"]["credit_bucket"] in ("BB", "IG") and m["credit_calculated"]["arbitration_signal"] in ("RISING_STAR_CANDIDATE", "CONSTRUCTIVE_VS_AGENCY")][:10],
+        "hy_distressed_watch": [m["ticker"] for m in sorted(models, key=lambda x: x["credit_calculated"]["models"]["merton_structural"]["distance_to_default"]) if m["credit_calculated"]["credit_bucket"] in ("B", "CCC")][:12],
     }
     (MODELS_DIR / "dislocations.json").write_text(
         json.dumps({"schema_version": "1.0.0", "as_of": as_of, "count": len(disloc_rows), "dislocations": disloc_rows, "model_books": model_books}, indent=2) + "\n",
         encoding="utf-8",
     )
 
+    rollup_stats = emit_v303_analytics_rollups(
+        models=models,
+        taxonomy=taxonomy,
+        stress_rollup=stress_rollup,
+        model_books=model_books,
+        models_dir=MODELS_DIR,
+        as_of=as_of,
+    )
+
     summary = {
-        "schema_version": "2.0.0",
+        "schema_version": "3.0.0",
         "as_of": as_of,
-        "universe_version": cfg.get("version", "2026.12-v2-60"),
+        "universe_version": cfg.get("version", "2026.12-v30.3-120"),
         "issuer_count": len(models),
+        "gics_sector_count": rollup_stats["sectors"],
+        "datacenter_monitored_count": rollup_stats["datacenter"],
+        "rating_band_distribution": rollup_stats["bands"],
         "layer0_pass_count": sum(1 for m in models if m["layer0_gate"]["status"] == "PASS"),
         "layer0_hold_count": sum(1 for m in models if m["layer0_gate"]["status"] == "HOLD"),
         "layer0_fail_count": sum(1 for m in models if m["layer0_gate"]["status"] == "FAIL"),
@@ -542,6 +571,10 @@ def main(argv: list[str] | None = None) -> int:
                 "ticker": m["ticker"],
                 "entity_name": m["entity_name"],
                 "sector": m["sector"],
+                "sub_industry": m.get("sub_industry", ""),
+                "tech_segment": m.get("tech_segment"),
+                "is_data_center_ai": bool(m.get("is_data_center_ai", False)),
+                "supply_chain_exposure": m.get("supply_chain_exposure", "Moderate"),
                 "credit_tier": m["credit_tier"],
                 "price": m["market_observed"]["price"],
                 "change_1d_pct": m["market_observed"]["change_1d_pct"],
@@ -558,6 +591,7 @@ def main(argv: list[str] | None = None) -> int:
                 "merton_dd": m["credit_calculated"]["models"]["merton_structural"]["distance_to_default"],
                 "altman_zone": m["credit_calculated"]["models"]["altman_z"]["zone"],
                 "arbitration_signal": m["credit_calculated"]["arbitration_signal"],
+                "confidence_band": m["credit_calculated"]["rating_bridge"].get("confidence_band", "MEDIUM"),
                 "hitl_divergence_flag": m["credit_calculated"]["hitl_divergence_flag"],
                 "shadow_pd_1y_bps": m["credit_calculated"]["shadow_pd_1y_bps"],
                 "wacc_pct": m["valuation_calculated"]["wacc_pct"],
@@ -596,8 +630,9 @@ def main(argv: list[str] | None = None) -> int:
             fh.write(json.dumps(row) + "\n")
 
     print(
-        f"Stage 2 v2 Complete: {summary['issuer_count']} issuers | Buckets={bucket_dist} | "
-        f"PASS={summary['layer0_pass_count']}, HITL_Divergence={summary['hitl_divergence_count']}, Dislocations={len(disloc_rows)}"
+        f"Stage 2 v30.3 Complete: {summary['issuer_count']} issuers across {rollup_stats['sectors']} GICS sectors | "
+        f"DC/AI={rollup_stats['datacenter']} | Buckets={bucket_dist} | Bands={rollup_stats['bands']} | "
+        f"PASS={summary['layer0_pass_count']}, HITL={summary['hitl_divergence_count']}, Dislocations={len(disloc_rows)}"
     )
     return 0 if models else 4
 

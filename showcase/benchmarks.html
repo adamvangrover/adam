@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Model Benchmarking &amp; Routing // AFOS</title>
+  <title>AdamBench, Pareto Routing &amp; LLM Operator Playbooks // AFOS</title>
   <link rel="stylesheet" href="assets/afos-design.css" />
   <script src="assets/afos-shell.js" defer></script>
   <script type="application/ld+json">
@@ -11,7 +11,7 @@
     "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
     "@type": ["Dataset", "prov:Entity"],
     "@id": "https://adamvangrover.github.io/adam/benchmarks.html",
-    "name": "AFOS Multi-Family Model Benchmark & Routing Matrix",
+    "name": "AFOS AdamBench Pareto Frontier, Routing Unit Economics & LLM Playbooks",
     "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
   }
   </script>
@@ -22,41 +22,42 @@
 
   <main id="main-content" class="afos-main">
     <section class="panel">
-      <div class="afos-eyebrow">EVALS/MODEL_REGISTRY.YAML · ADAM_V1_240 · CROSS-FAMILY VERIFICATION</div>
-      <h1 style="font-size:1.95rem;">Model Benchmarking, Pareto Frontier &amp; SR 11-7 Routing</h1>
-      <p style="max-width:78ch;">
-        AFOS routes across Frontier (T1), Balanced (T2), Economy (T3), and Sovereign VPC SLM (T4) tiers under strict cross-family separation (<code>verifier_exclude_family</code>): a model family may never grade its own outputs. Deterministic credit calculations bypass LLMs entirely (<code>deterministic_only</code>), and private-side deals lock strictly to <code>mnpi_vpc_eligible</code> endpoints.
+      <div class="afos-eyebrow">EVALS/MODEL_REGISTRY.YAML · ADAM_V1_240 · PARETO ROUTING &amp; LLM PLAYBOOKS</div>
+      <h1 style="font-size:1.95rem;">AdamBench Pareto Frontier, Unit-Economics Routing &amp; LLM Operator Guides</h1>
+      <p style="max-width:84ch;">
+        AFOS routes across Frontier (T1), Balanced (T2), Economy (T3), and Sovereign VPC SLM (T4) tiers under strict cross-family separation (<code>verifier_exclude_family</code>): a model family may never grade its own outputs. Deterministic credit, valuation, and covenant math bypasses LLMs entirely (<code>deterministic_only</code>), and private-side deals lock strictly to <code>mnpi_vpc_eligible</code> VPC endpoints.
       </p>
-      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.85rem;">
         <span class="badge badge-pass">Cross-Family h_ver Enforced</span>
-        <span class="badge badge-core">deterministic_only -> PDIL</span>
-        <span class="badge badge-hold">mnpi_vpc_eligible -> Tier 3 VPC</span>
+        <span class="badge badge-core">deterministic_only -&gt; PDIL</span>
+        <span class="badge badge-hold">mnpi_vpc_eligible -&gt; Tier 4 VPC</span>
         <span class="badge badge-fail">SR 11-7 Quarantine: gpt-6.1-astra</span>
       </div>
-    </section>
-
-    <section class="afos-section" aria-label="Accuracy vs Cost Pareto Chart">
-      <div class="afos-section-head">
-        <div>
-          <div class="afos-eyebrow">INTERACTIVE PARETO FRONTIER · CLICK ANY MODEL DOT TO INSPECT</div>
-          <h2>Layer 1 Accuracy vs. Blended Cost ($/1M Tokens) by Tier</h2>
-        </div>
-        <span id="bench-meta" class="mono" style="font-size:0.74rem;color:var(--afos-muted);">Loading data/benchmarks_summary.json...</span>
-      </div>
-      <div class="svg-frame">
-        <svg id="pareto-svg" viewBox="0 0 1040 320" role="img" aria-label="Model Accuracy vs Cost Pareto Chart"></svg>
+      <div id="bm-kpi-strip" class="kpi-strip">
+        <div class="kpi-cell"><div class="kpi-label">Registered Models</div><div class="kpi-value" id="kpi-models">—</div><div class="kpi-sub">Multi-Family T1–T4</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Pareto Frontier</div><div class="kpi-value" id="kpi-pareto">—</div><div class="kpi-sub">Non-Dominated Optimal</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Best Acc / Dollar</div><div class="kpi-value" id="kpi-apd">—</div><div class="kpi-sub">Economy / VPC Leader</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Median 1k Reviews</div><div class="kpi-value" id="kpi-1k">—</div><div class="kpi-sub">Incl. Verifier Overhead</div></div>
+        <div class="kpi-cell"><div class="kpi-label">AdamBench Suite</div><div class="kpi-value" id="kpi-suite">240</div><div class="kpi-sub">Deterministic + L1 Rubric</div></div>
       </div>
     </section>
 
-    <section class="afos-section" aria-label="Registered Models and Routing Matrix">
+    <section class="afos-section" aria-label="Interactive Quality vs Cost and Quality vs Latency Pareto Frontiers">
       <div class="afos-section-head">
         <div>
-          <div class="afos-eyebrow">PARSED LIVE FROM evals/model_registry.yaml</div>
-          <h2>Multi-Family Model Registry &amp; Verification Rules</h2>
+          <div class="afos-eyebrow">INTERACTIVE DUAL PARETO FRONTIER · FILTER BY TASK DOMAIN &amp; CLICK ANY DOT</div>
+          <h2>Quality vs. Cost ($/1M) &amp; Quality vs. Latency (P50 Sec)</h2>
         </div>
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+          <select id="bm-domain-filter" aria-label="Filter AdamBench task domain">
+            <option value="overall">Domain: Overall AdamBench (240)</option>
+            <option value="credit_underwriting">Domain: Credit Underwriting</option>
+            <option value="rating_notching">Domain: Rating Notching &amp; Bridge</option>
+            <option value="macro_synthesis">Domain: Macro &amp; Supply-Chain Synthesis</option>
+            <option value="code_harness_verification">Domain: Code &amp; Harness Verification</option>
+          </select>
           <select id="bm-tier-filter" aria-label="Filter by tier">
-            <option value="ALL">All Tiers</option>
+            <option value="ALL">All Tiers (T1–T4)</option>
             <option value="T1">T1 Frontier</option>
             <option value="T2">T2 Balanced</option>
             <option value="T3">T3 Economy</option>
@@ -68,6 +69,26 @@
           </select>
         </div>
       </div>
+      <div class="grid-2">
+        <div class="svg-frame">
+          <div class="mono" style="font-size:0.72rem;color:var(--afos-muted);margin-bottom:0.45rem;">CHART A // QUALITY VS. BLENDED TOKEN COST (LOG $/1M) — DASHED LINE = PARETO FRONTIER</div>
+          <svg id="pareto-cost-svg" viewBox="0 0 580 310" role="img" aria-label="Quality vs Cost Pareto Frontier"></svg>
+        </div>
+        <div class="svg-frame">
+          <div class="mono" style="font-size:0.72rem;color:var(--afos-muted);margin-bottom:0.45rem;">CHART B // QUALITY VS. MEDIAN LATENCY (P50 SEC) — DASHED LINE = PARETO FRONTIER</div>
+          <svg id="pareto-lat-svg" viewBox="0 0 580 310" role="img" aria-label="Quality vs Latency Pareto Frontier"></svg>
+        </div>
+      </div>
+      <p id="bench-meta" class="mono" style="font-size:0.72rem;color:var(--afos-muted);margin-top:0.55rem;">Loading data/benchmarks_summary.json...</p>
+    </section>
+
+    <section class="afos-section" aria-label="Multi-Family Routing and Unit Economics Matrix">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">PARSED LIVE FROM evals/model_registry.yaml · UNIT ECONOMICS PER 1,000 ISSUER REVIEWS</div>
+          <h2>Multi-Family Model Routing, Escalation &amp; Cost Matrix</h2>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="afos-table">
           <thead>
@@ -75,9 +96,13 @@
               <th>Model Alias</th>
               <th>Family</th>
               <th>Tier</th>
-              <th class="num">In $/1M</th>
-              <th class="num">Out $/1M</th>
-              <th class="num">Context</th>
+              <th class="num">Domain Score</th>
+              <th class="num">Blended $/1M</th>
+              <th class="num">Cost / 1k Reviews</th>
+              <th class="num">P50 Lat</th>
+              <th class="num">Sys1 / Sys2</th>
+              <th class="num">Verifier Ovh</th>
+              <th class="num">Acc / $</th>
               <th>MNPI VPC</th>
               <th>Excluded Verifier</th>
               <th>Status</th>
@@ -87,18 +112,93 @@
         </table>
       </div>
     </section>
+
+    <section class="afos-section" id="llm-playbooks" aria-label="LLM Explainers, Interaction Guides and Institutional Best Practices">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">NEURO-SYMBOLIC ARCHITECTURE · OPERATOR INTERACTION GUIDES · SR 11-7 STANDARDS</div>
+          <h2>LLM Explainers, Analyst Interaction Guides &amp; Institutional Best Practices</h2>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a class="btn btn-sm" href="workflows.html">Full Top-50 Prompt Library -&gt;</a>
+          <a class="btn btn-sm" href="governance.html">2LoD Safety Gate -&gt;</a>
+          <a class="btn btn-sm" href="/adam/guide/#rating-methodology">Rating Methodology -&gt;</a>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1.1rem;">
+        <article class="panel">
+          <div class="afos-eyebrow">EXPLAINER 01 // NEURO-SYMBOLIC GATING</div>
+          <h3>Why LLMs Never Perform Arithmetic in ADAM</h3>
+          <p style="font-size:0.86rem;">
+            Financial models fail silently when LLMs hallucinate EBITDA adjustments, WACC formulas, or Merton probabilities. ADAM splits execution strictly: <strong>Layer 0 (Deterministic PDIL + JSONLogic)</strong> computes all ratios, DCF valuations, covenant headroom, and rating anchors from observed SEC EDGAR &amp; FRED feeds; <strong>Layer 1 (LLMs)</strong> only synthesizes evidence, tests qualitative thesis catalysts, and drafts memos constrained by SHA-256 attested JSON inputs.
+          </p>
+        </article>
+        <article class="panel">
+          <div class="afos-eyebrow">EXPLAINER 02 // BLIND CROSS-FAMILY VERIFIER</div>
+          <h3>Adversarial Red-Teaming &amp; Self-Grading Ban</h3>
+          <p style="font-size:0.86rem;">
+            Every System 2 credit memo or rating override is scored by an independent verifier model from a <strong>different model family</strong> (<code>verifier_exclude_family</code>). An Anthropic draft is verified by OpenAI or Google; an OpenAI draft is verified by Anthropic or Google. Uncited numeric claims trigger an immediate Layer 0 <code>HOLD</code> until grounded to a verified filing line item.
+          </p>
+        </article>
+        <article class="panel">
+          <div class="afos-eyebrow">INTERACTION GUIDE // HOW ANALYSTS PROMPT &amp; OVERRIDE</div>
+          <h3>3-Step Analyst Workflow (Sandbox -&gt; Handoff -&gt; IC Sign-Off)</h3>
+          <ul style="margin:0.4rem 0 0;padding-left:1.15rem;color:var(--afos-text-2);font-size:0.85rem;">
+            <li><strong>1. Stress Locally First:</strong> Open any of the 122 issuer reports or Fortress &amp; Hunt and adjust WACC, growth, multiple, or cyclical/secular notches in-browser.</li>
+            <li><strong>2. Handoff Grounded Context:</strong> Click <code>Handoff</code> to export your exact slider deltas + <code>model_sha256</code> into ChatGPT, Claude, Gemini, or Local Ollama without manual transcription errors.</li>
+            <li><strong>3. Audit Bounded Overlays:</strong> Qualitative credit overrides are capped at <code>+/-2</code> notches and valuation overlays at <code>+/-15%</code>; divergences &gt;=3 notches vs. S&amp;P trigger mandatory HITL sign-off.</li>
+          </ul>
+        </article>
+        <article class="panel">
+          <div class="afos-eyebrow">INSTITUTIONAL BEST PRACTICES // HALLUCINATION TRAPS</div>
+          <h3>Five Failure Modes to Audit Before IC Distribution</h3>
+          <ul style="margin:0.4rem 0 0;padding-left:1.15rem;color:var(--afos-text-2);font-size:0.85rem;">
+            <li><strong>Captive-Finance Debt Double Counting:</strong> Verify auto/industrial finance subsidiaries (F, GM, CAT, DE) carry the <code>RECONCILED_CAPTIVE_FINANCE</code> badge.</li>
+            <li><strong>Peak-Cycle Ratio Illusion:</strong> Cross-check cyclical sectors (Energy, Metals, Semis) against the explicit <code>cyclicality_adj</code> notch in the Rating Bridge.</li>
+            <li><strong>Off-Balance-Sheet AI Leases / SPVs:</strong> Inspect Data Center REITs &amp; hyperscalers in the <a href="/adam/datacenter/">Data Center Monitor</a> for lease/power risk flags.</li>
+            <li><strong>MNPI Leakage:</strong> Never route private lender materials through public APIs; lock to <code>T4 Sovereign VPC</code> models.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.85rem;">
+          <div>
+            <div class="afos-eyebrow">LIVE FROM prompt_library/top50_adam_prompts.yaml</div>
+            <h3 style="margin:0;">Curated Operator Prompt Exemplars (Click to Inspect or Copy)</h3>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <input id="pr-search" type="search" placeholder="Search Top-50 prompts (credit, 8-K, covenant, macro...)" style="min-width:240px;" />
+            <select id="pr-gov-filter" aria-label="Filter prompt governance">
+              <option value="ALL">All Governance Modes</option>
+              <option value="DET">Deterministic Only (PDIL)</option>
+              <option value="MNPI">MNPI VPC Eligible</option>
+              <option value="HITL">HITL Sign-Off Required</option>
+            </select>
+          </div>
+        </div>
+        <div id="pr-grid" class="grid-3"></div>
+      </div>
+    </section>
   </main>
 
   <script>
     window.addEventListener("DOMContentLoaded", () => {
       "use strict";
-      const svg = document.getElementById("pareto-svg");
+      const costSvg = document.getElementById("pareto-cost-svg");
+      const latSvg = document.getElementById("pareto-lat-svg");
       const tbody = document.getElementById("bm-tbody");
       const metaEl = document.getElementById("bench-meta");
+      const domSel = document.getElementById("bm-domain-filter");
       const tierSel = document.getElementById("bm-tier-filter");
       const mnpiSel = document.getElementById("bm-mnpi-filter");
+      const prGrid = document.getElementById("pr-grid");
+      const prSearch = document.getElementById("pr-search");
+      const prGov = document.getElementById("pr-gov-filter");
       const NS = "http://www.w3.org/2000/svg";
       let models = [];
+      let prompts = [];
 
       function sEl(tag, attrs = {}, text = null) {
         const n = document.createElementNS(NS, tag);
@@ -107,59 +207,115 @@
         return n;
       }
 
-      function renderPareto(list) {
-        while (svg.firstChild) svg.removeChild(svg.firstChild);
-        // Axes & Grid
-        svg.appendChild(sEl("line", { x1: 70, y1: 270, x2: 1000, y2: 270, stroke: "#334057", "stroke-width": 1.2 }));
-        svg.appendChild(sEl("line", { x1: 70, y1: 25, x2: 70, y2: 270, stroke: "#334057", "stroke-width": 1.2 }));
-        [0.75, 0.80, 0.85, 0.90, 0.95].forEach((acc) => {
-          const y = 270 - ((acc - 0.72) / 0.26) * 235;
-          svg.appendChild(sEl("line", { x1: 70, y1: y, x2: 1000, y2: y, stroke: "#242C3D", "stroke-dasharray": "3 4" }));
-          svg.appendChild(sEl("text", { x: 16, y: y + 4, fill: "#94A3B8", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, `${Math.round(acc * 100)}%`));
-        });
-        svg.appendChild(sEl("text", { x: 450, y: 306, fill: "#94A3B8", "font-family": "JetBrains Mono,monospace", "font-size": 11 }, "Blended Token Cost (Log Scale: $/1M Tokens) →"));
-        svg.appendChild(sEl("text", { x: 14, y: 18, fill: "#C8A24A", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, "L1 PASS RATE"));
-
-        const tierColor = { T1: "#C8A24A", T2: "#94A3B8", T3: "#10B981", T4: "#F59E0B" };
-        list.slice(0, 18).forEach((m) => {
-          const cost = Math.max(0.15, Number(m.blended_usd_per_1m || m.usd_per_1m_in || 1));
-          const acc = Math.min(0.97, Math.max(0.74, Number(m.bench_accuracy || 0.86)));
-          const x = 95 + (Math.log10(cost * 10) / Math.log10(300)) * 860;
-          const y = 270 - ((acc - 0.72) / 0.26) * 235;
-          const g = sEl("g", { class: "svg-node", tabindex: "0" });
-          const color = tierColor[m.tier] || "#C8A24A";
-          g.appendChild(sEl("circle", { cx: x, cy: y, r: m.mnpi_vpc_eligible ? 8 : 6, fill: color, stroke: "#0B0E14", "stroke-width": 1.5 }));
-          g.appendChild(sEl("text", { x: x + 10, y: y + 4, fill: "#F1F5F9", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, m.alias));
-          const open = () => window.AFOS && window.AFOS.openInspector({
-            id: `model:${m.alias}`,
-            title: `${m.alias} (${m.family} · ${m.tier})`,
-            layer: "Benchmark & Routing",
-            maturity: m.status === "active" ? "CORE" : "BETA",
-            repoPath: "evals/model_registry.yaml",
-            summary: m.notes || `Registered ${m.family} model for ${m.tier} routing with cross-family verifier isolation.`,
-            payload: m,
-          });
-          g.addEventListener("click", open);
-          svg.appendChild(g);
-        });
+      function getScore(m, dom) {
+        if (m.domain_scores && typeof m.domain_scores[dom] === "number") return m.domain_scores[dom];
+        return Number(m.bench_accuracy || 0.86);
       }
 
-      function renderTable() {
-        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      function computePareto(list, xFn, yFn) {
+        const pts = list.map((m) => ({ m, x: xFn(m), y: yFn(m) })).sort((a, b) => a.x - b.x || b.y - a.y);
+        const front = [];
+        let bestY = -1;
+        pts.forEach((p) => {
+          if (p.y > bestY) {
+            front.push(p);
+            bestY = p.y;
+          }
+        });
+        return front;
+      }
+
+      function drawScatter(svgEl, list, dom, opts) {
+        while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+        const x0 = 56, x1 = 556, y0 = 24, y1 = 264;
+        svgEl.appendChild(sEl("line", { x1: x0, y1: y1, x2: x1, y2: y1, stroke: "var(--afos-border-strong)", "stroke-width": 1.2 }));
+        svgEl.appendChild(sEl("line", { x1: x0, y1: y0, x2: x0, y2: y1, stroke: "var(--afos-border-strong)", "stroke-width": 1.2 }));
+        [0.75, 0.80, 0.85, 0.90, 0.95].forEach((acc) => {
+          const y = y1 - ((acc - 0.72) / 0.27) * (y1 - y0);
+          svgEl.appendChild(sEl("line", { x1: x0, y1: y, x2: x1, y2: y, stroke: "var(--afos-border)", "stroke-dasharray": "3 4" }));
+          svgEl.appendChild(sEl("text", { x: 8, y: y + 4, fill: "var(--afos-muted)", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, `${Math.round(acc * 100)}%`));
+        });
+        svgEl.appendChild(sEl("text", { x: 220, y: 298, fill: "var(--afos-muted)", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, opts.xLabel));
+        svgEl.appendChild(sEl("text", { x: 8, y: 15, fill: "var(--afos-gold)", "font-family": "JetBrains Mono,monospace", "font-size": 9.5 }, "QUALITY"));
+
+        const front = computePareto(list, opts.xVal, (m) => getScore(m, dom));
+        const frontIds = new Set(front.map((p) => p.m.alias));
+        if (front.length > 1) {
+          const polyPts = front.map((p) => `${opts.mapX(p.x).toFixed(1)},${(y1 - ((p.y - 0.72) / 0.27) * (y1 - y0)).toFixed(1)}`).join(" ");
+          svgEl.appendChild(sEl("polyline", { fill: "none", stroke: "var(--afos-gold)", "stroke-width": 2, "stroke-dasharray": "5 3", points: polyPts }));
+        }
+
+        const tierColor = { T1: "var(--afos-gold)", T2: "var(--afos-text-2)", T3: "var(--afos-emerald)", T4: "var(--afos-amber)" };
+        list.slice(0, 18).forEach((m, idx) => {
+          const xv = opts.xVal(m);
+          const acc = Math.min(0.98, Math.max(0.73, getScore(m, dom)));
+          const px = opts.mapX(xv);
+          const py = y1 - ((acc - 0.72) / 0.27) * (y1 - y0);
+          const onFront = frontIds.has(m.alias);
+          const g = sEl("g", { class: "svg-node", tabindex: "0" });
+          g.appendChild(sEl("circle", {
+            cx: px, cy: py, r: onFront ? 7.5 : 5.5,
+            fill: tierColor[m.tier] || "var(--afos-gold)",
+            stroke: onFront ? "var(--afos-text)" : "var(--afos-bg)",
+            "stroke-width": onFront ? 2 : 1.2,
+          }));
+          const dy = idx % 2 === 0 ? -8 : 13;
+          g.appendChild(sEl("text", { x: Math.min(480, px + 8), y: py + dy, fill: "var(--afos-text)", "font-family": "JetBrains Mono,monospace", "font-size": 9 }, m.alias));
+          g.addEventListener("click", () => window.AFOS && window.AFOS.openInspector({
+            id: `model:${m.alias}`,
+            title: `${m.alias} (${m.family} · ${m.tier})`,
+            layer: "AdamBench & Routing",
+            maturity: m.status === "active" ? "CORE" : "BETA",
+            repoPath: "evals/model_registry.yaml",
+            summary: `${m.notes || "Registered model"} | Domain (${dom}): ${(acc * 100).toFixed(1)}% | Cost/1k Reviews: $${m.cost_per_1k_reviews_usd} | P50 Latency: ${m.latency_p50_sec}s`,
+            payload: m,
+          }));
+          svgEl.appendChild(g);
+        });
+        return front;
+      }
+
+      function renderAll() {
+        const dom = domSel.value;
         const tf = tierSel.value;
         const mf = mnpiSel.value;
         const filtered = models.filter((m) => (tf === "ALL" || m.tier === tf) && (mf === "ALL" || m.mnpi_vpc_eligible));
-        renderPareto(filtered);
+
+        const costFront = drawScatter(costSvg, filtered, dom, {
+          xLabel: "Blended Token Cost (Log $/1M) ->",
+          xVal: (m) => Math.max(0.15, Number(m.blended_usd_per_1m || m.usd_per_1m_in || 1)),
+          mapX: (v) => 72 + (Math.log10(v * 10) / Math.log10(300)) * 455,
+        });
+        drawScatter(latSvg, filtered, dom, {
+          xLabel: "Median Response Latency (P50 Seconds) ->",
+          xVal: (m) => Math.max(1.0, Number(m.latency_p50_sec || 6.0)),
+          mapX: (v) => 72 + (Math.min(22, v) / 22) * 455,
+        });
+
+        document.getElementById("kpi-models").textContent = String(filtered.length);
+        document.getElementById("kpi-pareto").textContent = `${costFront.length} optimal`;
+        const bestApd = filtered.reduce((best, m) => (!best || (m.accuracy_per_dollar || 0) > (best.accuracy_per_dollar || 0) ? m : best), null);
+        document.getElementById("kpi-apd").textContent = bestApd ? `${bestApd.alias.slice(0, 14)}` : "—";
+        const costs = filtered.map((m) => Number(m.cost_per_1k_reviews_usd || 0)).filter((x) => x > 0).sort((a, b) => a - b);
+        const med1k = costs.length ? costs[Math.floor(costs.length / 2)] : 0;
+        document.getElementById("kpi-1k").textContent = costs.length ? `$${med1k.toFixed(0)}` : "—";
+
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
         filtered.forEach((m) => {
           const tr = document.createElement("tr");
           tr.style.cursor = "pointer";
+          const sc = getScore(m, dom);
           const cols = [
             { t: m.alias, cls: "mono" },
             { t: m.family, cls: "" },
             { t: m.tier || "—", cls: "mono" },
-            { t: m.usd_per_1m_in != null ? `$${m.usd_per_1m_in}` : "—", cls: "num" },
-            { t: m.usd_per_1m_out != null ? `$${m.usd_per_1m_out}` : "—", cls: "num" },
-            { t: m.context_window_tokens ? `${Math.round(m.context_window_tokens / 1000)}k` : "—", cls: "num" },
+            { t: `${(sc * 100).toFixed(1)}%`, cls: "num" },
+            { t: m.blended_usd_per_1m != null ? `$${m.blended_usd_per_1m.toFixed(2)}` : "—", cls: "num" },
+            { t: m.cost_per_1k_reviews_usd != null ? `$${m.cost_per_1k_reviews_usd.toFixed(0)}` : "—", cls: "num" },
+            { t: m.latency_p50_sec != null ? `${m.latency_p50_sec}s` : "—", cls: "num" },
+            { t: `${m.sys1_pct || 75}% / ${m.sys2_escalation_pct || 25}%`, cls: "num" },
+            { t: `+${m.verifier_overhead_pct || 25}%`, cls: "num" },
+            { t: m.accuracy_per_dollar != null ? `${m.accuracy_per_dollar}` : "—", cls: "num" },
             { t: m.mnpi_vpc_eligible ? "YES (VPC)" : "NO", cls: "mono" },
             { t: m.verifier_exclude_family || m.family, cls: "mono" },
             { t: m.status || "active", cls: "mono" },
@@ -183,19 +339,115 @@
         });
       }
 
-      tierSel.addEventListener("change", renderTable);
-      mnpiSel.addEventListener("change", renderTable);
+      function renderPrompts() {
+        while (prGrid.firstChild) prGrid.removeChild(prGrid.firstChild);
+        const q = (prSearch.value || "").trim().toLowerCase();
+        const gf = prGov.value;
+        const hits = prompts.filter((p) => {
+          if (gf === "DET" && !p.deterministic_only) return false;
+          if (gf === "MNPI" && !p.mnpi_vpc_eligible) return false;
+          if (gf === "HITL" && !p.hitl_required) return false;
+          if (!q) return true;
+          return `${p.id} ${p.title} ${p.group} ${p.primary} ${p.profile}`.toLowerCase().includes(q);
+        }).slice(0, 9);
+
+        if (!hits.length) {
+          const empty = document.createElement("p");
+          empty.className = "mono";
+          empty.textContent = "No matching prompt exemplars.";
+          prGrid.appendChild(empty);
+          return;
+        }
+        hits.forEach((p) => {
+          const card = document.createElement("article");
+          card.className = "panel";
+          card.style.display = "flex";
+          card.style.flexDirection = "column";
+          card.style.justifyContent = "space-between";
+          card.style.gap = "0.5rem";
+
+          const top = document.createElement("div");
+          top.style.display = "flex";
+          top.style.justifyContent = "space-between";
+          top.style.gap = "0.35rem";
+          const b1 = document.createElement("span");
+          b1.className = "badge badge-core";
+          b1.textContent = p.id;
+          const b2 = document.createElement("span");
+          b2.className = `badge ${p.deterministic_only ? "badge-pass" : (p.mnpi_vpc_eligible ? "badge-hold" : "")}`;
+          b2.textContent = p.deterministic_only ? "PDIL DET" : (p.mnpi_vpc_eligible ? "MNPI VPC" : (p.tier || "S2"));
+          top.appendChild(b1);
+          top.appendChild(b2);
+
+          const h = document.createElement("h4");
+          h.style.fontSize = "0.94rem";
+          h.textContent = p.title;
+          const meta = document.createElement("div");
+          meta.className = "mono";
+          meta.style.fontSize = "0.7rem";
+          meta.style.color = "var(--afos-muted)";
+          meta.textContent = `${p.group} · primary=${p.primary} · verifier=${p.verifier}`;
+
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.gap = "0.4rem";
+          const btnInsp = document.createElement("button");
+          btnInsp.type = "button";
+          btnInsp.className = "btn btn-sm btn-primary";
+          btnInsp.textContent = "Inspect Prompt";
+          btnInsp.addEventListener("click", () => window.AFOS && window.AFOS.openInspector({
+            id: p.id,
+            title: `${p.id}: ${p.title}`,
+            layer: p.group,
+            maturity: "CORE",
+            repoPath: "prompt_library/top50_adam_prompts.yaml",
+            summary: `Primary: ${p.primary} | Verifier: ${p.verifier} | HITL: ${p.hitl_required}`,
+            payload: p,
+          }));
+          const btnCopy = document.createElement("button");
+          btnCopy.type = "button";
+          btnCopy.className = "btn btn-sm";
+          btnCopy.textContent = "Copy Template";
+          btnCopy.addEventListener("click", () => {
+            const txt = `[${p.id}] ${p.title}\nSYSTEM: ${p.system_prompt || ""}\nUSER: ${p.user_template || ""}`;
+            if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+            btnCopy.textContent = "Copied!";
+            setTimeout(() => { btnCopy.textContent = "Copy Template"; }, 1200);
+          });
+          actions.appendChild(btnInsp);
+          actions.appendChild(btnCopy);
+
+          card.appendChild(top);
+          card.appendChild(h);
+          card.appendChild(meta);
+          card.appendChild(actions);
+          prGrid.appendChild(card);
+        });
+      }
+
+      [domSel, tierSel, mnpiSel].forEach((el) => el.addEventListener("change", renderAll));
+      prSearch.addEventListener("input", renderPrompts);
+      prGov.addEventListener("change", renderPrompts);
 
       fetch(window.AFOS.url("data/benchmarks_summary.json"))
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           models = Array.isArray(data?.models) ? data.models : [];
           if (metaEl) {
-            metaEl.textContent = `Registry v${data?.registry_version || "2026-12-27"} · ${models.length} models · ${data?.eval_suite_cases || 240} suite cases (${data?.smoke_fixtures || 6} smoke pinned)`;
+            metaEl.textContent = `Registry v${data?.registry_version || "2026-12-27"} · ${models.length} models · ${data?.eval_suite_cases || 240} suite cases (${data?.smoke_fixtures || 6} smoke pinned) · Click any dot or row for full telemetry.`;
           }
-          renderTable();
+          document.getElementById("kpi-suite").textContent = String(data?.eval_suite_cases || 240);
+          renderAll();
         })
         .catch(() => { if (metaEl) metaEl.textContent = "Benchmark data unavailable."; });
+
+      fetch(window.AFOS.url("data/prompts_index.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          prompts = Array.isArray(data?.prompts) ? data.prompts : [];
+          renderPrompts();
+        })
+        .catch(() => {});
     });
   </script>
 </body>

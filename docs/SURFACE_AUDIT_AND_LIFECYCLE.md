@@ -1,13 +1,13 @@
 # ADAM OS Surface Provenance Audit & Lifecycle Re-Versioning (Pre-v30.2)
 
-> **Generated:** `2026-12-30T13:01:47Z` | **Commit:** `0f0afdf` | **Total Audited HTML Surfaces:** `1761`
+> **Generated:** `2026-12-30T16:45:39Z` | **Commit:** `30404b7` | **Total Audited HTML Surfaces:** `1888`
 
 ## 1. Lifecycle Classification Policy
 ADAM preserves historical artifacts rather than deleting institutional memory, while clearly separating live production from experimental prototypes and historical eras:
 
 | Lifecycle Tier | Count | Governance & UX Treatment |
 |---|---:|---|
-| `CANONICAL_v30_2` | **148** | Live production institutional surfaces: unified navigation spine, zero external CDN dependencies, live FRED/EDGAR/Consensus hydration, and Offline→Live Handoff drawer. |
+| `CANONICAL_v30_2` | **275** | Live production institutional surfaces: unified navigation spine, zero external CDN dependencies, live FRED/EDGAR/Consensus hydration, and Offline→Live Handoff drawer. |
 | `EXPERIMENTAL_LAB_HISTORICAL` | **275** | Early experimental `v30`/`v30.4`/`v31.1` runs mislabeled as current. Preserved for provenance with automatic historical-prototype banner pointing to live `v30.2` successors. |
 | `HISTORICAL_ARCHIVE` | **1338** | Evolutionary `v15`–`v29` dashboards, historical Market Mayhem dispatches, counterfactuals, and dated briefings. Preserved in Directory Archive with zero broken links. |
 
@@ -16,9 +16,9 @@ ADAM preserves historical artifacts rather than deleting institutional memory, w
 |---|---:|
 | `2026-archive` | 471 |
 | `v23-archive` | 441 |
+| `v30.2-production` | 275 |
 | `legacy-archive` | 272 |
 | `v30.0-lab-experiment` | 210 |
-| `v30.2-production` | 148 |
 | `v26-archive` | 92 |
 | `v30.x-experimental-prototype` | 65 |
 | `v24-archive` | 31 |
@@ -33,7 +33,7 @@ ADAM preserves historical artifacts rather than deleting institutional memory, w
 | Path | Declared Tags | Content Date | Re-Classified Era | Live v30.2 Successor |
 |---|---|---|---|---|
 | `showcase/adam_convergence_live_neural_link.html` | `n/a` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
-| `showcase/adam_daily_hub_index.html` | `v30` | `n/a` | `v30.x-experimental-prototype` | [ADAM Daily Live Morning Briefing (v30.2)](/adam/daily/) |
+| `showcase/adam_daily_hub_index.html` | `v30` | `n/a` | `v30.x-experimental-prototype` | [ADAM Daily Live Morning Briefing (v30.3)](/adam/daily/) |
 | `showcase/adam_os_v30.html` | `v30.0` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
 | `showcase/antigravity_app.html` | `v30.1` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
 | `showcase/apps/file_explorer.html` | `v30.0` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
@@ -41,10 +41,10 @@ ADAM preserves historical artifacts rather than deleting institutional memory, w
 | `showcase/command_center_v30_1.html` | `v30.1` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
 | `showcase/dashboards/README.html` | `v30.1` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
 | `showcase/dashboards/adam_convergence_live_neural_link.html` | `v30` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
-| `showcase/dashboards/adam_daily_hub_index.html` | `v30` | `n/a` | `v30.x-experimental-prototype` | [ADAM Daily Live Morning Briefing (v30.2)](/adam/daily/) |
+| `showcase/dashboards/adam_daily_hub_index.html` | `v30` | `n/a` | `v30.x-experimental-prototype` | [ADAM Daily Live Morning Briefing (v30.3)](/adam/daily/) |
 | `showcase/dashboards/adam_v30_1_institutional_financial_os.html` | `v30.1` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
 | `showcase/dashboards/adam_v30_3_institutional_financial_os.html` | `v30.3` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
-| `showcase/dashboards/adam_v30_4_precision_institutional_terminal.html` | `v30.1, v30.4` | `n/a` | `v30.x-experimental-prototype` | [AFOS Universal Standalone Workstation Suite (v30.2)](/adam/workstation/index.html) |
+| `showcase/dashboards/adam_v30_4_precision_institutional_terminal.html` | `v30.1, v30.4` | `n/a` | `v30.x-experimental-prototype` | [AFOS Universal Standalone Workstation Suite (v30.3)](/adam/workstation/index.html) |
 | `showcase/dashboards/adam_v31_0_cyber_retro_institutional_os.html` | `v31.0` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
 | `showcase/dashboards/agent_gallery.html` | `v30` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |
 | `showcase/dashboards/agent_viewer.html` | `v30` | `n/a` | `v30.x-experimental-prototype` | [ADAM OS v30.2 Unified Launchpad](/adam/index.html) |

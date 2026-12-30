@@ -1,78 +1,85 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "3.0.0",
   "latest": {
-    "schema_version": "2.0.0",
-    "run_id": "run-20261230T130145Z",
-    "as_of": "2026-12-30T13:01:45Z",
-    "issuer_count": 60,
-    "layer0_pass_count": 60,
+    "schema_version": "3.0.0",
+    "run_id": "run-20261230T163844Z",
+    "as_of": "2026-12-30T16:38:44Z",
+    "issuer_count": 122,
+    "gics_sector_count": 11,
+    "layer0_pass_count": 122,
     "stages": [
       {
         "stage": "STAGE 1",
         "name": "Live Observed Data Ingestion (FRED 11 Series + SEC EDGAR XBRL + 1Y Volatility/Beta)",
         "status": "PASS",
         "script": "scripts/pipeline/ingest_market_and_filings.py",
-        "summary": "Fetched 11 FRED series (SOFR\u201330Y + IG/BB/B/CCC OAS), 60 1Y daily equity histories, and 60 SEC EDGAR XBRL CompanyFacts.",
+        "summary": "Fetched 11 FRED series (SOFR\u201330Y + IG/BB/B/CCC OAS), 122 1Y daily equity histories, and 122 SEC EDGAR XBRL CompanyFacts across 11 GICS sectors.",
         "outputs": [
           "data/market_snapshots/macro_latest.json",
           "data/market_snapshots/equity_latest.json",
           "data/fundamentals/manifest.json"
         ],
-        "output_sha256": "00ceae5fbd8b9c9c8d84275ad2b705a7da87449f76a705e1acd026a988704f56"
+        "output_sha256": "a98ca73f56bf61cd5485d2958962aa1e340dbc9b063b4ec8718e0d5c99812952"
       },
       {
         "stage": "STAGE 1B",
         "name": "Wall Street Consensus, SEC 8-K Material Events & News Sentiment Ingestion",
         "status": "PASS",
         "script": "scripts/pipeline/ingest_intel.py",
-        "summary": "Ingested live Wall Street consensus price targets & recommendations, SEC EDGAR 180-day 8-K material events & SIC codes, and live news sentiment across 60 issuers.",
+        "summary": "Ingested live Wall Street consensus price targets & recommendations, SEC EDGAR 180-day 8-K material events & SIC codes, and live news sentiment across 122 issuers.",
         "outputs": [
           "data/intel/consensus_latest.json",
           "data/intel/events_and_news_latest.json"
         ],
-        "output_sha256": "db34c6b56aa4ddf277f775177a1dcf85d840f3f28a945b3cc3982c4e72b31b61"
+        "output_sha256": "7655bb5a80a42e326c4acb691e4316314ab9038da7d18edc558ec7312049ae77"
       },
       {
         "stage": "STAGE 2",
-        "name": "Multi-Model Credit Arbitration (4 Models), Multi-Method Valuation (5 Methods) & Stress Engine",
+        "name": "Multi-Model Credit Arbitration (4 Models + Cyclical/Secular Bridge), 5-Method Valuation & 5-Scenario Stress",
         "status": "PASS",
         "script": "scripts/pipeline/run_models.py",
-        "summary": "Computed S&P BRP\u00d7FRP, Altman Z'', Merton/KMV DD, Agency/OAS arbitration, 10Y DCF, Peer Comps, Reverse-DCF, Distressed Waterfall, 4-scenario Stress Matrix, and Dislocation Scanner (60/60 Layer 0 PASS).",
+        "summary": "Computed S&P BRP\u00d7FRP, Altman Z'', Merton/KMV DD, Cyclical/Secular/Policy/LMT Rating Bridge, 5 valuation methods, 5-scenario Stress Matrix (incl. SUPPLY_CHAIN_SHOCK), Sector/Data Center/Portfolio rollups (122/122 Layer 0 PASS).",
         "outputs": [
           "data/models/universe_summary.json",
           "data/models/stress_matrix.json",
           "data/models/dislocations.json",
-          "state/ratings_targets.jsonl"
+          "data/models/sector_analytics.json",
+          "data/models/datacenter_monitor.json",
+          "data/models/portfolio_analytics.json"
         ],
-        "output_sha256": "719281c3c84a320e6df6f3cc6fab2eb28d878f35d5d9423490adb26ffd104c6d"
+        "output_sha256": "6455c57d98ad35ce29e75d3266d9bf307ef5b0259b81d444579b437d478085ea"
       },
       {
         "stage": "STAGE 3",
-        "name": "Institutional Deliverables, Interactive Sliders & 8-Slide IC Presentations",
+        "name": "Institutional Deliverables, Three-Cadence Desks & Sector/DataCenter/Portfolio Hubs",
         "status": "PASS",
-        "script": "scripts/pipeline/generate_artifacts.py",
-        "summary": "Generated 60 reports with interactive browser sensitivity sliders, 60 8-slide IC decks, Macro & Stress Outlook, CSV/JSON exports, and filterable Coverage Hub.",
+        "script": "scripts/pipeline/generate_artifacts.py + generate_flagship_desks.py + generate_analytics_views.py",
+        "summary": "Generated 122 reports (with peer comparisons, business drivers & sliders), 122 8-slide IC decks, 11-GICS Sector Hub, Data Center Monitor, Portfolio Dashboard, and Daily/Weekly/Quarterly editorial desks.",
         "outputs": [
           "reports/coverage/index.html",
-          "reports/coverage/reports/*",
-          "reports/coverage/presentations/*",
-          "reports/coverage/outlooks/macro_credit_outlook.html"
+          "public/sectors/index.html",
+          "public/datacenter/index.html",
+          "public/portfolio/index.html",
+          "public/daily/index.html",
+          "public/market-mayhem/index.html",
+          "public/fortress-hunt/index.html"
         ],
-        "output_sha256": "ca03db567fd92062ed2f771591d553a89a5de68cc62cd863436e64037007d081"
+        "output_sha256": "f76ef4776271ba9f18986694ef485a6e998f757d8756fac6a36b8fab0199e0b3"
       },
       {
         "stage": "STAGE 4",
         "name": "GitHub Pages Deterministic Build & Machine API Publication",
         "status": "PASS",
         "script": "scripts/build_pages_site.py",
-        "summary": "Publishes /adam/coverage/ plus machine APIs (/adam/api/ratings_targets.json, stress_matrix.json, dislocations.json, pipeline_runs.json) with strict-link & SHA-256 parity verification.",
+        "summary": "Publishes /adam/coverage/, /adam/sectors/, /adam/datacenter/, /adam/portfolio/ plus read-only JSON APIs with strict-link & SHA-256 parity verification.",
         "outputs": [
           "_site/coverage/index.html",
           "_site/api/ratings_targets.json",
-          "_site/api/stress_matrix.json",
-          "_site/api/dislocations.json"
+          "_site/api/sector_analytics.json",
+          "_site/api/datacenter_monitor.json",
+          "_site/api/portfolio_analytics.json"
         ],
-        "output_sha256": "47fc9a3e525a7d114de1cabdb325bd0f8b6aca8b361be206f689c58049eec1fd"
+        "output_sha256": "b26e1cc9ab8e72b16dba798248687fe9cc0e0ece3a2dc7ebcc8386be4021ac03"
       }
     ]
   },
@@ -289,6 +296,89 @@
             "_site/api/dislocations.json"
           ],
           "output_sha256": "47fc9a3e525a7d114de1cabdb325bd0f8b6aca8b361be206f689c58049eec1fd"
+        }
+      ]
+    },
+    {
+      "schema_version": "3.0.0",
+      "run_id": "run-20261230T163844Z",
+      "as_of": "2026-12-30T16:38:44Z",
+      "issuer_count": 122,
+      "gics_sector_count": 11,
+      "layer0_pass_count": 122,
+      "stages": [
+        {
+          "stage": "STAGE 1",
+          "name": "Live Observed Data Ingestion (FRED 11 Series + SEC EDGAR XBRL + 1Y Volatility/Beta)",
+          "status": "PASS",
+          "script": "scripts/pipeline/ingest_market_and_filings.py",
+          "summary": "Fetched 11 FRED series (SOFR\u201330Y + IG/BB/B/CCC OAS), 122 1Y daily equity histories, and 122 SEC EDGAR XBRL CompanyFacts across 11 GICS sectors.",
+          "outputs": [
+            "data/market_snapshots/macro_latest.json",
+            "data/market_snapshots/equity_latest.json",
+            "data/fundamentals/manifest.json"
+          ],
+          "output_sha256": "a98ca73f56bf61cd5485d2958962aa1e340dbc9b063b4ec8718e0d5c99812952"
+        },
+        {
+          "stage": "STAGE 1B",
+          "name": "Wall Street Consensus, SEC 8-K Material Events & News Sentiment Ingestion",
+          "status": "PASS",
+          "script": "scripts/pipeline/ingest_intel.py",
+          "summary": "Ingested live Wall Street consensus price targets & recommendations, SEC EDGAR 180-day 8-K material events & SIC codes, and live news sentiment across 122 issuers.",
+          "outputs": [
+            "data/intel/consensus_latest.json",
+            "data/intel/events_and_news_latest.json"
+          ],
+          "output_sha256": "7655bb5a80a42e326c4acb691e4316314ab9038da7d18edc558ec7312049ae77"
+        },
+        {
+          "stage": "STAGE 2",
+          "name": "Multi-Model Credit Arbitration (4 Models + Cyclical/Secular Bridge), 5-Method Valuation & 5-Scenario Stress",
+          "status": "PASS",
+          "script": "scripts/pipeline/run_models.py",
+          "summary": "Computed S&P BRP\u00d7FRP, Altman Z'', Merton/KMV DD, Cyclical/Secular/Policy/LMT Rating Bridge, 5 valuation methods, 5-scenario Stress Matrix (incl. SUPPLY_CHAIN_SHOCK), Sector/Data Center/Portfolio rollups (122/122 Layer 0 PASS).",
+          "outputs": [
+            "data/models/universe_summary.json",
+            "data/models/stress_matrix.json",
+            "data/models/dislocations.json",
+            "data/models/sector_analytics.json",
+            "data/models/datacenter_monitor.json",
+            "data/models/portfolio_analytics.json"
+          ],
+          "output_sha256": "6455c57d98ad35ce29e75d3266d9bf307ef5b0259b81d444579b437d478085ea"
+        },
+        {
+          "stage": "STAGE 3",
+          "name": "Institutional Deliverables, Three-Cadence Desks & Sector/DataCenter/Portfolio Hubs",
+          "status": "PASS",
+          "script": "scripts/pipeline/generate_artifacts.py + generate_flagship_desks.py + generate_analytics_views.py",
+          "summary": "Generated 122 reports (with peer comparisons, business drivers & sliders), 122 8-slide IC decks, 11-GICS Sector Hub, Data Center Monitor, Portfolio Dashboard, and Daily/Weekly/Quarterly editorial desks.",
+          "outputs": [
+            "reports/coverage/index.html",
+            "public/sectors/index.html",
+            "public/datacenter/index.html",
+            "public/portfolio/index.html",
+            "public/daily/index.html",
+            "public/market-mayhem/index.html",
+            "public/fortress-hunt/index.html"
+          ],
+          "output_sha256": "f76ef4776271ba9f18986694ef485a6e998f757d8756fac6a36b8fab0199e0b3"
+        },
+        {
+          "stage": "STAGE 4",
+          "name": "GitHub Pages Deterministic Build & Machine API Publication",
+          "status": "PASS",
+          "script": "scripts/build_pages_site.py",
+          "summary": "Publishes /adam/coverage/, /adam/sectors/, /adam/datacenter/, /adam/portfolio/ plus read-only JSON APIs with strict-link & SHA-256 parity verification.",
+          "outputs": [
+            "_site/coverage/index.html",
+            "_site/api/ratings_targets.json",
+            "_site/api/sector_analytics.json",
+            "_site/api/datacenter_monitor.json",
+            "_site/api/portfolio_analytics.json"
+          ],
+          "output_sha256": "b26e1cc9ab8e72b16dba798248687fe9cc0e0ece3a2dc7ebcc8386be4021ac03"
         }
       ]
     }
