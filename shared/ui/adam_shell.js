@@ -9,7 +9,16 @@
   "use strict";
 
   const BASE = (typeof window !== "undefined" && window.__ADAM_BASE__) || "/adam/";
-  const THEME_KEY = "adam_ui_theme";
+  const THEME_KEY = "afos_theme_skin_v1";
+  const LEGACY_THEME_KEY = "adam_ui_theme";
+  const THEMES = [
+    { id: "obsidian", label: "Obsidian" },
+    { id: "swiss-luxury", label: "Swiss Luxury" },
+    { id: "broadsheet", label: "Broadsheet" },
+    { id: "war-room", label: "War Room" },
+    { id: "blueprint", label: "Blueprint" },
+    { id: "monochrome", label: "Monochrome" },
+  ];
   let cachedItems = null;
 
   function normalizeBase(b) {
@@ -22,23 +31,29 @@
     return `${normalizeBase(BASE)}${clean}`;
   }
 
+  function normalizeTheme(raw) {
+    if (raw === "dark") return "obsidian";
+    if (raw === "light") return "swiss-luxury";
+    return THEMES.some((t) => t.id === raw) ? raw : "obsidian";
+  }
+
   function applyTheme(theme) {
-    const t = theme === "light" ? "light" : "dark";
+    const t = normalizeTheme(theme);
     document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
-    const btn = document.getElementById("adam-theme-toggle");
-    if (btn) {
-      btn.textContent = t === "dark" ? "Theme: Obsidian" : "Theme: Editorial";
-      btn.setAttribute("aria-pressed", String(t === "light"));
-    }
+    try {
+      localStorage.setItem(THEME_KEY, t);
+      localStorage.setItem(LEGACY_THEME_KEY, (t === "swiss-luxury" || t === "broadsheet" || t === "monochrome") ? "light" : "dark");
+    } catch (_) {}
+    const sel = document.getElementById("adam-theme-select");
+    if (sel) sel.value = t;
   }
 
   function getSavedTheme() {
     try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === "light" || saved === "dark") return saved;
+      const saved = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY);
+      if (saved) return normalizeTheme(saved);
     } catch (_) {}
-    return document.documentElement.getAttribute("data-theme") || "dark";
+    return normalizeTheme(document.documentElement.getAttribute("data-theme") || "obsidian");
   }
 
   function buildEmblemSvg() {
@@ -56,8 +71,8 @@
     rect.setAttribute("width", "62");
     rect.setAttribute("height", "26");
     rect.setAttribute("rx", "4");
-    rect.setAttribute("fill", "#0B0E14");
-    rect.setAttribute("stroke", "#C8A24A");
+    rect.setAttribute("fill", "var(--adam-surface, #0B0E14)");
+    rect.setAttribute("stroke", "var(--adam-gold, #C8A24A)");
     rect.setAttribute("stroke-width", "1.5");
 
     const text = document.createElementNS(NS, "text");
@@ -67,7 +82,7 @@
     text.setAttribute("font-family", "ui-monospace,SFMono-Regular,Menlo,monospace");
     text.setAttribute("font-size", "14");
     text.setAttribute("font-weight", "700");
-    text.setAttribute("fill", "#C8A24A");
+    text.setAttribute("fill", "var(--adam-gold, #C8A24A)");
     text.textContent = "//A:";
 
     svg.appendChild(rect);
@@ -87,7 +102,7 @@
 
     const homeLink = document.createElement("a");
     homeLink.href = resolvePath("");
-    homeLink.textContent = "ADAM v30.2";
+    homeLink.textContent = "ADAM v30.3";
     nav.appendChild(homeLink);
 
     let acc = "";
@@ -122,16 +137,26 @@
       seen.add(item.path);
       out.push(item);
     };
-    const [smRes, rtRes] = await Promise.all([
+    const [smRes, rtRes, secRes] = await Promise.all([
       fetch(resolvePath("site_map.json"), { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(resolvePath("api/ratings_targets.json"), { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(resolvePath("api/sector_analytics.json"), { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     if (rtRes && Array.isArray(rtRes.issuers)) {
       rtRes.issuers.forEach((iss) => {
         push({
           title: `${iss.ticker} — ${iss.entity_name} (${iss.shadow_rating} · TP $${iss.target_price})`,
           path: iss.report_path || `coverage/reports/${iss.ticker}_report.html`,
-          category: `ISSUER · ${iss.credit_bucket} · ${iss.sector}`,
+          category: `ISSUER · ${iss.credit_bucket} · ${iss.sector}${iss.is_data_center_ai ? " · DC/AI" : ""}`,
+        });
+      });
+    }
+    if (secRes && Array.isArray(secRes.sectors)) {
+      secRes.sectors.forEach((s) => {
+        push({
+          title: `GICS Sector: ${s.sector} (${s.issuer_count} issuers · $${Math.round(s.total_mkt_cap_usd_b)}B)`,
+          path: `sectors/#sec-${String(s.short_code || "").toLowerCase()}`,
+          category: `SECTOR · ${s.cyclicality_profile || "GICS"}`,
         });
       });
     }
@@ -149,12 +174,12 @@
       if (!q) return true;
       const hay = `${it.title || ""} ${it.path || ""} ${it.category || ""} ${it.series || ""}`.toLowerCase();
       return hay.includes(q);
-    }).slice(0, 24);
+    }).slice(0, 28);
 
     if (!matches.length) {
       const li = document.createElement("li");
       li.className = "adam-cmdk-item";
-      li.textContent = "No matching surfaces or issuers found.";
+      li.textContent = "No matching surfaces, sectors, or issuers found.";
       listEl.appendChild(li);
       return;
     }
@@ -203,7 +228,7 @@
 
       const bar = document.createElement("div");
       bar.setAttribute("role", "status");
-      bar.style.cssText = "background:rgba(245,158,11,.13);border-bottom:1px solid rgba(245,158,11,.45);color:#fde68a;padding:6px 16px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between";
+      bar.style.cssText = "background:color-mix(in srgb, var(--adam-amber, #f59e0b) 14%, var(--adam-surface, #111827));border-bottom:1px solid var(--adam-amber, #f59e0b);color:var(--adam-text);padding:6px 16px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between";
       const msg = document.createElement("span");
       const badge = hit.tier === "EXPERIMENTAL_LAB_HISTORICAL" ? "EXPERIMENTAL PROTOTYPE ARCHIVE" : "HISTORICAL ARCHIVE";
       msg.textContent = `${badge} · Re-classified Era: ${hit.era} (${hit.date}) — Preserved for provenance & learning.`;
@@ -211,8 +236,8 @@
       if (hit.successor && hit.successor.url) {
         const a = document.createElement("a");
         a.href = hit.successor.url;
-        a.textContent = `Open Live v30.2: ${hit.successor.label} →`;
-        a.style.cssText = "color:#38bdf8;font-weight:700;text-decoration:underline;white-space:nowrap";
+        a.textContent = `Open Live v30.3: ${hit.successor.label} →`;
+        a.style.cssText = "color:var(--adam-accent);font-weight:700;text-decoration:underline;white-space:nowrap";
         bar.appendChild(a);
       }
       headerEl.insertAdjacentElement("afterend", bar);
@@ -245,12 +270,15 @@
 
     const links = [
       ["Launchpad", ""],
-      ["Coverage (60)", "coverage/index.html"],
+      ["Coverage (122)", "coverage/index.html"],
+      ["Sectors", "sectors/"],
+      ["Data Centers", "datacenter/"],
+      ["Portfolio", "portfolio/"],
       ["Fortress & Hunt", "fortress-hunt/"],
       ["Market Mayhem", "market-mayhem/"],
       ["ADAM Daily", "daily/"],
+      ["Benchmarks", "benchmarks.html"],
       ["Workstation", "workstation/index.html"],
-      ["Showcase", "showcase/"],
       ["Guide & FAQ", "guide/"],
       ["Directory", "directory/"],
       ["Catalog", "catalog/"],
@@ -278,16 +306,20 @@
     handoffBtn.addEventListener("click", openHandoff);
     nav.appendChild(handoffBtn);
 
-    const themeBtn = document.createElement("button");
-    themeBtn.type = "button";
-    themeBtn.id = "adam-theme-toggle";
-    themeBtn.className = "adam-btn";
-    themeBtn.textContent = getSavedTheme() === "dark" ? "Theme: Obsidian" : "Theme: Editorial";
-    themeBtn.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next);
+    const themeSel = document.createElement("select");
+    themeSel.id = "adam-theme-select";
+    themeSel.className = "adam-btn";
+    themeSel.setAttribute("aria-label", "Select unified header and canvas skin");
+    const curTheme = getSavedTheme();
+    THEMES.forEach((t) => {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = `Skin: ${t.label}`;
+      if (t.id === curTheme) opt.selected = true;
+      themeSel.appendChild(opt);
     });
-    nav.appendChild(themeBtn);
+    themeSel.addEventListener("change", () => applyTheme(themeSel.value));
+    nav.appendChild(themeSel);
 
     inner.appendChild(nav);
     header.appendChild(inner);
@@ -301,7 +333,7 @@
 
     maybeMountProvenanceBanner(header);
 
-    // Build Cmd+K Palette overlay (searches surfaces + all 60 live issuers)
+    // Build Cmd+K Palette overlay (searches 122 issuers + 11 GICS sectors + all surfaces)
     const backdrop = document.createElement("div");
     backdrop.id = "adam-shell-cmdk";
     backdrop.className = "adam-cmdk-backdrop";
@@ -316,8 +348,8 @@
     input.type = "search";
     input.id = "adam-shell-cmdk-input";
     input.className = "adam-cmdk-input";
-    input.placeholder = "Search 60 issuers (AAPL, CHTR, CYH...) or any ADAM surface...";
-    input.setAttribute("aria-label", "Search ADAM surfaces and issuers");
+    input.placeholder = "Search 122 issuers (NVDA, EQIX, CHTR...), 11 GICS sectors, or any ADAM surface...";
+    input.setAttribute("aria-label", "Search ADAM surfaces, sectors, and issuers");
 
     const listEl = document.createElement("ul");
     listEl.className = "adam-cmdk-list";
