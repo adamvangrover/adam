@@ -54,7 +54,7 @@
    - `_site/workstation/index.html`, `manifest.json`, `sw.js` (PWA + OPFS/Cache offline bundle)
 3. **Offline Regression Golden Suite (`workstation/tests/golden_suite.test.mjs`)**:
    - 15+ deterministic parity tests covering credit ratings, PDIL rules, DCF/LMT waterfalls, portfolio limits, Monte Carlo VaR, OOXML/PDF binary headers, Air-Gap/SR 11-7 blocks, SLM eval scoring, and delta-patch bitemporal merges.
-4. **Headless Browser Verification (`workstation/scripts/verify_headless.mjs`)**:
+4. **Headless Browser Verification (`workstation/scripts/headless_smoke_check.py`)**:
    - Boots compiled targets offline in headless Chromium and asserts zero console/page errors, Air-Gap CSP enforcement, and cross-studio state handoffs.
 
 ### PRE_STAGED (Compressed Shards, Manifests & Delta Patches — No Single-File Cap)
