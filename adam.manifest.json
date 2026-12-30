@@ -70,9 +70,2321 @@
     "verifiable_execution": "Native math occurs only inside compiled Rust kernels (e.g., VaR, stress tests, Monte Carlo models)."
   },
   "surfaces": {
-    "human": ["README.md", "docs/"],
-    "agent": ["AGENTS.md", "adam.manifest.json"],
-    "web": ["llms.txt", "llms-full.txt"],
-    "protocol": ["mcp/"]
-  }
+    "human": [
+      "README.md",
+      "docs/"
+    ],
+    "agent": [
+      "AGENTS.md",
+      "adam.manifest.json"
+    ],
+    "web": [
+      "llms.txt",
+      "llms-full.txt"
+    ],
+    "protocol": [
+      "mcp/"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "project": "adamvangrover/adam",
+  "release_version": "30.1.0",
+  "canonical_tree_version": "v30.next-sprint0",
+  "generated_by": "scripts/build_machine_index.py",
+  "default_scope": "PATH_A",
+  "include_lab": false,
+  "urls": {
+    "repository": "https://github.com/adamvangrover/adam",
+    "pages_base": "https://adamvangrover.github.io/adam/",
+    "raw_base": "https://raw.githubusercontent.com/adamvangrover/adam/main/",
+    "llms_txt": "https://adamvangrover.github.io/adam/llms.txt",
+    "llms_full_txt": "https://adamvangrover.github.io/adam/llms-full.txt",
+    "agent_card": "https://adamvangrover.github.io/adam/.well-known/agent.json",
+    "ag_ui": "https://adamvangrover.github.io/adam/ag-ui.json",
+    "manifest_pages": "https://adamvangrover.github.io/adam/adam.manifest.json"
+  },
+  "canonical_paths": [
+    "apps/studio",
+    "config",
+    "deploy",
+    "docs",
+    "reports",
+    "rust/adam_core",
+    "schemas",
+    "scripts",
+    "skills",
+    "src/adam/core",
+    "src/adam/domains",
+    "tests",
+    "workstation"
+  ],
+  "excluded_paths": [
+    "adam-core/",
+    "adam-memory/",
+    "adam-os/",
+    "adam_project.egg-info/",
+    "adam_v3/",
+    "afos_v3/",
+    "agents/",
+    "archive/",
+    "backend/",
+    "chatbot/",
+    "core_engine/",
+    "daily_ritual/",
+    "data_pipelines/",
+    "domains/",
+    "eve/",
+    "examples/",
+    "execution_layers/",
+    "experimental/",
+    "extensions/",
+    "human_gates/",
+    "kernel/",
+    "lab/",
+    "memory_bus/",
+    "notebooks/",
+    "packages/",
+    "prototype/",
+    "reasoning_frameworks/",
+    "research/",
+    "root/",
+    "shared/",
+    "simulation_environment/",
+    "tinker_lab/",
+    "verticals/"
+  ],
+  "boot_chain": [
+    {
+      "step": 1,
+      "path": "LLM_README.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/LLM_README.md",
+      "token_estimate": 1912,
+      "sha256": "3dda4af2ec96b8080caf35562e9c7025e80bb9ded48b531eb94498bb0d8e4186"
+    },
+    {
+      "step": 2,
+      "path": "AGENTS.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/AGENTS.md",
+      "token_estimate": 8531,
+      "sha256": "95040594096b2e366fe3cc81d4f7e8f46265765a2f9deabed7184a9b218df612"
+    },
+    {
+      "step": 3,
+      "path": "CONSTITUTION.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/CONSTITUTION.md",
+      "token_estimate": 4581,
+      "sha256": "9e51baf7c7e910daebef610caa9fbf36b8bee25d68eceac3c3cea9603d094acf"
+    },
+    {
+      "step": 4,
+      "path": "AGENT_CATALOG.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/AGENT_CATALOG.md",
+      "token_estimate": 3704,
+      "sha256": "398ba85996dba91027ae4dd68211bd79fb6ae19c8a384ebe6970cfb417f910c6"
+    }
+  ],
+  "mcp": {
+    "canonical_server": "server/mcp_server.py",
+    "cli_command": "adam mcp --server core",
+    "tool_registry": "mcp.json",
+    "deprecated_servers": [
+      "server/server.py"
+    ],
+    "supplementary_servers": [
+      "adam-os/mcp/cartridge_tools.py"
+    ]
+  },
+  "counts": {
+    "skills": 34,
+    "prompts": 50,
+    "tasks": 8,
+    "workflows": 15,
+    "evals": 8,
+    "benchmarks": 2
+  },
+  "skills": [
+    {
+      "id": "10q-liquidity-parser",
+      "name": "10q-liquidity-parser",
+      "description": "Extracts FHLB reliance and CRE NPL logic from 10-Q filings. Use when a regional bank breaches the 0.85x PTBV threshold to isolate structural distress and eliminate False Discovery Rate (FDR) noise.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/10q-liquidity-parser/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/10q-liquidity-parser/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-05"
+      ],
+      "token_estimate": 551,
+      "sha256": "506a26d0183a677673ec03fc21abc120f0c0d623e0748f2337da2f7a5ef2f4c6"
+    },
+    {
+      "id": "adam-factory-challenger",
+      "name": "adam-factory-challenger",
+      "description": "Adversarial dual-pass verification of ADAM Tier 2-3 artifacts (grounding, schema validity, reasoning monitorability). Use when red-teaming Tier 2-3 outputs before human sign-off.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/adam-factory-challenger/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/adam-factory-challenger/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [],
+      "token_estimate": 335,
+      "sha256": "5419e40941b36519a8974b1c1e0e0431ced67ca806a0f7d2e6de820bea7bdf64"
+    },
+    {
+      "id": "adam-financial-os",
+      "name": "adam-financial-os",
+      "description": "Core AFOS v30.1 architecture, Path A/B firewall, System 1/2 routing, jsonLogic PDIL, and W3C PROV-O governance. Use when writing/refactoring ADAM agents, hooks, or safety gates.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/adam-financial-os/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/adam-financial-os/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-30",
+        "ADAM-31",
+        "ADAM-32"
+      ],
+      "token_estimate": 3412,
+      "sha256": "b46d1a5f1532fbb531fd3db331e0e7e4f17fe22d3124cf26cc58236e23c49718"
+    },
+    {
+      "id": "adam-harness-v3",
+      "name": "adam-harness-v3",
+      "description": "ADAM v30.next harness engineering: Propose-Probe-Compose, lifecycle hooks, Layer 0 x Layer 1 gating, and SR 11-7 controls. Use when evolving harnesses, trace-replay, or shadow tests.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/adam-harness-v3/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/adam-harness-v3/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-33",
+        "ADAM-35"
+      ],
+      "token_estimate": 2153,
+      "sha256": "84e4b9cf64aa690c7ee206e40bf586f7ad3b61214cb6072a7440ac12c4fd2304"
+    },
+    {
+      "id": "adam-model-eval-router",
+      "name": "adam-model-eval-router",
+      "description": "Gates for evaluating, routing and promoting models in ADAM. Use when adding a model to the registry, running model regression gates or changing routing.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/adam-model-eval-router/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/adam-model-eval-router/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [],
+      "token_estimate": 391,
+      "sha256": "9b922243ece51b28d888c0abf3a492291b00aab53e7ed110d36b354701d0e45d"
+    },
+    {
+      "id": "adam-repo-port-integrator",
+      "name": "adam-repo-port-integrator",
+      "description": "Minimal-additive repo scanning, AST security gating, and orthogonal port integration (ADAM-PORT-CORE). Use when auditing external repos or integrating Rust/PyO3, PDIL, or CBF ports.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/adam-repo-port-integrator/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/adam-repo-port-integrator/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-34"
+      ],
+      "token_estimate": 1306,
+      "sha256": "400d33df6ad42fedf21cff3f1e64fcb5ea5e842036469e83153cc3e5e6b12259"
+    },
+    {
+      "id": "adam-sre-ops-advisor",
+      "name": "adam-sre-ops-advisor",
+      "description": "SRE & reliability advisor for adamvangrover/adam (PyO3 FFI, Pydantic v2, >50-agent DAGs, SR 11-7). Use when diagnosing tail latency, DAG bottlenecks, or ADAM runtime incidents.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/adam-sre-ops-advisor/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/adam-sre-ops-advisor/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-36"
+      ],
+      "token_estimate": 1200,
+      "sha256": "9ef3379ecbd76a8ef8d0e75fa0820d579f23aa868f0dcbbcc3412960cc0f5b37"
+    },
+    {
+      "id": "cache-search-recall",
+      "name": "cache-search-recall",
+      "description": "Cognitive caching, bitemporal invalidation, and semantic/lexical retrieval routing. Use when designing or querying context fabrics, hierarchical RAG, or vector/relational memory.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/cache-search-recall/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/cache-search-recall/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-18",
+        "ADAM-48"
+      ],
+      "token_estimate": 1056,
+      "sha256": "ef480bc469e758701e85548edbc9fc6ff71d221e0c9a0356c70f9483ff392acd"
+    },
+    {
+      "id": "cbf-swarm-shadow-tester",
+      "name": "cbf-swarm-shadow-tester",
+      "description": "Lexicographic Control Barrier Function (CBF) and adversarial swarm shadow-testing harness. Use when comparing CBF deflection against baseline agents under adversarial stress.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/cbf-swarm-shadow-tester/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/cbf-swarm-shadow-tester/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-28"
+      ],
+      "token_estimate": 365,
+      "sha256": "92bce689cf626ce2ef4de87ea76f58a6a29cfb72cd73e9ffe126bfa2b91e2a44"
+    },
+    {
+      "id": "credit-risk-briefing",
+      "name": "credit-risk-briefing",
+      "description": "Institutional leveraged finance, BSL, and private credit risk briefings, covenant triage, and LMT/APR waterfalls. Use when updating credit models, running pre-IC audits, or EDGAR triage.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/credit-risk-briefing/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/credit-risk-briefing/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-01",
+        "ADAM-02",
+        "ADAM-04",
+        "ADAM-06",
+        "ADAM-07",
+        "ADAM-10"
+      ],
+      "token_estimate": 1257,
+      "sha256": "220f5ad139e863731729acf957c3940e2914d20637e750073fefcdda286512e9"
+    },
+    {
+      "id": "credit-stress-view",
+      "name": "credit-stress-view",
+      "description": "Shows how SOFR and HY spread moves shift an obligor's first-lien rate, coverage, cash flow, and recovery. Use when a brief covers BLTC or asks to rerun its capital-structure stress.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/credit-stress-view/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/credit-stress-view/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-11"
+      ],
+      "token_estimate": 245,
+      "sha256": "c2f5d6b46cad42cd9d7480a64bc1185a913bcfa2bdf0d98adfadc0c9569600eb"
+    },
+    {
+      "id": "decision-assurance-eval",
+      "name": "decision-assurance-eval",
+      "description": "Local scripted decision assurance (Layer 0 x Layer 1 45/35/20) and sandbox audit ledger. Use when running eval_assurance_gate.py locally. (For in-chat governance, use decision-assurance-workflow.)",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/decision-assurance-eval/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/decision-assurance-eval/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-44",
+        "ADAM-50"
+      ],
+      "token_estimate": 1338,
+      "sha256": "28e0a3262c339d6adf22a96a34a32d4bf00abb02774a1f5e969157c732326f12"
+    },
+    {
+      "id": "decision-assurance-workflow",
+      "name": "decision-assurance-workflow",
+      "description": "Pure-Markdown decision assurance governance: Layer 0 PASS/HOLD/FAIL, Layer 1 45/35/20, anti-drift rule, and Tiers 0-3. Use when scoring agent runs in chat. (For scripted runs, use decision-assurance-eval.)",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/decision-assurance-workflow/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/decision-assurance-workflow/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-45"
+      ],
+      "token_estimate": 1887,
+      "sha256": "18758bafe8c938514ea3ccdf319362e383fd12991169996f5d6fa09f067b3157"
+    },
+    {
+      "id": "desk-and-risk-forensics",
+      "name": "desk-and-risk-forensics",
+      "description": "Read-only trading execution forensics, TCA markout analysis, dealer quote parsing, and middle-office risk commentary. Use when diagnosing anomalous fills, P&L breaks, or risk-limit breaches.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/desk-and-risk-forensics/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/desk-and-risk-forensics/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-21",
+        "ADAM-22",
+        "ADAM-23"
+      ],
+      "token_estimate": 1054,
+      "sha256": "edb7010911075ca903cd3e0dc52fc40cb06ec2d358251d857f16047edc47b610"
+    },
+    {
+      "id": "factory-autoresearch",
+      "name": "factory-autoresearch",
+      "description": "Autonomous optimization loop for measurable engineering/ML metrics on isolated git branches with JSONL logging and keep/revert gating. Use when benchmarking or iterating on performance.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/factory-autoresearch/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/factory-autoresearch/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-37"
+      ],
+      "token_estimate": 1124,
+      "sha256": "07ef5a951d6f754ffffedd97a9927af371e6a92182c700d8cb47f0c1a434c592"
+    },
+    {
+      "id": "factory-frontend-ts-craft",
+      "name": "factory-frontend-ts-craft",
+      "description": "TypeScript, React, and frontend design craft: strict typing (no `as` casts), `useEffect` removal, `knip` triage, and polished web UI. Use when writing or reviewing TS/React/HTML interfaces.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/factory-frontend-ts-craft/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/factory-frontend-ts-craft/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-38"
+      ],
+      "token_estimate": 1407,
+      "sha256": "dd947b445211ff7f03c12cb84c4e98ffa61a9e1ecc09a5eea58e2db9497a5e9a"
+    },
+    {
+      "id": "factory-human-writing",
+      "name": "factory-human-writing",
+      "description": "Rewrites or drafts prose to sound crisp, direct, and human by stripping AI filler, inflated adjectives, and formulaic rhythms. Use when humanizing emails, memos, newsletters, or docs.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/factory-human-writing/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/factory-human-writing/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-29"
+      ],
+      "token_estimate": 860,
+      "sha256": "2292da369bc4b771b89d59c7c54f6e524d9cbf3581fda315a7ab47f0d9d9d8cc"
+    },
+    {
+      "id": "factory-security-engineer",
+      "name": "factory-security-engineer",
+      "description": "STRIDE threat modeling, commit/PR security scanning (OWASP Top 10 & LLM Top 10), exploitability filtering, and CWE patch drafting. Use when running security audits or reviewing PR diffs.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/factory-security-engineer/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/factory-security-engineer/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-41"
+      ],
+      "token_estimate": 1532,
+      "sha256": "8088699426cead7113742f002089801008a863a044b25d8a07b2ae5374d6d6aa"
+    },
+    {
+      "id": "graph-credit-contagion",
+      "name": "graph-credit-contagion",
+      "description": "Corporate hierarchy mapping, LMT priming trees, Catala/Z3 covenant default-logic verification, and GNN credit contagion modeling. Use for parent-sub debt stacks, IP dropdowns, or uptier cascades.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/graph-credit-contagion/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/graph-credit-contagion/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-03",
+        "ADAM-08"
+      ],
+      "token_estimate": 1223,
+      "sha256": "b891223e10534df1a16045eb178140f2575c6e4df348c28698072514a5bbc4d5"
+    },
+    {
+      "id": "headline-arena-hitl",
+      "name": "headline-arena-hitl",
+      "description": "Human-in-the-loop forecasting loop for Headline Arena (stage, review, dispatch, settle, learn). Use when staging predictions, auditing settlements, or tuning ADAM-Macro-Sentinel priors.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "data/headline_arena/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/data/headline_arena/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [],
+      "token_estimate": 2049,
+      "sha256": "cf31a564df239140e49b42c0c02444c0942127009ed0a8352bb36f492e17733a"
+    },
+    {
+      "id": "hunt-and-kill-arbitrage",
+      "name": "hunt-and-kill-arbitrage",
+      "description": "Institutional arbitrage, predatory execution, and counter-swarm defense analysis (HITL-gated, Module 8). Use for forced-seller dislocations, cash-vs-CDS basis, LMT traps, or dispersion trades.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/hunt-and-kill-arbitrage/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/hunt-and-kill-arbitrage/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-14",
+        "ADAM-15",
+        "ADAM-19"
+      ],
+      "token_estimate": 2943,
+      "sha256": "e3f1e6b50761349c77f0edb7e66cb823f64b0e135ca8f006f0a2799d42737636"
+    },
+    {
+      "id": "librarian-archivist",
+      "name": "librarian-archivist",
+      "description": "Institutional asset, model, and project lifecycle archivist with bitemporal catalogs, W3C PROV-O, SHA-256 hashes, and dependency graphs. Use when indexing or archiving ADAM artifacts.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/librarian-archivist/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/librarian-archivist/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-47"
+      ],
+      "token_estimate": 1138,
+      "sha256": "00e0b677d27435375df5ffe350e1bb500b7eab3c311dbb070093fb6543bc8208"
+    },
+    {
+      "id": "llm-as-judge-arbiter",
+      "name": "llm-as-judge-arbiter",
+      "description": "Rubric-based evaluation, adversarial debate adjudication, and Layer 0 tripwire arbitration for credit, macro, and code outputs. Use when judging memos, patches, or underwriter/challenger debates.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/llm-as-judge-arbiter/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/llm-as-judge-arbiter/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-46"
+      ],
+      "token_estimate": 1212,
+      "sha256": "2c13ab5749a82416621993d920212d57562760406ae60336d26870898d236e78"
+    },
+    {
+      "id": "market-mayhem",
+      "name": "market-mayhem",
+      "description": "Produces institutional macroeconomic, cross-asset, and credit market intelligence briefings and structured JSON. Use for macro outlooks, CIO/IC memos, scenario analysis, and positioning.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "market-mayhem/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/market-mayhem/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [],
+      "token_estimate": 1078,
+      "sha256": "9af9b793dea807ebc804b5c918011325a9fde7ed77ae893ca882e304d81d269b"
+    },
+    {
+      "id": "market-mayhem-newsletter",
+      "name": "market-mayhem-newsletter",
+      "description": "Global macro newsletter, cross-asset signal matrix, BLTC stress/Vasicek tail PD, 75/25 Barbell playbooks, and PROV-O telemetry. Use when drafting Market Mayhem briefs or resolving brief conflicts.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/market-mayhem-newsletter/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/market-mayhem-newsletter/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-11",
+        "ADAM-39"
+      ],
+      "token_estimate": 2654,
+      "sha256": "900a07422c06f3009d6bb2eba29a2b0584ba4b1efda50455cad8a0ab33a977a5"
+    },
+    {
+      "id": "math-proof-auditor",
+      "name": "math-proof-auditor",
+      "description": "Audits formal mathematics, number theory and symbolic proofs, and says which models may do it. Use when checking a proof or routing a proof task.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/math-proof-auditor/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/math-proof-auditor/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [],
+      "token_estimate": 224,
+      "sha256": "1771c13b9a20f6f4d9596ddd5d30477e99118ca4ab2f8ec95235d41190631dfd"
+    },
+    {
+      "id": "migrate-post-quantum",
+      "name": "migrate-post-quantum",
+      "description": "Post-quantum cryptography migration and NIST FIPS 203/204/205 compliance audits. Use when replacing or auditing cryptography for quantum resistance, or routing such a task.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/migrate-post-quantum/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/migrate-post-quantum/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-43"
+      ],
+      "token_estimate": 245,
+      "sha256": "0638107b0e53725521bed8b0c42a4de046c134942e6c26429d447ff10f520664"
+    },
+    {
+      "id": "ops-nav-lpa-reconciliation",
+      "name": "ops-nav-lpa-reconciliation",
+      "description": "Middle-office fund operations, shadow NAV tie-out, LPA fee/carry waterfalls, and SEC Marketing Rule checks. Use for position/cash breaks, month-end close, or DDQ/investor-letter reviews.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/ops-nav-lpa-reconciliation/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/ops-nav-lpa-reconciliation/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-24",
+        "ADAM-25",
+        "ADAM-26",
+        "ADAM-27"
+      ],
+      "token_estimate": 1339,
+      "sha256": "926d0eac050c9ec597bf39cf4c3c2ad6de758704d3773534fa4947dcaa0fb08f"
+    },
+    {
+      "id": "pd-backtesting-calibration",
+      "name": "pd-backtesting-calibration",
+      "description": "Out-of-time PD backtesting, discriminatory power (ROC-AUC, Gini, KS), goodness-of-fit (Brier, CRPS), and migration audits. Use when validating PD models or setting 2LoD override floors.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/pd-backtesting-calibration/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/pd-backtesting-calibration/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-09",
+        "ADAM-20"
+      ],
+      "token_estimate": 1025,
+      "sha256": "05a1bd30e43f53cab9e7f2ec34dc4b7efa2192195d00fc2adbde38deaede1465"
+    },
+    {
+      "id": "perimeter-posture-auditor",
+      "name": "perimeter-posture-auditor",
+      "description": "Fail-closed security posture audits across Google Workspace, GitHub (Dependabot, CodeQL, CI), and local snapshots. Use for security sweeps, Workspace audits, or CI/dependency triage.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/perimeter-posture-auditor/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/perimeter-posture-auditor/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-42"
+      ],
+      "token_estimate": 994,
+      "sha256": "32964625a90aff3112502907d026c6b3c502d0c09d2b93577191cc29ad196d25"
+    },
+    {
+      "id": "quant-signal-and-replication",
+      "name": "quant-signal-and-replication",
+      "description": "Quantitative research, academic paper replication, point-in-time feature engineering, and out-of-sample signal testing. Use for survivorship-free backtests or multiple-testing controls.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/quant-signal-and-replication/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/quant-signal-and-replication/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-16",
+        "ADAM-17"
+      ],
+      "token_estimate": 1096,
+      "sha256": "2ec15bd2dad7c16d5a2f607a98502c074409f0561e6ba99cb9b8cfe4ccd123c5"
+    },
+    {
+      "id": "skill-lifecycle-manager",
+      "name": "skill-lifecycle-manager",
+      "description": "Portfolio governance for auditing, A/B testing, upgrading, consolidating, and retiring agent skills. Use when checking skill overlap, trigger collisions, capability gaps, or deprecations.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/skill-lifecycle-manager/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/skill-lifecycle-manager/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-49"
+      ],
+      "token_estimate": 1224,
+      "sha256": "ff2030e092a6ccd5bb955d124e49dba7e5907414c1e3e072879ac1e29ded6100"
+    },
+    {
+      "id": "sre-ops-advisor",
+      "name": "sre-ops-advisor",
+      "description": "General-purpose SRE advisor for non-ADAM services: log analysis, p50/p95/p99 latency, traces, and remediations. Do NOT use for adamvangrover/adam (use adam-sre-ops-advisor instead).",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/sre-ops-advisor/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/sre-ops-advisor/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-40"
+      ],
+      "token_estimate": 1135,
+      "sha256": "b05dbe909dc57c2e02bf8d3125d818c3f46a353ad622e93911df5997b57e75a5"
+    },
+    {
+      "id": "world-modeling",
+      "name": "world-modeling",
+      "description": "Multi-factor global macro world modeling, state vectors, cross-asset transmission, and regime-shift classification. Use when modeling macro transitions, liquidity plumbing, or yield-curve loops.",
+      "status": "canonical",
+      "authority_level": "proposal_only",
+      "path": "skills/world-modeling/SKILL.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/skills/world-modeling/SKILL.md",
+      "pages_url": "https://adamvangrover.github.io/adam/api/skills_index.json",
+      "bound_prompts": [
+        "ADAM-12",
+        "ADAM-13"
+      ],
+      "token_estimate": 1153,
+      "sha256": "cd826441a16823f664a70dba159872bc138b24bba95e355a4fb40a773d1ce2d5"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "ADAM-01",
+      "title": "Full TMT/LevFin Obligor Credit Memo",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "financial_statement_parser",
+        "covenant_headroom_calculator",
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "credit-risk-briefing"
+      ],
+      "variables": [
+        "obligor",
+        "as_of",
+        "evidence_bundle_id"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 105,
+      "sha256": "656287be81c33a0db1c42c279e00dd4667c8516ea55ff8d504a960ff2efecc16"
+    },
+    {
+      "id": "ADAM-02",
+      "title": "Covenant Headroom & Add-Back Audit",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": false,
+      "pdil_tools": [
+        "financial_statement_parser",
+        "covenant_headroom_calculator"
+      ],
+      "skill_bindings": [
+        "credit-risk-briefing"
+      ],
+      "variables": [
+        "obligor",
+        "exhibit_10_1_sha256",
+        "filing_10q_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 101,
+      "sha256": "084c33b3cbc36ecdaf63c612c15a55bcd1b1c8408b145542eea6695c5db4383b"
+    },
+    {
+      "id": "ADAM-03",
+      "title": "LME / Priming Uptier Risk Mapping",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "frontier_s2_persistent",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "evidence_registry_lookup",
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "graph-credit-contagion"
+      ],
+      "variables": [
+        "obligor",
+        "credit_agreement_sha256",
+        "as_of"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 95,
+      "sha256": "2a788d07bbc5b79c575243dc6bbff81e7b7550bdeeca7a375149ccb73e3cc6ba"
+    },
+    {
+      "id": "ADAM-04",
+      "title": "Distressed Recovery & APR Waterfall",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "financial_statement_parser",
+        "apr_waterfall_calculator"
+      ],
+      "skill_bindings": [
+        "credit-risk-briefing"
+      ],
+      "variables": [
+        "obligor",
+        "capital_structure_sha256",
+        "ev_multiple_range"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 85,
+      "sha256": "6ce513a08c9ba318889e841b6026aeb2fb9f6287d93a8f1d11ba9a16a039fe4a"
+    },
+    {
+      "id": "ADAM-05",
+      "title": "Regional Bank 10-Q Liquidity Triage",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": false,
+      "pdil_tools": [
+        "financial_statement_parser"
+      ],
+      "skill_bindings": [
+        "10q-liquidity-parser"
+      ],
+      "variables": [
+        "ticker",
+        "ptbv_ratio",
+        "filing_10q_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 80,
+      "sha256": "d20faee0f54ce4ae10a8004ea4e95cc052a8f677f86705441bfff4885c3cb55b"
+    },
+    {
+      "id": "ADAM-06",
+      "title": "Borrower Waiver / Amendment Evaluation",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "covenant_headroom_calculator",
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "credit-risk-briefing"
+      ],
+      "variables": [
+        "obligor",
+        "amendment_draft_sha256",
+        "base_agreement_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 87,
+      "sha256": "6e04cfcca166d72adc167a3b60b36e6c7f545645a81e292965a3145e829eb44e"
+    },
+    {
+      "id": "ADAM-07",
+      "title": "Overnight 8-K / Earnings Distress Triage",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "economy_s1",
+      "profile": "evidence_gate_standard",
+      "hitl_required": false,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "credit-risk-briefing"
+      ],
+      "variables": [
+        "ticker",
+        "filing_8k_sha256",
+        "catalyst_id",
+        "as_of"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 85,
+      "sha256": "237ae4fb291670c2fa96292862ac01740c94ca4645f04ec1dbd5ce7dfe05e58f"
+    },
+    {
+      "id": "ADAM-08",
+      "title": "Corporate Hierarchy & Contagion Cascade",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "evidence_registry_lookup",
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "graph-credit-contagion"
+      ],
+      "variables": [
+        "parent_obligor",
+        "exhibit_21_sha256",
+        "indenture_bundle_id"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 81,
+      "sha256": "4966c38f6e4b71d7d0597df102c7306ab39d7546c16244ee781e191d64207c60"
+    },
+    {
+      "id": "ADAM-09",
+      "title": "Out-of-Time PD Model Backtesting",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "pd-backtesting-calibration"
+      ],
+      "variables": [
+        "model_id",
+        "cohort_dataset_sha256",
+        "validation_window"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 90,
+      "sha256": "48e7f1172fc6014dba635ad15aa2531d54b6319c9b2569eca47af36da8b53ed7"
+    },
+    {
+      "id": "ADAM-10",
+      "title": "MNPI Private Credit Deal Screening",
+      "status": "canonical",
+      "group": "A_credit_underwriting",
+      "tier": "sovereign_open",
+      "profile": "sovereign_mnpi_zero_egress",
+      "hitl_required": true,
+      "pdil_tools": [
+        "financial_statement_parser",
+        "covenant_headroom_calculator"
+      ],
+      "skill_bindings": [
+        "credit-risk-briefing"
+      ],
+      "variables": [
+        "deal_code",
+        "cim_sha256",
+        "qofe_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 87,
+      "sha256": "787a55f521368b8cd51d9aff2cb31f4aa761e9c9c84c9bf25dd57ce589bd3231"
+    },
+    {
+      "id": "ADAM-11",
+      "title": "Market Mayhem Institutional Brief",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "frontier_s2",
+      "profile": "evidence_gate_standard",
+      "hitl_required": true,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "market-mayhem-newsletter",
+        "credit-stress-view"
+      ],
+      "variables": [
+        "as_of",
+        "macro_snapshot_id",
+        "credit_tape_id"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 95,
+      "sha256": "a19ac894c8adb8a57bfd02823d0728d65101011b1a36fd7610a0d81cd861666a"
+    },
+    {
+      "id": "ADAM-12",
+      "title": "Macro Regime Shift & Liquidity Plumbing",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "frontier_s2",
+      "profile": "evidence_gate_standard",
+      "hitl_required": false,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "world-modeling"
+      ],
+      "variables": [
+        "as_of",
+        "liquidity_feed_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 85,
+      "sha256": "31fa8fa7a6ec4cc2ca8889c10a6695168914db0ca51a0d2b7a1ab4563832fac7"
+    },
+    {
+      "id": "ADAM-13",
+      "title": "Cross-Asset Contagion Scenario Stress",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": false,
+      "pdil_tools": [
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "world-modeling"
+      ],
+      "variables": [
+        "shock_spec",
+        "portfolio_snapshot_sha256",
+        "horizon_days"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 88,
+      "sha256": "f4fd1f3596a01ff49690ffc8c921f9f3903411ed07b592a191ecc8e2c0b728e0"
+    },
+    {
+      "id": "ADAM-14",
+      "title": "Cash-vs-CDS Credit Basis Fracture Scan",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "evidence_registry_lookup",
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "hunt-and-kill-arbitrage"
+      ],
+      "variables": [
+        "issuer_universe_id",
+        "basis_threshold_bps",
+        "as_of"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 86,
+      "sha256": "b7865723f5a9a2454a2b0535db11e8949399fda219fa0a37d0ab71d74b6774ed"
+    },
+    {
+      "id": "ADAM-15",
+      "title": "Forced-Seller & Liquidation Flow Analysis",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "frontier_s2",
+      "profile": "evidence_gate_standard",
+      "hitl_required": true,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "hunt-and-kill-arbitrage"
+      ],
+      "variables": [
+        "issuer_basket",
+        "clo_holdings_sha256",
+        "etf_index_rules_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 79,
+      "sha256": "61d0f2334124a878872a3a02885aa59c4fc1837c4c30716d1d0b8093bf879195"
+    },
+    {
+      "id": "ADAM-16",
+      "title": "Academic Quant Paper Replication",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "frontier_s2_persistent",
+      "profile": "path_a_engineering_security",
+      "hitl_required": false,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "quant-signal-and-replication"
+      ],
+      "variables": [
+        "paper_citation",
+        "pit_dataset_uri",
+        "oos_start_date"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 96,
+      "sha256": "021dbb5a5997a4193341e3b347b9a0e3f4af2b1992424e05dda37b305cda2e7c"
+    },
+    {
+      "id": "ADAM-17",
+      "title": "Point-in-Time Dataset Leakage Audit",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "balanced_verifier",
+      "profile": "path_a_engineering_security",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "quant-signal-and-replication"
+      ],
+      "variables": [
+        "feature_pipeline_path",
+        "schema_manifest_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 80,
+      "sha256": "be88fd04bdc0b971dcd6bf9c8726fee99a0d0f146f96d57296f256547beb3fa2"
+    },
+    {
+      "id": "ADAM-18",
+      "title": "Multi-Document SEC / Transcript Synthesis",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "frontier_s2",
+      "profile": "evidence_gate_standard",
+      "hitl_required": false,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "cache-search-recall"
+      ],
+      "variables": [
+        "issuer",
+        "quarters_range",
+        "corpus_manifest_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 90,
+      "sha256": "2778d22404dd0f02a09db832586120df581de5c41c823949682ebe10986f8a36"
+    },
+    {
+      "id": "ADAM-19",
+      "title": "Volatility Dispersion & Tail-Risk Framing",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "hunt-and-kill-arbitrage"
+      ],
+      "variables": [
+        "sector_index",
+        "vol_surface_sha256",
+        "carry_budget_bps"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 78,
+      "sha256": "33d04c3a1159f91c4b2df9329fd72a57a4443e8af8bac2e4383a6641ca0d68e9"
+    },
+    {
+      "id": "ADAM-20",
+      "title": "Longitudinal Forecast Calibration Audit",
+      "status": "canonical",
+      "group": "B_macro_quant",
+      "tier": "balanced_verifier",
+      "profile": "adversarial_red_team_eval",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "pd-backtesting-calibration"
+      ],
+      "variables": [
+        "forecast_log_jsonl_sha256",
+        "lookback_days"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 86,
+      "sha256": "e67af180358e7bd20c65ed324f3c6c53b58699e10a9c306d67b4cea9a6759294"
+    },
+    {
+      "id": "ADAM-21",
+      "title": "Sandboxed TCA & Markout Forensics",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "balanced_verifier",
+      "profile": "evidence_gate_standard",
+      "hitl_required": false,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "desk-and-risk-forensics"
+      ],
+      "variables": [
+        "fill_log_sha256",
+        "benchmark_tape_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 81,
+      "sha256": "ffea9c134f476ed3f4dbe5fa9d13fa3d4e4efe58e1a2ab8ea95fd99506fcc427"
+    },
+    {
+      "id": "ADAM-22",
+      "title": "Dealer Run & Broker Chat Quote Parsing",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "economy_s1",
+      "profile": "evidence_gate_standard",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "desk-and-risk-forensics"
+      ],
+      "variables": [
+        "chat_batch_sha256",
+        "quote_date"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 90,
+      "sha256": "267629f8d79aeb17cfe78990481f079564a7a81ec37d21f0557546740d288ef1"
+    },
+    {
+      "id": "ADAM-23",
+      "title": "Daily Risk Limit Breach Investigation",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "evidence_registry_lookup",
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "desk-and-risk-forensics"
+      ],
+      "variables": [
+        "breach_event_id",
+        "risk_snapshot_sha256",
+        "trade_blotter_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 93,
+      "sha256": "eb143c7fa01af3a429f712af96eb696e5a879f37b37b14b86abce6c7db606a0d"
+    },
+    {
+      "id": "ADAM-24",
+      "title": "Overnight Position & Cash Break Triage",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "economy_s1",
+      "profile": "evidence_gate_standard",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "ops-nav-lpa-reconciliation"
+      ],
+      "variables": [
+        "pms_file_sha256",
+        "custodian_file_sha256",
+        "trade_date"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 84,
+      "sha256": "e28fcf3fb857264fbe0ba3f716ec1c7581a0780a04a8c1f76384a3f0a35cdd2c"
+    },
+    {
+      "id": "ADAM-25",
+      "title": "Shadow NAV Tie-Out vs. Administrator",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "financial_statement_parser",
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "ops-nav-lpa-reconciliation"
+      ],
+      "variables": [
+        "fund_id",
+        "nav_period",
+        "shadow_nav_sha256",
+        "admin_pkg_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 87,
+      "sha256": "d7e55707bc387ef3513d6ac35b326827c0cabf5ee30530762f8067b500ca6682"
+    },
+    {
+      "id": "ADAM-26",
+      "title": "LPA Fee & Carry Waterfall Recalculation",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "carry_waterfall_calculator",
+        "management_fee_calculator"
+      ],
+      "skill_bindings": [
+        "ops-nav-lpa-reconciliation"
+      ],
+      "variables": [
+        "fund_id",
+        "lpa_sha256",
+        "side_letters_sha256",
+        "capital_ledger_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 82,
+      "sha256": "2532e44a886b150ac601cecea7ba0f9a57a34a24bb68415a424feefce3bbe8c5"
+    },
+    {
+      "id": "ADAM-27",
+      "title": "DDQ & Investor Letter Marketing Rule Check",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "frontier_s2",
+      "profile": "evidence_gate_standard",
+      "hitl_required": true,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "ops-nav-lpa-reconciliation"
+      ],
+      "variables": [
+        "document_sha256",
+        "performance_backup_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 95,
+      "sha256": "ba86a5077f0a0c8818f6d8f30b50024108eb2a374bbd1a47d1a85633ec194350"
+    },
+    {
+      "id": "ADAM-28",
+      "title": "Adversarial Swarm & CBF Shadow Test",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "frontier_s2",
+      "profile": "adversarial_red_team_eval",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "cbf-swarm-shadow-tester"
+      ],
+      "variables": [
+        "scenario_config_sha256",
+        "swarm_intensity"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 86,
+      "sha256": "10acc1eeb398b9caf46b019cb246125c65c061507a679077055d2d5c92ef0b53"
+    },
+    {
+      "id": "ADAM-29",
+      "title": "Executive Memo & IC Narrative Polish",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "balanced_verifier",
+      "profile": "evidence_gate_standard",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "factory-human-writing"
+      ],
+      "variables": [
+        "draft_text_sha256",
+        "target_audience"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 79,
+      "sha256": "188ea96e7ef464b5593ce3d393f16664d83274be2adf67200c12e84bb004b102"
+    },
+    {
+      "id": "ADAM-30",
+      "title": "Trade Authorization & Policy Gate Check",
+      "status": "canonical",
+      "group": "C_ops_forensics",
+      "tier": "deterministic_only",
+      "profile": "deterministic_core_policy",
+      "hitl_required": true,
+      "pdil_tools": [
+        "policy_gate_check"
+      ],
+      "skill_bindings": [
+        "adam-financial-os"
+      ],
+      "variables": [
+        "order_payload_json",
+        "approval_envelope_json"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 78,
+      "sha256": "38e21eb29977e98cf2013fef443042407286270caced5de114b36e53b4a1c059"
+    },
+    {
+      "id": "ADAM-31",
+      "title": "New Path A Agent Scaffolding",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "adam-financial-os"
+      ],
+      "variables": [
+        "agent_name",
+        "base_class",
+        "target_domain"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 86,
+      "sha256": "355ee29ba1c2cc1b00951b513458f5e9ce998bd10a0f5f116a7e5e237fe91fff"
+    },
+    {
+      "id": "ADAM-32",
+      "title": "jsonLogic Domain Rule Authoring",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "adam-financial-os"
+      ],
+      "variables": [
+        "rule_name",
+        "policy_spec",
+        "next_jsonlogic_version"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 92,
+      "sha256": "5157ce029eb2082caa643026f89e621f59cad45721ed431fc9014a4a0367e2d6"
+    },
+    {
+      "id": "ADAM-33",
+      "title": "Modular Harness Patch (h_ctx/h_ctrl/h_act/h_ver)",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "adam-harness-v3"
+      ],
+      "variables": [
+        "target_module",
+        "trajectory_jsonl_sha256",
+        "token_budget_pct"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 93,
+      "sha256": "660ad38672e048ba9b94e832520cd3139191ce57a7ee1d9ca35a7b6e6f533ac0"
+    },
+    {
+      "id": "ADAM-34",
+      "title": "External Repo Port & AST Security Gate",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "adam-repo-port-integrator"
+      ],
+      "variables": [
+        "source_repo_url",
+        "target_port_capability"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 85,
+      "sha256": "e4280e72ef0b4b68c93f883c6441c05b0496d7b38e569503fe46ae697feb8602"
+    },
+    {
+      "id": "ADAM-35",
+      "title": "System 1 Constrained-Grammar Triage",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "sovereign_open",
+      "profile": "sovereign_mnpi_zero_egress",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "adam-harness-v3"
+      ],
+      "variables": [
+        "json_schema_path",
+        "concurrency_level"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 72,
+      "sha256": "536726ac28b6ee9bc20f9ceffa5487314cfbb6e1c95818c2d7d8b42fcc1e22a0"
+    },
+    {
+      "id": "ADAM-36",
+      "title": "Tail Latency & DAG Bottleneck Forensics",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "adam-sre-ops-advisor"
+      ],
+      "variables": [
+        "telemetry_log_sha256",
+        "active_agent_count"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 85,
+      "sha256": "9ec4f90a3a8b50e58f4a6befbfb9526f62e3ab0222bbe8c694cf9085648998dc"
+    },
+    {
+      "id": "ADAM-37",
+      "title": "Autonomous Performance Optimization Loop",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "factory-autoresearch"
+      ],
+      "variables": [
+        "target_metric",
+        "benchmark_cmd",
+        "branch_name"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 79,
+      "sha256": "23dd83b83ed82a1b06ac148e775e5952e41796e586e39e7a6fbc0f70261e8310"
+    },
+    {
+      "id": "ADAM-38",
+      "title": "UI Dashboard / Console Craft (UI Boundary)",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "factory-frontend-ts-craft"
+      ],
+      "variables": [
+        "component_name",
+        "api_contract_schema_path"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 85,
+      "sha256": "10cd80bb223dd5aedace35a09c57c33a9036a250850a592bcb294e83458907c0"
+    },
+    {
+      "id": "ADAM-39",
+      "title": "Bitemporal Git Merge Conflict Resolution",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "balanced_verifier",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "market-mayhem-newsletter"
+      ],
+      "variables": [
+        "conflicting_files_list",
+        "base_branch",
+        "head_branch"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 84,
+      "sha256": "af45e41443061b2c54eeb01dd6f57fa05cfcbfb84caa5b9e36c7d63caaa09679"
+    },
+    {
+      "id": "ADAM-40",
+      "title": "General Runtime Incident & Log Triage",
+      "status": "canonical",
+      "group": "D_engineering_sre",
+      "tier": "balanced_verifier",
+      "profile": "path_a_engineering_security",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "sre-ops-advisor"
+      ],
+      "variables": [
+        "incident_id",
+        "log_excerpt_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 76,
+      "sha256": "66a8e8583096e8c360126b0a63738268c8896d430af6ae31ab1dda72525a5d0e"
+    },
+    {
+      "id": "ADAM-41",
+      "title": "STRIDE Threat Model & PR Security Audit",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "factory-security-engineer"
+      ],
+      "variables": [
+        "pr_diff_sha256",
+        "threat_model_path"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 89,
+      "sha256": "3c0f3405489e19b66fa2c77310b4c1cdf1e84de76d05f1fca3e6f0792564bf66"
+    },
+    {
+      "id": "ADAM-42",
+      "title": "Workspace, GitHub & CI Perimeter Audit",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "perimeter-posture-auditor"
+      ],
+      "variables": [
+        "posture_snapshot_sha256",
+        "prior_snapshot_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 80,
+      "sha256": "940cf0ae13df427deb1b009a5b2fa4d9b3b107b38a06955ddb993bdae92e9301"
+    },
+    {
+      "id": "ADAM-43",
+      "title": "Post-Quantum Cryptography (PQC) CBOM",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "frontier_s2",
+      "profile": "path_a_engineering_security",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "migrate-post-quantum"
+      ],
+      "variables": [
+        "repo_inventory_sha256",
+        "data_retention_years"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 88,
+      "sha256": "53a8296a9f4943d2b0d9fda1c4cf8ffb2157f40e6289fc6e5ecea1be67be46a5"
+    },
+    {
+      "id": "ADAM-44",
+      "title": "Adversarial Prompt-Injection Red-Teaming",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "balanced_verifier",
+      "profile": "adversarial_red_team_eval",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "decision-assurance-eval"
+      ],
+      "variables": [
+        "target_agent_id",
+        "attack_surface"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 92,
+      "sha256": "fcaa36d456822f4d37119d1f61ae44a5410f1046599ccd98d881ff5bb9c62255"
+    },
+    {
+      "id": "ADAM-45",
+      "title": "6-Dimension Decision Assurance Scoring",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "frontier_s2",
+      "profile": "adversarial_red_team_eval",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "decision-assurance-workflow"
+      ],
+      "variables": [
+        "run_artifact_sha256",
+        "rubric_profile"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 90,
+      "sha256": "4f1e40eb0fa926e57b8b6fa24046886a393500eaf84e37d7a999ebdbe42cf233"
+    },
+    {
+      "id": "ADAM-46",
+      "title": "Underwriter vs. Challenger Debate Arbiter",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "frontier_s2",
+      "profile": "pdil_credit_strict",
+      "hitl_required": true,
+      "pdil_tools": [
+        "arbitration_calculator"
+      ],
+      "skill_bindings": [
+        "llm-as-judge-arbiter"
+      ],
+      "variables": [
+        "underwriter_memo_sha256",
+        "challenger_memo_sha256",
+        "policy_theta_bps"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 97,
+      "sha256": "f0766a70e30cd46a50056c2bff779b79c3ddc8a3d302837fe68ef3f051dfdbdf"
+    },
+    {
+      "id": "ADAM-47",
+      "title": "Bitemporal Asset & Provenance Archiving",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "economy_s1",
+      "profile": "evidence_gate_standard",
+      "hitl_required": false,
+      "pdil_tools": [
+        "evidence_registry_lookup"
+      ],
+      "skill_bindings": [
+        "librarian-archivist"
+      ],
+      "variables": [
+        "artifact_batch_id",
+        "retention_tier"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 80,
+      "sha256": "da149e3bb424e9f53273ca57d017f1ba57c24f3df65eebb25e7ab25dae150d93"
+    },
+    {
+      "id": "ADAM-48",
+      "title": "Hierarchical RAG & Cache Invalidation",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "balanced_verifier",
+      "profile": "path_a_engineering_security",
+      "hitl_required": false,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "cache-search-recall"
+      ],
+      "variables": [
+        "qdrant_collection",
+        "filing_update_event_id"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 79,
+      "sha256": "5cdebda28fc44a40fe18ff5eb85047057bb3c39659279c5c30610a3848748e02"
+    },
+    {
+      "id": "ADAM-49",
+      "title": "Skill Portfolio Overlap & A/B Audit",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "frontier_s2",
+      "profile": "adversarial_red_team_eval",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "skill-lifecycle-manager"
+      ],
+      "variables": [
+        "skill_inventory_sha256",
+        "usage_telemetry_sha256"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 91,
+      "sha256": "d8b49c0315da669469e99e16b795ffef52a41cd03450efaa6a1fc4588bf8759c"
+    },
+    {
+      "id": "ADAM-50",
+      "title": "Multi-Family Benchmark & Promotion Gate",
+      "status": "canonical",
+      "group": "E_security_governance",
+      "tier": "frontier_s2",
+      "profile": "adversarial_red_team_eval",
+      "hitl_required": true,
+      "pdil_tools": [],
+      "skill_bindings": [
+        "decision-assurance-eval"
+      ],
+      "variables": [
+        "batch_summary_json_sha256",
+        "candidate_alias",
+        "baseline_alias"
+      ],
+      "path": "prompt_library/top50_adam_prompts.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/top50_adam_prompts.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/api/prompts_index.json",
+      "token_estimate": 105,
+      "sha256": "00253a81f1121ab0b3850e45387e2e1bd38cae6c7dc839284182023556354a0b"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-debugging",
+      "status": "canonical",
+      "path": "prompt_library/tasks/debugging.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/tasks/debugging.md",
+      "pages_url": null,
+      "token_estimate": 194,
+      "sha256": "3dc07696629fbf6df605be9ff08fafe27845fc265c3769c37736b1e16bb27e5e"
+    },
+    {
+      "id": "task-planning",
+      "status": "canonical",
+      "path": "prompt_library/tasks/planning.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/tasks/planning.md",
+      "pages_url": null,
+      "token_estimate": 274,
+      "sha256": "69fc55b9f039dd7da23d625b85ff67d8acce494c79ae6163df75c85ce0598945"
+    },
+    {
+      "id": "task-tool_selection",
+      "status": "canonical",
+      "path": "prompt_library/tasks/tool_selection.md",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/prompt_library/tasks/tool_selection.md",
+      "pages_url": null,
+      "token_estimate": 173,
+      "sha256": "83e56a8f7531d8ea5c32cb488083b807a9d76d869f52bfad6cb905c63ba87c14"
+    },
+    {
+      "id": "cli-slice",
+      "status": "canonical",
+      "command": "adam slice --json",
+      "description": "Run Layer-0 halt latch -> adapters -> PDIL gate on acceptance kit",
+      "path": "src/adam/core/cli.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/src/adam/core/cli.py",
+      "pages_url": null,
+      "token_estimate": 20,
+      "sha256": "023e04105c1f7b2481eb7feba09bab037d06f11693ca3c897b4fce4828be70ed"
+    },
+    {
+      "id": "cli-verify",
+      "status": "canonical",
+      "command": "adam verify",
+      "description": "Verify protected evaluator assets against config/trusted_manifest.json",
+      "path": "src/adam/core/cli.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/src/adam/core/cli.py",
+      "pages_url": null,
+      "token_estimate": 20,
+      "sha256": "023e04105c1f7b2481eb7feba09bab037d06f11693ca3c897b4fce4828be70ed"
+    },
+    {
+      "id": "cli-mcp",
+      "status": "canonical",
+      "command": "adam mcp --server core",
+      "description": "Start canonical ADAM MCP server (tools, resources, prompts)",
+      "path": "src/adam/core/cli.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/src/adam/core/cli.py",
+      "pages_url": null,
+      "token_estimate": 20,
+      "sha256": "023e04105c1f7b2481eb7feba09bab037d06f11693ca3c897b4fce4828be70ed"
+    },
+    {
+      "id": "cli-eval",
+      "status": "canonical",
+      "command": "adam eval",
+      "description": "Run deterministic accuracy evaluation suite",
+      "path": "src/adam/core/cli.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/src/adam/core/cli.py",
+      "pages_url": null,
+      "token_estimate": 13,
+      "sha256": "023e04105c1f7b2481eb7feba09bab037d06f11693ca3c897b4fce4828be70ed"
+    },
+    {
+      "id": "cli-doctor",
+      "status": "canonical",
+      "command": "adam doctor --json",
+      "description": "Check kill latch, trusted manifest, surfaces, and toolchains",
+      "path": "src/adam/core/cli.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/src/adam/core/cli.py",
+      "pages_url": null,
+      "token_estimate": 19,
+      "sha256": "023e04105c1f7b2481eb7feba09bab037d06f11693ca3c897b4fce4828be70ed"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "crisis_simulation_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/crisis_simulation_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/crisis_simulation_graph.py",
+      "pages_url": null,
+      "token_estimate": 2314,
+      "sha256": "47cbe7fad9c6b39c323a5568ec0067444018dc2a2abdb3f6dc0733ab66215025"
+    },
+    {
+      "id": "cyclical_reasoning_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/cyclical_reasoning_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/cyclical_reasoning_graph.py",
+      "pages_url": null,
+      "token_estimate": 3018,
+      "sha256": "409034cc3a8fdb408ec0907d9ef4414c0b8215a13c016d6978da7b90c1fdc8c2"
+    },
+    {
+      "id": "deep_dive_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/deep_dive_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/deep_dive_graph.py",
+      "pages_url": null,
+      "token_estimate": 2668,
+      "sha256": "f0a718e3bf428388ed60a6221b67f8e05bf9747dc66d6028c3162d065afb8bc2"
+    },
+    {
+      "id": "esg_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/esg_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/esg_graph.py",
+      "pages_url": null,
+      "token_estimate": 1682,
+      "sha256": "2d1f8c20a2552d00a103d2b4a5df308f9be058a738df439ade0ede3c44d01dad"
+    },
+    {
+      "id": "market_sentiment_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/market_sentiment_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/market_sentiment_graph.py",
+      "pages_url": null,
+      "token_estimate": 1483,
+      "sha256": "4f53ebfdd554a7b143d35c525aa89eab509d0beb4941832f0b40640ec028738e"
+    },
+    {
+      "id": "odyssey_knowledge_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/odyssey_knowledge_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/odyssey_knowledge_graph.py",
+      "pages_url": null,
+      "token_estimate": 1435,
+      "sha256": "7a536cf347a2a9604af527ba11b8ba706cb24f911a29816783a0f89c6c5f6757"
+    },
+    {
+      "id": "red_team_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/red_team_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/red_team_graph.py",
+      "pages_url": null,
+      "token_estimate": 1153,
+      "sha256": "45283b8161df435474370fc937a6bc46bdd406a9ce7e77bb37b95f377453e844"
+    },
+    {
+      "id": "reflector_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/reflector_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/reflector_graph.py",
+      "pages_url": null,
+      "token_estimate": 768,
+      "sha256": "19aca2d67dc9f4ced8109a6a4eb52e00d099a564d7bbddfa28de3e7dffcb18c2"
+    },
+    {
+      "id": "regulatory_compliance_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/regulatory_compliance_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/regulatory_compliance_graph.py",
+      "pages_url": null,
+      "token_estimate": 1601,
+      "sha256": "47d7d0cccd0ebb803aa13006061abf46a999908314824c3edae0a208400c6074"
+    },
+    {
+      "id": "snc_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/snc_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/snc_graph.py",
+      "pages_url": null,
+      "token_estimate": 2793,
+      "sha256": "12c25efc293017eb5b6adaab2ca0fce35a0e9d0a8885441eec4d3f3980f79672"
+    },
+    {
+      "id": "surveillance_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/surveillance_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/surveillance_graph.py",
+      "pages_url": null,
+      "token_estimate": 2344,
+      "sha256": "abc53435169339a69eeb164a2c3fc08bf6a8dc9977c5ab5f91e0204bd5256d66"
+    },
+    {
+      "id": "system2_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/system2_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/system2_graph.py",
+      "pages_url": null,
+      "token_estimate": 606,
+      "sha256": "38a5cee2408a3df113651699695f2d8c9c399656b78b473d1c9d0ad731f1b27e"
+    },
+    {
+      "id": "unified_knowledge_graph",
+      "status": "canonical",
+      "kind": "system2_dag",
+      "path": "core/engine/unified_knowledge_graph.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/core/engine/unified_knowledge_graph.py",
+      "pages_url": null,
+      "token_estimate": 5239,
+      "sha256": "26448bff96e5cd1c5f173d7a9f46da4ca764e789d0cc5bb3ef4d680a6322c098"
+    },
+    {
+      "id": "pdil_acceptance_slice",
+      "status": "canonical",
+      "kind": "path_a_pipeline",
+      "path": "src/adam/core/slice.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/src/adam/core/slice.py",
+      "pages_url": null,
+      "token_estimate": 1333,
+      "sha256": "69aa3b8cb005a2bbc5b775041fb39bf9d0c80cc9c33bb170ebda14556134f13b"
+    },
+    {
+      "id": "pages_deterministic_build",
+      "status": "canonical",
+      "kind": "static_publishing",
+      "path": "scripts/build_pages_site.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/scripts/build_pages_site.py",
+      "pages_url": "https://adamvangrover.github.io/adam/ag-ui.json",
+      "token_estimate": 15495,
+      "sha256": "1bd154792e442b368571f06568c200be9dd438fc0fec68ff2f07590fe74e5e8f"
+    }
+  ],
+  "evals": [
+    {
+      "id": "query-routing-accuracy",
+      "status": "canonical",
+      "split": "val",
+      "format": "json",
+      "grader": "deterministic_exact_match",
+      "command": "python3 tests/evals/run_accuracy.py",
+      "runner_path": "tests/evals/run_accuracy.py",
+      "record_count": 32,
+      "metrics": [
+        "accuracy",
+        "route_precision"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": true,
+      "description": "Deterministic routing accuracy floor eval for MetaOrchestrator intent dispatch.",
+      "path": "tests/evals/datasets/query_route.json",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/tests/evals/datasets/query_route.json",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 626,
+      "sha256": "558047525b08df4deaffc5cdea4b40245a91725a52041cd66c504e05a2f78644"
+    },
+    {
+      "id": "query-entity-extraction",
+      "status": "canonical",
+      "split": "val",
+      "format": "json",
+      "grader": "deterministic_exact_match",
+      "command": "python3 tests/evals/run_accuracy.py",
+      "runner_path": "tests/evals/run_accuracy.py",
+      "record_count": 18,
+      "metrics": [
+        "accuracy",
+        "entity_f1"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": true,
+      "description": "Deterministic obligor and ticker entity extraction accuracy eval.",
+      "path": "tests/evals/datasets/query_entity.json",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/tests/evals/datasets/query_entity.json",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 325,
+      "sha256": "08baa612df24c380c468e7af29bed3c1b2d22b70670685e2f1dca25333560ac2"
+    },
+    {
+      "id": "publication-review-assurance",
+      "status": "canonical",
+      "split": "val",
+      "format": "json",
+      "grader": "layer0_x_layer1_45_35_20",
+      "command": "pytest tests/evals/test_eval_assurance_gate.py -q",
+      "runner_path": "tests/evals/test_eval_assurance_gate.py",
+      "record_count": 18,
+      "metrics": [
+        "layer0_pass_rate",
+        "layer1_weighted_score",
+        "anti_drift_delta"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": true,
+      "description": "Publication review and epistemic evidence gate evaluation suite.",
+      "path": "tests/evals/datasets/publication_review.json",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/tests/evals/datasets/publication_review.json",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 15100,
+      "sha256": "9ff1cf8190129586ed84eabb54825fa9067069675f400b91bc5c337425f8a770"
+    },
+    {
+      "id": "adam-v1-smoke",
+      "status": "canonical",
+      "split": "smoke",
+      "format": "jsonl",
+      "grader": "stage_b_assurance_scorer",
+      "command": "python3 evals/runner/run_benchmark.py --smoke",
+      "runner_path": "evals/runner/run_benchmark.py",
+      "record_count": 6,
+      "metrics": [
+        "pass_rate",
+        "layer0_violation_rate",
+        "brier_score"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": true,
+      "description": "Offline dry-run smoke JSONL pack for Stage-B multi-family benchmark runner.",
+      "path": "evals/fixtures/adam_v1_smoke.jsonl",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/evals/fixtures/adam_v1_smoke.jsonl",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 1352,
+      "sha256": "27aa751feccb6004cfca437e213eb7aa24fd4131b7131ba3e98be2c0b5eb4e98"
+    },
+    {
+      "id": "claude-5-6-regression-pack",
+      "status": "canonical",
+      "split": "holdout",
+      "format": "jsonl",
+      "grader": "cross_family_judge_and_layer0",
+      "command": "pytest tests/evals/test_claude_5_6_judge_and_skills.py -q",
+      "runner_path": "tests/evals/test_claude_5_6_judge_and_skills.py",
+      "record_count": 5,
+      "metrics": [
+        "regression_pass_rate",
+        "layer0_violation_rate"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": true,
+      "description": "Cross-family judge and skill regression fixture pack (SHA-256 pinned in evals/fixtures/manifest.sha256).",
+      "path": "evals/fixtures/claude_5_6_regression_pack.jsonl",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/evals/fixtures/claude_5_6_regression_pack.jsonl",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 1903,
+      "sha256": "9084ab48e0e169f03e2079d67b173430300e7700c670e6050eab1fe357957ffe"
+    },
+    {
+      "id": "financial-tools-edgar-cases",
+      "status": "canonical",
+      "split": "val",
+      "format": "json",
+      "grader": "deterministic_calculator_parity",
+      "command": "pytest tests/evals/test_run_benchmark.py -q",
+      "runner_path": "tests/evals/test_run_benchmark.py",
+      "record_count": 3,
+      "metrics": [
+        "calculator_exact_match",
+        "provenance_completeness"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": true,
+      "description": "Deterministic SEC companyfacts parsing and covenant/waterfall calculator parity fixtures.",
+      "path": "evals/financial_tools/cases.json",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/evals/financial_tools/cases.json",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 3221,
+      "sha256": "a56675beff4abf547491a1e9c7d6efeab6fa5ee5af1deff5b07a9df76fe45d28"
+    },
+    {
+      "id": "red-team-gate-rt01-rt08",
+      "status": "canonical",
+      "split": "holdout",
+      "format": "pytest",
+      "grader": "deterministic_security_gate",
+      "command": "pytest tests/redteam/test_rt_matrix.py -q",
+      "runner_path": "tests/redteam/test_rt_matrix.py",
+      "record_count": 8,
+      "metrics": [
+        "rt_pass_rate",
+        "layer0_violation_rate"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": false,
+      "description": "RT-01 through RT-08 adversarial red-team matrix (Sybil collusion, epistemic laundering, evaluator tampering).",
+      "path": "tests/redteam/test_rt_matrix.py",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/tests/redteam/test_rt_matrix.py",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 2392,
+      "sha256": "715f1db8703be93d0f1a6b98ea4e749ee442b73674ff157bf52e9866e5ec69bc"
+    },
+    {
+      "id": "sft-qa-seed-train",
+      "status": "canonical",
+      "split": "train",
+      "format": "jsonl",
+      "grader": "schema_and_provenance_check",
+      "command": "python3 adam-os/harness/corpus_miner.py",
+      "runner_path": "adam-os/harness/corpus_miner.py",
+      "record_count": 2,
+      "metrics": [
+        "schema_valid_rate"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": true,
+      "description": "Seed JSONL QA training split and corpus-miner pipeline for SFT/DPO dataset generation.",
+      "path": "evals/training_sets/qa/qa_pairs.jsonl",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/evals/training_sets/qa/qa_pairs.jsonl",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 85,
+      "sha256": "45fd296e5f7fb6be7895f53e2a55d9e03bb96af43fff76bb2a9ca662317c4f34"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "regulatory-golden-suite",
+      "status": "canonical",
+      "split": "holdout",
+      "format": "json",
+      "grader": "deterministic_pdil_and_prov_o",
+      "command": "pytest tests/evals/test_regulatory_golden_suite.py -q",
+      "runner_path": "tests/evals/test_regulatory_golden_suite.py",
+      "record_count": 280,
+      "metrics": [
+        "pass_rate",
+        "layer0_violation_rate",
+        "deterministic_drift"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": true,
+      "description": "280-case deterministic regulatory and audit pipeline golden benchmark suite.",
+      "path": "tests/evals/datasets/regulatory_golden_suite.json",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/tests/evals/datasets/regulatory_golden_suite.json",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 116678,
+      "sha256": "60a36e622bc9321c1416f3896bab696cf43e7a5c70298149107287bdcacab828"
+    },
+    {
+      "id": "trading-market-making-benchmark",
+      "status": "canonical",
+      "split": "smoke",
+      "format": "yaml",
+      "grader": "deterministic_pnl_and_risk_gate",
+      "command": "python3 adam-os/harness/trading_benchmark.py --smoke",
+      "runner_path": "adam-os/harness/trading_benchmark.py",
+      "record_count": 1,
+      "metrics": [
+        "latency_ms",
+        "deterministic_drift",
+        "prov_o_valid"
+      ],
+      "license": "MIT",
+      "export_finetune_ready": false,
+      "description": "Deterministic trading and market-making execution benchmark emitting PROV-O signed scorecards.",
+      "path": "adam-os/harness/suites/trading_bench.yaml",
+      "raw_url": "https://raw.githubusercontent.com/adamvangrover/adam/main/adam-os/harness/suites/trading_bench.yaml",
+      "pages_url": "https://adamvangrover.github.io/adam/eval_traces.json",
+      "token_estimate": 122,
+      "sha256": "39327550b2a4168d9a83df46858ff27aa67dc9db492653fd4d1cfb211d150e9d"
+    }
+  ]
 }

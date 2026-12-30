@@ -1,5 +1,12 @@
 # Meta Muse & Muse Spark Guidelines — AFOS v30.1 Operational Standards
 
+<!-- adam:canonical-boot:start -->
+> **Canonical Boot Chain (v30.next-sprint0):** `LLM_README.md -> AGENTS.md -> CONSTITUTION.md -> AGENT_CATALOG.md`
+> **Single-Fetch Manifest (Path A only; `lab/` excluded by default):** `adam.manifest.json` ([Pages](https://adamvangrover.github.io/adam/adam.manifest.json) | [llms.txt](https://adamvangrover.github.io/adam/llms.txt))
+> **Canonical MCP Server:** `adam mcp --server core` (`server/mcp_server.py`, schemas in `mcp.json`) | **Skills:** `.agents/skills/` (mirrored to `.claude/skills/`, `.devin/skills/`)
+<!-- adam:canonical-boot:end -->
+
+
 ## 1. Overview & Context
 This specification outlines operational standards for **Meta Muse** and **Muse Spark** closed-weights reasoning models interacting with the **ADAM Financial Operating System (AFOS v30.1)**.
 

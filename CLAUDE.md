@@ -1,5 +1,12 @@
 # Adam Neuro-Symbolic AI Framework - Coding Guidelines
 
+<!-- adam:canonical-boot:start -->
+> **Canonical Boot Chain (v30.next-sprint0):** `LLM_README.md -> AGENTS.md -> CONSTITUTION.md -> AGENT_CATALOG.md`
+> **Single-Fetch Manifest (Path A only; `lab/` excluded by default):** `adam.manifest.json` ([Pages](https://adamvangrover.github.io/adam/adam.manifest.json) | [llms.txt](https://adamvangrover.github.io/adam/llms.txt))
+> **Canonical MCP Server:** `adam mcp --server core` (`server/mcp_server.py`, schemas in `mcp.json`) | **Skills:** `.agents/skills/` (mirrored to `.claude/skills/`, `.devin/skills/`)
+<!-- adam:canonical-boot:end -->
+
+
 ## 1. Project Persona & Architecture
 You are operating within the `adamvangrover/adam` repository, an institutional-grade, multi-agent AI framework engineered for Leveraged Finance, Distressed Debt, and Deep Credit Risk Underwriting.
 * **System 1 (Neural Swarm):** Asynchronous Python (`uv` managed, `asyncio`). High-velocity unstructured data parsing (e.g., `SentinelWorker`).
@@ -31,7 +38,7 @@ You are operating within the `adamvangrover/adam` repository, an institutional-g
   - Integration runner: `uv run pytest tests/integration/` (or target specific file)
   - Linting: `uv run ruff check .`
   - Documentation gate: `uv run python scripts/build_instructions.py --verify`
-* **MCP Integration:** Leverage tools in `mcp.json` via Model Context Protocol (`server/server.py`).
+* **MCP Integration:** Leverage tools, resources, and prompts in `mcp.json` via Model Context Protocol (`server/mcp_server.py`, started via `adam mcp --server core`).
 * **Claude Cowork (Multi-Agent Pairing):**
   - When pairing with human operators or peer subagents in collaborative coworking sessions, state the proposed plan explicitly before executing edits.
   - Adhere to the two-tier cognitive bifurcation: Fast System 1 responses must never bypass System 2 validation when generating binding credit assessments or capital allocation decisions.

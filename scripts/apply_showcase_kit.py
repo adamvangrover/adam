@@ -45,8 +45,10 @@ def _html_tag(tag: str, entry: dict, page: Path, root: Path) -> str:
 
 
 def apply(page: Path, entry: dict, root: Path) -> str | None:
-    """Return the updated page text, or None when the page has no <html>/</head> to anchor on."""
+    """Return the updated page text, or None when the page is an AFOS canonical surface or lacks <html>/</head>."""
     text = page.read_text(encoding="utf-8")
+    if "data-afos-layer=" in text or str(entry.get("path", "")).startswith("templates/"):
+        return None
     head_end = text.lower().find("</head>")
     tag = _HTML_TAG_RE.search(text)
     if head_end < 0 or not tag:

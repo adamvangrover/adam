@@ -894,6 +894,8 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             "site_map.json",
             "eval_traces.json",
             "ag-ui.json",
+            "adam.manifest.json",
+            "api/evals_registry.json",
             ".well-known/agent.json",
             "llms.txt",
             "llms-full.txt",
@@ -1075,6 +1077,8 @@ def generate_ag_ui_manifest(
             "llmsTxt": "llms.txt",
             "llmsFullTxt": "llms-full.txt",
             "agentCard": ".well-known/agent.json",
+            "adamManifest": "adam.manifest.json",
+            "evalsRegistry": "api/evals_registry.json",
         },
         "featuredSurfaces": site_map.get("featured", {}),
     }
@@ -1095,6 +1099,8 @@ def generate_ag_ui_manifest(
         },
         "manifests": {
             "agUi": f"{BASE_PATH}ag-ui.json",
+            "adamManifest": f"{BASE_PATH}adam.manifest.json",
+            "evalsRegistry": f"{BASE_PATH}api/evals_registry.json",
             "siteMap": f"{BASE_PATH}site_map.json",
             "evalTraces": f"{BASE_PATH}eval_traces.json",
             "llmsTxt": f"{BASE_PATH}llms.txt",
@@ -1105,10 +1111,20 @@ def generate_ag_ui_manifest(
         json.dumps(agent_card, indent=2, sort_keys=sort_keys) + "\n", encoding="utf-8"
     )
 
+    manifest_src = repo / "adam.manifest.json"
+    if manifest_src.is_file():
+        (out / "adam.manifest.json").write_text(manifest_src.read_text(encoding="utf-8"), encoding="utf-8")
+    evals_reg_src = repo / "evals" / "registry.json"
+    if evals_reg_src.is_file():
+        (out / "api").mkdir(parents=True, exist_ok=True)
+        (out / "api" / "evals_registry.json").write_text(evals_reg_src.read_text(encoding="utf-8"), encoding="utf-8")
+
     llms_src = repo / "llms.txt"
     llms_base = llms_src.read_text(encoding="utf-8").rstrip() if llms_src.is_file() else "# ADAM OS"
     pages_addendum = (
         "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
+        f"- Unified Hot-Load Capability Manifest (Path A): `{BASE_PATH}adam.manifest.json`\n"
+        f"- Canonical Eval & Benchmark Registry: `{BASE_PATH}api/evals_registry.json`\n"
         f"- AG-UI Manifest (`ag-ui/1.0`, deterministic PDIL tools): `{BASE_PATH}ag-ui.json`\n"
         f"- A2A Agent Card: `{BASE_PATH}.well-known/agent.json`\n"
         f"- Full Machine Inventory (`llms-full.txt`): `{BASE_PATH}llms-full.txt`\n"
