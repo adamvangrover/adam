@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "UNH",
   "entity_name": "UnitedHealth Group Incorporated",
   "cik": "0000731766",
+  "sic": "6324",
+  "sic_description": "Hospital & Medical Service Plans",
   "sector": "Healthcare",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,14 +13,29 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 77681.0,
+    "yahoo_debt_m": 74331.0,
+    "reconciled_debt_m": 77681.0,
+    "edgar_ebitda_m": 23325.0,
+    "yahoo_ebitda_m": 28903.0,
+    "reconciled_ebitda_m": 23325.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 353.85,
-    "change_1d_pct": 0.69,
+    "change_1d_pct": -0.38,
+    "return_3m_pct": -3.6,
+    "return_12m_pct": 6.53,
+    "max_drawdown_1y_pct": -27.29,
+    "vol_1y_ann": 0.3653,
+    "beta_1y_realized": 0.33,
     "fifty_two_week_low": 255.97,
     "fifty_two_week_high": 461.62,
     "market_cap_usd_m": 317056.68,
-    "enterprise_value_usd_m": 362838.68,
+    "enterprise_value_usd_m": 366188.68,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 447567.0,
-      "operating_income": 18964.0,
-      "da": 4361.0,
       "ebitda": 23325.0,
+      "operating_income": 18964.0,
       "net_income": 12056.0,
       "interest_expense": 4002.0,
-      "operating_cash_flow": 19697.0,
-      "capex": 3622.0,
       "fcf": 16075.0,
-      "cash_and_st_investments": 28549.0,
-      "total_debt": 74331.0,
-      "net_debt": 45782.0,
-      "stockholders_equity": 104129.0
+      "cash": 28549.0,
+      "short_term_debt": 5617.0,
+      "long_term_debt": 68714.0,
+      "total_debt": 77681.0,
+      "net_debt": 49132.0,
+      "equity": 104129.0,
+      "total_assets": 312782.0,
+      "current_assets": 85595.0,
+      "current_liabilities": 115835.0,
+      "total_liabilities": 207237.0,
+      "retained_earnings": 102021.0,
+      "shares": 896.02
     },
     "shares_millions": 896.02,
     "revenue_cagr_3y": 0.1135,
@@ -69,75 +91,314 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 5.21,
-    "fcf_margin_pct": 3.59,
-    "gross_leverage_x": 3.19,
-    "net_leverage_x": 1.96,
+    "gross_leverage_x": 3.33,
+    "net_leverage_x": 2.11,
     "interest_coverage_x": 5.83,
-    "fcf_to_debt_pct": 21.63,
-    "roe_pct": 11.58,
-    "credit_score": 62.5,
-    "shadow_rating": "BBB+",
-    "shadow_pd_1y_bps": 24.0,
-    "lgd_assumed": 0.38,
-    "fair_spread_bps": 54.1,
+    "fcf_to_debt_pct": 20.69,
+    "roe_pct": 15.77,
+    "shadow_rating": "A-",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 22,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 52.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 3,
+        "frp": 3,
+        "anchor_rating": "BBB+",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 2.44,
+        "zone": "GREY",
+        "implied_rating": "BB"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 39974.0,
+        "asset_value_m": 355065.9,
+        "asset_vol_ann": 0.3262,
+        "distance_to_default": 6.69,
+        "edf_1y_bps": 8.0,
+        "implied_rating": "AA-"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "A+",
+        "moodys": "A2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": -2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BBB+",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "A-"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 7.69,
-    "cost_of_equity_pct": 8.42,
-    "growth_y1_pct": 11.35,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 6.9,
+    "cost_of_equity_pct": 7.47,
+    "beta_used": 0.54,
+    "growth_near_pct": 5.47,
     "terminal_growth_pct": 3.0,
-    "peer_multiple": 13.5,
-    "ev_ebitda_x": 15.56,
-    "pe_ratio_x": 26.3,
-    "pb_ratio_x": 3.04,
-    "dcf_implied_price": 424.71,
-    "comps_implied_price": 300.33,
-    "bear_target_price": 290.02,
-    "target_price": 362.52,
-    "bull_target_price": 442.27,
-    "upside_pct": 2.45,
+    "peer_multiple": 12.22,
+    "dcf_10y_price": 484.42,
+    "comps_price": 280.69,
+    "fwd_pe_price": 332.13,
+    "reverse_dcf_implied_cagr_pct": 0.2,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 365.75,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 1.5,
+      "final_adam_target": 371.24
+    },
+    "bear_target_price": 289.57,
+    "target_price": 371.24,
+    "bull_target_price": 460.34,
+    "upside_pct": 4.91,
     "recommendation": "MARKET_PERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 464.69345,
+      "target_high": 531.0,
+      "target_low": 354.03,
+      "analyst_count": 26,
+      "recommendation_key": "buy",
+      "buy_count": 23,
+      "hold_count": 4,
+      "sell_count": 0,
+      "adam_vs_street_pct": -20.1,
+      "variance_attribution": "More conservative than Street (-20.1% vs. $464.69) due to live DGS10=5.04% WACC (6.9%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 6.69,
+        "wacc_pct": 5.9,
         "prices": {
-          "g=2.5%": 485.7,
-          "g=3.0%": 554.65,
-          "g=3.5%": 645.2
+          "g=2.5%": 578.53,
+          "g=3.0%": 672.7,
+          "g=3.5%": 806.05
         }
       },
       {
-        "wacc_pct": 7.69,
+        "wacc_pct": 6.9,
         "prices": {
-          "g=2.5%": 381.52,
-          "g=3.0%": 424.71,
-          "g=3.5%": 478.2
+          "g=2.5%": 432.75,
+          "g=3.0%": 484.42,
+          "g=3.5%": 551.26
         }
       },
       {
-        "wacc_pct": 8.69,
+        "wacc_pct": 7.9,
         "prices": {
-          "g=2.5%": 311.02,
-          "g=3.0%": 340.46,
-          "g=3.5%": 375.56
+          "g=2.5%": 341.03,
+          "g=3.0%": 373.06,
+          "g=3.5%": 412.35
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "6324",
+      "sic_description": "Hospital & Medical Service Plans",
+      "events_180d": [
+        {
+          "date": "2026-12-15",
+          "form": "8-K",
+          "items": [
+            "7.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0000731766-26-000288"
+        },
+        {
+          "date": "2026-11-09",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000731766-26-000274"
+        },
+        {
+          "date": "2026-10-13",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000731766-26-000255"
+        },
+        {
+          "date": "2026-09-08",
+          "form": "8-K",
+          "items": [
+            "7.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0000731766-26-000205"
+        },
+        {
+          "date": "2026-07-16",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000731766-26-000191"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000731766.json",
+      "source_sha256": "0f48f04bd36804142bee442c949ddd27b8615a6499c4419b5176a2ec2764af3e"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.5,
+      "sentiment_label": "POSITIVE",
+      "headlines": [
+        {
+          "title": "Jim Cramer makes striking call on beaten-down health stock down 44%",
+          "publisher": "TheStreet",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/healthcare/articles/jim-cramer-makes-striking-call-030300451.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Mark Cuban: \u201cWhere You at, FTC?\u201d as He Criticizes UnitedHealth Surgery Partners Bid",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/mark-cuban-where-ftc-criticizes-213033236.html",
+          "bucket": "REGULATORY_LEGAL",
+          "sentiment": 1.0
+        },
+        {
+          "title": "UnitedHealth Bids $28 For Surgery Partners. The Stock Is Already $27.53. Too Late To Buy?",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/unitedhealth-bids-28-surgery-partners-200519434.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "UnitedHealth's $28 Bid Is Small Change For Its Owners",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/unitedhealths-28-bid-small-change-195004110.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Holding UnitedHealth Five Years Turned $100,000 Into $77,600",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/holding-unitedhealth-five-years-turned-180005468.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "All 30 Dow Jones Stocks Ranked: Buy, Sell or Hold?",
+          "publisher": "Kiplinger",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/30-dow-jones-stocks-ranked-172932725.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=UNH&newsCount=6&quotesCount=0",
+      "source_sha256": "777e5a6d35e3001b740c3dc9c95192459e5f78980e201d412c32b51c8f97bfc0"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 2.11,
+      "stressed_int_cov_x": 5.83,
+      "stressed_rating": "A-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 371.24,
+      "implied_return_pct": 4.9
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 2.19,
+      "stressed_int_cov_x": 5.01,
+      "stressed_rating": "A-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 322.98,
+      "implied_return_pct": -8.7
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 2.63,
+      "stressed_int_cov_x": 4.33,
+      "stressed_rating": "BBB+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 267.29,
+      "implied_return_pct": -24.5
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 2.39,
+      "stressed_int_cov_x": 4.3,
+      "stressed_rating": "A-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 289.57,
+      "implied_return_pct": -18.2
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
     "edgar_source_sha256": "d75b31039d2282ac4c9725f96571a0acab3742ca8a34c034f625adaabdebe63b",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/UNH?range=1mo&interval=1d",
-    "quote_source_sha256": "15cd7d6fddee27ab25baf2eebaca94228fb7e7d927d188716b3f3510f1565553",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/UNH?range=1y&interval=1d",
+    "quote_source_sha256": "5750c9469b6cef6289fb5a03768e21b4dab256aff4535f1492b01b334a8ce273",
+    "consensus_source_sha256": "fac111c85c0359e948162a6c5fab6846b171c738fe64b1bd467c7e8c0dfaeebc",
+    "sec_8k_source_sha256": "0f48f04bd36804142bee442c949ddd27b8615a6499c4419b5176a2ec2764af3e",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "089a30b3b758230fedb2b2e26d27e81087161d4bcbf29696e46263e5495f58ab"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "b4bbe53af4b964bbe6b245a3bc73412d79ffa8b49203007144cf7b1fc7c74785"
   }
 }

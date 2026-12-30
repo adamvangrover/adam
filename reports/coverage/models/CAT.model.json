@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "CAT",
   "entity_name": "CATERPILLAR INC",
   "cik": "0000018230",
+  "sic": "3531",
+  "sic_description": "Construction Machinery & Equip",
   "sector": "Energy & Industrials",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,14 +13,31 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED_CAPTIVE_FINANCE",
+    "edgar_debt_m": 36210.0,
+    "yahoo_debt_m": 45201.0,
+    "reconciled_debt_m": 10138.8,
+    "edgar_ebitda_m": 13413.0,
+    "yahoo_ebitda_m": 16950.0,
+    "reconciled_ebitda_m": 13413.0,
+    "notes": [
+      "Captive-finance adjustment applied: industrial debt proxy $10,139M (28% of consolidated $36,210M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 584.0,
-    "change_1d_pct": 3.96,
+    "change_1d_pct": -0.39,
+    "return_3m_pct": -27.97,
+    "return_12m_pct": 1.14,
+    "max_drawdown_1y_pct": -52.07,
+    "vol_1y_ann": 0.4365,
+    "beta_1y_realized": 1.77,
     "fifty_two_week_low": 508.11,
     "fifty_two_week_high": 1073.46,
     "market_cap_usd_m": 267232.56,
-    "enterprise_value_usd_m": 295135.56,
+    "enterprise_value_usd_m": 269064.36,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +51,23 @@
     },
     "usd_millions": {
       "revenue": 67589.0,
-      "operating_income": 11151.0,
-      "da": 2262.0,
       "ebitda": 13413.0,
+      "operating_income": 11151.0,
       "net_income": 8882.0,
       "interest_expense": 0.0,
-      "operating_cash_flow": 11739.0,
-      "capex": 2821.0,
       "fcf": 8918.0,
-      "cash_and_st_investments": 8307.0,
-      "total_debt": 36210.0,
-      "net_debt": 27903.0,
-      "stockholders_equity": 21482.0
+      "cash": 8307.0,
+      "short_term_debt": 5514.0,
+      "long_term_debt": 30696.0,
+      "total_debt": 10138.8,
+      "net_debt": 1831.8,
+      "equity": 21482.0,
+      "total_assets": 106843.0,
+      "current_assets": 57834.0,
+      "current_liabilities": 40666.0,
+      "total_liabilities": 85361.0,
+      "retained_earnings": 73428.0,
+      "shares": 457.59
     },
     "shares_millions": 457.59,
     "revenue_cagr_3y": 0.0438,
@@ -69,75 +93,302 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 19.84,
-    "fcf_margin_pct": 13.19,
-    "gross_leverage_x": 2.7,
-    "net_leverage_x": 2.08,
+    "gross_leverage_x": 0.76,
+    "net_leverage_x": 0.14,
     "interest_coverage_x": null,
-    "fcf_to_debt_pct": 24.63,
-    "roe_pct": 41.35,
-    "credit_score": 51.4,
-    "shadow_rating": "BBB-",
-    "shadow_pd_1y_bps": 65.0,
-    "lgd_assumed": 0.4,
-    "fair_spread_bps": 71.0,
+    "fcf_to_debt_pct": 87.96,
+    "roe_pct": 56.14,
+    "shadow_rating": "AA+",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 3,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 46.0,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 1,
+        "anchor_rating": "AA+",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": 7.28,
+        "zone": "SAFE",
+        "implied_rating": "AA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 20862.0,
+        "asset_value_m": 287069.2,
+        "asset_vol_ann": 0.4063,
+        "distance_to_default": 6.37,
+        "edf_1y_bps": 8.0,
+        "implied_rating": "AA-"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "A",
+        "moodys": "A2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 4
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA+",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA+"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 9.34,
-    "cost_of_equity_pct": 9.99,
-    "growth_y1_pct": 4.38,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 11.26,
+    "cost_of_equity_pct": 11.52,
+    "beta_used": 1.44,
+    "growth_near_pct": 10.84,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 13.5,
-    "ev_ebitda_x": 22.0,
-    "pe_ratio_x": 30.09,
-    "pb_ratio_x": 12.44,
-    "dcf_implied_price": 243.84,
-    "comps_implied_price": 334.74,
-    "bear_target_price": 231.43,
-    "target_price": 289.29,
-    "bull_target_price": 352.93,
-    "upside_pct": -50.46,
+    "peer_multiple": 11.68,
+    "dcf_10y_price": 332.29,
+    "comps_price": 375.48,
+    "fwd_pe_price": 432.37,
+    "reverse_dcf_implied_cagr_pct": 23.3,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 380.05,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.6,
+      "final_adam_target": 382.33
+    },
+    "bear_target_price": 298.22,
+    "target_price": 382.33,
+    "bull_target_price": 474.09,
+    "upside_pct": -34.53,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 774.7604,
+      "target_high": 1013.0,
+      "target_low": 575.0,
+      "analyst_count": 26,
+      "recommendation_key": "buy",
+      "buy_count": 18,
+      "hold_count": 10,
+      "sell_count": 1,
+      "adam_vs_street_pct": -50.7,
+      "variance_attribution": "More conservative than Street (-50.7% vs. $774.76) due to live DGS10=5.04% WACC (11.26%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 8.34,
+        "wacc_pct": 10.26,
         "prices": {
-          "g=2.0%": 270.15,
-          "g=2.5%": 296.17,
-          "g=3.0%": 327.05
+          "g=2.0%": 361.31,
+          "g=2.5%": 378.73,
+          "g=3.0%": 398.53
         }
       },
       {
-        "wacc_pct": 9.34,
+        "wacc_pct": 11.26,
         "prices": {
-          "g=2.0%": 224.91,
-          "g=2.5%": 243.84,
-          "g=3.0%": 265.76
+          "g=2.0%": 319.11,
+          "g=2.5%": 332.29,
+          "g=3.0%": 347.06
         }
       },
       {
-        "wacc_pct": 10.34,
+        "wacc_pct": 12.26,
         "prices": {
-          "g=2.0%": 190.52,
-          "g=2.5%": 204.87,
-          "g=3.0%": 221.17
+          "g=2.0%": 285.26,
+          "g=2.5%": 295.49,
+          "g=3.0%": 306.81
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "3531",
+      "sic_description": "Construction Machinery & Equip",
+      "events_180d": [
+        {
+          "date": "2026-10-29",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition; 7.01: Regulation FD Disclosure",
+          "accession": "0000018230-26-000052"
+        },
+        {
+          "date": "2026-10-15",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001104659-26-116198"
+        },
+        {
+          "date": "2026-09-01",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001104659-26-104197"
+        },
+        {
+          "date": "2026-08-04",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition; 7.01: Regulation FD Disclosure",
+          "accession": "0000018230-26-000040"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000018230.json",
+      "source_sha256": "5f259c8148a54fdefeda3847a5c59f5c28c73a201180127d0579cc70e1ea6822"
+    },
+    "news": {
+      "headline_count": 5,
+      "sentiment_score": 0.2,
+      "sentiment_label": "POSITIVE",
+      "headlines": [
+        {
+          "title": "What Bears Saw Before ProPetro (PUMP) Slid",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/bears-saw-propetro-pump-slid-090753164.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "All 30 Dow Jones Stocks Ranked: Buy, Sell or Hold?",
+          "publisher": "Kiplinger",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/30-dow-jones-stocks-ranked-172932725.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Caterpillar Is Down 45% From Its June High. What Will It Take to Get Back to $1,050?",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/caterpillar-down-45-june-high-163656713.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Why Caterpillar Is More Than A Data-Center Power Stock",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/why-caterpillar-more-data-center-131016679.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "CubeSmart Just Hiked Its Dividend by Under 2%. If You Buy CUBE Stock, Prepare for a Slow Climb Higher.",
+          "publisher": "Barchart",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/cubesmart-just-hiked-dividend-under-003003307.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=CAT&newsCount=6&quotesCount=0",
+      "source_sha256": "9456acab1232ff2645bf70c28888b30c4a4265651637741a98deac2aed117ba0"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.14,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 382.33,
+      "implied_return_pct": -34.5
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.14,
+      "stressed_int_cov_x": 211.67,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 332.63,
+      "implied_return_pct": -43.0
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.17,
+      "stressed_int_cov_x": 264.59,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 275.28,
+      "implied_return_pct": -52.9
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.16,
+      "stressed_int_cov_x": 116.42,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 298.22,
+      "implied_return_pct": -48.9
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
     "edgar_source_sha256": "0fe50d57bf90ee91f2997ca309353b4b86c2adc192ba9c469623ea7c2f52cfb7",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CAT?range=1mo&interval=1d",
-    "quote_source_sha256": "07a2ee0bf1ace4342a48983fd2c7033ac0de34a655eb835e3c0134b6adefecae",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CAT?range=1y&interval=1d",
+    "quote_source_sha256": "d56523b309a1968bb24ad03a9cb7fe6fb0973038faf934f122db6e09e90c51e4",
+    "consensus_source_sha256": "2a73f86119fd5d31f3863a600a16ca6434ec489469f675f23830ab84a6ad7baa",
+    "sec_8k_source_sha256": "5f259c8148a54fdefeda3847a5c59f5c28c73a201180127d0579cc70e1ea6822",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "11b4df3b401b5a65723dac9d47202352ceb6a329e59ab57eeda7d5e29b67ebc1"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "1af9eb50e999d60b546c4cb37119e5e1352180aec19b2aa07fcac3d3ad97b01b"
   }
 }

@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "NVDA",
   "entity_name": "NVIDIA CORP",
   "cik": "0001045810",
+  "sic": "3674",
+  "sic_description": "Semiconductors & Related Devices",
   "sector": "Technology & AI",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,10 +13,28 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 32371.0,
+    "yahoo_debt_m": 38713.0,
+    "reconciled_debt_m": 32371.0,
+    "edgar_ebitda_m": 133230.0,
+    "yahoo_ebitda_m": 243280.0,
+    "reconciled_ebitda_m": 243280.0,
+    "notes": [
+      "EBITDA reconciled to TTM ($243,280M vs FY10-K $133,230M).",
+      "Revenue updated to TTM ($361,808M vs FY10-K $215,938M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 140.11,
-    "change_1d_pct": -6.9,
+    "change_1d_pct": -1.23,
+    "return_3m_pct": -38.65,
+    "return_12m_pct": -25.29,
+    "max_drawdown_1y_pct": -50.17,
+    "vol_1y_ann": 0.5514,
+    "beta_1y_realized": 2.5,
     "fifty_two_week_low": 118.25,
     "fifty_two_week_high": 243.37,
     "market_cap_usd_m": 3362640.0,
@@ -31,19 +51,24 @@
       "fiscal_year": 2026
     },
     "usd_millions": {
-      "revenue": 215938.0,
+      "revenue": 361808.0,
+      "ebitda": 243280.0,
       "operating_income": 130387.0,
-      "da": 2843.0,
-      "ebitda": 133230.0,
       "net_income": 120067.0,
       "interest_expense": 259.0,
-      "operating_cash_flow": 102718.0,
-      "capex": 6042.0,
       "fcf": 96676.0,
-      "cash_and_st_investments": 78211.0,
+      "cash": 78211.0,
+      "short_term_debt": 0.0,
+      "long_term_debt": 32371.0,
       "total_debt": 32371.0,
       "net_debt": -45840.0,
-      "stockholders_equity": 266666.0
+      "equity": 266666.0,
+      "total_assets": 372188.0,
+      "current_assets": 221994.0,
+      "current_liabilities": 54361.0,
+      "total_liabilities": 105522.0,
+      "retained_earnings": 256394.0,
+      "shares": 24000.0
     },
     "shares_millions": 24000.0,
     "revenue_cagr_3y": 0.3195,
@@ -68,76 +93,339 @@
   },
   "credit_calculated": {
     "epistemic": "CALCULATED",
-    "ebitda_margin_pct": 61.7,
-    "fcf_margin_pct": 44.77,
-    "gross_leverage_x": 0.24,
-    "net_leverage_x": -0.34,
-    "interest_coverage_x": 514.4,
+    "ebitda_margin_pct": 67.24,
+    "gross_leverage_x": 0.13,
+    "net_leverage_x": -0.19,
+    "interest_coverage_x": 939.31,
     "fcf_to_debt_pct": 298.65,
-    "roe_pct": 45.03,
-    "credit_score": 105.0,
+    "roe_pct": 117.36,
     "shadow_rating": "AAA",
-    "shadow_pd_1y_bps": 2.0,
-    "lgd_assumed": 0.3,
-    "fair_spread_bps": 45.6,
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 2,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 45.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 1,
+        "frp": 1,
+        "anchor_rating": "AAA",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 41.01,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 16185.5,
+        "asset_value_m": 3378030.0,
+        "asset_vol_ann": 0.5489,
+        "distance_to_default": 9.55,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AA-",
+        "moodys": "Aa2",
+        "outlook": "Positive",
+        "notch_diff_adam_vs_sp": 3
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AAA",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AAA"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 11.95,
-    "cost_of_equity_pct": 12.01,
-    "growth_y1_pct": 22.0,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 13.95,
+    "cost_of_equity_pct": 14.04,
+    "beta_used": 2.0,
+    "growth_near_pct": 24.0,
     "terminal_growth_pct": 4.0,
-    "peer_multiple": 28.0,
-    "ev_ebitda_x": 24.9,
-    "pe_ratio_x": 28.01,
-    "pb_ratio_x": 12.61,
-    "dcf_implied_price": 79.03,
-    "comps_implied_price": 157.34,
-    "bear_target_price": 94.55,
-    "target_price": 118.19,
-    "bull_target_price": 144.19,
-    "upside_pct": -15.64,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 22.76,
+    "dcf_10y_price": 103.83,
+    "comps_price": 283.38,
+    "fwd_pe_price": 435.55,
+    "reverse_dcf_implied_cagr_pct": 31.2,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 274.25,
+      "qualitative_overlay_pct": 10.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 301.68
+    },
+    "bear_target_price": 235.31,
+    "target_price": 301.68,
+    "bull_target_price": 374.08,
+    "upside_pct": 115.32,
+    "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 233.3939,
+      "target_high": 360.0,
+      "target_low": 135.0,
+      "analyst_count": 59,
+      "recommendation_key": "buy",
+      "buy_count": 51,
+      "hold_count": 12,
+      "sell_count": 2,
+      "adam_vs_street_pct": 29.3,
+      "variance_attribution": "More constructive than Street (+29.3% vs. $233.39) driven by 10Y FCF compounding and peer-multiple rerating potential."
+    },
     "sensitivity_grid": [
-      {
-        "wacc_pct": 10.95,
-        "prices": {
-          "g=3.5%": 84.9,
-          "g=4.0%": 90.39,
-          "g=4.5%": 96.74
-        }
-      },
-      {
-        "wacc_pct": 11.95,
-        "prices": {
-          "g=3.5%": 74.85,
-          "g=4.0%": 79.03,
-          "g=4.5%": 83.77
-        }
-      },
       {
         "wacc_pct": 12.95,
         "prices": {
-          "g=3.5%": 66.94,
-          "g=4.0%": 70.21,
-          "g=4.5%": 73.87
+          "g=3.5%": 112.3,
+          "g=4.0%": 117.07,
+          "g=4.5%": 122.4
+        }
+      },
+      {
+        "wacc_pct": 13.95,
+        "prices": {
+          "g=3.5%": 100.12,
+          "g=4.0%": 103.83,
+          "g=4.5%": 107.93
+        }
+      },
+      {
+        "wacc_pct": 14.95,
+        "prices": {
+          "g=3.5%": 90.13,
+          "g=4.0%": 93.08,
+          "g=4.5%": 96.31
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 10.0,
+      "moat": "Wide (CUDA/AI silicon ecosystem)",
+      "policy": "Net-cash fortress",
+      "catalyst": "Hyperscaler AI CapEx cycle; cyclicality caps rating below AAA"
+    },
+    "sec_8k": {
+      "sic": "3674",
+      "sic_description": "Semiconductors & Related Devices",
+      "events_180d": [
+        {
+          "date": "2026-12-09",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001045810-26-000100"
+        },
+        {
+          "date": "2026-11-23",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001045810-26-000090"
+        },
+        {
+          "date": "2026-11-17",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001045810-26-000088"
+        },
+        {
+          "date": "2026-11-12",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001045810-26-000082"
+        },
+        {
+          "date": "2026-09-03",
+          "form": "8-K",
+          "items": [
+            "8.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01",
+          "accession": "0001045810-26-000078"
+        },
+        {
+          "date": "2026-08-26",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001045810-26-000073"
+        },
+        {
+          "date": "2026-08-17",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "7.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance; 7.01: Regulation FD Disclosure",
+          "accession": "0001045810-26-000069"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 3,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001045810.json",
+      "source_sha256": "eb8fee5ad3a03994d7bab7b41140ed84d7a3db7ba2887be2b3d6363b7dccde71"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Social Buzz: Wallstreetbets Stocks Mostly Advancing Premarket Wednesday; Gartner, Sandisk to Open Higher",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/social-buzz-wallstreetbets-stocks-mostly-113244874.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "If You Have $100 a Month to Invest, Here's the No. 1 ETF I'd Start With",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/100-month-invest-heres-no-112402459.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Prediction: Sandisk Stock Has Bottomed Out, and Now Is the Time to Buy",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/prediction-sandisk-stock-bottomed-now-112402383.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "3 Unstoppable Consumer Stocks to Hold Through 2030",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/3-unstoppable-consumer-stocks-hold-112402603.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "4 Financial Stocks to Buy That Haven't Had a Losing Year Since 2022",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/4-financial-stocks-buy-havent-112402823.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Power shift on Capitol Hill next year provides insulation around Fed independence",
+          "publisher": "Yahoo Finance",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/economy/policy/article/power-shift-on-capitol-hill-next-year-provides-insulation-around-fed-independence-110000954.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=NVDA&newsCount=6&quotesCount=0",
+      "source_sha256": "9547ea2ec88286ffed6a3b87783b12e11a50fe295d98df6ce0df96ae03558677"
+    },
+    "dislocation": {
+      "dislocation_type": "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT",
+      "dislocation_score": 100.0,
+      "rationale": "Fortress IG balance sheet & low default risk trading at meaningful discount to intrinsic target."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": -0.19,
+      "stressed_int_cov_x": 939.31,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 301.68,
+      "implied_return_pct": 115.3
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": -0.2,
+      "stressed_int_cov_x": 515.3,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 262.46,
+      "implied_return_pct": 87.3
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": -0.24,
+      "stressed_int_cov_x": 500.98,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 217.21,
+      "implied_return_pct": 55.0
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": -0.21,
+      "stressed_int_cov_x": 367.4,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 235.31,
+      "implied_return_pct": 67.9
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
     "edgar_source_sha256": "7988499a02062e73c52c5e49154dcd9c69f82a1d0809af3b5432f087e701de66",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=1mo&interval=1d",
-    "quote_source_sha256": "421b03502ddafda71544e393fde5c5b0d445488f2241521d719413e7c60bb413",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=1y&interval=1d",
+    "quote_source_sha256": "7615c794476b93a5ca320206d7b7c2c377fee96e6d5683d657f3da6f2eb23983",
+    "consensus_source_sha256": "263c0b0f70bbfa2814727a3f28f58497428839041828099d8f284f4e66417697",
+    "sec_8k_source_sha256": "eb8fee5ad3a03994d7bab7b41140ed84d7a3db7ba2887be2b3d6363b7dccde71",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "20798b79c67170bac2fcb9be15b7e45e9b5986b6d502240e214b3d6787cd5425"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "f3219ad7a8ccf8b9170c7333ba228d3bb5b193b910b072c8a96379b66a3da96b"
   }
 }

@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "CHTR",
   "entity_name": "Charter Communications, Inc.",
   "cik": "0001091667",
+  "sic": "4841",
+  "sic_description": "Cable & Other Pay Television Services",
   "sector": "Telecom & Media",
   "credit_tier": "LEVERAGED_BSL",
   "is_financial": false,
@@ -11,14 +13,32 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 13690.0,
+    "yahoo_debt_m": 109928.0,
+    "reconciled_debt_m": 109928.0,
+    "edgar_ebitda_m": 21619.0,
+    "yahoo_ebitda_m": 22238.0,
+    "reconciled_ebitda_m": 21619.0,
+    "notes": [
+      "Debt reconciled to Yahoo consolidated ($109,928M vs EDGAR $13,690M).",
+      "Shares updated to current diluted count (114.5M vs 10-K 270.9M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 182.95,
-    "change_1d_pct": 18.9,
+    "change_1d_pct": -1.38,
+    "return_3m_pct": 64.97,
+    "return_12m_pct": -12.71,
+    "max_drawdown_1y_pct": -58.83,
+    "vol_1y_ann": 0.5847,
+    "beta_1y_realized": 0.12,
     "fifty_two_week_low": 101.11,
     "fifty_two_week_high": 254.11,
-    "market_cap_usd_m": 49566.64,
-    "enterprise_value_usd_m": 156045.64,
+    "market_cap_usd_m": 20938.63,
+    "enterprise_value_usd_m": 130293.63,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,20 +52,25 @@
     },
     "usd_millions": {
       "revenue": 54774.0,
-      "operating_income": 12908.0,
-      "da": 8711.0,
       "ebitda": 21619.0,
+      "operating_income": 12908.0,
       "net_income": 4987.0,
       "interest_expense": 846.0,
-      "operating_cash_flow": 16077.0,
-      "capex": 11659.0,
       "fcf": 4418.0,
-      "cash_and_st_investments": 573.0,
-      "total_debt": 107052.0,
-      "net_debt": 106479.0,
-      "stockholders_equity": 10983.0
+      "cash": 573.0,
+      "short_term_debt": 1990.0,
+      "long_term_debt": 105062.0,
+      "total_debt": 109928.0,
+      "net_debt": 109355.0,
+      "equity": 10983.0,
+      "total_assets": 178465.0,
+      "current_assets": 6218.0,
+      "current_liabilities": 16634.0,
+      "total_liabilities": 0.0,
+      "retained_earnings": -5335.0,
+      "shares": 114.45
     },
-    "shares_millions": 270.93,
+    "shares_millions": 114.45,
     "revenue_cagr_3y": 0.0046,
     "revenue_history_usd_m": [
       {
@@ -69,44 +94,118 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 39.47,
-    "fcf_margin_pct": 8.07,
-    "gross_leverage_x": 4.95,
-    "net_leverage_x": 4.93,
+    "gross_leverage_x": 5.08,
+    "net_leverage_x": 5.06,
     "interest_coverage_x": 25.55,
-    "fcf_to_debt_pct": 4.13,
-    "roe_pct": 45.41,
-    "credit_score": 47.6,
-    "shadow_rating": "BB+",
-    "shadow_pd_1y_bps": 115.0,
-    "lgd_assumed": 0.42,
-    "fair_spread_bps": 183.3,
-    "benchmark_oas_bps": 352.0,
+    "fcf_to_debt_pct": 4.02,
+    "roe_pct": 7.02,
+    "shadow_rating": "BB-",
+    "credit_bucket": "BB",
+    "shadow_pd_1y_bps": 295,
+    "lgd_assumed": 0.45,
+    "fair_spread_bps": 262.8,
+    "benchmark_oas_bps": 205.0,
+    "benchmark_oas_series": "BAMLH0A1HYBB",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 5,
+        "anchor_rating": "BBB-",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "INSUFFICIENT_DATA",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 54964.0,
+        "asset_value_m": 69466.5,
+        "asset_vol_ann": 0.1854,
+        "distance_to_default": 1.44,
+        "edf_1y_bps": 480.0,
+        "implied_rating": "B+"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BB+",
+        "moodys": "Ba2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": -2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BBB-",
+      "merton_market_adj": -2,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": -1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "BB-"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 7.91,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 7.38,
     "cost_of_equity_pct": 10.21,
-    "growth_y1_pct": 0.46,
+    "beta_used": 1.15,
+    "growth_near_pct": 4.78,
     "terminal_growth_pct": 1.5,
-    "peer_multiple": 7.5,
-    "ev_ebitda_x": 7.22,
-    "pe_ratio_x": 9.94,
-    "pb_ratio_x": 4.51,
-    "dcf_implied_price": 0.0,
-    "comps_implied_price": 205.45,
-    "bear_target_price": 164.36,
-    "target_price": 205.45,
-    "bull_target_price": 250.65,
-    "upside_pct": 12.3,
+    "peer_multiple": 7.71,
+    "dcf_10y_price": 0.0,
+    "comps_price": 570.51,
+    "fwd_pe_price": 406.07,
+    "reverse_dcf_implied_cagr_pct": 12.3,
+    "distressed_waterfall": {
+      "stressed_ebitda_m": 19024.7,
+      "distressed_multiple_x": 6.5,
+      "distressed_ev_m": 124119.1,
+      "first_lien_recovery_pct": 100.0,
+      "unsecured_recovery_pct": 100.0,
+      "equity_stub_value_m": 14191.1,
+      "equity_stub_price": 123.99
+    },
+    "target_bridge": {
+      "quant_intrinsic_price": 395.13,
+      "qualitative_overlay_pct": -5.0,
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 377.35
+    },
+    "bear_target_price": 294.33,
+    "target_price": 377.35,
+    "bull_target_price": 467.91,
+    "upside_pct": 106.26,
     "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 170.88235,
+      "target_high": 345.0,
+      "target_low": 73.0,
+      "analyst_count": 17,
+      "recommendation_key": "hold",
+      "buy_count": 5,
+      "hold_count": 10,
+      "sell_count": 5,
+      "adam_vs_street_pct": 120.8,
+      "variance_attribution": "More constructive than Street (+120.8% vs. $170.88) driven by 10Y FCF compounding and peer-multiple rerating potential."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 6.91,
+        "wacc_pct": 6.38,
+        "prices": {
+          "g=1.0%": 0.0,
+          "g=1.5%": 0.0,
+          "g=2.0%": 83.54
+        }
+      },
+      {
+        "wacc_pct": 7.38,
         "prices": {
           "g=1.0%": 0.0,
           "g=1.5%": 0.0,
@@ -114,15 +213,7 @@
         }
       },
       {
-        "wacc_pct": 7.91,
-        "prices": {
-          "g=1.0%": 0.0,
-          "g=1.5%": 0.0,
-          "g=2.0%": 0.0
-        }
-      },
-      {
-        "wacc_pct": 8.91,
+        "wacc_pct": 8.38,
         "prices": {
           "g=1.0%": 0.0,
           "g=1.5%": 0.0,
@@ -131,13 +222,234 @@
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": -1,
+      "valuation_overlay_pct": -5.0,
+      "moat": "Narrowing (Broadband vs. FWA/Fiber)",
+      "policy": "Target 4.0x-4.5x leverage + buybacks",
+      "catalyst": "Rural buildout CapEx & broadband subscriber competition"
+    },
+    "sec_8k": {
+      "sic": "4841",
+      "sic_description": "Cable & Other Pay Television Services",
+      "events_180d": [
+        {
+          "date": "2026-11-06",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001091667-26-000072"
+        },
+        {
+          "date": "2026-10-27",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment; 7.01: Regulation FD Disclosure",
+          "accession": "0001091667-26-000064"
+        },
+        {
+          "date": "2026-10-19",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0001091667-26-000060"
+        },
+        {
+          "date": "2026-10-13",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001140361-26-039336"
+        },
+        {
+          "date": "2026-09-15",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0001091667-26-000055"
+        },
+        {
+          "date": "2026-08-31",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment; 7.01: Regulation FD Disclosure",
+          "accession": "0001140361-26-035084"
+        },
+        {
+          "date": "2026-08-26",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001104659-26-100972"
+        },
+        {
+          "date": "2026-08-24",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001104659-26-100328"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 3,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001091667.json",
+      "source_sha256": "a6efe2b0dba5d21a0842a1ddc9fe4985f7c370cdca0363ec7d7637250aed64ca"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Charter Stock Is Cheap Because Lenders Come First",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/charter-stock-cheap-because-lenders-111149399.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Where Could Charter Stock's Next Growth Come From?",
+          "publisher": "Trefis",
+          "date": "2026-12-28",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/where-could-charter-stocks-next-140013394.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Update: Market Chatter: Charter Communications Seeks Court Ruling to End Lakers Broadcasting Deal",
+          "publisher": "MT Newswires",
+          "date": "2026-12-28",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/market-chatter-charter-communications-seeks-105612403.html",
+          "bucket": "MA_ACTIVIST",
+          "sentiment": 0.0
+        },
+        {
+          "title": "5 Stocks Hedge Funds Sold Too Soon in 2026",
+          "publisher": "Insider Monkey",
+          "date": "2026-12-26",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/5-stocks-hedge-funds-sold-213030855.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Charter Stock Is Up 23% Since Its CEO Waved Off Starlink",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-26",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/charter-stock-23-since-ceo-130730500.html",
+          "bucket": "MANAGEMENT_GOV",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Market Chatter: Charter Communications Seeks Court Ruling to End Lakers Broadcasting Deal",
+          "publisher": "MT Newswires",
+          "date": "2026-12-24",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/market-chatter-charter-communications-seeks-163409689.html",
+          "bucket": "MA_ACTIVIST",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=CHTR&newsCount=6&quotesCount=0",
+      "source_sha256": "dca6990455ff697b32375fdd9451fd620cf60d254eda804f67b01e617f583493"
+    },
+    "dislocation": {
+      "dislocation_type": "ASYMMETRIC_HY_DELEVERAGING_OPTION",
+      "dislocation_score": 95.0,
+      "rationale": "High-yield/leveraged equity offers torque if deleveraging succeeds, but credit tail risk remains elevated."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 5.06,
+      "stressed_int_cov_x": 25.55,
+      "stressed_rating": "BB-",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 377.35,
+      "implied_return_pct": 106.3
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 5.27,
+      "stressed_int_cov_x": 13.78,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 328.29,
+      "implied_return_pct": 79.4
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 6.32,
+      "stressed_int_cov_x": 13.45,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 271.69,
+      "implied_return_pct": 48.5
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 5.75,
+      "stressed_int_cov_x": 9.78,
+      "stressed_rating": "B",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 294.33,
+      "implied_return_pct": 60.9
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001091667.json",
     "edgar_source_sha256": "d1f58b3bb3351166a6c1876517d75cdf7e89f9b8a028d482ab628280883e5a36",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CHTR?range=1mo&interval=1d",
-    "quote_source_sha256": "76199cdc272f04e512ed97c40d324b76b537bc54b2de25e84b10718e6d829bbe",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CHTR?range=1y&interval=1d",
+    "quote_source_sha256": "f90b82aa88fb566fdce03c5a99fbe281b7e45d145ad470b30efe961c50bdd0b3",
+    "consensus_source_sha256": "e6f5be67ea63566b3212e23550a772090d8995d0ca285fae36f30fd06448cea3",
+    "sec_8k_source_sha256": "a6efe2b0dba5d21a0842a1ddc9fe4985f7c370cdca0363ec7d7637250aed64ca",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "78838a082a76c1702f3ecce52d5a01f5fcfcc89d11142509587b1fc1f99bed40"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "56675c49d3cf89e9f48fb0b7a1738d4eae5c45a5c15e3d03011c8ca262d3c420"
   }
 }

@@ -1,32 +1,35 @@
-# HCA Healthcare, Inc. (HCA) — Institutional Credit & Equity Research Report
+# HCA Healthcare, Inc. (HCA) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Healthcare | **Tier:** CROSSOVER | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Healthcare | **SIC:** `8062` (Services-General Medical & Surgical Hospitals, NEC) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `OUTPERFORM` | **Live Price `[OBSERVED]`:** `$512.33` | **Blended Target Price `[CALCULATED]`:** `$629.95` (`+23.0%`)
-- **Target Range (Bear / Base / Bull):** `$503.96` / `$629.95` / `$768.54`
-- **Quantitative Shadow Rating:** `A+` (Score `82.9/100`, 1Y Shadow PD `9 bps`, LGD `35%`)
-- **Balance Sheet & Credit:** Net Leverage `0.0x` | Interest Coverage `5.94x` | Covenant Gate `HOLD`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$512.33` | **ADAM Target `[CALCULATED]`:** `$458.98` (`-10.4%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `$489.14` (`22` analysts)
+- **Target Range (Bear / Base / Bull):** `$358.00` / `$458.98` / `$569.14`
+- **4-Model Credit Arbitration:** ADAM `BBB+` vs. S&P `BBB-` / Moody's `Baa3` (`MODEL_DIVERGENCE_HITL`, HITL Divergence=`True`)
+- **Dislocation Signal:** `ALIGNED` — Credit risk pricing and equity valuation expectations are broadly aligned.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2025-12-31` (filed `2026-02-10`, accession `0001193125-26-044769`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `BBB-` (BRP=`3`, FRP=`4`, CICRA=`3`)
+- **Model B (Altman Z''):** `2.74` (`SAFE`, Implied `BB`)
+- **Model C (Merton / KMV):** Distance-to-Default `5.75σ`, 1Y EDF `12.0 bps`, Implied `A+`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `56.2 bps` vs. Benchmark `96.0 bps` | Covenant Gate `HOLD`
+- **Rating Bridge:** `BBB-` → Merton `+1` → Altman `+0` → Qualitative `+1` → 8-K/News `+0` = **`BBB+`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 75,600.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 9,832.0 | `[OBSERVED]` |
-| EBITDA | 13,355.0 | `[CALCULATED]` |
-| Net Income | 6,784.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | 7,692.0 | `[CALCULATED]` |
-| Total Debt | 935.0 | `[OBSERVED]` |
-| Cash & ST Investments | 908.0 | `[OBSERVED]` |
-| Net Debt | 27.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `10Y_CONSENSUS_DCF_AND_FORWARD_COMPS` | WACC `8.53%` (DGS10=`5.04%`, Beta=`1.05`) | Near Growth `5.73%` | Terminal g `2.5%`
+- **Method Outputs:** 10Y DCF `$498.10` | Peer Comps (`10.27x`) `$456.88` | Fwd P/E `$369.01` | Reverse-DCF Implied FCF CAGR `6.1%`
+- **Target Bridge:** Quant Intrinsic `$441.33` → Qual Overlay `+4.0%` → News `+0.0%` = **`$458.98`**
+- **Consensus Attribution:** Aligned with Street consensus (-6.2% vs. mean $489.14).
 
-## 3. Valuation & WACC Inputs
-- Methodology: `5Y_DCF_AND_PEER_EV_EBITDA` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `9.73%` | Y1 Growth: `7.87%` | Terminal g: `2.5%`
-- DCF Implied: `588.74` | Peer Comps Implied (`10.5x`): `671.17`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `3.71x`, Rating `BBB+`, Target `$458.98` (`-10.4%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `3.87x`, Rating `BBB`, Target `$399.31` (`-22.1%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `4.64x`, Rating `BBB`, Target `$330.47` (`-35.5%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `4.22x`, Rating `BBB`, Target `$358.00` (`-30.1%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `c18b5801893cef8f1b1f0fdde7e32b967e39f1146cc12c9563963449fc74f945`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0000860730.json (SHA-256 `5895f10c36e6da57e73c5a7354bcb97449c46b6de882a1106b2abd4907e53274`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/HCA?range=1mo&interval=1d (SHA-256 `b1f6cf6e1433284173c8b28d37609b05a55f087f335a30e64028af88777d3731`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2025-12-31` (filed `2026-02-10`, accession `0001193125-26-044769`)
+- Revenue `$75,600.0M` | EBITDA `$13,355.0M` (`17.67%`) | FCF `$7,692.0M` | Debt `$50,493.0M` | Cash `$908.0M` | Net Leverage `3.71x`
+
+## 6. Provenance
+- Model SHA-256: `78e3b5fd2d6ffe5dec3410d4b51111b1c10db1fa90bdc36e39b3e831b8f11e25` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0000860730.json

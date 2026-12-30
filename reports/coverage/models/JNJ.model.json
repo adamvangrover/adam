@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "JNJ",
   "entity_name": "Johnson & Johnson",
   "cik": "0000200406",
+  "sic": "2834",
+  "sic_description": "Pharmaceutical Preparations",
   "sector": "Healthcare",
   "credit_tier": "IG_ANCHOR",
   "is_financial": false,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 44651.0,
+    "yahoo_debt_m": 44651.0,
+    "reconciled_debt_m": 44651.0,
+    "edgar_ebitda_m": 40084.0,
+    "yahoo_ebitda_m": 34502.0,
+    "reconciled_ebitda_m": 40084.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 259.8,
-    "change_1d_pct": -5.7,
+    "change_1d_pct": 0.26,
+    "return_3m_pct": -1.87,
+    "return_12m_pct": 25.56,
+    "max_drawdown_1y_pct": -11.49,
+    "vol_1y_ann": 0.2156,
+    "beta_1y_realized": -0.02,
     "fifty_two_week_low": 200.91,
     "fifty_two_week_high": 290.25,
     "market_cap_usd_m": 625419.14,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 94193.0,
-      "operating_income": 32581.0,
-      "da": 7503.0,
       "ebitda": 40084.0,
+      "operating_income": 32581.0,
       "net_income": 26804.0,
       "interest_expense": 971.0,
-      "operating_cash_flow": 24530.0,
-      "capex": 4832.0,
       "fcf": 19698.0,
-      "cash_and_st_investments": 17228.0,
+      "cash": 17228.0,
+      "short_term_debt": 8852.0,
+      "long_term_debt": 35799.0,
       "total_debt": 44651.0,
       "net_debt": 27423.0,
-      "stockholders_equity": 81529.0
+      "equity": 81529.0,
+      "total_assets": 197425.0,
+      "current_assets": 56351.0,
+      "current_liabilities": 55457.0,
+      "total_liabilities": 115896.0,
+      "retained_earnings": 168358.0,
+      "shares": 2407.31
     },
     "shares_millions": 2407.31,
     "revenue_cagr_3y": 0.056,
@@ -69,75 +91,350 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 42.56,
-    "fcf_margin_pct": 20.91,
     "gross_leverage_x": 1.11,
     "net_leverage_x": 0.68,
     "interest_coverage_x": 41.28,
     "fcf_to_debt_pct": 44.12,
-    "roe_pct": 32.88,
-    "credit_score": 91.7,
-    "shadow_rating": "AA",
-    "shadow_pd_1y_bps": 5.0,
-    "lgd_assumed": 0.32,
-    "fair_spread_bps": 46.6,
+    "roe_pct": 20.02,
+    "shadow_rating": "AAA",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 2,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 45.7,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 1,
+        "frp": 1,
+        "anchor_rating": "AAA",
+        "cicra": 1
+      },
+      "altman_z": {
+        "z_score": 9.58,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 26751.5,
+        "asset_value_m": 650855.8,
+        "asset_vol_ann": 0.2072,
+        "distance_to_default": 10.0,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "AAA",
+        "moodys": "Aaa",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 0
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AAA",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AAA"
+    },
+    "arbitration_signal": "IN_LINE_WITH_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
     "wacc_pct": 7.54,
     "cost_of_equity_pct": 7.74,
-    "growth_y1_pct": 5.6,
+    "beta_used": 0.6,
+    "growth_near_pct": 5.75,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 13.5,
-    "ev_ebitda_x": 16.29,
-    "pe_ratio_x": 23.33,
-    "pb_ratio_x": 7.67,
-    "dcf_implied_price": 167.33,
-    "comps_implied_price": 213.4,
-    "bear_target_price": 152.3,
-    "target_price": 190.37,
-    "bull_target_price": 232.25,
-    "upside_pct": -26.72,
+    "peer_multiple": 12.55,
+    "dcf_10y_price": 185.02,
+    "comps_price": 209.59,
+    "fwd_pe_price": 162.29,
+    "reverse_dcf_implied_cagr_pct": 12.2,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 185.63,
+      "qualitative_overlay_pct": 2.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 189.34
+    },
+    "bear_target_price": 147.69,
+    "target_price": 189.34,
+    "bull_target_price": 234.78,
+    "upside_pct": -27.12,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 285.75635,
+      "target_high": 320.0,
+      "target_low": 220.0,
+      "analyst_count": 22,
+      "recommendation_key": "buy",
+      "buy_count": 16,
+      "hold_count": 5,
+      "sell_count": 2,
+      "adam_vs_street_pct": -33.7,
+      "variance_attribution": "More conservative than Street (-33.7% vs. $285.76) due to live DGS10=5.04% WACC (7.54%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
         "wacc_pct": 6.54,
         "prices": {
-          "g=2.0%": 188.46,
-          "g=2.5%": 211.71,
-          "g=3.0%": 241.54
+          "g=2.0%": 211.84,
+          "g=2.5%": 234.61,
+          "g=3.0%": 263.81
         }
       },
       {
         "wacc_pct": 7.54,
         "prices": {
-          "g=2.0%": 152.26,
-          "g=2.5%": 167.33,
-          "g=3.0%": 185.72
+          "g=2.0%": 170.72,
+          "g=2.5%": 185.02,
+          "g=3.0%": 202.46
         }
       },
       {
         "wacc_pct": 8.54,
         "prices": {
-          "g=2.0%": 127.14,
-          "g=2.5%": 137.65,
-          "g=3.0%": 150.06
+          "g=2.0%": 142.22,
+          "g=2.5%": 151.88,
+          "g=3.0%": 163.29
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 2.0,
+      "moat": "Wide (MedTech + Innovative Medicine)",
+      "policy": "Historic AAA financial discipline",
+      "catalyst": "Talc litigation containment & MedTech growth"
+    },
+    "sec_8k": {
+      "sic": "2834",
+      "sic_description": "Pharmaceutical Preparations",
+      "events_180d": [
+        {
+          "date": "2026-12-14",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000200406-26-000221"
+        },
+        {
+          "date": "2026-12-08",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0000200406-26-000207"
+        },
+        {
+          "date": "2026-12-01",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0000200406-26-000201"
+        },
+        {
+          "date": "2026-10-13",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000200406-26-000189"
+        },
+        {
+          "date": "2026-08-04",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000200406-26-000167"
+        },
+        {
+          "date": "2026-07-29",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0000200406-26-000163"
+        },
+        {
+          "date": "2026-07-28",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0000200406-26-000155"
+        },
+        {
+          "date": "2026-07-15",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000200406-26-000146"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 2,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000200406.json",
+      "source_sha256": "535894c4a5391007e6a77c8b9f0ab39996f11d78eb6e2c41edb680beb4d6cdec"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Own Cooper Companies? You Own A Contact Lens Business",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/own-cooper-companies-own-contact-231843573.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Johnson & Johnson (JNJ) Could Be 8% Above Fair Value After Talc Settlement Progress",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/johnson-johnson-jnj-could-8-231308197.html",
+          "bucket": "REGULATORY_LEGAL",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Pharma\u2019s \u201cMajor Patent Cliff\u201d Puts $500 Billion of Revenue at Risk by 2032. Expect J&J to Go Shopping",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/pharma-major-patent-cliff-puts-213212255.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "J&J moves forward with $5.5 billion talc settlement",
+          "publisher": "CBS News",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/j-j-moves-forward-5-201612936.html",
+          "bucket": "REGULATORY_LEGAL",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Johnson & Johnson to start paying out $5.5 billion settlement over talc cancer claims",
+          "publisher": "NY Post",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/johnson-johnson-start-paying-5-210909552.html",
+          "bucket": "REGULATORY_LEGAL",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Sector Update: Healthcare Stocks Higher Late Afternoon",
+          "publisher": "MT Newswires",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/healthcare/articles/sector-healthcare-stocks-higher-afternoon-205326911.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=JNJ&newsCount=6&quotesCount=0",
+      "source_sha256": "0187e870483ac042a00bd6cab2cc3a9c0c36320e3660b453931efdfdadefd9c6"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.68,
+      "stressed_int_cov_x": 41.28,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 189.34,
+      "implied_return_pct": -27.1
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.71,
+      "stressed_int_cov_x": 31.06,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 164.73,
+      "implied_return_pct": -36.6
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.86,
+      "stressed_int_cov_x": 27.89,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 136.32,
+      "implied_return_pct": -47.5
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.78,
+      "stressed_int_cov_x": 24.88,
+      "stressed_rating": "AAA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 147.69,
+      "implied_return_pct": -43.2
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
     "edgar_source_sha256": "9ce98e50414e9a6704eaf485e1868c2298c6ae36acc85a82c0a3737485303be7",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/JNJ?range=1mo&interval=1d",
-    "quote_source_sha256": "f5c0288042d8197cf3bf44f3234d257c1c5a3ffd53e5db57c61011232f06a77a",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/JNJ?range=1y&interval=1d",
+    "quote_source_sha256": "f10bb2992bac6bafe9649073f9f9e090743e985fbdb5eb8bac7d3a99d236139d",
+    "consensus_source_sha256": "26da057646f17d8cfce398115f8458d7048d91999554629c9c2a88b14b7cb770",
+    "sec_8k_source_sha256": "535894c4a5391007e6a77c8b9f0ab39996f11d78eb6e2c41edb680beb4d6cdec",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "c07a83eebe2c0b79811e21f103b4e2769eddfcda9cd6021c658366f724540ee6"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "6afa8073ea198e613fa183d76631bb761a62643771f9f987d29334ccbef9889b"
   }
 }

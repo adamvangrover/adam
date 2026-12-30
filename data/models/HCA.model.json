@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "HCA",
   "entity_name": "HCA Healthcare, Inc.",
   "cik": "0000860730",
+  "sic": "8062",
+  "sic_description": "Services-General Medical & Surgical Hospitals, NEC",
   "sector": "Healthcare",
   "credit_tier": "CROSSOVER",
   "is_financial": false,
@@ -11,14 +13,29 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 50493.0,
+    "yahoo_debt_m": 52426.0,
+    "reconciled_debt_m": 50493.0,
+    "edgar_ebitda_m": 13355.0,
+    "yahoo_ebitda_m": 15791.0,
+    "reconciled_ebitda_m": 13355.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 512.33,
-    "change_1d_pct": 2.27,
+    "change_1d_pct": -0.29,
+    "return_3m_pct": 20.06,
+    "return_12m_pct": 8.26,
+    "max_drawdown_1y_pct": -33.72,
+    "vol_1y_ann": 0.3377,
+    "beta_1y_realized": 0.19,
     "fifty_two_week_low": 353.99,
     "fifty_two_week_high": 556.52,
     "market_cap_usd_m": 107020.61,
-    "enterprise_value_usd_m": 107047.61,
+    "enterprise_value_usd_m": 156605.61,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 75600.0,
-      "operating_income": 9832.0,
-      "da": 3523.0,
       "ebitda": 13355.0,
+      "operating_income": 9832.0,
       "net_income": 6784.0,
       "interest_expense": 2248.0,
-      "operating_cash_flow": 12636.0,
-      "capex": 4944.0,
       "fcf": 7692.0,
-      "cash_and_st_investments": 908.0,
-      "total_debt": 935.0,
-      "net_debt": 27.0,
-      "stockholders_equity": -8077.0
+      "cash": 908.0,
+      "short_term_debt": 8093.0,
+      "long_term_debt": 42400.0,
+      "total_debt": 50493.0,
+      "net_debt": 49585.0,
+      "equity": -8077.0,
+      "total_assets": 63452.0,
+      "current_assets": 16219.0,
+      "current_liabilities": 19779.0,
+      "total_liabilities": 45623.0,
+      "retained_earnings": -7729.0,
+      "shares": 208.89
     },
     "shares_millions": 208.89,
     "revenue_cagr_3y": 0.0787,
@@ -69,75 +91,335 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 17.67,
-    "fcf_margin_pct": 10.17,
-    "gross_leverage_x": 0.07,
-    "net_leverage_x": 0.0,
+    "gross_leverage_x": 3.78,
+    "net_leverage_x": 3.71,
     "interest_coverage_x": 5.94,
-    "fcf_to_debt_pct": 822.67,
+    "fcf_to_debt_pct": 15.23,
     "roe_pct": null,
-    "credit_score": 82.9,
-    "shadow_rating": "A+",
-    "shadow_pd_1y_bps": 9.0,
+    "shadow_rating": "BBB+",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 32,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 48.1,
+    "fair_spread_bps": 56.2,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 3,
+        "frp": 4,
+        "anchor_rating": "BBB-",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": 2.74,
+        "zone": "SAFE",
+        "implied_rating": "BB"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 29293.0,
+        "asset_value_m": 134873.8,
+        "asset_vol_ann": 0.268,
+        "distance_to_default": 5.75,
+        "edf_1y_bps": 12.0,
+        "implied_rating": "A+"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB-",
+        "moodys": "Baa3",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BBB-",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "BBB+"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 9.73,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 8.53,
     "cost_of_equity_pct": 9.77,
-    "growth_y1_pct": 7.87,
+    "beta_used": 1.05,
+    "growth_near_pct": 5.73,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 10.5,
-    "ev_ebitda_x": 8.02,
-    "pe_ratio_x": 15.78,
-    "pb_ratio_x": null,
-    "dcf_implied_price": 588.74,
-    "comps_implied_price": 671.17,
-    "bear_target_price": 503.96,
-    "target_price": 629.95,
-    "bull_target_price": 768.54,
-    "upside_pct": 22.96,
-    "recommendation": "OUTPERFORM",
+    "peer_multiple": 10.27,
+    "dcf_10y_price": 498.1,
+    "comps_price": 456.88,
+    "fwd_pe_price": 369.01,
+    "reverse_dcf_implied_cagr_pct": 6.1,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 441.33,
+      "qualitative_overlay_pct": 4.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 458.98
+    },
+    "bear_target_price": 358.0,
+    "target_price": 458.98,
+    "bull_target_price": 569.14,
+    "upside_pct": -10.41,
+    "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 489.13635,
+      "target_high": 585.0,
+      "target_low": 401.0,
+      "analyst_count": 22,
+      "recommendation_key": "buy",
+      "buy_count": 14,
+      "hold_count": 9,
+      "sell_count": 3,
+      "adam_vs_street_pct": -6.2,
+      "variance_attribution": "Aligned with Street consensus (-6.2% vs. mean $489.14)."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 8.73,
+        "wacc_pct": 7.53,
         "prices": {
-          "g=2.0%": 637.09,
-          "g=2.5%": 683.95,
-          "g=3.0%": 738.98
+          "g=2.0%": 583.08,
+          "g=2.5%": 647.65,
+          "g=3.0%": 726.42
         }
       },
       {
-        "wacc_pct": 9.73,
+        "wacc_pct": 8.53,
         "prices": {
-          "g=2.0%": 554.05,
-          "g=2.5%": 588.74,
-          "g=3.0%": 628.57
+          "g=2.0%": 454.48,
+          "g=2.5%": 498.1,
+          "g=3.0%": 549.57
         }
       },
       {
-        "wacc_pct": 10.73,
+        "wacc_pct": 9.53,
         "prices": {
-          "g=2.0%": 490.04,
-          "g=2.5%": 516.67,
-          "g=3.0%": 546.74
+          "g=2.0%": 360.16,
+          "g=2.5%": 391.21,
+          "g=3.0%": 426.99
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 4.0,
+      "moat": "Strong (Scale urban hospital network)",
+      "policy": "Consistent 3.0x-3.5x leverage discipline",
+      "catalyst": "Demographics & acuity mix offset by labor cost management"
+    },
+    "sec_8k": {
+      "sic": "8062",
+      "sic_description": "Services-General Medical & Surgical Hospitals, NEC",
+      "events_180d": [
+        {
+          "date": "2026-11-05",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001193125-26-449922"
+        },
+        {
+          "date": "2026-11-02",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-443864"
+        },
+        {
+          "date": "2026-10-27",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "7.01",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition; 7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-432665"
+        },
+        {
+          "date": "2026-07-29",
+          "form": "8-K",
+          "items": [
+            "2.03",
+            "8.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001193125-26-323731"
+        },
+        {
+          "date": "2026-07-24",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "7.01",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition; 7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-315151"
+        },
+        {
+          "date": "2026-07-14",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition; 7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-302539"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000860730.json",
+      "source_sha256": "045b42a4d4f82cb1ffde9c80d1f1bfbd5f708475c6ab725825ae8c03b241ad78"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Can HCA Healthcare (HCA) Stay Cheap After The $400M Revenue Hit?",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-24",
+          "link": "https://finance.yahoo.com/healthcare/articles/hca-healthcare-hca-stay-cheap-170822263.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "HCA Healthcare (HCA) Positioned to Benefit from Aging Demographic Tailwinds",
+          "publisher": "Insider Monkey",
+          "date": "2026-12-22",
+          "link": "https://finance.yahoo.com/healthcare/articles/hca-healthcare-hca-positioned-benefit-170912902.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Is the Options Market Predicting a Spike in HCA Healthcare Stock?",
+          "publisher": "Zacks",
+          "date": "2026-12-21",
+          "link": "https://finance.yahoo.com/markets/options/articles/options-market-predicting-spike-hca-145600298.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Nashville's next act: Becoming a health tech powerhouse",
+          "publisher": "Axios",
+          "date": "2026-12-19",
+          "link": "https://finance.yahoo.com/healthcare/articles/nashvilles-next-act-becoming-health-191711923.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Newly uninsured patients cost HCA about $400 million last quarter. Next quarter, you pay America\u2019s late-care tax",
+          "publisher": "Fortune",
+          "date": "2026-12-19",
+          "link": "https://finance.yahoo.com/healthcare/articles/newly-uninsured-patients-cost-hca-133000480.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Hospital Emergency Department - Secure Share of a $167.9 Billion Market by 2032 as Epic Systems, HCA Healthcare, Oracle Health and Mayo Clinic Accelerate AI-Led Care",
+          "publisher": "GlobeNewswire",
+          "date": "2026-12-18",
+          "link": "https://finance.yahoo.com/healthcare/articles/hospital-emergency-department-secure-share-144400482.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=HCA&newsCount=6&quotesCount=0",
+      "source_sha256": "cbeba7183009dc611c437cfdff5232715ed868799a99d423836c27656deba180"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 3.71,
+      "stressed_int_cov_x": 5.94,
+      "stressed_rating": "BBB+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 458.98,
+      "implied_return_pct": -10.4
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 3.87,
+      "stressed_int_cov_x": 5.03,
+      "stressed_rating": "BBB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 399.31,
+      "implied_return_pct": -22.1
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 4.64,
+      "stressed_int_cov_x": 4.36,
+      "stressed_rating": "BBB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 330.47,
+      "implied_return_pct": -35.5
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 4.22,
+      "stressed_int_cov_x": 4.27,
+      "stressed_rating": "BBB",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 358.0,
+      "implied_return_pct": -30.1
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000860730.json",
     "edgar_source_sha256": "5895f10c36e6da57e73c5a7354bcb97449c46b6de882a1106b2abd4907e53274",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/HCA?range=1mo&interval=1d",
-    "quote_source_sha256": "b1f6cf6e1433284173c8b28d37609b05a55f087f335a30e64028af88777d3731",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/HCA?range=1y&interval=1d",
+    "quote_source_sha256": "2f563be074605132a75c67eec164feee345b889058930027c65170eac5f0d335",
+    "consensus_source_sha256": "1ec7b4aa591cb287a26ae64b083906c1d71fe32ab2329109b6691930a004db62",
+    "sec_8k_source_sha256": "045b42a4d4f82cb1ffde9c80d1f1bfbd5f708475c6ab725825ae8c03b241ad78",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "c18b5801893cef8f1b1f0fdde7e32b967e39f1146cc12c9563963449fc74f945"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "78e3b5fd2d6ffe5dec3410d4b51111b1c10db1fa90bdc36e39b3e831b8f11e25"
   }
 }

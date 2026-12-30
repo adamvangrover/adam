@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "DIS",
   "entity_name": "WALT DISNEY CO/",
   "cik": "0001744489",
+  "sic": "7990",
+  "sic_description": "Services-Miscellaneous Amusement & Recreation",
   "sector": "Telecom & Media",
   "credit_tier": "IG_CORE",
   "is_financial": false,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 47584.0,
+    "yahoo_debt_m": 47886.0,
+    "reconciled_debt_m": 47584.0,
+    "edgar_ebitda_m": 25333.0,
+    "yahoo_ebitda_m": 22558.0,
+    "reconciled_ebitda_m": 25333.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 135.5,
-    "change_1d_pct": 6.49,
+    "change_1d_pct": 0.15,
+    "return_3m_pct": 29.17,
+    "return_12m_pct": 18.04,
+    "max_drawdown_1y_pct": -20.25,
+    "vol_1y_ann": 0.2682,
+    "beta_1y_realized": 0.49,
     "fifty_two_week_low": 92.19,
     "fifty_two_week_high": 136.64,
     "market_cap_usd_m": 231438.07,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 102344.0,
-      "operating_income": 19728.0,
-      "da": 5605.0,
       "ebitda": 25333.0,
+      "operating_income": 19728.0,
       "net_income": 9899.0,
       "interest_expense": 1906.0,
-      "operating_cash_flow": 19270.0,
-      "capex": 8698.0,
       "fcf": 10572.0,
-      "cash_and_st_investments": 6679.0,
+      "cash": 6679.0,
+      "short_term_debt": 7331.0,
+      "long_term_debt": 37142.0,
       "total_debt": 47584.0,
       "net_debt": 40905.0,
-      "stockholders_equity": 111600.0
+      "equity": 111600.0,
+      "total_assets": 206138.0,
+      "current_assets": 25859.0,
+      "current_liabilities": 34907.0,
+      "total_liabilities": 0.0,
+      "retained_earnings": 67651.0,
+      "shares": 1708.03
     },
     "shares_millions": 1708.03,
     "revenue_cagr_3y": 0.0481,
@@ -69,75 +91,318 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 24.75,
-    "fcf_margin_pct": 10.33,
     "gross_leverage_x": 1.88,
     "net_leverage_x": 1.61,
     "interest_coverage_x": 13.29,
     "fcf_to_debt_pct": 22.22,
-    "roe_pct": 8.87,
-    "credit_score": 71.4,
-    "shadow_rating": "A",
-    "shadow_pd_1y_bps": 14.0,
+    "roe_pct": 9.13,
+    "shadow_rating": "AA",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 5,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 49.9,
+    "fair_spread_bps": 46.8,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 2,
+        "anchor_rating": "AA-",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "INSUFFICIENT_DATA",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 25902.0,
+        "asset_value_m": 256067.0,
+        "asset_vol_ann": 0.2424,
+        "distance_to_default": 9.54,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "A",
+        "moodys": "A2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 3
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA-",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 9.32,
-    "cost_of_equity_pct": 10.21,
-    "growth_y1_pct": 4.81,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 8.09,
+    "cost_of_equity_pct": 8.73,
+    "beta_used": 0.82,
+    "growth_near_pct": 10.15,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 12.5,
-    "ev_ebitda_x": 10.75,
-    "pe_ratio_x": 23.38,
-    "pb_ratio_x": 2.07,
-    "dcf_implied_price": 74.09,
-    "comps_implied_price": 161.45,
-    "bear_target_price": 94.22,
-    "target_price": 117.77,
-    "bull_target_price": 143.68,
-    "upside_pct": -13.08,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 10.96,
+    "dcf_10y_price": 142.33,
+    "comps_price": 155.11,
+    "fwd_pe_price": 108.37,
+    "reverse_dcf_implied_cagr_pct": 9.3,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 135.27,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 135.95
+    },
+    "bear_target_price": 106.04,
+    "target_price": 135.95,
+    "bull_target_price": 168.58,
+    "upside_pct": 0.33,
+    "recommendation": "MARKET_PERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 139.89531,
+      "target_high": 195.0,
+      "target_low": 86.0,
+      "analyst_count": 32,
+      "recommendation_key": "buy",
+      "buy_count": 28,
+      "hold_count": 4,
+      "sell_count": 1,
+      "adam_vs_street_pct": -2.8,
+      "variance_attribution": "Aligned with Street consensus (-2.8% vs. mean $139.90)."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 8.32,
+        "wacc_pct": 7.09,
         "prices": {
-          "g=2.0%": 82.59,
-          "g=2.5%": 90.99,
-          "g=3.0%": 100.97
+          "g=2.0%": 163.44,
+          "g=2.5%": 180.3,
+          "g=3.0%": 201.27
         }
       },
       {
-        "wacc_pct": 9.32,
+        "wacc_pct": 8.09,
         "prices": {
-          "g=2.0%": 67.98,
-          "g=2.5%": 74.09,
-          "g=3.0%": 81.17
+          "g=2.0%": 131.27,
+          "g=2.5%": 142.33,
+          "g=3.0%": 155.54
         }
       },
       {
-        "wacc_pct": 10.32,
+        "wacc_pct": 9.09,
         "prices": {
-          "g=2.0%": 56.89,
-          "g=2.5%": 61.52,
-          "g=3.0%": 66.78
+          "g=2.0%": 108.24,
+          "g=2.5%": 115.94,
+          "g=3.0%": 124.9
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "7990",
+      "sic_description": "Services-Miscellaneous Amusement & Recreation",
+      "events_180d": [
+        {
+          "date": "2026-12-03",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001744489-26-000073"
+        },
+        {
+          "date": "2026-11-23",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001744489-26-000069"
+        },
+        {
+          "date": "2026-11-17",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0001744489-26-000067"
+        },
+        {
+          "date": "2026-11-17",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001744489-26-000065"
+        },
+        {
+          "date": "2026-08-05",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001744489-26-000056"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 2,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001744489.json",
+      "source_sha256": "a9588a3c8911020b620025b827d05ab7b46a70996bde0d6883305af1bbcfd731"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Disney's Avengers Blockbuster Comes With a Surprising Catch",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/media-advertising/articles/disneys-avengers-blockbuster-comes-surprising-095425290.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Walt Disney (DIS) Is Getting Fresh Attention, What Is Behind It?",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/walt-disney-dis-getting-fresh-020949732.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Disney Just Crossed $6 Billion at the Global Box Office and Wall Street Has Another Reason to Pay Attention",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/disney-just-crossed-6-billion-000811723.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Netflix vs. Disney: valuation comparison and pairs trade thesis",
+          "publisher": "Investing.com",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/netflix-vs-disney-valuation-comparison-212218582.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Needham Just Named Disney a Top Pick for 2027. Why DIS Stock Looks Set to Outperform.",
+          "publisher": "Barchart",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/needham-just-named-disney-top-203943391.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Walt Disney Stock Is Priced Ahead Of Its Profits",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/walt-disney-stock-priced-ahead-203005579.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=DIS&newsCount=6&quotesCount=0",
+      "source_sha256": "75505fc4fd1743388cef0d8f6a6ff43f5ecbd3bdd0436291c07bb7186340684c"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 1.61,
+      "stressed_int_cov_x": 13.29,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 135.95,
+      "implied_return_pct": 0.3
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 1.68,
+      "stressed_int_cov_x": 11.1,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 118.28,
+      "implied_return_pct": -12.7
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 2.02,
+      "stressed_int_cov_x": 9.67,
+      "stressed_rating": "AA-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 97.88,
+      "implied_return_pct": -27.8
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 1.83,
+      "stressed_int_cov_x": 9.36,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 106.04,
+      "implied_return_pct": -21.7
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
     "edgar_source_sha256": "e1ec77cdb22f421ebc1d9c03c4a46526ad642a668682e50a9e8cdf262c81b210",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/DIS?range=1mo&interval=1d",
-    "quote_source_sha256": "c94ba7801b5594bed3136a22c80d4b888a150b608166bcaf3550b78bec08a7d8",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/DIS?range=1y&interval=1d",
+    "quote_source_sha256": "e9c6041393886dfc89558b700415557f77489a7d65ddec2d52a729dae5df0cd0",
+    "consensus_source_sha256": "93799947f2a1c9facf60383f656ae0ef15d48cf53a4e8a65591fd1c4e55bca46",
+    "sec_8k_source_sha256": "a9588a3c8911020b620025b827d05ab7b46a70996bde0d6883305af1bbcfd731",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "c9f69ed032166221ca772764fcf0cd0cb92d6fa62ec7eb3a34c43c70e9379226"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "dfadfff545ff0c715da80c599af6f6ad12dbce41735232083631eca0d613cb61"
   }
 }

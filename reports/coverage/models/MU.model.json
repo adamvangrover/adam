@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "MU",
   "entity_name": "MICRON TECHNOLOGY INC",
   "cik": "0000723125",
+  "sic": "3674",
+  "sic_description": "Semiconductors & Related Devices",
   "sector": "Technology & AI",
   "credit_tier": "IG_CORE",
   "is_financial": false,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 4744.0,
+    "yahoo_debt_m": 4744.0,
+    "reconciled_debt_m": 4744.0,
+    "edgar_ebitda_m": 108843.0,
+    "yahoo_ebitda_m": 155853.0,
+    "reconciled_ebitda_m": 108843.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 712.35,
-    "change_1d_pct": 10.11,
+    "change_1d_pct": -4.54,
+    "return_3m_pct": -33.12,
+    "return_12m_pct": 143.43,
+    "max_drawdown_1y_pct": -51.01,
+    "vol_1y_ann": 0.8919,
+    "beta_1y_realized": 3.24,
     "fifty_two_week_low": 284.18,
     "fifty_two_week_high": 1255.0,
     "market_cap_usd_m": 805425.65,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 133188.0,
-      "operating_income": 99340.0,
-      "da": 9503.0,
       "ebitda": 108843.0,
+      "operating_income": 99340.0,
       "net_income": 84969.0,
       "interest_expense": 106.0,
-      "operating_cash_flow": 89675.0,
-      "capex": 30712.0,
       "fcf": 58963.0,
-      "cash_and_st_investments": 62493.0,
+      "cash": 62493.0,
+      "short_term_debt": 356.0,
+      "long_term_debt": 4388.0,
       "total_debt": 4744.0,
       "net_debt": -57749.0,
-      "stockholders_equity": 184197.0
+      "equity": 184197.0,
+      "total_assets": 265285.0,
+      "current_assets": 131143.0,
+      "current_liabilities": 31923.0,
+      "total_liabilities": 81088.0,
+      "retained_earnings": 177504.0,
+      "shares": 1130.66
     },
     "shares_millions": 1130.66,
     "revenue_cagr_3y": 1.0465,
@@ -69,75 +91,306 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 81.72,
-    "fcf_margin_pct": 44.27,
     "gross_leverage_x": 0.04,
     "net_leverage_x": -0.53,
     "interest_coverage_x": 1026.82,
     "fcf_to_debt_pct": 1242.9,
-    "roe_pct": 46.13,
-    "credit_score": 102.0,
-    "shadow_rating": "AAA",
-    "shadow_pd_1y_bps": 2.0,
-    "lgd_assumed": 0.3,
-    "fair_spread_bps": 45.6,
+    "roe_pct": 104.48,
+    "shadow_rating": "AA",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 5,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 46.8,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 1,
+        "anchor_rating": "AA+",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": 17.58,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 2550.0,
+        "asset_value_m": 807850.3,
+        "asset_vol_ann": 0.8892,
+        "distance_to_default": 6.09,
+        "edf_1y_bps": 12.0,
+        "implied_rating": "A+"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB-",
+        "moodys": "Baa3",
+        "outlook": "Positive",
+        "notch_diff_adam_vs_sp": 7
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA+",
+      "merton_market_adj": -1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
     "wacc_pct": 11.08,
     "cost_of_equity_pct": 11.12,
-    "growth_y1_pct": 22.0,
+    "beta_used": 1.35,
+    "growth_near_pct": 14.0,
     "terminal_growth_pct": 3.0,
-    "peer_multiple": 10.5,
-    "ev_ebitda_x": 6.87,
-    "pe_ratio_x": 9.48,
-    "pb_ratio_x": 4.37,
-    "dcf_implied_price": 1046.57,
-    "comps_implied_price": 1061.86,
-    "bear_target_price": 843.37,
-    "target_price": 1054.21,
-    "bull_target_price": 1286.14,
-    "upside_pct": 47.99,
+    "peer_multiple": 12.69,
+    "dcf_10y_price": 1163.95,
+    "comps_price": 1443.7,
+    "fwd_pe_price": 3029.27,
+    "reverse_dcf_implied_cagr_pct": 2.9,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 1878.97,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 1888.36
+    },
+    "bear_target_price": 1472.92,
+    "target_price": 1888.36,
+    "bull_target_price": 2341.57,
+    "upside_pct": 165.09,
     "recommendation": "OUTPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 1287.3696,
+      "target_high": 3000.0,
+      "target_low": 361.0,
+      "analyst_count": 46,
+      "recommendation_key": "strong_buy",
+      "buy_count": 43,
+      "hold_count": 6,
+      "sell_count": 0,
+      "adam_vs_street_pct": 46.7,
+      "variance_attribution": "More constructive than Street (+46.7% vs. $1287.37) driven by 10Y FCF compounding and peer-multiple rerating potential."
+    },
     "sensitivity_grid": [
       {
         "wacc_pct": 10.08,
         "prices": {
-          "g=2.5%": 1121.36,
-          "g=3.0%": 1190.83,
-          "g=3.5%": 1270.85
+          "g=2.5%": 1268.31,
+          "g=3.0%": 1334.7,
+          "g=3.5%": 1411.14
         }
       },
       {
         "wacc_pct": 11.08,
         "prices": {
-          "g=2.5%": 993.52,
-          "g=3.0%": 1046.57,
-          "g=3.5%": 1106.6
+          "g=2.5%": 1114.76,
+          "g=3.0%": 1163.95,
+          "g=3.5%": 1219.58
         }
       },
       {
         "wacc_pct": 12.08,
         "prices": {
-          "g=2.5%": 892.45,
-          "g=3.0%": 934.16,
-          "g=3.5%": 980.71
+          "g=2.5%": 993.78,
+          "g=3.0%": 1031.32,
+          "g=3.5%": 1073.2
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "3674",
+      "sic_description": "Semiconductors & Related Devices",
+      "events_180d": [
+        {
+          "date": "2026-12-17",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000723125-26-000042"
+        },
+        {
+          "date": "2026-11-05",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001104659-26-123389"
+        },
+        {
+          "date": "2026-09-30",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000723125-26-000018"
+        },
+        {
+          "date": "2026-08-26",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001104659-26-101067"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 2,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000723125.json",
+      "source_sha256": "b1f6dfbd58e99afc1fb844c4183ad1da648e9e22f88c907f2fb0d99e32caaa09"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Social Buzz: Wallstreetbets Stocks Mostly Advancing Premarket Wednesday; Gartner, Sandisk to Open Higher",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/social-buzz-wallstreetbets-stocks-mostly-113244874.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "NVDA, INTC, MU Face Emboldened China In 2027 \u2014 Huawei Touts Record $150B Sales This Year, More Investment",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/nvda-intc-mu-face-emboldened-082637308.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "MU Risks Its Longest Losing Streak Of 2026 As China Deadline Looms \u2014 Analyst Downplays Memory Price Crash Fears",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/mu-risks-longest-losing-streak-073751199.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Micron's Deep Discount to Walmart Baffles Ross Gerber, Who Sees a Massive Buyback Opportunity",
+          "publisher": "Benzinga",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/microns-deep-discount-walmart-baffles-062513768.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Micron (MU) Stock Sees Fair Value Cut As Analysts Weigh AI Demand And Margin Risks",
+          "publisher": "Simply Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/micron-mu-stock-sees-fair-030826183.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": -1.0
+        },
+        {
+          "title": "Micron Technology (MU) Keeps Declining. Here\u2019s What\u2019s Happening",
+          "publisher": "Insider Monkey",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/micron-technology-mu-keeps-declining-023837921.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=MU&newsCount=6&quotesCount=0",
+      "source_sha256": "87ab9c6223d76bb891f1fb1ec1f2e6569aa0dbaafc8d935af7857cda79a5c953"
+    },
+    "dislocation": {
+      "dislocation_type": "CREDIT_FORTRESS_VS_EQUITY_DISCOUNT",
+      "dislocation_score": 100.0,
+      "rationale": "Fortress IG balance sheet & low default risk trading at meaningful discount to intrinsic target."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": -0.53,
+      "stressed_int_cov_x": 1026.82,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 1888.36,
+      "implied_return_pct": 165.1
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": -0.55,
+      "stressed_int_cov_x": 777.08,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 1642.87,
+      "implied_return_pct": 130.6
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": -0.66,
+      "stressed_int_cov_x": 696.73,
+      "stressed_rating": "AA-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 1359.62,
+      "implied_return_pct": 90.9
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": -0.6,
+      "stressed_int_cov_x": 624.23,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 1472.92,
+      "implied_return_pct": 106.8
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
     "edgar_source_sha256": "3fa636e9b2d1c3bc9f8df30000a7423cd418b7b4d55e0dd3e6d563fda8869680",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/MU?range=1mo&interval=1d",
-    "quote_source_sha256": "81b5bc2b2db6ed1bf85a9fbaf26fa0570c95e3b1871a3c6e13e227ef89d03375",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/MU?range=1y&interval=1d",
+    "quote_source_sha256": "81419cc5704b0147f6a5a46da9c0ac8ed639fae541ef02a54bf92dad8ca30917",
+    "consensus_source_sha256": "4a9558ad81b17e56a69dfbd1ac2b5752babda00c159bfe0d0e56b0dec6ec0165",
+    "sec_8k_source_sha256": "b1f6dfbd58e99afc1fb844c4183ad1da648e9e22f88c907f2fb0d99e32caaa09",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "21c898d4cd2b3d53220e7cdec5f95945e6e4763c7f3ee67017aaa9c04f136dd8"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "aff1c7e7e96e1bbbf6ff0f98090426242713b3e3cd80663d394aaeb40a9052ab"
   }
 }

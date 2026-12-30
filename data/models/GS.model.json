@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "GS",
   "entity_name": "The Goldman Sachs Group, Inc.",
   "cik": "0000886982",
+  "sic": "6211",
+  "sic_description": "Security Brokers, Dealers & Flotation Companies",
   "sector": "Financials & Alts",
   "credit_tier": "IG_CORE",
   "is_financial": true,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 444816.0,
+    "yahoo_debt_m": null,
+    "reconciled_debt_m": 444816.0,
+    "edgar_ebitda_m": 24034.0,
+    "yahoo_ebitda_m": null,
+    "reconciled_ebitda_m": 24034.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 813.62,
-    "change_1d_pct": 0.09,
+    "change_1d_pct": -0.46,
+    "return_3m_pct": -9.63,
+    "return_12m_pct": -8.01,
+    "max_drawdown_1y_pct": -32.84,
+    "vol_1y_ann": 0.3401,
+    "beta_1y_realized": 1.54,
     "fifty_two_week_low": 770.09,
     "fifty_two_week_high": 1153.99,
     "market_cap_usd_m": 234672.42,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 58283.0,
-      "operating_income": 21852.0,
-      "da": 2182.0,
       "ebitda": 24034.0,
+      "operating_income": 21852.0,
       "net_income": 17176.0,
       "interest_expense": 66814.0,
-      "operating_cash_flow": -45154.0,
-      "capex": 2064.0,
       "fcf": -47218.0,
-      "cash_and_st_investments": 176767.0,
-      "total_debt": 301108.0,
-      "net_debt": 124341.0,
-      "stockholders_equity": 124929.0
+      "cash": 176767.0,
+      "short_term_debt": 72385.0,
+      "long_term_debt": 228723.0,
+      "total_debt": 444816.0,
+      "net_debt": 268049.0,
+      "equity": 124929.0,
+      "total_assets": 2180426.0,
+      "current_assets": 0.0,
+      "current_liabilities": 0.0,
+      "total_liabilities": 2055497.0,
+      "retained_earnings": 177982.0,
+      "shares": 288.43
     },
     "shares_millions": 288.43,
     "revenue_cagr_3y": 0.0716,
@@ -69,74 +91,260 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 41.24,
-    "fcf_margin_pct": -81.02,
-    "gross_leverage_x": 12.53,
-    "net_leverage_x": 5.17,
+    "gross_leverage_x": 18.51,
+    "net_leverage_x": 11.15,
     "interest_coverage_x": 0.36,
-    "fcf_to_debt_pct": -15.68,
+    "fcf_to_debt_pct": -10.62,
     "roe_pct": 13.75,
-    "credit_score": 75.2,
     "shadow_rating": "A",
-    "shadow_pd_1y_bps": 14.0,
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 15,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 49.9,
+    "fair_spread_bps": 50.2,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "N/A_FINANCIAL"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 3,
+        "anchor_rating": "A",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "N/A_FINANCIAL",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 222408.0,
+        "asset_value_m": 446144.2,
+        "asset_vol_ann": 0.1789,
+        "distance_to_default": 4.08,
+        "edf_1y_bps": 38.0,
+        "implied_rating": "BBB+"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB+",
+        "moodys": "A2",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "A",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "A"
+    },
+    "arbitration_signal": "CONSTRUCTIVE_VS_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "EXCESS_RETURN_PB_AND_PEER_PE",
-    "wacc_pct": 7.57,
-    "cost_of_equity_pct": 10.89,
-    "growth_y1_pct": 7.16,
+    "methodology": "FINANCIALS_EXCESS_RETURN_PB_AND_FWD_PE",
+    "wacc_pct": 7.21,
+    "cost_of_equity_pct": 11.43,
+    "beta_used": 1.42,
+    "growth_near_pct": 7.16,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 11.0,
-    "ev_ebitda_x": null,
-    "pe_ratio_x": 13.66,
-    "pb_ratio_x": 1.88,
-    "dcf_implied_price": 580.78,
-    "comps_implied_price": 655.05,
-    "bear_target_price": 494.33,
-    "target_price": 617.91,
-    "bull_target_price": 753.85,
-    "upside_pct": -24.05,
+    "peer_multiple": 13.18,
+    "dcf_10y_price": 545.59,
+    "comps_price": 714.6,
+    "fwd_pe_price": null,
+    "reverse_dcf_implied_cagr_pct": null,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 630.1,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": -1.0,
+      "final_adam_target": 623.8
+    },
+    "bear_target_price": 486.56,
+    "target_price": 623.8,
+    "bull_target_price": 773.51,
+    "upside_pct": -23.33,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "PENDING",
+      "target_mean": null,
+      "target_high": null,
+      "target_low": null,
+      "analyst_count": null,
+      "recommendation_key": null,
+      "buy_count": null,
+      "hold_count": null,
+      "sell_count": null,
+      "adam_vs_street_pct": null,
+      "variance_attribution": "No live Street target consensus available; standalone intrinsic model."
+    },
     "sensitivity_grid": [
       {
-        "ke_pct": 9.89,
+        "ke_pct": 10.43,
         "prices": {
-          "g=2.0%": 645.04,
-          "g=2.5%": 659.37,
-          "g=3.0%": 675.79
+          "g=2.0%": 603.65,
+          "g=2.5%": 614.4,
+          "g=3.0%": 626.59
         }
       },
       {
-        "ke_pct": 10.89,
+        "ke_pct": 11.43,
         "prices": {
-          "g=2.0%": 572.48,
-          "g=2.5%": 580.78,
-          "g=3.0%": 590.14
+          "g=2.0%": 539.63,
+          "g=2.5%": 545.59,
+          "g=3.0%": 552.27
         }
       },
       {
-        "ke_pct": 11.89,
+        "ke_pct": 12.43,
         "prices": {
-          "g=2.0%": 514.59,
-          "g=2.5%": 518.93,
-          "g=3.0%": 523.76
+          "g=2.0%": 487.89,
+          "g=2.5%": 490.65,
+          "g=3.0%": 493.7
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "6211",
+      "sic_description": "Security Brokers, Dealers & Flotation Companies",
+      "events_180d": [],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000886982.json",
+      "source_sha256": "42201e627a53ad6ab7da1408d21c838400a7b5d76d8259e7c2ac32098e159fbd"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": -0.33,
+      "sentiment_label": "NEGATIVE",
+      "headlines": [
+        {
+          "title": "Goldman and JPMorgan Got China Stocks Wrong. Can 2027 Prove Them Right?",
+          "publisher": "BeInCrypto",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/goldman-jpmorgan-got-china-stocks-052754089.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Why Brink's Stock Topped the Market on Tuesday",
+          "publisher": "Motley Fool",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/why-brinks-stock-topped-market-235311351.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Goldman Sachs CEO delivers a blunt warning behind closed doors",
+          "publisher": "TheStreet",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/goldman-sachs-ceo-delivers-blunt-230700306.html",
+          "bucket": "MANAGEMENT_GOV",
+          "sentiment": -1.0
+        },
+        {
+          "title": "CorpGov Year in Review: 250 Executives, Investors and Top Advisors on Camera Across 8 Cities",
+          "publisher": "CorpGov.com",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/corpgov-review-250-executives-investors-205556427.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": -1.0
+        },
+        {
+          "title": "Goldman Sachs throws a Fed interest-rate curveball for 2027",
+          "publisher": "TheStreet",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/economy/policy/articles/goldman-sachs-throws-fed-interest-204700950.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "All 30 Dow Jones Stocks Ranked: Buy, Sell or Hold?",
+          "publisher": "Kiplinger",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/30-dow-jones-stocks-ranked-172932725.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=GS&newsCount=6&quotesCount=0",
+      "source_sha256": "1cf3d24147efb82ade98f8681ac01bc511e6103d6738024a11f7d7030b312d48"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 623.8,
+      "implied_return_pct": -23.3
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 542.71,
+      "implied_return_pct": -33.3
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 449.14,
+      "implied_return_pct": -44.8
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 486.56,
+      "implied_return_pct": -40.2
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886982.json",
-    "edgar_source_sha256": "06c36a1907790e4830425420b5f441d06e409c43ce2c3c4afe21adbbcef3e4f5",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/GS?range=1mo&interval=1d",
-    "quote_source_sha256": "d0851c743b3345fc1898fd699548e98d4acf61fe87d12b3e3adaa27672008cb3",
+    "edgar_source_sha256": "c10d073552a1ab3c89e9d7b49a23b8bae630c6864063b16562459877c0b268f9",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/GS?range=1y&interval=1d",
+    "quote_source_sha256": "dd5ec72ef6a18e45edb13104f4bf0b7aae62a35eb119ca9bafc13b076c28476d",
+    "consensus_source_sha256": "",
+    "sec_8k_source_sha256": "42201e627a53ad6ab7da1408d21c838400a7b5d76d8259e7c2ac32098e159fbd",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "486407c751deddd7b63e4288e9115f9181cf5bc207f8fe882ee004c0212d0047"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "909f35801ad00256b8897c1a9d8d8264a3bbef226797044b7abc848b219de012"
   }
 }

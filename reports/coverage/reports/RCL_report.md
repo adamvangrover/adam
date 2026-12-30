@@ -1,32 +1,35 @@
-# ROYAL CARIBBEAN CRUISES LTD (RCL) — Institutional Credit & Equity Research Report
+# ROYAL CARIBBEAN CRUISES LTD (RCL) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Travel & Autos | **Tier:** CROSSOVER | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Travel & Gaming | **SIC:** `4400` (Water Transportation) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$303.38` | **Blended Target Price `[CALCULATED]`:** `$96.74` (`-68.1%`)
-- **Target Range (Bear / Base / Bull):** `$77.39` / `$96.74` / `$118.02`
-- **Quantitative Shadow Rating:** `BB+` (Score `44.1/100`, 1Y Shadow PD `115 bps`, LGD `42%`)
-- **Balance Sheet & Credit:** Net Leverage `3.32x` | Interest Coverage `6.68x` | Covenant Gate `HOLD`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$303.38` | **ADAM Target `[CALCULATED]`:** `$171.52` (`-43.5%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `$359.00` (`27` analysts)
+- **Target Range (Bear / Base / Bull):** `$133.79` / `$171.52` / `$212.68`
+- **4-Model Credit Arbitration:** ADAM `BBB-` vs. S&P `BBB-` / Moody's `Baa3` (`MODEL_DIVERGENCE_HITL`, HITL Divergence=`True`)
+- **Dislocation Signal:** `ALIGNED` — Credit risk pricing and equity valuation expectations are broadly aligned.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2025-12-31` (filed `2026-02-11`, accession `0000884887-26-000007`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `BB` (BRP=`4`, FRP=`4`, CICRA=`4`)
+- **Model B (Altman Z''):** `2.64` (`SAFE`, Implied `BB`)
+- **Model C (Merton / KMV):** Distance-to-Default `4.73σ`, 1Y EDF `26.0 bps`, Implied `A-`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `71.2 bps` vs. Benchmark `96.0 bps` | Covenant Gate `HOLD`
+- **Rating Bridge:** `BB` → Merton `+1` → Altman `+0` → Qualitative `+1` → 8-K/News `+0` = **`BBB-`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 17,935.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 4,910.0 | `[OBSERVED]` |
-| EBITDA | 6,628.0 | `[CALCULATED]` |
-| Net Income | 4,268.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | 1,236.0 | `[CALCULATED]` |
-| Total Debt | 22,872.0 | `[OBSERVED]` |
-| Cash & ST Investments | 851.0 | `[OBSERVED]` |
-| Net Debt | 22,021.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `10Y_CONSENSUS_DCF_AND_FORWARD_COMPS` | WACC `10.58%` (DGS10=`5.04%`, Beta=`1.46`) | Near Growth `14.0%` | Terminal g `2.5%`
+- **Method Outputs:** 10Y DCF `$20.23` | Peer Comps (`10.46x`) `$215.09` | Fwd P/E `$246.94` | Reverse-DCF Implied FCF CAGR `44.9%`
+- **Target Bridge:** Quant Intrinsic `$160.75` → Qual Overlay `+6.0%` → News `+0.7%` = **`$171.52`**
+- **Consensus Attribution:** More conservative than Street (-52.2% vs. $359.00) due to live DGS10=5.04% WACC (10.58%) and deterministic leverage/margin discipline.
 
-## 3. Valuation & WACC Inputs
-- Methodology: `5Y_DCF_AND_PEER_EV_EBITDA` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `10.88%` | Y1 Growth: `22.0%` | Terminal g: `2.5%`
-- DCF Implied: `3.23` | Peer Comps Implied (`11.0x`): `190.25`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `3.24x`, Rating `BBB-`, Target `$171.52` (`-43.5%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `3.38x`, Rating `BBB-`, Target `$149.22` (`-50.8%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `4.06x`, Rating `BB+`, Target `$123.49` (`-59.3%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `3.69x`, Rating `BB+`, Target `$133.79` (`-55.9%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `4e78ccd887369c364f0647d4d2a3e95c705dde7d4d0a9879e702d2e0db80d657`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0000884887.json (SHA-256 `deb91409d270b8cb379468e4067bdaf7407618e406237a092fcd36e27ce60720`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/RCL?range=1mo&interval=1d (SHA-256 `6bec1c879332bd3780a04e038c323466768f6003ca87a001f711fbb6e41f386a`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2025-12-31` (filed `2026-02-11`, accession `0000884887-26-000007`)
+- Revenue `$17,935.0M` | EBITDA `$6,628.0M` (`36.96%`) | FCF `$1,236.0M` | Debt `$22,355.0M` | Cash `$851.0M` | Net Leverage `3.24x`
+
+## 6. Provenance
+- Model SHA-256: `5d0a7f28db3f3d57799418144b8feecd97225f0ac538bacca70437c0cae9f419` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0000884887.json

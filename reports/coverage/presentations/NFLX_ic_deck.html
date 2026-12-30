@@ -1,30 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NFLX — ADAM Institutional IC Deck</title>
-<style>:root{--bg:#070a0f;--panel:#0e1420;--panel2:#131b2b;--border:#223049;--text:#e6edf7;--muted:#8b9bb4;
---accent:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--mono:'JetBrains Mono',ui-monospace,monospace}
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NFLX — ADAM 8-Slide Institutional IC Deck</title><style>:root{--bg:#070a0f;--panel:#0e1420;--panel2:#131b2b;--border:#223049;--text:#e6edf7;--muted:#8b9bb4;
+--accent:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--purple:#a78bfa;--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 64px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
 .topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:22px}
 .brand{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
 .nav{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
-h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}h2{margin:26px 0 10px;font-size:16px;color:#cbd5e1;border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
-.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}h2{margin:22px 0 10px;font-size:15px;color:#cbd5e1;border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}
 .kpi{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
 .kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
-.kpi .val{font-size:20px;font-weight:700;margin-top:4px;font-family:var(--mono)}
+.kpi .val{font-size:19px;font-weight:700;margin-top:4px;font-family:var(--mono)}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin:14px 0}
-.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;white-space:nowrap}
 .b-pass,.b-out{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.35)}
 .b-hold,.b-mkt{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
 .b-fail,.b-und{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35)}
 .b-obs{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)}
+.b-purp{background:rgba(167,139,250,.15);color:#c4b5fd;border:1px solid rgba(167,139,250,.35)}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
-th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
 th{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2)}
 td.num,th.num{text-align:right;font-family:var(--mono)}
 tr:hover td{background:rgba(56,189,248,.04)}
@@ -32,136 +29,133 @@ tr:hover td{background:rgba(56,189,248,.04)}
 .prov{background:#0a0f18;border:1px dashed var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
 .controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 input,select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px}
-@media print{body{background:#fff;color:#111}.card,.kpi,.prov{border-color:#ccc;background:#fff}a{color:#111}}
-.deck-bar{position:sticky;top:0;z-index:10;background:#0a0f18;border-bottom:1px solid var(--border);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.slide{max-width:1060px;min-height:560px;margin:24px auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:34px 40px;display:none;flex-direction:column;justify-content:space-between}
-.slide.active{display:flex}
+.sandbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:12px 0}
+.sl-box{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.sl-box label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px}
+.sl-box input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-family:var(--mono);font-size:12px}
 .btn:hover{border-color:var(--accent)}
+@media print{body{background:#fff;color:#111}.card,.kpi,.prov{border-color:#ccc;background:#fff}a{color:#111}}
+.deck-bar{position:sticky;top:0;z-index:10;background:#0a0f18;border-bottom:1px solid var(--border);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.slide{max-width:1080px;min-height:570px;margin:22px auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:32px 38px;display:none;flex-direction:column;justify-content:space-between}
+.slide.active{display:flex}
 @media print{.deck-bar{display:none}.slide{display:flex!important;page-break-after:always;margin:0;border:none;min-height:92vh}}
-</style>
-</head>
-<body>
+</style></head><body>
 <div class="deck-bar">
-  <span class="brand">ADAM OS // IC PRESENTATION · NFLX (Telecom &amp; Media)</span>
+  <span class="brand">ADAM OS v2 // IC PRESENTATION · NFLX (Telecom &amp; Media)</span>
   <div style="display:flex;gap:8px;align-items:center">
-    <a class="btn" href="../index.html">Coverage Hub</a>
+    <a class="btn" href="../index.html">Coverage Hub (60)</a>
     <a class="btn" href="../reports/NFLX_report.html">Full Report</a>
     <button class="btn" id="prev">← Prev</button>
-    <span class="mono muted" id="counter">1 / 6</span>
+    <span class="mono muted" id="counter">1 / 8</span>
     <button class="btn" id="next">Next →</button>
     <button class="btn" onclick="window.print()">Print / PDF</button>
   </div>
 </div>
 
-<section class="slide active">
-  <div>
-    <div class="brand">INVESTMENT COMMITTEE DOSSIER · 2026-12-30</div>
-    <h1 style="font-size:38px;margin-top:14px">Netflix, Inc. (NFLX)</h1>
-    <p class="sub">Telecom &amp; Media · Tier: IG_CORE · CIK 0001065280</p>
-    <div style="display:flex;gap:10px;margin:18px 0">
-      <span class="badge b-fail">UNDERPERFORM</span>
-      <span class="badge b-obs">Shadow Rating: AA</span>
-      <span class="badge b-pass">Layer 0: PASS</span>
-    </div>
-    <div class="grid" style="margin-top:26px">
-      <div class="kpi"><div class="lbl">Live Price [OBSERVED]</div><div class="val">$63.03</div></div>
-      <div class="kpi"><div class="lbl">Target Price [CALC]</div><div class="val">$52.81</div></div>
-      <div class="kpi"><div class="lbl">Implied Upside</div><div class="val">-16.2%</div></div>
-      <div class="kpi"><div class="lbl">1Y Shadow PD</div><div class="val">5 bps</div></div>
-    </div>
+<section class="slide active"><div>
+  <div class="brand">INVESTMENT COMMITTEE DOSSIER · 2026-12-30 · SIC 7841</div>
+  <h1 style="font-size:36px;margin-top:12px">Netflix, Inc. (NFLX)</h1>
+  <p class="sub">Telecom &amp; Media · Bucket: IG · Services-Video Tape Rental · CIK 0001065280</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0">
+    <span class="badge b-hold">MARKET_PERFORM</span>
+    <span class="badge b-obs">ADAM: AA+ vs S&amp;P A</span>
+    <span class="badge b-hold">MODEL_DIVERGENCE_HITL</span>
+    <span class="badge b-pass">ALIGNED</span>
+    <span class="badge b-pass">Layer 0: PASS</span>
   </div>
-  <div class="mono muted">Deterministic PDIL Engine · Zero-Hallucination Math · Provenance SHA: bbb3c90cf3e8924a</div>
-</section>
-
-<section class="slide">
-  <div>
-    <div class="brand">SLIDE 2 // EXECUTIVE FINANCIAL SNAPSHOT (SEC EDGAR XBRL)</div>
-    <h1>Observed Scale & Profitability</h1>
-    <p class="sub">Filing: 10-K ended 2025-12-31 (Filed 2026-01-23)</p>
-    <div class="grid">
-      <div class="kpi"><div class="lbl">Market Cap</div><div class="val">$258.8B</div></div>
-      <div class="kpi"><div class="lbl">Enterprise Value</div><div class="val">$265.7B</div></div>
-      <div class="kpi"><div class="lbl">Revenue (FY)</div><div class="val">$45.2B</div></div>
-      <div class="kpi"><div class="lbl">EBITDA (FY)</div><div class="val">$13.7B</div></div>
-      <div class="kpi"><div class="lbl">EBITDA Margin</div><div class="val">30.2%</div></div>
-      <div class="kpi"><div class="lbl">Free Cash Flow</div><div class="val">$9.5B</div></div>
-    </div>
+  <div class="grid" style="margin-top:20px">
+    <div class="kpi"><div class="lbl">Live Price [OBS]</div><div class="val">$63.03</div></div>
+    <div class="kpi"><div class="lbl">ADAM Target [CALC]</div><div class="val">$65.32</div></div>
+    <div class="kpi"><div class="lbl">Street Mean [OBS]</div><div class="val">$83.24</div></div>
+    <div class="kpi"><div class="lbl">Implied Upside</div><div class="val">3.6%</div></div>
+    <div class="kpi"><div class="lbl">Merton DD / 1Y PD</div><div class="val">9.74σ / 3bp</div></div>
   </div>
-  <div class="mono muted">Source: https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json</div>
-</section>
+</div><div class="mono muted">Deterministic PDIL v2 Engine · 4 Credit Models · 5 Valuation Methods · SHA: 21e0712c0bcf76e6</div></section>
 
-<section class="slide">
-  <div>
-    <div class="brand">SLIDE 3 // MULTI-YEAR REVENUE TRAJECTORY</div>
-    <h1>Historical Top-Line Scaling</h1>
-    <p class="sub">3-Year Revenue CAGR: 12.6% · Normalized Y1 Forecast Growth: 12.6%</p>
-    <svg viewBox="0 0 500 140" width="100%" style="max-width:520px;display:block;margin:8px 0" role="img" aria-label="Historical Revenue"><rect width="500" height="140" rx="8" fill="#0a0f18" stroke="#223049"/><rect x="36" y="49.0" width="92" height="63.0" rx="4" fill="#38bdf8" opacity="0.8"/><text x="82.0" y="43.0" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">$31.6B</text><text x="82.0" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">2022-12</text><rect x="154" y="44.8" width="92" height="67.2" rx="4" fill="#38bdf8" opacity="0.8"/><text x="200.0" y="38.8" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">$33.7B</text><text x="200.0" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">2023-12</text><rect x="272" y="34.3" width="92" height="77.7" rx="4" fill="#38bdf8" opacity="0.8"/><text x="318.0" y="28.3" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">$39.0B</text><text x="318.0" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">2024-12</text><rect x="390" y="22.0" width="92" height="90.0" rx="4" fill="#38bdf8" opacity="0.8"/><text x="436.0" y="16.0" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">$45.2B</text><text x="436.0" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">2025-12</text></svg>
-    <table>
-      <thead><tr><th>Metric ($M)</th><th class="num">Value</th><th>Epistemic Tag</th></tr></thead>
-      <tbody>
-        <tr><td>Operating Income (EBIT)</td><td class="num">$13,326.6</td><td><span class="badge b-obs">OBSERVED</span></td></tr>
-        <tr><td>Net Income</td><td class="num">$10,981.2</td><td><span class="badge b-obs">OBSERVED</span></td></tr>
-        <tr><td>Operating Cash Flow</td><td class="num">$10,149.3</td><td><span class="badge b-obs">OBSERVED</span></td></tr>
-        <tr><td>Capital Expenditures</td><td class="num">$688.2</td><td><span class="badge b-obs">OBSERVED</span></td></tr>
-      </tbody>
-    </table>
+<section class="slide"><div>
+  <div class="brand">SLIDE 2 // OBSERVED FUNDAMENTALS &amp; CROSS-SOURCE RECONCILIATION</div>
+  <h1>Scale, Margins &amp; Data Reconciliation</h1>
+  <p class="sub">Filing: 10-K ended 2025-12-31 · <span class="badge b-pass">RECONCILED</span></p>
+  <div class="grid">
+    <div class="kpi"><div class="lbl">Market Cap</div><div class="val">$258.8B</div></div>
+    <div class="kpi"><div class="lbl">Enterprise Value</div><div class="val">$265.7B</div></div>
+    <div class="kpi"><div class="lbl">Revenue (FY)</div><div class="val">$45.2B</div></div>
+    <div class="kpi"><div class="lbl">Reconciled EBITDA</div><div class="val">$13.7B</div></div>
+    <div class="kpi"><div class="lbl">Reconciled Debt</div><div class="val">$15.1B</div></div>
+    <div class="kpi"><div class="lbl">Free Cash Flow</div><div class="val">$9.5B</div></div>
   </div>
-  <div class="mono muted">EDGAR SHA-256: fd31bc147b36495f6912e063…</div>
-</section>
+  <p class="sub">Reconciliation Notes: SEC EDGAR XBRL &amp; Yahoo Finance consolidated figures aligned within tolerance.</p>
+</div><div class="mono muted">EDGAR Source: https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json</div></section>
 
-<section class="slide">
-  <div>
-    <div class="brand">SLIDE 4 // CREDIT RISK, LEVERAGE & COVENANT HEADROOM</div>
-    <h1>Balance Sheet & Shadow Rating (AA)</h1>
-    <div class="grid">
-      <div class="kpi"><div class="lbl">Total Debt</div><div class="val">$15.1B</div></div>
-      <div class="kpi"><div class="lbl">Cash & ST Inv.</div><div class="val">$8.2B</div></div>
-      <div class="kpi"><div class="lbl">Net Leverage</div><div class="val">0.51x</div></div>
-      <div class="kpi"><div class="lbl">Interest Coverage</div><div class="val">17.59x</div></div>
-      <div class="kpi"><div class="lbl">Fair Spread / Bench</div><div class="val">47 / 96 bps</div></div>
-      <div class="kpi"><div class="lbl">Covenant Gate</div><div class="val">HOLD</div></div>
-    </div>
-    <p class="sub">Quantitative Credit Score: <strong>87.3 / 100</strong> · LGD Assumption: <strong>32%</strong> · Live 10Y Treasury Anchor: <strong>5.04%</strong></p>
+<section class="slide"><div>
+  <div class="brand">SLIDE 3 // MULTI-YEAR REVENUE TRAJECTORY &amp; CASH CONVERSION</div>
+  <h1>Top-Line Scaling &amp; Volatility Profile</h1>
+  <p class="sub">3Y CAGR: 12.6% · 1Y Realized Vol: 36.0% · Realized Beta: 0.43</p>
+  <svg viewBox="0 0 500 140" width="100%" style="max-width:520px;display:block;margin:8px 0" role="img" aria-label="Historical Revenue"><rect width="500" height="140" rx="8" fill="#0a0f18" stroke="#223049"/><rect x="36" y="49.0" width="92" height="63.0" rx="4" fill="#38bdf8" opacity="0.8"/><text x="82.0" y="43.0" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">$31.6B</text><text x="82.0" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">2022-12</text><rect x="154" y="44.8" width="92" height="67.2" rx="4" fill="#38bdf8" opacity="0.8"/><text x="200.0" y="38.8" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">$33.7B</text><text x="200.0" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">2023-12</text><rect x="272" y="34.3" width="92" height="77.7" rx="4" fill="#38bdf8" opacity="0.8"/><text x="318.0" y="28.3" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">$39.0B</text><text x="318.0" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">2024-12</text><rect x="390" y="22.0" width="92" height="90.0" rx="4" fill="#38bdf8" opacity="0.8"/><text x="436.0" y="16.0" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">$45.2B</text><text x="436.0" y="128" fill="#8b9bb4" font-size="10" font-family="monospace" text-anchor="middle">2025-12</text></svg>
+  <table><thead><tr><th>Metric ($M)</th><th class="num">Value</th><th>Epistemic</th></tr></thead><tbody>
+    <tr><td>Operating Income (EBIT)</td><td class="num">$13,326.6</td><td><span class="badge b-obs">OBSERVED</span></td></tr>
+    <tr><td>Net Income</td><td class="num">$10,981.2</td><td><span class="badge b-obs">OBSERVED</span></td></tr>
+    <tr><td>Free Cash Flow / Interest Expense</td><td class="num">$9,461.0 / $776.5</td><td><span class="badge b-obs">OBSERVED</span></td></tr>
+    <tr><td>Cash / Total Assets</td><td class="num">$8,223.0 / $58,681.9</td><td><span class="badge b-obs">OBSERVED</span></td></tr>
+  </tbody></table>
+</div><div class="mono muted">EDGAR SHA-256: fd31bc147b36495f6912e063…</div></section>
+
+<section class="slide"><div>
+  <div class="brand">SLIDE 4 // 4-MODEL CREDIT ARBITRATION &amp; RATING BRIDGE</div>
+  <h1>ADAM AA+ vs. S&amp;P A / Moody's A3</h1>
+  <table><thead><tr><th>Credit Model</th><th>Signal / Output</th><th>Implied Rating</th></tr></thead><tbody>
+    <tr><td>Model A: S&amp;P 6×6 BRP×FRP Matrix</td><td>BRP=2 (CICRA 2) · FRP=1 · Net Lev 0.51x</td><td><span class="badge b-obs">AA+</span></td></tr>
+    <tr><td>Model B: Altman Z''-Score</td><td>Z'' = 13.91 · Zone: <span class="badge b-pass">SAFE</span></td><td><span class="badge b-obs">AAA</span></td></tr>
+    <tr><td>Model C: Merton / KMV Structural</td><td>DD = 9.74σ · 1Y EDF = 2 bps</td><td><span class="badge b-obs">AAA</span></td></tr>
+    <tr><td>Model D: Agency &amp; FRED OAS (BAMLC0A0CM)</td><td>Fair 46 bps vs OAS 96 bps · Outlook: Positive</td><td><span class="badge b-purp">A</span></td></tr>
+  </tbody></table>
+  <p class="sub"><strong>Rating Bridge:</strong> Anchor <code>AA+</code> → Merton <code>+0</code> → Altman <code>+0</code> → Qual Overlay <code>+0</code> → 8-K/News <code>+0</code> = <strong>AA+</strong> (Covenant Gate: HOLD)</p>
+</div><div class="mono muted">Arbitration Signal: MODEL_DIVERGENCE_HITL · HITL Divergence Flag: True</div></section>
+
+<section class="slide"><div>
+  <div class="brand">SLIDE 5 // MULTI-METHOD VALUATION, STREET CONSENSUS &amp; REVERSE-DCF</div>
+  <h1>10Y CONSENSUS DCF AND FORWARD COMPS</h1>
+  <svg viewBox="0 0 650 160" width="100%" style="max-width:720px;display:block;margin:8px 0" role="img" aria-label="Valuation Football Field"><rect width="650" height="160" rx="8" fill="#0a0f18" stroke="#223049"/><text x="10" y="37" fill="#8b9bb4" font-size="11" font-family="monospace">52W Range</text><rect x="182.8" y="24" width="258.5" height="16" rx="4" fill="#475569" opacity="0.55"/><text x="182.8" y="20" fill="#cbd5e1" font-size="10" font-family="monospace">$57</text><text x="441.3" y="20" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="end">$109</text><text x="10" y="67" fill="#8b9bb4" font-size="11" font-family="monospace">ADAM Bear/Bull</text><rect x="155.2" y="54" width="148.2" height="16" rx="4" fill="#38bdf8" opacity="0.55"/><text x="155.2" y="50" fill="#cbd5e1" font-size="10" font-family="monospace">$51</text><text x="303.4" y="50" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="end">$81</text><text x="10" y="97" fill="#8b9bb4" font-size="11" font-family="monospace">Street Range</text><rect x="185.0" y="84" width="340.4" height="16" rx="4" fill="#a78bfa" opacity="0.55"/><text x="185.0" y="80" fill="#cbd5e1" font-size="10" font-family="monospace">$57</text><text x="525.4" y="80" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="end">$126</text><line x1="214.8" y1="16" x2="214.8" y2="120" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2"/><circle cx="214.8" cy="126" r="4" fill="#f59e0b"/><text x="214.8" y="140" fill="#f59e0b" font-size="9.5" font-family="monospace" text-anchor="middle">Live $63</text><line x1="249.7" y1="16" x2="249.7" y2="120" stroke="#10b981" stroke-width="1.8" stroke-dasharray="3,2"/><circle cx="249.7" cy="126" r="4" fill="#10b981"/><text x="249.7" y="152" fill="#10b981" font-size="9.5" font-family="monospace" text-anchor="middle">DCF $70</text><line x1="187.0" y1="16" x2="187.0" y2="120" stroke="#818cf8" stroke-width="1.8" stroke-dasharray="3,2"/><circle cx="187.0" cy="126" r="4" fill="#818cf8"/><text x="187.0" y="140" fill="#818cf8" font-size="9.5" font-family="monospace" text-anchor="middle">Comps $57</text><line x1="314.5" y1="16" x2="314.5" y2="120" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="3,2"/><circle cx="314.5" cy="126" r="4" fill="#c084fc"/><text x="314.5" y="152" fill="#c084fc" font-size="9.5" font-family="monospace" text-anchor="middle">Street $83</text><line x1="226.1" y1="16" x2="226.1" y2="120" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,2"/><circle cx="226.1" cy="126" r="4" fill="#38bdf8"/><text x="226.1" y="140" fill="#38bdf8" font-size="9.5" font-family="monospace" text-anchor="middle">ADAM $65</text></svg>
+  <p class="sub"><strong>Target Bridge:</strong> Quant Intrinsic $65.32 → Qual Overlay +0.0% → News +0.0% = <strong>$65.32</strong> · Reverse-DCF Implied FCF CAGR: <strong>10.1%</strong></p>
+  <p class="sub"><strong>Street Consensus (44 analysts):</strong> More conservative than Street (-21.5% vs. $83.24) due to live DGS10=5.04% WACC (8.63%) and deterministic leverage/margin discipline.</p>
+  <table><thead><tr><th>Discount / Terminal g</th><th class='num'>g=3.0%</th><th class='num'>g=3.5%</th><th class='num'>g=4.0%</th></tr></thead><tbody><tr><td class='mono'>WACC 7.63%</td><td class='num'>$80.01</td><td class='num'>$88.37</td><td class='num'>$99.02</td></tr><tr><td class='mono'>WACC 8.63%</td><td class='num'>$64.83</td><td class='num'>$70.12</td><td class='num'>$76.54</td></tr><tr><td class='mono'>WACC 9.63%</td><td class='num'>$54.26</td><td class='num'>$57.85</td><td class='num'>$62.07</td></tr></tbody></table>
+</div><div class="mono muted">WACC 8.63% · Peer Multiple 15.8x · Bear/Base/Bull $50.95 / $65.32 / $81.00</div></section>
+
+<section class="slide"><div>
+  <div class="brand">SLIDE 6 // QUALITATIVE OVERLAYS, SEC 8-K MATERIAL EVENTS &amp; NEWS</div>
+  <h1>Moat, Policy, Idiosyncratic Catalysts &amp; Sentiment</h1>
+  <div class="grid">
+    <div class="kpi"><div class="lbl">Moat Assessment</div><div class="val" style="font-size:13px">Standard</div></div>
+    <div class="kpi"><div class="lbl">Financial Policy</div><div class="val" style="font-size:13px">Standard</div></div>
+    <div class="kpi"><div class="lbl">Key Catalyst / Risk</div><div class="val" style="font-size:13px">None logged</div></div>
+    <div class="kpi"><div class="lbl">News Sentiment</div><div class="val" style="font-size:15px">NEUTRAL (+0.00)</div></div>
   </div>
-  <div class="mono muted">Path-A Covenant Ruleset: example-first-lien-v1 (JSONLogic)</div>
-</section>
+  <table><thead><tr><th>8-K Date</th><th>Severity</th><th>Material Filing Summary (180d)</th></tr></thead><tbody><tr><td class='mono'>2026-10-20</td><td><span class='badge b-obs'>INFO</span></td><td>2.02: Results of Operations &amp; Financial Condition</td></tr></tbody></table>
+</div><div class="mono muted">Bounded Qualitative Overlay: Credit +0 notches (cap ±2) · Valuation +0.0% (cap ±15%)</div></section>
 
-<section class="slide">
-  <div>
-    <div class="brand">SLIDE 5 // VALUATION & TARGET PRICE SENSITIVITY</div>
-    <h1>5Y DCF AND PEER EV EBITDA</h1>
-    <svg viewBox="0 0 640 132" width="100%" style="max-width:680px;display:block;margin:8px 0" role="img" aria-label="Valuation Football Field"><rect width="640" height="132" rx="8" fill="#0a0f18" stroke="#223049"/><text x="10" y="39" fill="#8b9bb4" font-size="11" font-family="monospace">52W Range</text><rect x="225.2" y="26" width="291.9" height="18" rx="4" fill="#475569" opacity="0.55"/><text x="225.2" y="22" fill="#cbd5e1" font-size="10" font-family="monospace">$57</text><text x="517.2" y="22" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="end">$109</text><text x="10" y="73" fill="#8b9bb4" font-size="11" font-family="monospace">Bear / Bull</text><rect x="145.5" y="60" width="123.6" height="18" rx="4" fill="#38bdf8" opacity="0.55"/><text x="145.5" y="56" fill="#cbd5e1" font-size="10" font-family="monospace">$42</text><text x="269.1" y="56" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="end">$64</text><line x1="261.3" y1="18" x2="261.3" y2="96" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,2"/><circle cx="261.3" cy="104" r="4.5" fill="#f59e0b"/><text x="261.3" y="120" fill="#f59e0b" font-size="10" font-family="monospace" text-anchor="middle">Live $63</text><line x1="137.3" y1="18" x2="137.3" y2="96" stroke="#10b981" stroke-width="2" stroke-dasharray="3,2"/><circle cx="137.3" cy="104" r="4.5" fill="#10b981"/><text x="137.3" y="120" fill="#10b981" font-size="10" font-family="monospace" text-anchor="middle">DCF $41</text><line x1="271.4" y1="18" x2="271.4" y2="96" stroke="#a78bfa" stroke-width="2" stroke-dasharray="3,2"/><circle cx="271.4" cy="104" r="4.5" fill="#a78bfa"/><text x="271.4" y="120" fill="#a78bfa" font-size="10" font-family="monospace" text-anchor="middle">Comps $65</text><line x1="204.3" y1="18" x2="204.3" y2="96" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3,2"/><circle cx="204.3" cy="104" r="4.5" fill="#38bdf8"/><text x="204.3" y="120" fill="#38bdf8" font-size="10" font-family="monospace" text-anchor="middle">Target $53</text></svg>
-    <table>
-      <thead><tr><th>Discount / Terminal g</th><th class='num'>g=3.0%</th><th class='num'>g=3.5%</th><th class='num'>g=4.0%</th></tr></thead>
-      <tbody><tr><td class='mono'>WACC 9.37%</td><td class="num">$44.45</td><td class="num">$48.09</td><td class="num">$52.39</td></tr><tr><td class='mono'>WACC 10.37%</td><td class="num">$38.12</td><td class="num">$40.77</td><td class="num">$43.83</td></tr><tr><td class='mono'>WACC 11.37%</td><td class="num">$33.31</td><td class="num">$35.31</td><td class="num">$37.59</td></tr></tbody>
-    </table>
+<section class="slide"><div>
+  <div class="brand">SLIDE 7 // 4-SCENARIO MACRO &amp; CREDIT STRESS MATRIX</div>
+  <h1>Rates, Recession &amp; Refinancing Wall Impact</h1>
+  <table><thead><tr><th>Scenario</th><th>Macro Shock</th><th class="num">Stressed Lev</th><th>Rating</th><th class="num">Stressed TP</th><th class="num">Return</th></tr></thead><tbody><tr><td class='mono'>BASE</td><td>Current Live FRED Curve &amp; Observed EBITDA</td><td class='num'>0.51x</td><td><span class='badge b-obs'>AA+</span></td><td class='num'>$65.32</td><td class='num'>3.6%</td></tr><tr><td class='mono'>RATES_PLUS_150</td><td>Higher-for-Longer: Rates +150 bps / WACC +150 bps</td><td class='num'>0.53x</td><td><span class='badge b-obs'>AA+</span></td><td class='num'>$56.83</td><td class='num'>-9.8%</td></tr><tr><td class='mono'>RECESSION_SHOCK</td><td>Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x</td><td class='num'>0.63x</td><td><span class='badge b-obs'>AA</span></td><td class='num'>$47.03</td><td class='num'>-25.4%</td></tr><tr><td class='mono'>REFI_CRUNCH</td><td>Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps</td><td class='num'>0.57x</td><td><span class='badge b-obs'>AA+</span></td><td class='num'>$50.95</td><td class='num'>-19.2%</td></tr></tbody></table>
+  <p class="sub">Dislocation Assessment: <span class="badge b-pass">ALIGNED</span> — Credit risk pricing and equity valuation expectations are broadly aligned.</p>
+</div><div class="mono muted">Distressed Waterfall 1L Recovery: n/a · Unsecured Recovery: n/a</div></section>
+
+<section class="slide"><div>
+  <div class="brand">SLIDE 8 // GOVERNANCE &amp; W3C PROV-O CRYPTOGRAPHIC LINEAGE</div>
+  <h1>Reproducibility &amp; Audit Record</h1>
+  <div class="prov">
+    Layer 0 Gate Status : PASS (reasons: none)<br>
+    Model SHA-256       : 21e0712c0bcf76e6541243e8f3d279ede85e687cd73356dae08e78cfe39932fa<br>
+    SEC EDGAR Source    : https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json (SHA=fd31bc147b36495f6912e063…)<br>
+    Market Quote Source : https://query1.finance.yahoo.com/v8/finance/chart/NFLX?range=1y&amp;interval=1d (SHA=52c2d71db3b95709e969ab3a…)<br>
+    FRED DGS10 SHA-256  : da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba<br>
+    Formula Engine      : scripts/pipeline/run_models.py@v2.0.0
   </div>
-  <div class="mono muted">WACC: 10.37% · Peer Multiple: 20.0x · Bear/Base/Bull: $42.25 / $52.81 / $64.43</div>
-</section>
+</div><div class="mono muted">Use ← / → arrow keys to navigate slides · Press Print / PDF for 16:9 IC handout</div></section>
 
-<section class="slide">
-  <div>
-    <div class="brand">SLIDE 6 // GOVERNANCE & W3C PROV-O AUDIT LINEAGE</div>
-    <h1>Reproducibility & Verification Record</h1>
-    <div class="prov">
-      Layer 0 Gate Status : PASS (reasons: none)<br>
-      Model SHA-256       : bbb3c90cf3e8924a737cf4810d646113b7b33742ea0d28cc94ce99abcd0f4fea<br>
-      SEC EDGAR Source    : https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json<br>
-      SEC EDGAR SHA-256   : fd31bc147b36495f6912e063188aea71434077236f4e995268620b47fda99e61<br>
-      Market Quote Source : https://query1.finance.yahoo.com/v8/finance/chart/NFLX?range=1mo&amp;interval=1d<br>
-      Market Quote SHA    : bcb7e1031c7eac731c8846e594ce2a993288577b2574944fbabaaf30a0aaa473<br>
-      FRED DGS10 SHA-256  : da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba<br>
-      Formula Engine      : scripts/pipeline/run_models.py@v1.0.0
-    </div>
-  </div>
-  <div class="mono muted">Use ← / → arrow keys to navigate slides · Press Print / PDF for 16:9 IC handout</div>
-</section>
-
-<script>
-(()=>{const s=[...document.querySelectorAll('.slide')];let i=0;const c=document.getElementById('counter');
+<script>(()=>{const s=[...document.querySelectorAll('.slide')];let i=0;const c=document.getElementById('counter');
 function show(n){i=(n+s.length)%s.length;s.forEach((el,k)=>el.classList.toggle('active',k===i));c.textContent=`${i+1} / ${s.length}`;}
 document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')show(i+1);if(e.key==='ArrowLeft')show(i-1);});})();
-</script>
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')show(i+1);if(e.key==='ArrowLeft')show(i-1);});})();</script>
 </body></html>

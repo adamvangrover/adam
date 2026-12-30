@@ -1,32 +1,35 @@
-# UnitedHealth Group Incorporated (UNH) — Institutional Credit & Equity Research Report
+# UnitedHealth Group Incorporated (UNH) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Healthcare | **Tier:** IG_ANCHOR | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Healthcare | **SIC:** `6324` (Hospital & Medical Service Plans) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `MARKET_PERFORM` | **Live Price `[OBSERVED]`:** `$353.85` | **Blended Target Price `[CALCULATED]`:** `$362.52` (`+2.5%`)
-- **Target Range (Bear / Base / Bull):** `$290.02` / `$362.52` / `$442.27`
-- **Quantitative Shadow Rating:** `BBB+` (Score `62.5/100`, 1Y Shadow PD `24 bps`, LGD `38%`)
-- **Balance Sheet & Credit:** Net Leverage `1.96x` | Interest Coverage `5.83x` | Covenant Gate `HOLD`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `MARKET_PERFORM` | **Live Price `[OBSERVED]`:** `$353.85` | **ADAM Target `[CALCULATED]`:** `$371.24` (`+4.9%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `$464.69` (`26` analysts)
+- **Target Range (Bear / Base / Bull):** `$289.57` / `$371.24` / `$460.34`
+- **4-Model Credit Arbitration:** ADAM `A-` vs. S&P `A+` / Moody's `A2` (`MODEL_DIVERGENCE_HITL`, HITL Divergence=`True`)
+- **Dislocation Signal:** `ALIGNED` — Credit risk pricing and equity valuation expectations are broadly aligned.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2025-12-31` (filed `2026-03-02`, accession `0000731766-26-000062`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `BBB+` (BRP=`3`, FRP=`3`, CICRA=`2`)
+- **Model B (Altman Z''):** `2.44` (`GREY`, Implied `BB`)
+- **Model C (Merton / KMV):** Distance-to-Default `6.69σ`, 1Y EDF `8.0 bps`, Implied `AA-`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `52.7 bps` vs. Benchmark `96.0 bps` | Covenant Gate `HOLD`
+- **Rating Bridge:** `BBB+` → Merton `+1` → Altman `+0` → Qualitative `+0` → 8-K/News `+0` = **`A-`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 447,567.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 18,964.0 | `[OBSERVED]` |
-| EBITDA | 23,325.0 | `[CALCULATED]` |
-| Net Income | 12,056.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | 16,075.0 | `[CALCULATED]` |
-| Total Debt | 74,331.0 | `[OBSERVED]` |
-| Cash & ST Investments | 28,549.0 | `[OBSERVED]` |
-| Net Debt | 45,782.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `10Y_CONSENSUS_DCF_AND_FORWARD_COMPS` | WACC `6.9%` (DGS10=`5.04%`, Beta=`0.54`) | Near Growth `5.47%` | Terminal g `3.0%`
+- **Method Outputs:** 10Y DCF `$484.42` | Peer Comps (`12.22x`) `$280.69` | Fwd P/E `$332.13` | Reverse-DCF Implied FCF CAGR `0.2%`
+- **Target Bridge:** Quant Intrinsic `$365.75` → Qual Overlay `+0.0%` → News `+1.5%` = **`$371.24`**
+- **Consensus Attribution:** More conservative than Street (-20.1% vs. $464.69) due to live DGS10=5.04% WACC (6.9%) and deterministic leverage/margin discipline.
 
-## 3. Valuation & WACC Inputs
-- Methodology: `5Y_DCF_AND_PEER_EV_EBITDA` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `7.69%` | Y1 Growth: `11.35%` | Terminal g: `3.0%`
-- DCF Implied: `424.71` | Peer Comps Implied (`13.5x`): `300.33`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `2.11x`, Rating `A-`, Target `$371.24` (`+4.9%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `2.19x`, Rating `A-`, Target `$322.98` (`-8.7%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `2.63x`, Rating `BBB+`, Target `$267.29` (`-24.5%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `2.39x`, Rating `A-`, Target `$289.57` (`-18.2%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `089a30b3b758230fedb2b2e26d27e81087161d4bcbf29696e46263e5495f58ab`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json (SHA-256 `d75b31039d2282ac4c9725f96571a0acab3742ca8a34c034f625adaabdebe63b`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/UNH?range=1mo&interval=1d (SHA-256 `15cd7d6fddee27ab25baf2eebaca94228fb7e7d927d188716b3f3510f1565553`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2025-12-31` (filed `2026-03-02`, accession `0000731766-26-000062`)
+- Revenue `$447,567.0M` | EBITDA `$23,325.0M` (`5.21%`) | FCF `$16,075.0M` | Debt `$77,681.0M` | Cash `$28,549.0M` | Net Leverage `2.11x`
+
+## 6. Provenance
+- Model SHA-256: `b4bbe53af4b964bbe6b245a3bc73412d79ffa8b49203007144cf7b1fc7c74785` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json

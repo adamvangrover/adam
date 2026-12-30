@@ -1,32 +1,35 @@
-# AMAZON.COM, INC. (AMZN) — Institutional Credit & Equity Research Report
+# AMAZON.COM, INC. (AMZN) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Technology & AI | **Tier:** IG_ANCHOR | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Technology & AI | **SIC:** `5961` (Retail-Catalog & Mail-Order Houses) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `CONTESTED_RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$273.99` | **Blended Target Price `[CALCULATED]`:** `$121.90` (`-55.5%`)
-- **Target Range (Bear / Base / Bull):** `$97.52` / `$121.90` / `$148.72`
-- **Quantitative Shadow Rating:** `A+` (Score `80.9/100`, 1Y Shadow PD `9 bps`, LGD `35%`)
-- **Balance Sheet & Credit:** Net Leverage `0.45x` | Interest Coverage `64.09x` | Covenant Gate `HOLD`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `MARKET_PERFORM` | **Live Price `[OBSERVED]`:** `$273.99` | **ADAM Target `[CALCULATED]`:** `$255.26` (`-6.8%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `$327.20` (`61` analysts)
+- **Target Range (Bear / Base / Bull):** `$199.10` / `$255.26` / `$316.52`
+- **4-Model Credit Arbitration:** ADAM `AA+` vs. S&P `AA` / Moody's `A1` (`IN_LINE_WITH_AGENCY`, HITL Divergence=`False`)
+- **Dislocation Signal:** `ALIGNED` — Credit risk pricing and equity valuation expectations are broadly aligned.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2025-12-31` (filed `2026-02-06`, accession `0001018724-26-000004`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `AA-` (BRP=`2`, FRP=`2`, CICRA=`2`)
+- **Model B (Altman Z''):** `None` (`INSUFFICIENT_DATA`, Implied `None`)
+- **Model C (Merton / KMV):** Distance-to-Default `9.0σ`, 1Y EDF `2.0 bps`, Implied `AAA`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `46.0 bps` vs. Benchmark `96.0 bps` | Covenant Gate `HOLD`
+- **Rating Bridge:** `AA-` → Merton `+1` → Altman `+0` → Qualitative `+1` → 8-K/News `+0` = **`AA+`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 716,924.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 79,975.0 | `[OBSERVED]` |
-| EBITDA | 145,731.0 | `[CALCULATED]` |
-| Net Income | 77,670.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | 7,695.0 | `[CALCULATED]` |
-| Total Debt | 179,952.0 | `[OBSERVED]` |
-| Cash & ST Investments | 114,226.0 | `[OBSERVED]` |
-| Net Debt | 65,726.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `10Y_CONSENSUS_DCF_AND_FORWARD_COMPS` | WACC `9.94%` (DGS10=`5.04%`, Beta=`1.21`) | Near Growth `11.92%` | Terminal g `3.5%`
+- **Method Outputs:** 10Y DCF `$0.00` | Peer Comps (`17.89x`) `$252.21` | Fwd P/E `$224.90` | Reverse-DCF Implied FCF CAGR `55.0%`
+- **Target Bridge:** Quant Intrinsic `$238.56` → Qual Overlay `+7.0%` → News `+0.0%` = **`$255.26`**
+- **Consensus Attribution:** More conservative than Street (-22.0% vs. $327.20) due to live DGS10=5.04% WACC (9.94%) and deterministic leverage/margin discipline.
 
-## 3. Valuation & WACC Inputs
-- Methodology: `5Y_DCF_AND_PEER_EV_EBITDA` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `10.11%` | Y1 Growth: `11.73%` | Terminal g: `3.5%`
-- DCF Implied: `7.29` | Peer Comps Implied (`18.0x`): `236.51`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `1.31x`, Rating `AA+`, Target `$255.26` (`-6.8%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `1.36x`, Rating `AA+`, Target `$222.08` (`-18.9%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `1.63x`, Rating `AA`, Target `$183.79` (`-32.9%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `1.49x`, Rating `AA+`, Target `$199.10` (`-27.3%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `596cee91c372c318c0c751a22257fbc8afd916c5036d65f347f53d61d266828a`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json (SHA-256 `acddb7c0a6973a1fd08372de3b292298a34eae7f42a7eedc4bdebd3ac659c8fd`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/AMZN?range=1mo&interval=1d (SHA-256 `7a236ebbe67cb7508fd0ee0e19960a15f65f8a407d776ea53a068b5f880073b3`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2025-12-31` (filed `2026-02-06`, accession `0001018724-26-000004`)
+- Revenue `$716,924.0M` | EBITDA `$145,731.0M` (`20.33%`) | FCF `$7,695.0M` | Debt `$304,841.0M` | Cash `$114,226.0M` | Net Leverage `1.31x`
+
+## 6. Provenance
+- Model SHA-256: `3c0a19cb2513508cffc02db5469b6b8af826cb033f6f2dcf22525b160ca24219` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json

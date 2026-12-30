@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "JPM",
   "entity_name": "JPMORGAN CHASE & CO",
   "cik": "0000019617",
+  "sic": "6021",
+  "sic_description": "National Commercial Banks",
   "sector": "Financials & Alts",
   "credit_tier": "IG_ANCHOR",
   "is_financial": true,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 460160.0,
+    "yahoo_debt_m": null,
+    "reconciled_debt_m": 460160.0,
+    "edgar_ebitda_m": 81416.0,
+    "yahoo_ebitda_m": null,
+    "reconciled_ebitda_m": 81416.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 311.19,
-    "change_1d_pct": -3.64,
+    "change_1d_pct": -0.07,
+    "return_3m_pct": -5.94,
+    "return_12m_pct": -3.78,
+    "max_drawdown_1y_pct": -20.47,
+    "vol_1y_ann": 0.2269,
+    "beta_1y_realized": 0.77,
     "fifty_two_week_low": 279.1,
     "fifty_two_week_high": 366.5,
     "market_cap_usd_m": 826399.28,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 182447.0,
-      "operating_income": 72595.0,
-      "da": 8821.0,
       "ebitda": 81416.0,
+      "operating_income": 72595.0,
       "net_income": 57048.0,
       "interest_expense": 81321.0,
-      "operating_cash_flow": -147782.0,
-      "capex": 0.0,
       "fcf": -147782.0,
-      "cash_and_st_investments": 326271.0,
+      "cash": 326271.0,
+      "short_term_debt": 71339.0,
+      "long_term_debt": 269929.0,
       "total_debt": 460160.0,
       "net_debt": 133889.0,
-      "stockholders_equity": 372368.0
+      "equity": 372368.0,
+      "total_assets": 5091545.0,
+      "current_assets": 0.0,
+      "current_liabilities": 0.0,
+      "total_liabilities": 4719177.0,
+      "retained_earnings": 455587.0,
+      "shares": 2655.61
     },
     "shares_millions": 2655.61,
     "revenue_cagr_3y": 0.1234,
@@ -69,74 +91,260 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 44.62,
-    "fcf_margin_pct": -81.0,
     "gross_leverage_x": 5.65,
     "net_leverage_x": 1.64,
     "interest_coverage_x": 1.0,
     "fcf_to_debt_pct": -32.12,
     "roe_pct": 15.32,
-    "credit_score": 77.4,
-    "shadow_rating": "A+",
-    "shadow_pd_1y_bps": 9.0,
+    "shadow_rating": "AA+",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 3,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 48.1,
+    "fair_spread_bps": 46.0,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "N/A_FINANCIAL"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 1,
+        "frp": 2,
+        "anchor_rating": "AA+",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "N/A_FINANCIAL",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 230080.0,
+        "asset_value_m": 1045170.6,
+        "asset_vol_ann": 0.1794,
+        "distance_to_default": 8.63,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "A",
+        "moodys": "A1",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 4
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA+",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA+"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "EXCESS_RETURN_PB_AND_PEER_PE",
-    "wacc_pct": 8.05,
-    "cost_of_equity_pct": 9.99,
-    "growth_y1_pct": 12.34,
+    "methodology": "FINANCIALS_EXCESS_RETURN_PB_AND_FWD_PE",
+    "wacc_pct": 7.59,
+    "cost_of_equity_pct": 9.27,
+    "beta_used": 0.94,
+    "growth_near_pct": 12.34,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 11.5,
-    "ev_ebitda_x": null,
-    "pe_ratio_x": 14.49,
-    "pb_ratio_x": 2.22,
-    "dcf_implied_price": 240.0,
-    "comps_implied_price": 247.04,
-    "bear_target_price": 194.82,
-    "target_price": 243.52,
-    "bull_target_price": 297.09,
-    "upside_pct": -21.75,
+    "peer_multiple": 13.5,
+    "dcf_10y_price": 265.53,
+    "comps_price": 268.53,
+    "fwd_pe_price": null,
+    "reverse_dcf_implied_cagr_pct": null,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 267.03,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.5,
+      "final_adam_target": 268.37
+    },
+    "bear_target_price": 209.33,
+    "target_price": 268.37,
+    "bull_target_price": 332.78,
+    "upside_pct": -13.76,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "PENDING",
+      "target_mean": null,
+      "target_high": null,
+      "target_low": null,
+      "analyst_count": null,
+      "recommendation_key": null,
+      "buy_count": null,
+      "hold_count": null,
+      "sell_count": null,
+      "adam_vs_street_pct": null,
+      "variance_attribution": "No live Street target consensus available; standalone intrinsic model."
+    },
     "sensitivity_grid": [
       {
-        "ke_pct": 8.99,
+        "ke_pct": 8.27,
         "prices": {
-          "g=2.0%": 267.2,
-          "g=2.5%": 276.98,
-          "g=3.0%": 288.4
+          "g=2.0%": 297.89,
+          "g=2.5%": 311.55,
+          "g=3.0%": 327.81
         }
       },
       {
-        "ke_pct": 9.99,
+        "ke_pct": 9.27,
         "prices": {
-          "g=2.0%": 233.76,
-          "g=2.5%": 240.0,
-          "g=3.0%": 247.14
+          "g=2.0%": 256.91,
+          "g=2.5%": 265.53,
+          "g=3.0%": 275.53
         }
       },
       {
-        "ke_pct": 10.99,
+        "ke_pct": 10.27,
         "prices": {
-          "g=2.0%": 207.76,
-          "g=2.5%": 211.73,
-          "g=3.0%": 216.21
+          "g=2.0%": 225.85,
+          "g=2.5%": 231.36,
+          "g=3.0%": 237.63
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "6021",
+      "sic_description": "National Commercial Banks",
+      "events_180d": [],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000019617.json",
+      "source_sha256": "a5be9a376e9e7075bd8131368dc392de19313a41be0125487ceb7caa2b30da95"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.17,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Kestra Medical Technologies to Present at the J.P. Morgan 2027 Healthcare Conference",
+          "publisher": "GlobeNewswire",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/healthcare/articles/kestra-medical-technologies-present-j-110000765.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Friedman Industries Expands Credit Facility to $225 Million",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/friedman-industries-expands-credit-facility-105224194.html",
+          "bucket": "CREDIT_BALANCE_SHEET",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Goldman and JPMorgan Got China Stocks Wrong. Can 2027 Prove Them Right?",
+          "publisher": "BeInCrypto",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/goldman-jpmorgan-got-china-stocks-052754089.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Banks Are Readying for \u201ca Post-Quantum Future by July of 2027,\u201d per Josh Brown. That\u2019s Great News for IBM",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/banks-readying-post-quantum-future-213644130.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Best Value Stocks to Buy in 2027 Amid AI Growth Fears",
+          "publisher": "Zacks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/best-value-stocks-buy-2027-183100675.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "All 30 Dow Jones Stocks Ranked: Buy, Sell or Hold?",
+          "publisher": "Kiplinger",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/30-dow-jones-stocks-ranked-172932725.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=JPM&newsCount=6&quotesCount=0",
+      "source_sha256": "b5e29ee90ef8811d15b34a109d7a0c52fb6e52dc6c095a5d128e34af48f654f7"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 268.37,
+      "implied_return_pct": -13.8
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 233.48,
+      "implied_return_pct": -25.0
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 193.23,
+      "implied_return_pct": -37.9
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 209.33,
+      "implied_return_pct": -32.7
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
     "edgar_source_sha256": "9e30d34a8f44edfbeebf8807b22d74e87572002b2464ab81a84cd17e91c4376e",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?range=1mo&interval=1d",
-    "quote_source_sha256": "01246a80bdcff0aa21313955f33fa51c8179c720622b8d471beacd1e54e40fcf",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?range=1y&interval=1d",
+    "quote_source_sha256": "3dfb2bdfc38174f6596c73c29d04a115c0d8293fcd3255f88556990f9ff897db",
+    "consensus_source_sha256": "",
+    "sec_8k_source_sha256": "a5be9a376e9e7075bd8131368dc392de19313a41be0125487ceb7caa2b30da95",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "c7f4ca22ee1980c94bd063d7bf210fce696071028222b0a4804469d907178fca"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "cb9599c25b2188882ff51a093a0cb5f7c9fa8e4d2342c2f72d7ab1933882a17e"
   }
 }

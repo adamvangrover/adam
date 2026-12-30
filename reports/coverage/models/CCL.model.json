@@ -1,24 +1,41 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "CCL",
   "entity_name": "Carnival Corp Ltd.",
   "cik": "0000815097",
-  "sector": "Travel & Autos",
-  "credit_tier": "HY_CYCLICAL",
+  "sic": "4400",
+  "sic_description": "Water Transportation",
+  "sector": "Travel & Gaming",
+  "credit_tier": "LEVERAGED_BSL",
   "is_financial": false,
   "layer0_gate": {
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 24559.0,
+    "yahoo_debt_m": null,
+    "reconciled_debt_m": 24559.0,
+    "edgar_ebitda_m": 7273.0,
+    "yahoo_ebitda_m": null,
+    "reconciled_ebitda_m": 7273.0,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 29.85,
-    "change_1d_pct": 6.04,
+    "change_1d_pct": -0.23,
+    "return_3m_pct": 21.64,
+    "return_12m_pct": -3.15,
+    "max_drawdown_1y_pct": -35.89,
+    "vol_1y_ann": 0.4911,
+    "beta_1y_realized": 1.77,
     "fifty_two_week_low": 21.45,
     "fifty_two_week_high": 34.03,
     "market_cap_usd_m": 40136.61,
-    "enterprise_value_usd_m": 62828.61,
+    "enterprise_value_usd_m": 63475.61,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 26622.0,
-      "operating_income": 4483.0,
-      "da": 2790.0,
       "ebitda": 7273.0,
+      "operating_income": 4483.0,
       "net_income": 2760.0,
       "interest_expense": 1349.0,
-      "operating_cash_flow": 6218.0,
-      "capex": 3611.0,
       "fcf": 2607.0,
-      "cash_and_st_investments": 1220.0,
-      "total_debt": 23912.0,
-      "net_debt": 22692.0,
-      "stockholders_equity": 14188.0
+      "cash": 1220.0,
+      "short_term_debt": 2036.0,
+      "long_term_debt": 21876.0,
+      "total_debt": 24559.0,
+      "net_debt": 23339.0,
+      "equity": 14188.0,
+      "total_assets": 50971.0,
+      "current_assets": 3421.0,
+      "current_liabilities": 12475.0,
+      "total_liabilities": 0.0,
+      "retained_earnings": 6712.0,
+      "shares": 1344.61
     },
     "shares_millions": 1344.61,
     "revenue_cagr_3y": 0.2982,
@@ -69,75 +91,317 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 27.32,
-    "fcf_margin_pct": 9.79,
-    "gross_leverage_x": 3.29,
-    "net_leverage_x": 3.12,
+    "gross_leverage_x": 3.38,
+    "net_leverage_x": 3.21,
     "interest_coverage_x": 5.39,
-    "fcf_to_debt_pct": 10.9,
+    "fcf_to_debt_pct": 10.62,
     "roe_pct": 19.45,
-    "credit_score": 42.2,
-    "shadow_rating": "BB+",
-    "shadow_pd_1y_bps": 115.0,
-    "lgd_assumed": 0.42,
-    "fair_spread_bps": 183.3,
-    "benchmark_oas_bps": 352.0,
+    "shadow_rating": "BBB-",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 75,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 71.2,
+    "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 4,
+        "frp": 4,
+        "anchor_rating": "BB",
+        "cicra": 4
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "INSUFFICIENT_DATA",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 12974.0,
+        "asset_value_m": 52471.4,
+        "asset_vol_ann": 0.3757,
+        "distance_to_default": 3.67,
+        "edf_1y_bps": 55.0,
+        "implied_rating": "BBB"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BB",
+        "moodys": "Ba3",
+        "outlook": "Positive",
+        "notch_diff_adam_vs_sp": 2
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "BB",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 1,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "BBB-"
+    },
+    "arbitration_signal": "RISING_STAR_CANDIDATE",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 10.98,
-    "cost_of_equity_pct": 12.46,
-    "growth_y1_pct": 22.0,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 10.87,
+    "cost_of_equity_pct": 12.73,
+    "beta_used": 1.71,
+    "growth_near_pct": 14.0,
     "terminal_growth_pct": 2.0,
-    "peer_multiple": 9.0,
-    "ev_ebitda_x": 8.64,
-    "pe_ratio_x": 14.54,
-    "pb_ratio_x": 2.83,
-    "dcf_implied_price": 16.79,
-    "comps_implied_price": 31.8,
-    "bear_target_price": 19.44,
-    "target_price": 24.3,
-    "bull_target_price": 29.65,
-    "upside_pct": -18.59,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 9.16,
+    "dcf_10y_price": 21.55,
+    "comps_price": 39.13,
+    "fwd_pe_price": null,
+    "reverse_dcf_implied_cagr_pct": 18.3,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 30.34,
+      "qualitative_overlay_pct": 4.0,
+      "news_sentiment_pct": 0.7,
+      "final_adam_target": 31.77
+    },
+    "bear_target_price": 24.78,
+    "target_price": 31.77,
+    "bull_target_price": 39.39,
+    "upside_pct": 6.43,
+    "recommendation": "MARKET_PERFORM",
+    "street_consensus": {
+      "epistemic": "PENDING",
+      "target_mean": null,
+      "target_high": null,
+      "target_low": null,
+      "analyst_count": null,
+      "recommendation_key": null,
+      "buy_count": null,
+      "hold_count": null,
+      "sell_count": null,
+      "adam_vs_street_pct": null,
+      "variance_attribution": "No live Street target consensus available; standalone intrinsic model."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 9.98,
+        "wacc_pct": 9.87,
         "prices": {
-          "g=1.5%": 19.08,
-          "g=2.0%": 21.14,
-          "g=2.5%": 23.46
+          "g=1.5%": 24.96,
+          "g=2.0%": 26.99,
+          "g=2.5%": 29.3
         }
       },
       {
-        "wacc_pct": 10.98,
+        "wacc_pct": 10.87,
         "prices": {
-          "g=1.5%": 15.18,
-          "g=2.0%": 16.79,
-          "g=2.5%": 18.59
+          "g=1.5%": 20.01,
+          "g=2.0%": 21.55,
+          "g=2.5%": 23.27
         }
       },
       {
-        "wacc_pct": 11.98,
+        "wacc_pct": 11.87,
         "prices": {
-          "g=1.5%": 12.03,
-          "g=2.0%": 13.32,
-          "g=2.5%": 14.75
+          "g=1.5%": 16.03,
+          "g=2.0%": 17.23,
+          "g=2.5%": 18.55
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 1,
+      "valuation_overlay_pct": 4.0,
+      "moat": "Scale leader (Global cruise)",
+      "policy": "Aggressive post-COVID debt paydown",
+      "catalyst": "Record booking yields driving rapid deleveraging toward BB+"
+    },
+    "sec_8k": {
+      "sic": "4400",
+      "sic_description": "Water Transportation",
+      "events_180d": [
+        {
+          "date": "2026-12-18",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000815097-26-000121"
+        },
+        {
+          "date": "2026-11-27",
+          "form": "8-K",
+          "items": [
+            "5.02",
+            "9.01"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0000815097-26-000117"
+        },
+        {
+          "date": "2026-11-04",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0000950142-26-002936"
+        },
+        {
+          "date": "2026-09-29",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0000815097-26-000104"
+        },
+        {
+          "date": "2026-08-05",
+          "form": "8-K",
+          "items": [
+            "7.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0000950142-26-002267"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000815097.json",
+      "source_sha256": "4482d9bc1e1b01b022a1cbb2cf522c55bf7862bbb469b73c063c28639598591b"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.22,
+      "sentiment_label": "POSITIVE",
+      "headlines": [
+        {
+          "title": "DAL And RCL Crushed Travel Peers In 2026 \u2013 How Delta Airlines And Royal Caribbean Outran Energy Shock",
+          "publisher": "Stocktwits",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/dal-rcl-crushed-travel-peers-091658017.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Carnival Just Raised Its Dividend 33%. Trump\u2019s Military Strikes in Cuba Could Give Income Investors a Cheaper Entry Point",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/carnival-just-raised-dividend-33-154602696.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.33
+        },
+        {
+          "title": "Can Carnival's DELTA Savings Support Margin Expansion Through 2029?",
+          "publisher": "Zacks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/carnivals-delta-savings-support-margin-133500129.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Carnival's $2.3 Billion Fuel Bill Matters More Than Cuba",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/carnivals-2-3-billion-fuel-132524105.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Cuba Reopening Could Create \u2018Meaningful Opportunity\u2019 For Cruise Lines, Wells Fargo Says \u2013 RCL, CCL, NCLH In Focus",
+          "publisher": "Stocktwits",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/cuba-reopening-could-create-meaningful-120719368.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Investors Dumped Travel, Tourism, and Cruise Stocks Like Carnival After the Cuba Attack",
+          "publisher": "Motley Fool",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/investors-dumped-travel-tourism-cruise-085002068.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=CCL&newsCount=6&quotesCount=0",
+      "source_sha256": "9738de44db3e0b47dfd4b7fcfbf429a014597da8959aa69a74ac7cca5c8bbc61"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 3.21,
+      "stressed_int_cov_x": 5.39,
+      "stressed_rating": "BBB-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 31.77,
+      "implied_return_pct": 6.4
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 3.34,
+      "stressed_int_cov_x": 4.67,
+      "stressed_rating": "BBB-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 27.64,
+      "implied_return_pct": -7.4
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 4.01,
+      "stressed_int_cov_x": 4.02,
+      "stressed_rating": "BB+",
+      "fallen_angel": true,
+      "covenant_breach": false,
+      "stressed_target_price": 22.87,
+      "implied_return_pct": -23.4
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 3.65,
+      "stressed_int_cov_x": 4.01,
+      "stressed_rating": "BB+",
+      "fallen_angel": true,
+      "covenant_breach": false,
+      "stressed_target_price": 24.78,
+      "implied_return_pct": -17.0
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000815097.json",
     "edgar_source_sha256": "c207466469f69d3af50817c174fb9dc501bb65e4d2f64fdd51f2b3a3b9f3e5c9",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CCL?range=1mo&interval=1d",
-    "quote_source_sha256": "490948932ca00e7940b635a855752dbddc66dc390326ecee9518322e825b7839",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/CCL?range=1y&interval=1d",
+    "quote_source_sha256": "a039fc5cff00d95d5efa2834ac82dd244988ceca7617218b6ce7b01c60f268f7",
+    "consensus_source_sha256": "",
+    "sec_8k_source_sha256": "4482d9bc1e1b01b022a1cbb2cf522c55bf7862bbb469b73c063c28639598591b",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "45daa63030e579a5a0e4d8b0b37e32243c0091b6930a315ddbf184e5e5bb7bae"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "4cdb62b5be61523769db89fb95b1167ec6d6deda7db3305158aec319b5f91310"
   }
 }

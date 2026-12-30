@@ -1,32 +1,35 @@
-# JPMORGAN CHASE & CO (JPM) — Institutional Credit & Equity Research Report
+# JPMORGAN CHASE & CO (JPM) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Financials & Alts | **Tier:** IG_ANCHOR | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Financials & Alts | **SIC:** `6021` (National Commercial Banks) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$311.19` | **Blended Target Price `[CALCULATED]`:** `$243.52` (`-21.8%`)
-- **Target Range (Bear / Base / Bull):** `$194.82` / `$243.52` / `$297.09`
-- **Quantitative Shadow Rating:** `A+` (Score `77.4/100`, 1Y Shadow PD `9 bps`, LGD `35%`)
-- **Balance Sheet & Credit:** Net Leverage `1.64x` | Interest Coverage `1.0x` | Covenant Gate `N/A_FINANCIAL`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$311.19` | **ADAM Target `[CALCULATED]`:** `$268.37` (`-13.8%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `n/a` (`0` analysts)
+- **Target Range (Bear / Base / Bull):** `$209.33` / `$268.37` / `$332.78`
+- **4-Model Credit Arbitration:** ADAM `AA+` vs. S&P `A` / Moody's `A1` (`MODEL_DIVERGENCE_HITL`, HITL Divergence=`True`)
+- **Dislocation Signal:** `ALIGNED` — Credit risk pricing and equity valuation expectations are broadly aligned.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2025-12-31` (filed `2026-02-13`, accession `0001628280-26-008131`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `AA+` (BRP=`1`, FRP=`2`, CICRA=`2`)
+- **Model B (Altman Z''):** `None` (`N/A_FINANCIAL`, Implied `None`)
+- **Model C (Merton / KMV):** Distance-to-Default `8.63σ`, 1Y EDF `2.0 bps`, Implied `AAA`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `46.0 bps` vs. Benchmark `96.0 bps` | Covenant Gate `N/A_FINANCIAL`
+- **Rating Bridge:** `AA+` → Merton `+0` → Altman `+0` → Qualitative `+0` → 8-K/News `+0` = **`AA+`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 182,447.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 72,595.0 | `[OBSERVED]` |
-| EBITDA | 81,416.0 | `[CALCULATED]` |
-| Net Income | 57,048.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | -147,782.0 | `[CALCULATED]` |
-| Total Debt | 460,160.0 | `[OBSERVED]` |
-| Cash & ST Investments | 326,271.0 | `[OBSERVED]` |
-| Net Debt | 133,889.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `FINANCIALS_EXCESS_RETURN_PB_AND_FWD_PE` | WACC `7.59%` (DGS10=`5.04%`, Beta=`0.94`) | Near Growth `12.34%` | Terminal g `2.5%`
+- **Method Outputs:** 10Y DCF `$265.53` | Peer Comps (`13.5x`) `$268.53` | Fwd P/E `n/a` | Reverse-DCF Implied FCF CAGR `n/a`
+- **Target Bridge:** Quant Intrinsic `$267.03` → Qual Overlay `+0.0%` → News `+0.5%` = **`$268.37`**
+- **Consensus Attribution:** No live Street target consensus available; standalone intrinsic model.
 
-## 3. Valuation & WACC Inputs
-- Methodology: `EXCESS_RETURN_PB_AND_PEER_PE` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `8.05%` | Y1 Growth: `12.34%` | Terminal g: `2.5%`
-- DCF Implied: `240.0` | Peer Comps Implied (`11.5x`): `247.04`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `Nonex`, Rating `AA+`, Target `$268.37` (`-13.8%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `Nonex`, Rating `AA+`, Target `$233.48` (`-25.0%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `Nonex`, Rating `AA`, Target `$193.23` (`-37.9%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `Nonex`, Rating `AA+`, Target `$209.33` (`-32.7%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `c7f4ca22ee1980c94bd063d7bf210fce696071028222b0a4804469d907178fca`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json (SHA-256 `9e30d34a8f44edfbeebf8807b22d74e87572002b2464ab81a84cd17e91c4376e`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/JPM?range=1mo&interval=1d (SHA-256 `01246a80bdcff0aa21313955f33fa51c8179c720622b8d471beacd1e54e40fcf`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2025-12-31` (filed `2026-02-13`, accession `0001628280-26-008131`)
+- Revenue `$182,447.0M` | EBITDA `$81,416.0M` (`44.62%`) | FCF `$-147,782.0M` | Debt `$460,160.0M` | Cash `$326,271.0M` | Net Leverage `1.64x`
+
+## 6. Provenance
+- Model SHA-256: `cb9599c25b2188882ff51a093a0cb5f7c9fa8e4d2342c2f72d7ab1933882a17e` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json

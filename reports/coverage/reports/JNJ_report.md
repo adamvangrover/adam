@@ -1,32 +1,35 @@
-# Johnson & Johnson (JNJ) — Institutional Credit & Equity Research Report
+# Johnson & Johnson (JNJ) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Healthcare | **Tier:** IG_ANCHOR | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Healthcare | **SIC:** `2834` (Pharmaceutical Preparations) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$259.80` | **Blended Target Price `[CALCULATED]`:** `$190.37` (`-26.7%`)
-- **Target Range (Bear / Base / Bull):** `$152.30` / `$190.37` / `$232.25`
-- **Quantitative Shadow Rating:** `AA` (Score `91.7/100`, 1Y Shadow PD `5 bps`, LGD `32%`)
-- **Balance Sheet & Credit:** Net Leverage `0.68x` | Interest Coverage `41.28x` | Covenant Gate `HOLD`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$259.80` | **ADAM Target `[CALCULATED]`:** `$189.34` (`-27.1%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `$285.76` (`22` analysts)
+- **Target Range (Bear / Base / Bull):** `$147.69` / `$189.34` / `$234.78`
+- **4-Model Credit Arbitration:** ADAM `AAA` vs. S&P `AAA` / Moody's `Aaa` (`IN_LINE_WITH_AGENCY`, HITL Divergence=`False`)
+- **Dislocation Signal:** `ALIGNED` — Credit risk pricing and equity valuation expectations are broadly aligned.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2025-12-28` (filed `2026-02-11`, accession `0000200406-26-000016`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `AAA` (BRP=`1`, FRP=`1`, CICRA=`1`)
+- **Model B (Altman Z''):** `9.58` (`SAFE`, Implied `AAA`)
+- **Model C (Merton / KMV):** Distance-to-Default `10.0σ`, 1Y EDF `2.0 bps`, Implied `AAA`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `45.7 bps` vs. Benchmark `96.0 bps` | Covenant Gate `HOLD`
+- **Rating Bridge:** `AAA` → Merton `+0` → Altman `+0` → Qualitative `+1` → 8-K/News `+0` = **`AAA`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 94,193.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 32,581.0 | `[OBSERVED]` |
-| EBITDA | 40,084.0 | `[CALCULATED]` |
-| Net Income | 26,804.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | 19,698.0 | `[CALCULATED]` |
-| Total Debt | 44,651.0 | `[OBSERVED]` |
-| Cash & ST Investments | 17,228.0 | `[OBSERVED]` |
-| Net Debt | 27,423.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `10Y_CONSENSUS_DCF_AND_FORWARD_COMPS` | WACC `7.54%` (DGS10=`5.04%`, Beta=`0.6`) | Near Growth `5.75%` | Terminal g `2.5%`
+- **Method Outputs:** 10Y DCF `$185.02` | Peer Comps (`12.55x`) `$209.59` | Fwd P/E `$162.29` | Reverse-DCF Implied FCF CAGR `12.2%`
+- **Target Bridge:** Quant Intrinsic `$185.63` → Qual Overlay `+2.0%` → News `+0.0%` = **`$189.34`**
+- **Consensus Attribution:** More conservative than Street (-33.7% vs. $285.76) due to live DGS10=5.04% WACC (7.54%) and deterministic leverage/margin discipline.
 
-## 3. Valuation & WACC Inputs
-- Methodology: `5Y_DCF_AND_PEER_EV_EBITDA` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `7.54%` | Y1 Growth: `5.6%` | Terminal g: `2.5%`
-- DCF Implied: `167.33` | Peer Comps Implied (`13.5x`): `213.4`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `0.68x`, Rating `AAA`, Target `$189.34` (`-27.1%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `0.71x`, Rating `AAA`, Target `$164.73` (`-36.6%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `0.86x`, Rating `AA+`, Target `$136.32` (`-47.5%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `0.78x`, Rating `AAA`, Target `$147.69` (`-43.2%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `c07a83eebe2c0b79811e21f103b4e2769eddfcda9cd6021c658366f724540ee6`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json (SHA-256 `9ce98e50414e9a6704eaf485e1868c2298c6ae36acc85a82c0a3737485303be7`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/JNJ?range=1mo&interval=1d (SHA-256 `f5c0288042d8197cf3bf44f3234d257c1c5a3ffd53e5db57c61011232f06a77a`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2025-12-28` (filed `2026-02-11`, accession `0000200406-26-000016`)
+- Revenue `$94,193.0M` | EBITDA `$40,084.0M` (`42.56%`) | FCF `$19,698.0M` | Debt `$44,651.0M` | Cash `$17,228.0M` | Net Leverage `0.68x`
+
+## 6. Provenance
+- Model SHA-256: `6afa8073ea198e613fa183d76631bb761a62643771f9f987d29334ccbef9889b` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json

@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "BA",
   "entity_name": "THE BOEING COMPANY",
   "cik": "0000012927",
+  "sic": "3721",
+  "sic_description": "Aircraft",
   "sector": "Energy & Industrials",
   "credit_tier": "CROSSOVER",
   "is_financial": false,
@@ -11,10 +13,27 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "CONTESTED_RECONCILED",
+    "edgar_debt_m": 54098.0,
+    "yahoo_debt_m": 48462.0,
+    "reconciled_debt_m": 54098.0,
+    "edgar_ebitda_m": 6234.0,
+    "yahoo_ebitda_m": 2012.0,
+    "reconciled_ebitda_m": 2012.0,
+    "notes": [
+      "EBITDA reconciled to TTM ($2,012M vs FY10-K $6,234M)."
+    ]
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 160.87,
-    "change_1d_pct": -3.81,
+    "change_1d_pct": -0.54,
+    "return_3m_pct": -13.53,
+    "return_12m_pct": -26.38,
+    "max_drawdown_1y_pct": -40.44,
+    "vol_1y_ann": 0.3465,
+    "beta_1y_realized": 1.02,
     "fifty_two_week_low": 147.97,
     "fifty_two_week_high": 254.35,
     "market_cap_usd_m": 127481.43,
@@ -32,18 +51,23 @@
     },
     "usd_millions": {
       "revenue": 89463.0,
+      "ebitda": 2012.0,
       "operating_income": 4281.0,
-      "da": 1953.0,
-      "ebitda": 6234.0,
       "net_income": 2235.0,
       "interest_expense": 2771.0,
-      "operating_cash_flow": 1065.0,
-      "capex": 2942.0,
       "fcf": -1877.0,
-      "cash_and_st_investments": 20714.0,
+      "cash": 20714.0,
+      "short_term_debt": 4569.0,
+      "long_term_debt": 45606.0,
       "total_debt": 54098.0,
       "net_debt": 33384.0,
-      "stockholders_equity": 6547.0
+      "equity": 6547.0,
+      "total_assets": 170739.0,
+      "current_assets": 129272.0,
+      "current_liabilities": 113961.0,
+      "total_liabilities": 164177.0,
+      "retained_earnings": 16429.0,
+      "shares": 792.45
     },
     "shares_millions": 792.45,
     "revenue_cagr_3y": -0.0976,
@@ -64,61 +88,127 @@
   },
   "credit_calculated": {
     "epistemic": "CALCULATED",
-    "ebitda_margin_pct": 6.97,
-    "fcf_margin_pct": -2.1,
-    "gross_leverage_x": 8.68,
-    "net_leverage_x": 5.36,
-    "interest_coverage_x": 2.25,
+    "ebitda_margin_pct": 2.25,
+    "gross_leverage_x": 26.89,
+    "net_leverage_x": 16.59,
+    "interest_coverage_x": 0.73,
     "fcf_to_debt_pct": -3.47,
     "roe_pct": 34.14,
-    "credit_score": -2.5,
-    "shadow_rating": "CCC+",
-    "shadow_pd_1y_bps": 1150.0,
-    "lgd_assumed": 0.6,
-    "fair_spread_bps": 825.0,
-    "benchmark_oas_bps": 352.0,
+    "shadow_rating": "B-",
+    "credit_bucket": "B",
+    "shadow_pd_1y_bps": 920,
+    "lgd_assumed": 0.52,
+    "fair_spread_bps": 698.4,
+    "benchmark_oas_bps": 393.0,
+    "benchmark_oas_series": "BAMLH0A2HYB",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 4,
+        "frp": 6,
+        "anchor_rating": "B",
+        "cicra": 3
+      },
+      "altman_z": {
+        "z_score": 1.89,
+        "zone": "GREY",
+        "implied_rating": "BB-"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 27372.0,
+        "asset_value_m": 153508.1,
+        "asset_vol_ann": 0.2878,
+        "distance_to_default": 6.02,
+        "edf_1y_bps": 12.0,
+        "implied_rating": "A+"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "BBB-",
+        "moodys": "Baa3",
+        "outlook": "Negative",
+        "notch_diff_adam_vs_sp": -6
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "B",
+      "merton_market_adj": 1,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": -2,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "B-"
+    },
+    "arbitration_signal": "FALLEN_ANGEL_RISK",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "MODEL_EST",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 9.75,
-    "cost_of_equity_pct": 11.34,
-    "growth_y1_pct": -2.0,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 9.15,
+    "cost_of_equity_pct": 10.48,
+    "beta_used": 1.21,
+    "growth_near_pct": -2.93,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 14.0,
-    "ev_ebitda_x": 25.8,
-    "pe_ratio_x": 57.04,
-    "pb_ratio_x": 19.47,
-    "dcf_implied_price": 2.96,
-    "comps_implied_price": 68.01,
-    "bear_target_price": 28.38,
-    "target_price": 35.48,
-    "bull_target_price": 43.29,
-    "upside_pct": -77.94,
+    "peer_multiple": 12.0,
+    "dcf_10y_price": 0.0,
+    "comps_price": 0.0,
+    "fwd_pe_price": 28.56,
+    "reverse_dcf_implied_cagr_pct": 55.0,
+    "distressed_waterfall": {
+      "stressed_ebitda_m": 1770.6,
+      "distressed_multiple_x": 6.5,
+      "distressed_ev_m": 28079.8,
+      "first_lien_recovery_pct": 86.5,
+      "unsecured_recovery_pct": 0.0,
+      "equity_stub_value_m": 0.0,
+      "equity_stub_price": 5.41
+    },
+    "target_bridge": {
+      "quant_intrinsic_price": 28.56,
+      "qualitative_overlay_pct": -8.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 26.28
+    },
+    "bear_target_price": 20.5,
+    "target_price": 26.28,
+    "bull_target_price": 32.59,
+    "upside_pct": -83.66,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 229.75,
+      "target_high": 305.0,
+      "target_low": 153.0,
+      "analyst_count": 28,
+      "recommendation_key": "strong_buy",
+      "buy_count": 25,
+      "hold_count": 4,
+      "sell_count": 0,
+      "adam_vs_street_pct": -88.6,
+      "variance_attribution": "More conservative than Street (-88.6% vs. $229.75) due to live DGS10=5.04% WACC (9.15%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 8.75,
+        "wacc_pct": 8.15,
         "prices": {
-          "g=2.0%": 6.59,
-          "g=2.5%": 10.13,
-          "g=3.0%": 14.28
+          "g=2.0%": 0.0,
+          "g=2.5%": 0.0,
+          "g=3.0%": 0.0
         }
       },
       {
-        "wacc_pct": 9.75,
+        "wacc_pct": 9.15,
         "prices": {
-          "g=2.0%": 0.34,
-          "g=2.5%": 2.96,
-          "g=3.0%": 5.97
+          "g=2.0%": 0.0,
+          "g=2.5%": 0.0,
+          "g=3.0%": 0.0
         }
       },
       {
-        "wacc_pct": 10.75,
+        "wacc_pct": 10.15,
         "prices": {
           "g=2.0%": 0.0,
           "g=2.5%": 0.0,
@@ -127,13 +217,186 @@
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": -2,
+      "valuation_overlay_pct": -8.0,
+      "moat": "Duopoly (Commercial Airframes)",
+      "policy": "Defense of IG rating via equity issuance",
+      "catalyst": "FAA production caps, cash burn & execution turnaround risk"
+    },
+    "sec_8k": {
+      "sic": "3721",
+      "sic_description": "Aircraft",
+      "events_180d": [
+        {
+          "date": "2026-10-27",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001628280-26-067411"
+        },
+        {
+          "date": "2026-08-28",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001628280-26-059427"
+        },
+        {
+          "date": "2026-08-21",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001628280-26-058481"
+        },
+        {
+          "date": "2026-07-28",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001628280-26-049929"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0000012927.json",
+      "source_sha256": "d3c54284c160feb795d5f6d5c39061a5f623f0ea3c0b546f7064f041f561f37f"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "A $50 Billion Hedge Fund Has 30% of Its Stock Portfolio in GE Aerospace. It\u2019s Climbed 14% Since Sept. 30",
+          "publisher": "TIKR",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/50-billion-hedge-fund-30-110633533.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "The Zacks Analyst Blog Highlights Dell, BHP and The Boeing",
+          "publisher": "Zacks",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/zacks-analyst-blog-highlights-dell-073200458.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Archer Aviation Is Down 11% in a Month. What Will It Take to Get ACHR Stock Back to $3?",
+          "publisher": "TIKR",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/archer-aviation-down-11-month-055222161.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Should You Buy Boeing Stock Now Or Wait?",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/buy-boeing-stock-now-wait-232904005.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Trump Thanks Air India \u201cfor Buying Boeing.\u201d Is the 787 Finally Turning Boeing Around?",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/trump-thanks-air-india-buying-225817993.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Aviation Capital Group Delivers Boeing 737-8 to Trinity Airways, Completing Seven-Aircraft Mandate",
+          "publisher": "PR Newswire",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/technology/articles/aviation-capital-group-delivers-boeing-220800966.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=BA&newsCount=6&quotesCount=0",
+      "source_sha256": "c89e6f568a53a29f2139d2f2826168527be13628ee4f7356dbf0f5c34c244df5"
+    },
+    "dislocation": {
+      "dislocation_type": "EQUITY_EUPHORIA_VS_CREDIT_STRESS",
+      "dislocation_score": 100.0,
+      "rationale": "Equity prices rich growth / Buy consensus while credit metrics, Altman, or Merton DD flash stress."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 16.59,
+      "stressed_int_cov_x": 0.73,
+      "stressed_rating": "B-",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 26.28,
+      "implied_return_pct": -83.7
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 17.28,
+      "stressed_int_cov_x": 0.62,
+      "stressed_rating": "CCC",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 22.86,
+      "implied_return_pct": -85.8
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 20.74,
+      "stressed_int_cov_x": 0.54,
+      "stressed_rating": "CCC",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 18.92,
+      "implied_return_pct": -88.2
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 18.86,
+      "stressed_int_cov_x": 0.53,
+      "stressed_rating": "CCC",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 20.5,
+      "implied_return_pct": -87.3
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000012927.json",
     "edgar_source_sha256": "794d5fb4c83e163b258afbc6828a6d9ce6657f3dae28d5fce0c29623619a957d",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/BA?range=1mo&interval=1d",
-    "quote_source_sha256": "23e2f8c2e8aae86d57e4e4610c5998968c3f057b24e9865436531339dcc49c84",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/BA?range=1y&interval=1d",
+    "quote_source_sha256": "aa38346765b1264449ee7f735d69644d992121f0c15fb3ad282600cfb6acfd35",
+    "consensus_source_sha256": "3c17d112562e5bb7580a7ba0533145df743f8a261a4e54d11322894cc356fd25",
+    "sec_8k_source_sha256": "d3c54284c160feb795d5f6d5c39061a5f623f0ea3c0b546f7064f041f561f37f",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "541d1a5c6034719482fbc04f95b4d7878fe3e6b967e702987094d7845ba6a504"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "afc7a9ecd76185497d24718b94f9376544d3f6d03f0c867c7471faa5c58a71c4"
   }
 }

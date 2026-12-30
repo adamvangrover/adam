@@ -1,32 +1,35 @@
-# Broadcom Inc. (AVGO) — Institutional Credit & Equity Research Report
+# Broadcom Inc. (AVGO) — Institutional Credit & Equity Research Report (v2)
 
-> **As of:** 2026-12-30T10:59:35Z | **Sector:** Technology & AI | **Tier:** IG_CORE | **Layer 0 Gate:** `PASS`
+> **As of:** 2026-12-30T11:54:24Z | **Sector:** Technology & AI | **SIC:** `3674` (Semiconductors & Related Devices) | **Bucket:** `IG` | **Layer 0:** `PASS` | **Reconciliation:** `RECONCILED`
 
-## 1. Executive Summary
-- **Recommendation:** `UNDERPERFORM` | **Live Price `[OBSERVED]`:** `$397.98` | **Blended Target Price `[CALCULATED]`:** `$222.84` (`-44.0%`)
-- **Target Range (Bear / Base / Bull):** `$178.27` / `$222.84` / `$271.86`
-- **Quantitative Shadow Rating:** `AAA` (Score `93.0/100`, 1Y Shadow PD `2 bps`, LGD `30%`)
-- **Balance Sheet & Credit:** Net Leverage `0.52x` | Interest Coverage `18.44x` | Covenant Gate `HOLD`
+## 1. Executive Summary & Governance Signals
+- **Recommendation:** `MARKET_PERFORM` | **Live Price `[OBSERVED]`:** `$397.98` | **ADAM Target `[CALCULATED]`:** `$419.21` (`+5.3%`) | **Street Mean `[OBSERVED_CONSENSUS]`:** `$502.07` (`47` analysts)
+- **Target Range (Bear / Base / Bull):** `$326.98` / `$419.21` / `$519.82`
+- **4-Model Credit Arbitration:** ADAM `AA+` vs. S&P `BBB+` / Moody's `Baa2` (`MODEL_DIVERGENCE_HITL`, HITL Divergence=`True`)
+- **Dislocation Signal:** `ALIGNED` — Credit risk pricing and equity valuation expectations are broadly aligned.
 
-## 2. Observed Fundamentals (SEC EDGAR XBRL, USD Millions)
-- Filing: `10-K` period ended `2026-11-01` (filed `2026-12-16`, accession `0001730168-26-000094`)
+## 2. 4-Model Credit Arbitration & Rating Bridge
+- **Model A (S&P 6×6 BRP×FRP):** Anchor `AA+` (BRP=`2`, FRP=`1`, CICRA=`2`)
+- **Model B (Altman Z''):** `25.83` (`SAFE`, Implied `AAA`)
+- **Model C (Merton / KMV):** Distance-to-Default `8.37σ`, 1Y EDF `3.5 bps`, Implied `AA+`
+- **Model D (Agency & FRED OAS `BAMLC0A0CM`):** Fair Spread `46.0 bps` vs. Benchmark `96.0 bps` | Covenant Gate `HOLD`
+- **Rating Bridge:** `AA+` → Merton `+0` → Altman `+0` → Qualitative `+0` → 8-K/News `+0` = **`AA+`**
 
-| Metric | Value ($M) | Epistemic |
-|---|---:|---|
-| Revenue | 106,531.0 | `[OBSERVED]` |
-| Operating Income (EBIT) | 54,742.0 | `[OBSERVED]` |
-| EBITDA | 55,411.0 | `[CALCULATED]` |
-| Net Income | 45,466.0 | `[OBSERVED]` |
-| Free Cash Flow (OCF - CapEx) | 45,281.0 | `[CALCULATED]` |
-| Total Debt | 57,223.0 | `[OBSERVED]` |
-| Cash & ST Investments | 28,624.0 | `[OBSERVED]` |
-| Net Debt | 28,599.0 | `[CALCULATED]` |
+## 3. Multi-Method Valuation, Consensus & Target Price Bridge
+- **Methodology:** `10Y_CONSENSUS_DCF_AND_FORWARD_COMPS` | WACC `11.9%` (DGS10=`5.04%`, Beta=`1.57`) | Near Growth `24.0%` | Terminal g `3.5%`
+- **Method Outputs:** 10Y DCF `$290.75` | Peer Comps (`19.51x`) `$269.38` | Fwd P/E `$691.24` | Reverse-DCF Implied FCF CAGR `31.1%`
+- **Target Bridge:** Quant Intrinsic `$417.12` → Qual Overlay `+0.0%` → News `+0.5%` = **`$419.21`**
+- **Consensus Attribution:** More conservative than Street (-16.5% vs. $502.07) due to live DGS10=5.04% WACC (11.9%) and deterministic leverage/margin discipline.
 
-## 3. Valuation & WACC Inputs
-- Methodology: `5Y_DCF_AND_PEER_EV_EBITDA` | Risk-Free 10Y (`FRED DGS10`): `5.04%` | WACC: `10.29%` | Y1 Growth: `22.0%` | Terminal g: `3.5%`
-- DCF Implied: `208.42` | Peer Comps Implied (`21.0x`): `237.26`
+## 4. 4-Scenario Macro & Credit Stress
+- **BASE** (Current Live FRED Curve & Observed EBITDA): Net Lev `0.55x`, Rating `AA+`, Target `$419.21` (`+5.3%`)
+- **RATES_PLUS_150** (Higher-for-Longer: Rates +150 bps / WACC +150 bps): Net Lev `0.57x`, Rating `AA+`, Target `$364.71` (`-8.4%`)
+- **RECESSION_SHOCK** (Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x): Net Lev `0.68x`, Rating `AA`, Target `$301.83` (`-24.2%`)
+- **REFI_CRUNCH** (Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps): Net Lev `0.62x`, Rating `AA+`, Target `$326.98` (`-17.8%`)
 
-## 4. Provenance & Verification
-- Model SHA-256: `440d406a2c62257514358cd4097bc28d06e891e32856a024d207375b452380a4`
-- EDGAR URI: https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json (SHA-256 `41cb318ed73daae2eff67e236942c4eaeb39eb8971baa6a3416e8da627967011`)
-- Quote URI: https://query1.finance.yahoo.com/v8/finance/chart/AVGO?range=1mo&interval=1d (SHA-256 `2a60dc438c3812b89bf3f927f3d8e8aaadb9c883ab035fa54d0f8a3f5fae5014`)
+## 5. Observed Fundamentals (SEC EDGAR XBRL, Reconciled USD Millions)
+- Filing `10-K` ended `2026-11-01` (filed `2026-12-16`, accession `0001730168-26-000094`)
+- Revenue `$106,531.0M` | EBITDA `$55,411.0M` (`52.01%`) | FCF `$45,281.0M` | Debt `$58,827.0M` | Cash `$28,624.0M` | Net Leverage `0.55x`
+
+## 6. Provenance
+- Model SHA-256: `4f12b7f44cb0610257bdf22b4ea541cac080d6cf20ad1f82c0f29d8f6b5693d1` | EDGAR: https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json

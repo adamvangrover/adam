@@ -1,6 +1,6 @@
-# Institutional Coverage Universe — Single declarative source for ADAM Stage 1–4 Pipeline.
-# Edit this file to expand coverage; zero code changes required.
-version: "2026.12-v1"
+# Institutional Coverage Universe (60 Issuers + 11 Macro/Credit Series)
+# Covers AAA/AA/A/BBB Investment Grade, Crossover, BB, Single-B, and CCC / Stressed credits.
+version: "2026.12-v2-60"
 edgar_user_agent: "AdamFinancialOS contact@adamfinancialos.org"
 
 macro_series:
@@ -13,55 +13,82 @@ macro_series:
   - { id: BAMLH0A0HYM2, name: "ICE BofA US High Yield Master II OAS", unit: percent, category: credit_spreads }
   - { id: BAMLH0A1HYBB, name: "ICE BofA BB US High Yield OAS", unit: percent, category: credit_spreads }
   - { id: BAMLH0A2HYB, name: "ICE BofA Single-B US High Yield OAS", unit: percent, category: credit_spreads }
+  - { id: BAMLH0A3HYC, name: "ICE BofA CCC & Lower US High Yield OAS", unit: percent, category: credit_spreads }
   - { id: VIXCLS, name: "CBOE Volatility Index (VIX)", unit: index, category: volatility }
 
 issuers:
-  # --- Technology, Cloud & AI Infrastructure (10) ---
-  - { ticker: AAPL, name: "Apple Inc.", cik: "0000320193", sector: "Technology & AI", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 22.0, beta: 1.15, terminal_growth: 0.030, tax_rate: 0.16 }
-  - { ticker: MSFT, name: "Microsoft Corp.", cik: "0000789019", sector: "Technology & AI", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 23.0, beta: 1.05, terminal_growth: 0.035, tax_rate: 0.18 }
-  - { ticker: NVDA, name: "NVIDIA Corp.", cik: "0001045810", sector: "Technology & AI", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 28.0, beta: 1.55, terminal_growth: 0.040, tax_rate: 0.15 }
-  - { ticker: AMZN, name: "Amazon.com Inc.", cik: "0001018724", sector: "Technology & AI", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.0, beta: 1.20, terminal_growth: 0.035, tax_rate: 0.19 }
-  - { ticker: GOOGL, name: "Alphabet Inc.", cik: "0001652044", sector: "Technology & AI", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 16.5, beta: 1.10, terminal_growth: 0.035, tax_rate: 0.17 }
-  - { ticker: META, name: "Meta Platforms Inc.", cik: "0001326801", sector: "Technology & AI", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 15.5, beta: 1.25, terminal_growth: 0.035, tax_rate: 0.17 }
-  - { ticker: ORCL, name: "Oracle Corp.", cik: "0001341439", sector: "Technology & AI", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 17.0, beta: 1.10, terminal_growth: 0.030, tax_rate: 0.19 }
-  - { ticker: MU, name: "Micron Technology Inc.", cik: "0000723125", sector: "Technology & AI", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 10.5, beta: 1.35, terminal_growth: 0.030, tax_rate: 0.18 }
-  - { ticker: AVGO, name: "Broadcom Inc.", cik: "0001730168", sector: "Technology & AI", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 21.0, beta: 1.20, terminal_growth: 0.035, tax_rate: 0.15 }
-  - { ticker: AMD, name: "Advanced Micro Devices Inc.", cik: "0000002488", sector: "Technology & AI", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 22.0, beta: 1.50, terminal_growth: 0.035, tax_rate: 0.16 }
+  # --- 1. Technology, Cloud & AI Infrastructure (12) ---
+  - { ticker: AAPL, name: "Apple Inc.", cik: "0000320193", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 23.0, beta: 1.15, terminal_growth: 0.032, tax_rate: 0.16 }
+  - { ticker: MSFT, name: "Microsoft Corp.", cik: "0000789019", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 1, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 24.0, beta: 1.05, terminal_growth: 0.035, tax_rate: 0.18 }
+  - { ticker: NVDA, name: "NVIDIA Corp.", cik: "0001045810", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 26.0, beta: 1.50, terminal_growth: 0.040, tax_rate: 0.15 }
+  - { ticker: AMZN, name: "Amazon.com Inc.", cik: "0001018724", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.5, beta: 1.20, terminal_growth: 0.035, tax_rate: 0.19 }
+  - { ticker: GOOGL, name: "Alphabet Inc.", cik: "0001652044", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 17.0, beta: 1.10, terminal_growth: 0.035, tax_rate: 0.17 }
+  - { ticker: META, name: "Meta Platforms Inc.", cik: "0001326801", sector: "Technology & AI", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 16.5, beta: 1.25, terminal_growth: 0.035, tax_rate: 0.17 }
+  - { ticker: ORCL, name: "Oracle Corp.", cik: "0001341439", sector: "Technology & AI", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 17.5, beta: 1.10, terminal_growth: 0.030, tax_rate: 0.19 }
+  - { ticker: MU, name: "Micron Technology Inc.", cik: "0000723125", sector: "Technology & AI", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 10.5, beta: 1.35, terminal_growth: 0.030, tax_rate: 0.18 }
+  - { ticker: AVGO, name: "Broadcom Inc.", cik: "0001730168", sector: "Technology & AI", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 21.0, beta: 1.20, terminal_growth: 0.035, tax_rate: 0.15 }
+  - { ticker: AMD, name: "Advanced Micro Devices Inc.", cik: "0000002488", sector: "Technology & AI", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 22.0, beta: 1.50, terminal_growth: 0.035, tax_rate: 0.16 }
+  - { ticker: UBER, name: "Uber Technologies Inc.", cik: "0001543151", sector: "Technology & AI", credit_tier: "CROSSOVER", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.0, beta: 1.30, terminal_growth: 0.035, tax_rate: 0.20 }
+  - { ticker: SNAP, name: "Snap Inc.", cik: "0001564408", sector: "Technology & AI", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.0, beta: 1.65, terminal_growth: 0.025, tax_rate: 0.21 }
 
-  # --- Telecom, Cable & Media / Leveraged BSL Credit (6) ---
-  - { ticker: CHTR, name: "Charter Communications Inc.", cik: "0001091667", sector: "Telecom & Media", credit_tier: "LEVERAGED_BSL", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 1.15, terminal_growth: 0.015, tax_rate: 0.23 }
-  - { ticker: SIRI, name: "Sirius XM Holdings Inc.", cik: "0000908937", sector: "Telecom & Media", credit_tier: "LEVERAGED_BSL", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 1.10, terminal_growth: 0.015, tax_rate: 0.23 }
-  - { ticker: T, name: "AT&T Inc.", cik: "0000732717", sector: "Telecom & Media", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.2, beta: 0.75, terminal_growth: 0.015, tax_rate: 0.22 }
-  - { ticker: VZ, name: "Verizon Communications Inc.", cik: "0000732712", sector: "Telecom & Media", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.4, beta: 0.65, terminal_growth: 0.015, tax_rate: 0.22 }
-  - { ticker: NFLX, name: "Netflix Inc.", cik: "0001065280", sector: "Telecom & Media", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 20.0, beta: 1.25, terminal_growth: 0.035, tax_rate: 0.16 }
-  - { ticker: DIS, name: "Walt Disney Co.", cik: "0001744489", sector: "Telecom & Media", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.5, beta: 1.15, terminal_growth: 0.025, tax_rate: 0.22 }
+  # --- 2. Telecom, Cable & Media / Leveraged BSL & CCC (8) ---
+  - { ticker: CHTR, name: "Charter Communications Inc.", cik: "0001091667", sector: "Telecom & Media", credit_tier: "LEVERAGED_BSL", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 1.15, terminal_growth: 0.015, tax_rate: 0.23 }
+  - { ticker: SIRI, name: "Sirius XM Holdings Inc.", cik: "0000908937", sector: "Telecom & Media", credit_tier: "LEVERAGED_BSL", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 1.10, terminal_growth: 0.015, tax_rate: 0.23 }
+  - { ticker: T, name: "AT&T Inc.", cik: "0000732717", sector: "Telecom & Media", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.2, beta: 0.75, terminal_growth: 0.015, tax_rate: 0.22 }
+  - { ticker: VZ, name: "Verizon Communications Inc.", cik: "0000732712", sector: "Telecom & Media", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.4, beta: 0.65, terminal_growth: 0.015, tax_rate: 0.22 }
+  - { ticker: NFLX, name: "Netflix Inc.", cik: "0001065280", sector: "Telecom & Media", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 20.0, beta: 1.25, terminal_growth: 0.035, tax_rate: 0.16 }
+  - { ticker: DIS, name: "Walt Disney Co.", cik: "0001744489", sector: "Telecom & Media", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.5, beta: 1.15, terminal_growth: 0.025, tax_rate: 0.22 }
+  - { ticker: LUMN, name: "Lumen Technologies Inc.", cik: "0000018926", sector: "Telecom & Media", credit_tier: "CCC_STRESSED", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.0, beta: 1.55, terminal_growth: 0.005, tax_rate: 0.23 }
+  - { ticker: AMC, name: "AMC Entertainment Holdings Inc.", cik: "0001411579", sector: "Telecom & Media", credit_tier: "CCC_STRESSED", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.0, beta: 1.85, terminal_growth: 0.010, tax_rate: 0.21 }
 
-  # --- Healthcare & Hospitals / BSL Benchmark (5) ---
-  - { ticker: HCA, name: "HCA Healthcare Inc.", cik: "0000860730", sector: "Healthcare", credit_tier: "CROSSOVER", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 10.5, beta: 1.05, terminal_growth: 0.025, tax_rate: 0.22 }
-  - { ticker: UNH, name: "UnitedHealth Group Inc.", cik: "0000731766", sector: "Healthcare", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 13.5, beta: 0.75, terminal_growth: 0.030, tax_rate: 0.21 }
-  - { ticker: JNJ, name: "Johnson & Johnson", cik: "0000200406", sector: "Healthcare", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 13.5, beta: 0.60, terminal_growth: 0.025, tax_rate: 0.18 }
-  - { ticker: CVS, name: "CVS Health Corp.", cik: "0000064803", sector: "Healthcare", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.5, beta: 0.80, terminal_growth: 0.020, tax_rate: 0.23 }
-  - { ticker: LLY, name: "Eli Lilly & Co.", cik: "0000059478", sector: "Healthcare", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 24.0, beta: 0.70, terminal_growth: 0.035, tax_rate: 0.17 }
+  # --- 3. Healthcare, Hospitals & Pharma / IG to CCC (8) ---
+  - { ticker: HCA, name: "HCA Healthcare Inc.", cik: "0000860730", sector: "Healthcare", credit_tier: "CROSSOVER", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 10.5, beta: 1.05, terminal_growth: 0.025, tax_rate: 0.22 }
+  - { ticker: UNH, name: "UnitedHealth Group Inc.", cik: "0000731766", sector: "Healthcare", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 13.5, beta: 0.75, terminal_growth: 0.030, tax_rate: 0.21 }
+  - { ticker: JNJ, name: "Johnson & Johnson", cik: "0000200406", sector: "Healthcare", credit_tier: "IG_ANCHOR", cicra: 1, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 14.0, beta: 0.60, terminal_growth: 0.025, tax_rate: 0.18 }
+  - { ticker: CVS, name: "CVS Health Corp.", cik: "0000064803", sector: "Healthcare", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.5, beta: 0.80, terminal_growth: 0.020, tax_rate: 0.23 }
+  - { ticker: LLY, name: "Eli Lilly & Co.", cik: "0000059478", sector: "Healthcare", credit_tier: "IG_ANCHOR", cicra: 1, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 25.0, beta: 0.70, terminal_growth: 0.035, tax_rate: 0.17 }
+  - { ticker: THC, name: "Tenet Healthcare Corp.", cik: "0000070318", sector: "Healthcare", credit_tier: "LEVERAGED_BSL", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.5, beta: 1.25, terminal_growth: 0.022, tax_rate: 0.23 }
+  - { ticker: CYH, name: "Community Health Systems Inc.", cik: "0001108109", sector: "Healthcare", credit_tier: "CCC_STRESSED", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 1.75, terminal_growth: 0.015, tax_rate: 0.23 }
+  - { ticker: BHC, name: "Bausch Health Companies Inc.", cik: "0000885590", sector: "Healthcare", credit_tier: "CCC_STRESSED", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.0, beta: 1.50, terminal_growth: 0.010, tax_rate: 0.22 }
 
-  # --- Travel, Autos & Consumer Cyclical / HY & Crossover (5) ---
-  - { ticker: CCL, name: "Carnival Corp.", cik: "0000815097", sector: "Travel & Autos", credit_tier: "HY_CYCLICAL", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 9.0, beta: 1.65, terminal_growth: 0.020, tax_rate: 0.12 }
-  - { ticker: RCL, name: "Royal Caribbean Cruises Ltd.", cik: "0000884887", sector: "Travel & Autos", credit_tier: "CROSSOVER", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 11.0, beta: 1.55, terminal_growth: 0.025, tax_rate: 0.10 }
-  - { ticker: F, name: "Ford Motor Co.", cik: "0000037996", sector: "Travel & Autos", credit_tier: "CROSSOVER", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.0, beta: 1.35, terminal_growth: 0.015, tax_rate: 0.20 }
-  - { ticker: GM, name: "General Motors Co.", cik: "0001467858", sector: "Travel & Autos", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.30, terminal_growth: 0.015, tax_rate: 0.19 }
-  - { ticker: DAL, name: "Delta Air Lines Inc.", cik: "0000027904", sector: "Travel & Autos", credit_tier: "CROSSOVER", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.8, beta: 1.35, terminal_growth: 0.020, tax_rate: 0.22 }
+  # --- 4. Travel, Gaming & Leisure / HY & BB/B Benchmarks (8) ---
+  - { ticker: CCL, name: "Carnival Corp.", cik: "0000815097", sector: "Travel & Gaming", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 9.0, beta: 1.65, terminal_growth: 0.020, tax_rate: 0.12 }
+  - { ticker: RCL, name: "Royal Caribbean Cruises Ltd.", cik: "0000884887", sector: "Travel & Gaming", credit_tier: "CROSSOVER", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 11.0, beta: 1.55, terminal_growth: 0.025, tax_rate: 0.10 }
+  - { ticker: NCLH, name: "Norwegian Cruise Line Holdings Ltd.", cik: "0001513761", sector: "Travel & Gaming", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.8, beta: 1.75, terminal_growth: 0.020, tax_rate: 0.10 }
+  - { ticker: DAL, name: "Delta Air Lines Inc.", cik: "0000027904", sector: "Travel & Gaming", credit_tier: "CROSSOVER", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.8, beta: 1.35, terminal_growth: 0.020, tax_rate: 0.22 }
+  - { ticker: UAL, name: "United Airlines Holdings Inc.", cik: "0000100517", sector: "Travel & Gaming", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.45, terminal_growth: 0.020, tax_rate: 0.22 }
+  - { ticker: AAL, name: "American Airlines Group Inc.", cik: "0000006201", sector: "Travel & Gaming", credit_tier: "HY_SINGLE_B", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.2, beta: 1.60, terminal_growth: 0.015, tax_rate: 0.22 }
+  - { ticker: MGM, name: "MGM Resorts International", cik: "0000789570", sector: "Travel & Gaming", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.5, beta: 1.45, terminal_growth: 0.020, tax_rate: 0.22 }
+  - { ticker: CZR, name: "Caesars Entertainment Inc.", cik: "0001590895", sector: "Travel & Gaming", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 8.2, beta: 1.65, terminal_growth: 0.018, tax_rate: 0.22 }
 
-  # --- Energy & Industrials (4) ---
-  - { ticker: XOM, name: "Exxon Mobil Corp.", cik: "0000034088", alt_cik: "0002115436", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 0.90, terminal_growth: 0.020, tax_rate: 0.28 }
-  - { ticker: CVX, name: "Chevron Corp.", cik: "0000093410", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 0.95, terminal_growth: 0.020, tax_rate: 0.28 }
-  - { ticker: BA, name: "Boeing Co.", cik: "0000012927", sector: "Energy & Industrials", credit_tier: "CROSSOVER", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 14.0, beta: 1.40, terminal_growth: 0.025, tax_rate: 0.21 }
-  - { ticker: CAT, name: "Caterpillar Inc.", cik: "0000018230", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 13.5, beta: 1.10, terminal_growth: 0.025, tax_rate: 0.22 }
+  # --- 5. Autos, Mobility & EV / IG to CCC (6) ---
+  - { ticker: F, name: "Ford Motor Co.", cik: "0000037996", sector: "Autos & Mobility", credit_tier: "CROSSOVER", cicra: 4, has_captive_finance: true, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.35, terminal_growth: 0.015, tax_rate: 0.20 }
+  - { ticker: GM, name: "General Motors Co.", cik: "0001467858", sector: "Autos & Mobility", credit_tier: "IG_CORE", cicra: 4, has_captive_finance: true, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.30, terminal_growth: 0.015, tax_rate: 0.19 }
+  - { ticker: GT, name: "Goodyear Tire & Rubber Co.", cik: "0000042582", sector: "Autos & Mobility", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.0, beta: 1.50, terminal_growth: 0.015, tax_rate: 0.22 }
+  - { ticker: CVNA, name: "Carvana Co.", cik: "0001690820", sector: "Autos & Mobility", credit_tier: "HY_SINGLE_B", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.0, beta: 2.10, terminal_growth: 0.030, tax_rate: 0.21 }
+  - { ticker: RIVN, name: "Rivian Automotive Inc.", cik: "0001874178", sector: "Autos & Mobility", credit_tier: "HY_SINGLE_B", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 10.0, beta: 1.90, terminal_growth: 0.030, tax_rate: 0.21 }
+  - { ticker: LCID, name: "Lucid Group Inc.", cik: "0001811210", sector: "Autos & Mobility", credit_tier: "CCC_STRESSED", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 9.0, beta: 1.85, terminal_growth: 0.025, tax_rate: 0.21 }
 
-  # --- Financials & Alternative Asset Managers (4) ---
-  - { ticker: JPM, name: "JPMorgan Chase & Co.", cik: "0000019617", sector: "Financials & Alts", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 11.5, beta: 1.10, terminal_growth: 0.025, tax_rate: 0.21, is_financial: true }
-  - { ticker: GS, name: "Goldman Sachs Group Inc.", cik: "0000886982", sector: "Financials & Alts", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 11.0, beta: 1.30, terminal_growth: 0.025, tax_rate: 0.22, is_financial: true }
-  - { ticker: BLK, name: "BlackRock Inc.", cik: "0001364742", alt_cik: "0002012383", sector: "Financials & Alts", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 16.0, beta: 1.20, terminal_growth: 0.030, tax_rate: 0.23, is_financial: true }
-  - { ticker: BX, name: "Blackstone Inc.", cik: "0001393818", sector: "Financials & Alts", credit_tier: "IG_CORE", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 19.0, beta: 1.35, terminal_growth: 0.035, tax_rate: 0.20, is_financial: true }
+  # --- 6. Energy, Metals & Industrials / IG to Single-B (8) ---
+  - { ticker: XOM, name: "Exxon Mobil Corp.", cik: "0000034088", alt_cik: "0002115436", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 0.90, terminal_growth: 0.020, tax_rate: 0.28 }
+  - { ticker: CVX, name: "Chevron Corp.", cik: "0000093410", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 7.5, beta: 0.95, terminal_growth: 0.020, tax_rate: 0.28 }
+  - { ticker: OXY, name: "Occidental Petroleum Corp.", cik: "0000797468", sector: "Energy & Industrials", credit_tier: "CROSSOVER", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.25, terminal_growth: 0.015, tax_rate: 0.25 }
+  - { ticker: APA, name: "APA Corp.", cik: "0001841666", sector: "Energy & Industrials", credit_tier: "CROSSOVER", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 5.5, beta: 1.40, terminal_growth: 0.015, tax_rate: 0.26 }
+  - { ticker: RIG, name: "Transocean Ltd.", cik: "0001451505", sector: "Energy & Industrials", credit_tier: "HY_SINGLE_B", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.75, terminal_growth: 0.010, tax_rate: 0.20 }
+  - { ticker: CLF, name: "Cleveland-Cliffs Inc.", cik: "0000764065", sector: "Energy & Industrials", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 6.5, beta: 1.65, terminal_growth: 0.015, tax_rate: 0.22 }
+  - { ticker: BA, name: "Boeing Co.", cik: "0000012927", sector: "Energy & Industrials", credit_tier: "CROSSOVER", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 14.0, beta: 1.40, terminal_growth: 0.025, tax_rate: 0.21 }
+  - { ticker: CAT, name: "Caterpillar Inc.", cik: "0000018230", sector: "Energy & Industrials", credit_tier: "IG_ANCHOR", cicra: 3, has_captive_finance: true, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 13.5, beta: 1.10, terminal_growth: 0.025, tax_rate: 0.22 }
 
-  # --- Consumer Staples & Defensive Retail (2) ---
-  - { ticker: WMT, name: "Walmart Inc.", cik: "0000104169", sector: "Consumer Staples", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 14.5, beta: 0.65, terminal_growth: 0.025, tax_rate: 0.24 }
-  - { ticker: COST, name: "Costco Wholesale Corp.", cik: "0000909832", sector: "Consumer Staples", credit_tier: "IG_ANCHOR", covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 24.0, beta: 0.80, terminal_growth: 0.030, tax_rate: 0.25 }
+  # --- 7. Financials, Alts & Digital Markets (5) ---
+  - { ticker: JPM, name: "JPMorgan Chase & Co.", cik: "0000019617", sector: "Financials & Alts", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.5, beta: 1.10, terminal_growth: 0.025, tax_rate: 0.21, is_financial: true }
+  - { ticker: GS, name: "Goldman Sachs Group Inc.", cik: "0000886982", sector: "Financials & Alts", credit_tier: "IG_CORE", cicra: 3, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 12.0, beta: 1.30, terminal_growth: 0.025, tax_rate: 0.22, is_financial: true }
+  - { ticker: BLK, name: "BlackRock Inc.", cik: "0001364742", alt_cik: "0002012383", sector: "Financials & Alts", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 18.0, beta: 1.20, terminal_growth: 0.030, tax_rate: 0.23, is_financial: true }
+  - { ticker: BX, name: "Blackstone Inc.", cik: "0001393818", sector: "Financials & Alts", credit_tier: "IG_CORE", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 20.0, beta: 1.35, terminal_growth: 0.035, tax_rate: 0.20, is_financial: true }
+  - { ticker: COIN, name: "Coinbase Global Inc.", cik: "0001679788", sector: "Financials & Alts", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 16.0, beta: 2.10, terminal_growth: 0.030, tax_rate: 0.21 }
+
+  # --- 8. Consumer Retail & Luxury/Gaming (5) ---
+  - { ticker: WMT, name: "Walmart Inc.", cik: "0000104169", sector: "Consumer & Retail", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 15.0, beta: 0.65, terminal_growth: 0.025, tax_rate: 0.24 }
+  - { ticker: COST, name: "Costco Wholesale Corp.", cik: "0000909832", sector: "Consumer & Retail", credit_tier: "IG_ANCHOR", cicra: 2, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 24.0, beta: 0.80, terminal_growth: 0.030, tax_rate: 0.25 }
+  - { ticker: WYNN, name: "Wynn Resorts Ltd.", cik: "0001174922", sector: "Consumer & Retail", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 9.5, beta: 1.45, terminal_growth: 0.020, tax_rate: 0.18 }
+  - { ticker: M, name: "Macy's Inc.", cik: "0000794367", sector: "Consumer & Retail", credit_tier: "LEVERAGED_BSL", cicra: 4, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 5.8, beta: 1.50, terminal_growth: 0.005, tax_rate: 0.24 }
+  - { ticker: KSS, name: "Kohl's Corp.", cik: "0000885639", sector: "Consumer & Retail", credit_tier: "HY_SINGLE_B", cicra: 5, covenant_ruleset: "example-first-lien-v1", peer_ev_ebitda: 5.5, beta: 1.65, terminal_growth: 0.000, tax_rate: 0.24 }

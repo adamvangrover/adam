@@ -897,6 +897,8 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             "adam.manifest.json",
             "api/evals_registry.json",
             "api/ratings_targets.json",
+            "api/stress_matrix.json",
+            "api/dislocations.json",
             "api/pipeline_runs.json",
             ".well-known/agent.json",
             "llms.txt",
@@ -1082,6 +1084,8 @@ def generate_ag_ui_manifest(
             "adamManifest": "adam.manifest.json",
             "evalsRegistry": "api/evals_registry.json",
             "ratingsTargets": "api/ratings_targets.json",
+            "stressMatrix": "api/stress_matrix.json",
+            "dislocations": "api/dislocations.json",
             "pipelineRuns": "api/pipeline_runs.json",
             "coverageHub": "coverage/index.html",
         },
@@ -1107,6 +1111,8 @@ def generate_ag_ui_manifest(
             "adamManifest": f"{BASE_PATH}adam.manifest.json",
             "evalsRegistry": f"{BASE_PATH}api/evals_registry.json",
             "ratingsTargets": f"{BASE_PATH}api/ratings_targets.json",
+            "stressMatrix": f"{BASE_PATH}api/stress_matrix.json",
+            "dislocations": f"{BASE_PATH}api/dislocations.json",
             "pipelineRuns": f"{BASE_PATH}api/pipeline_runs.json",
             "coverageHub": f"{BASE_PATH}coverage/index.html",
             "siteMap": f"{BASE_PATH}site_map.json",
@@ -1126,6 +1132,8 @@ def generate_ag_ui_manifest(
     for src_rel, dst_name in (
         ("evals/registry.json", "evals_registry.json"),
         ("data/models/universe_summary.json", "ratings_targets.json"),
+        ("data/models/stress_matrix.json", "stress_matrix.json"),
+        ("data/models/dislocations.json", "dislocations.json"),
         ("data/pipeline_runs.json", "pipeline_runs.json"),
     ):
         src_f = repo / src_rel
@@ -1136,8 +1144,10 @@ def generate_ag_ui_manifest(
     llms_base = llms_src.read_text(encoding="utf-8").rstrip() if llms_src.is_file() else "# ADAM OS"
     pages_addendum = (
         "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
-        f"- Live 36-Issuer Coverage, Reports, IC Decks & Target Prices: `{BASE_PATH}coverage/`\n"
+        f"- Live 60-Issuer IG–CCC Coverage, Reports (Interactive Sliders), 8-Slide IC Decks & Targets: `{BASE_PATH}coverage/`\n"
         f"- Live Ratings & Target Prices API JSON: `{BASE_PATH}api/ratings_targets.json`\n"
+        f"- Live 4-Scenario Macro & Credit Stress Matrix API JSON: `{BASE_PATH}api/stress_matrix.json`\n"
+        f"- Live Credit-vs-Equity Dislocation Scanner API JSON: `{BASE_PATH}api/dislocations.json`\n"
         f"- Live Pipeline Run Ledger & Process Inspector: `{BASE_PATH}coverage/process.html` (`{BASE_PATH}api/pipeline_runs.json`)\n"
         f"- Unified Hot-Load Capability Manifest (Path A): `{BASE_PATH}adam.manifest.json`\n"
         f"- Canonical Eval & Benchmark Registry: `{BASE_PATH}api/evals_registry.json`\n"

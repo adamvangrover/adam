@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "BX",
   "entity_name": "Blackstone Inc.",
   "cik": "0001393818",
+  "sic": "6282",
+  "sic_description": "Investment Advice",
   "sector": "Financials & Alts",
   "credit_tier": "IG_CORE",
   "is_financial": true,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 13521.89,
+    "yahoo_debt_m": null,
+    "reconciled_debt_m": 13521.89,
+    "edgar_ebitda_m": 7269.65,
+    "yahoo_ebitda_m": null,
+    "reconciled_ebitda_m": 7269.65,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 115.26,
-    "change_1d_pct": -5.49,
+    "change_1d_pct": 0.01,
+    "return_3m_pct": 2.83,
+    "return_12m_pct": -25.53,
+    "max_drawdown_1y_pct": -37.54,
+    "vol_1y_ann": 0.3928,
+    "beta_1y_realized": 1.29,
     "fifty_two_week_low": 101.73,
     "fifty_two_week_high": 165.14,
     "market_cap_usd_m": 86574.09,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 14450.26,
-      "operating_income": 7171.65,
-      "da": 98.0,
       "ebitda": 7269.65,
+      "operating_income": 7171.65,
       "net_income": 3019.21,
       "interest_expense": 508.31,
-      "operating_cash_flow": 4663.16,
-      "capex": 115.7,
       "fcf": 4547.46,
-      "cash_and_st_investments": 3037.53,
+      "cash": 3037.53,
+      "short_term_debt": 0.0,
+      "long_term_debt": 13521.89,
       "total_debt": 13521.89,
       "net_debt": 10484.36,
-      "stockholders_equity": 8838.14
+      "equity": 8838.14,
+      "total_assets": 49635.97,
+      "current_assets": 0.0,
+      "current_liabilities": 0.0,
+      "total_liabilities": 28619.37,
+      "retained_earnings": -383.19,
+      "shares": 751.12
     },
     "shares_millions": 751.12,
     "revenue_cagr_3y": 0.1927,
@@ -69,74 +91,350 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 50.31,
-    "fcf_margin_pct": 31.47,
     "gross_leverage_x": 1.86,
     "net_leverage_x": 1.44,
     "interest_coverage_x": 14.3,
     "fcf_to_debt_pct": 33.63,
     "roe_pct": 34.16,
-    "credit_score": 77.0,
-    "shadow_rating": "A+",
-    "shadow_pd_1y_bps": 9.0,
+    "shadow_rating": "AA-",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 7,
     "lgd_assumed": 0.35,
-    "fair_spread_bps": 48.1,
+    "fair_spread_bps": 47.5,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "N/A_FINANCIAL"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 2,
+        "anchor_rating": "AA-",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": null,
+        "zone": "N/A_FINANCIAL",
+        "implied_rating": null
+      },
+      "merton_structural": {
+        "debt_barrier_m": 6760.9,
+        "asset_value_m": 93002.7,
+        "asset_vol_ann": 0.3656,
+        "distance_to_default": 7.12,
+        "edf_1y_bps": 5.5,
+        "implied_rating": "AA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "A+",
+        "moodys": "A1",
+        "outlook": "Stable",
+        "notch_diff_adam_vs_sp": 1
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA-",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA-"
+    },
+    "arbitration_signal": "IN_LINE_WITH_AGENCY",
+    "hitl_divergence_flag": false
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "EXCESS_RETURN_PB_AND_PEER_PE",
-    "wacc_pct": 10.3,
-    "cost_of_equity_pct": 11.12,
-    "growth_y1_pct": 19.27,
+    "methodology": "FINANCIALS_EXCESS_RETURN_PB_AND_FWD_PE",
+    "wacc_pct": 10.19,
+    "cost_of_equity_pct": 10.98,
+    "beta_used": 1.32,
+    "growth_near_pct": 19.27,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 19.0,
-    "ev_ebitda_x": null,
-    "pe_ratio_x": 28.67,
-    "pb_ratio_x": 9.8,
-    "dcf_implied_price": 37.86,
-    "comps_implied_price": 76.37,
-    "bear_target_price": 45.7,
-    "target_price": 57.12,
-    "bull_target_price": 69.69,
-    "upside_pct": -50.44,
+    "peer_multiple": 18.38,
+    "dcf_10y_price": 41.69,
+    "comps_price": 80.39,
+    "fwd_pe_price": null,
+    "reverse_dcf_implied_cagr_pct": null,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 61.04,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 1.5,
+      "final_adam_target": 61.96
+    },
+    "bear_target_price": 48.33,
+    "target_price": 61.96,
+    "bull_target_price": 76.83,
+    "upside_pct": -46.24,
     "recommendation": "UNDERPERFORM",
+    "street_consensus": {
+      "epistemic": "PENDING",
+      "target_mean": null,
+      "target_high": null,
+      "target_low": null,
+      "analyst_count": null,
+      "recommendation_key": null,
+      "buy_count": null,
+      "hold_count": null,
+      "sell_count": null,
+      "adam_vs_street_pct": null,
+      "variance_attribution": "No live Street target consensus available; standalone intrinsic model."
+    },
     "sensitivity_grid": [
       {
-        "ke_pct": 10.12,
+        "ke_pct": 9.98,
         "prices": {
-          "g=3.0%": 41.34,
-          "g=3.5%": 43.58,
-          "g=4.0%": 46.18
+          "g=3.0%": 45.52,
+          "g=3.5%": 48.12,
+          "g=4.0%": 51.16
         }
       },
       {
-        "ke_pct": 11.12,
+        "ke_pct": 10.98,
         "prices": {
-          "g=3.0%": 36.25,
-          "g=3.5%": 37.86,
-          "g=4.0%": 39.69
+          "g=3.0%": 39.81,
+          "g=3.5%": 41.69,
+          "g=4.0%": 43.83
         }
       },
       {
-        "ke_pct": 12.12,
+        "ke_pct": 11.98,
         "prices": {
-          "g=3.0%": 32.27,
-          "g=3.5%": 33.46,
-          "g=4.0%": 34.8
+          "g=3.0%": 35.38,
+          "g=3.5%": 36.77,
+          "g=4.0%": 38.34
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "6282",
+      "sic_description": "Investment Advice",
+      "events_180d": [
+        {
+          "date": "2026-12-22",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-506878"
+        },
+        {
+          "date": "2026-11-02",
+          "form": "8-K",
+          "items": [
+            "1.01",
+            "2.03",
+            "8.01",
+            "9.01"
+          ],
+          "severity": "CATALYST",
+          "summary": "1.01: Entry into Material Definitive Agreement / Credit Facility; 2.03: Creation of Direct Financial Obligation / Debt Issuance",
+          "accession": "0001193125-26-443854"
+        },
+        {
+          "date": "2026-10-27",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-434438"
+        },
+        {
+          "date": "2026-10-27",
+          "form": "8-K",
+          "items": [
+            "8.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "8.01, 9.01",
+          "accession": "0001193125-26-432970"
+        },
+        {
+          "date": "2026-10-22",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001193125-26-428297"
+        },
+        {
+          "date": "2026-10-15",
+          "form": "8-K",
+          "items": [
+            "5.02"
+          ],
+          "severity": "WATCH",
+          "summary": "5.02: Executive / Director Departure or Appointment",
+          "accession": "0001193125-26-422888"
+        },
+        {
+          "date": "2026-09-22",
+          "form": "8-K",
+          "items": [
+            "7.01",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "7.01: Regulation FD Disclosure",
+          "accession": "0001193125-26-398100"
+        },
+        {
+          "date": "2026-07-23",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001193125-26-313250"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 1,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001393818.json",
+      "source_sha256": "27c40c5cbebe3af999bed173771a4ac1e59b4353b16578cc31af8d7b73b533ad"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.5,
+      "sentiment_label": "POSITIVE",
+      "headlines": [
+        {
+          "title": "5 Alternative Asset Managers to Tap Private Market Growth in 2027",
+          "publisher": "Zacks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/5-alternative-asset-managers-tap-130100472.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        },
+        {
+          "title": "Can Ares Management Turn AUM Growth Into Stronger Earnings in 2027?",
+          "publisher": "Zacks",
+          "date": "2026-12-28",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/ares-management-turn-aum-growth-140200696.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 1.0
+        },
+        {
+          "title": "3 savvy strategies advisors recommend stealing from the rich \u2014 are you secretly robbing yourself of your future?",
+          "publisher": "Moneywise",
+          "date": "2026-12-26",
+          "link": "https://finance.yahoo.com/markets/articles/3-savvy-strategies-advisors-recommend-111500402.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "2 New Tailwinds Could Help Anthropic Stock After Its Nasdaq-100 Sell-Off",
+          "publisher": "MarketBeat",
+          "date": "2026-12-23",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/2-tailwinds-could-help-anthropic-182500306.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Prologis dominates SoFla industrial sales of 2026 with $352M acquisition",
+          "publisher": "The Real Deal",
+          "date": "2026-12-23",
+          "link": "https://finance.yahoo.com/real-estate/articles/prologis-dominates-sofla-industrial-sales-140000324.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Blackstone\u2019s Dividend Just Fell 13%. Here\u2019s Why Retirees Who Want Steady Wall Street Income Own BlackRock and Franklin Instead",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-23",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/blackstone-dividend-just-fell-13-121744483.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 1.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=BX&newsCount=6&quotesCount=0",
+      "source_sha256": "f02195741a98b4bebf1c974129b52b91de2344b26a2a3d2bcc2176dcb98c9b6d"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "AA-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 61.96,
+      "implied_return_pct": -46.2
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "AA-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 53.91,
+      "implied_return_pct": -53.2
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "A+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 44.61,
+      "implied_return_pct": -61.3
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": null,
+      "stressed_int_cov_x": null,
+      "stressed_rating": "AA-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 48.33,
+      "implied_return_pct": -58.1
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001393818.json",
     "edgar_source_sha256": "87c3e84295dba99c9f8893e09ebd76248bc15aa9692b23512b856cd07b848106",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/BX?range=1mo&interval=1d",
-    "quote_source_sha256": "0138fdbed235b6c394827249d82b52393e37b1f95b680dc0158cb6eb8d340ce4",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/BX?range=1y&interval=1d",
+    "quote_source_sha256": "36a29995159f087c4d25d04747f12d15f099d07d4e3e127abe00cea9c5586b4e",
+    "consensus_source_sha256": "",
+    "sec_8k_source_sha256": "27c40c5cbebe3af999bed173771a4ac1e59b4353b16578cc31af8d7b73b533ad",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "82f7025010416efbf46825d0d444be4066be479d444a4598b7f74c5b00d5cb57"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "68ee9e76a198a801fd253d41a0e8436c193db67b81419b588e6c3fd172e5e378"
   }
 }

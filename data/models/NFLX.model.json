@@ -1,9 +1,11 @@
 {
-  "schema_version": "1.0.0",
-  "as_of": "2026-12-30T10:59:35Z",
+  "schema_version": "2.0.0",
+  "as_of": "2026-12-30T11:54:24Z",
   "ticker": "NFLX",
   "entity_name": "Netflix, Inc.",
   "cik": "0001065280",
+  "sic": "7841",
+  "sic_description": "Services-Video Tape Rental",
   "sector": "Telecom & Media",
   "credit_tier": "IG_CORE",
   "is_financial": false,
@@ -11,10 +13,25 @@
     "status": "PASS",
     "reasons": []
   },
+  "reconciliation": {
+    "status": "RECONCILED",
+    "edgar_debt_m": 15132.39,
+    "yahoo_debt_m": 17529.79,
+    "reconciled_debt_m": 15132.39,
+    "edgar_ebitda_m": 13659.99,
+    "yahoo_ebitda_m": 15957.06,
+    "reconciled_ebitda_m": 13659.99,
+    "notes": []
+  },
   "market_observed": {
     "epistemic": "OBSERVED",
     "price": 63.03,
-    "change_1d_pct": 3.45,
+    "change_1d_pct": -2.43,
+    "return_3m_pct": -9.41,
+    "return_12m_pct": -32.79,
+    "max_drawdown_1y_pct": -47.37,
+    "vol_1y_ann": 0.3605,
+    "beta_1y_realized": 0.43,
     "fifty_two_week_low": 56.56,
     "fifty_two_week_high": 108.95,
     "market_cap_usd_m": 258821.98,
@@ -32,18 +49,23 @@
     },
     "usd_millions": {
       "revenue": 45183.04,
-      "operating_income": 13326.6,
-      "da": 333.39,
       "ebitda": 13659.99,
+      "operating_income": 13326.6,
       "net_income": 10981.2,
       "interest_expense": 776.51,
-      "operating_cash_flow": 10149.27,
-      "capex": 688.22,
       "fcf": 9461.05,
-      "cash_and_st_investments": 8222.95,
+      "cash": 8222.95,
+      "short_term_debt": 2474.8,
+      "long_term_debt": 12657.6,
       "total_debt": 15132.39,
       "net_debt": 6909.44,
-      "stockholders_equity": 29286.25
+      "equity": 29286.25,
+      "total_assets": 58681.95,
+      "current_assets": 13222.34,
+      "current_liabilities": 12300.86,
+      "total_liabilities": 29395.7,
+      "retained_earnings": 54630.25,
+      "shares": 4106.33
     },
     "shares_millions": 4106.33,
     "revenue_cagr_3y": 0.1264,
@@ -69,75 +91,273 @@
   "credit_calculated": {
     "epistemic": "CALCULATED",
     "ebitda_margin_pct": 30.23,
-    "fcf_margin_pct": 20.94,
     "gross_leverage_x": 1.11,
     "net_leverage_x": 0.51,
     "interest_coverage_x": 17.59,
     "fcf_to_debt_pct": 62.52,
-    "roe_pct": 37.5,
-    "credit_score": 87.3,
-    "shadow_rating": "AA",
-    "shadow_pd_1y_bps": 5.0,
-    "lgd_assumed": 0.32,
-    "fair_spread_bps": 46.6,
+    "roe_pct": 53.46,
+    "shadow_rating": "AA+",
+    "credit_bucket": "IG",
+    "shadow_pd_1y_bps": 3,
+    "lgd_assumed": 0.35,
+    "fair_spread_bps": 46.0,
     "benchmark_oas_bps": 96.0,
+    "benchmark_oas_series": "BAMLC0A0CM",
     "covenant_gate": {
       "status": "HOLD",
       "error": "covenant_headroom() got an unexpected keyword argument 'covenant_ruleset_id'"
-    }
+    },
+    "models": {
+      "sp_anchor": {
+        "brp": 2,
+        "frp": 1,
+        "anchor_rating": "AA+",
+        "cicra": 2
+      },
+      "altman_z": {
+        "z_score": 13.91,
+        "zone": "SAFE",
+        "implied_rating": "AAA"
+      },
+      "merton_structural": {
+        "debt_barrier_m": 8803.6,
+        "asset_value_m": 267192.9,
+        "asset_vol_ann": 0.3492,
+        "distance_to_default": 9.74,
+        "edf_1y_bps": 2.0,
+        "implied_rating": "AAA"
+      },
+      "agency_benchmark": {
+        "epistemic": "OBSERVED_AGENCY",
+        "sp": "A",
+        "moodys": "A3",
+        "outlook": "Positive",
+        "notch_diff_adam_vs_sp": 4
+      }
+    },
+    "rating_bridge": {
+      "quant_anchor": "AA+",
+      "merton_market_adj": 0,
+      "altman_distress_adj": 0,
+      "qualitative_overlay_adj": 0,
+      "sec_8k_news_adj": 0,
+      "final_adam_rating": "AA+"
+    },
+    "arbitration_signal": "MODEL_DIVERGENCE_HITL",
+    "hitl_divergence_flag": true
   },
   "valuation_calculated": {
     "epistemic": "CALCULATED",
-    "methodology": "5Y_DCF_AND_PEER_EV_EBITDA",
-    "wacc_pct": 10.37,
-    "cost_of_equity_pct": 10.66,
-    "growth_y1_pct": 12.64,
+    "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
+    "wacc_pct": 8.63,
+    "cost_of_equity_pct": 8.82,
+    "beta_used": 0.84,
+    "growth_near_pct": 12.22,
     "terminal_growth_pct": 3.5,
-    "peer_multiple": 20.0,
-    "ev_ebitda_x": 19.45,
-    "pe_ratio_x": 23.57,
-    "pb_ratio_x": 8.84,
-    "dcf_implied_price": 40.77,
-    "comps_implied_price": 64.85,
-    "bear_target_price": 42.25,
-    "target_price": 52.81,
-    "bull_target_price": 64.43,
-    "upside_pct": -16.21,
-    "recommendation": "UNDERPERFORM",
+    "peer_multiple": 15.83,
+    "dcf_10y_price": 70.12,
+    "comps_price": 57.41,
+    "fwd_pe_price": 68.42,
+    "reverse_dcf_implied_cagr_pct": 10.1,
+    "distressed_waterfall": null,
+    "target_bridge": {
+      "quant_intrinsic_price": 65.32,
+      "qualitative_overlay_pct": 0.0,
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 65.32
+    },
+    "bear_target_price": 50.95,
+    "target_price": 65.32,
+    "bull_target_price": 81.0,
+    "upside_pct": 3.63,
+    "recommendation": "MARKET_PERFORM",
+    "street_consensus": {
+      "epistemic": "OBSERVED_CONSENSUS",
+      "target_mean": 83.24091,
+      "target_high": 126.0,
+      "target_low": 57.0,
+      "analyst_count": 44,
+      "recommendation_key": "buy",
+      "buy_count": 32,
+      "hold_count": 18,
+      "sell_count": 2,
+      "adam_vs_street_pct": -21.5,
+      "variance_attribution": "More conservative than Street (-21.5% vs. $83.24) due to live DGS10=5.04% WACC (8.63%) and deterministic leverage/margin discipline."
+    },
     "sensitivity_grid": [
       {
-        "wacc_pct": 9.37,
+        "wacc_pct": 7.63,
         "prices": {
-          "g=3.0%": 44.45,
-          "g=3.5%": 48.09,
-          "g=4.0%": 52.39
+          "g=3.0%": 80.01,
+          "g=3.5%": 88.37,
+          "g=4.0%": 99.02
         }
       },
       {
-        "wacc_pct": 10.37,
+        "wacc_pct": 8.63,
         "prices": {
-          "g=3.0%": 38.12,
-          "g=3.5%": 40.77,
-          "g=4.0%": 43.83
+          "g=3.0%": 64.83,
+          "g=3.5%": 70.12,
+          "g=4.0%": 76.54
         }
       },
       {
-        "wacc_pct": 11.37,
+        "wacc_pct": 9.63,
         "prices": {
-          "g=3.0%": 33.31,
-          "g=3.5%": 35.31,
-          "g=4.0%": 37.59
+          "g=3.0%": 54.26,
+          "g=3.5%": 57.85,
+          "g=4.0%": 62.07
         }
       }
     ]
   },
+  "qualitative_and_intel": {
+    "overlay": {
+      "credit_notch_adj": 0,
+      "valuation_overlay_pct": 0.0,
+      "moat": "Standard",
+      "policy": "Standard",
+      "catalyst": "None logged"
+    },
+    "sec_8k": {
+      "sic": "7841",
+      "sic_description": "Services-Video Tape Rental",
+      "events_180d": [
+        {
+          "date": "2026-10-20",
+          "form": "8-K",
+          "items": [
+            "2.02",
+            "9.01"
+          ],
+          "severity": "INFO",
+          "summary": "2.02: Results of Operations & Financial Condition",
+          "accession": "0001065280-26-000290"
+        }
+      ],
+      "red_flag_count": 0,
+      "watch_count": 0,
+      "source_uri": "https://data.sec.gov/submissions/CIK0001065280.json",
+      "source_sha256": "c300d8a9a7e587c099c20227c25fcad65b189f8b816f8a1f6f9dcd3b106a560b"
+    },
+    "news": {
+      "headline_count": 6,
+      "sentiment_score": 0.0,
+      "sentiment_label": "NEUTRAL",
+      "headlines": [
+        {
+          "title": "Michael Burry Worries Netflix Will Make a Bad Acquisition. Here's Why I'm Less Concerned.",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-worries-netflix-bad-090201830.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Netflix (NFLX) Dips More Than Broader Market: What You Should Know",
+          "publisher": "Zacks",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/netflix-nflx-dips-more-broader-214502031.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Michael Burry Warns Netflix Could Make a Surprising Mistake",
+          "publisher": "GuruFocus.com",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-warns-netflix-could-214337605.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Netflix vs. Disney: valuation comparison and pairs trade thesis",
+          "publisher": "Investing.com",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/netflix-vs-disney-valuation-comparison-212218582.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Walt Disney Stock Is Priced Ahead Of Its Profits",
+          "publisher": "Trefis",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/walt-disney-stock-priced-ahead-203005579.html",
+          "bucket": "EARNINGS_GUIDANCE",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Netflix Fell 31% Because They \u201cJust Don\u2019t Have the Shows,\u201d per Josh Brown. Time to Buy?",
+          "publisher": "TIKR",
+          "date": "2026-12-29",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/netflix-fell-31-because-just-140645652.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        }
+      ],
+      "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=NFLX&newsCount=6&quotesCount=0",
+      "source_sha256": "152969ff56ec4723cf4a1f92effffcb3dded757396614c5d8c17128ebc24630a"
+    },
+    "dislocation": {
+      "dislocation_type": "ALIGNED",
+      "dislocation_score": 15.0,
+      "rationale": "Credit risk pricing and equity valuation expectations are broadly aligned."
+    }
+  },
+  "stress_scenarios": [
+    {
+      "scenario_id": "BASE",
+      "label": "Current Live FRED Curve & Observed EBITDA",
+      "stressed_net_leverage_x": 0.51,
+      "stressed_int_cov_x": 17.59,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 65.32,
+      "implied_return_pct": 3.6
+    },
+    {
+      "scenario_id": "RATES_PLUS_150",
+      "label": "Higher-for-Longer: Rates +150 bps / WACC +150 bps",
+      "stressed_net_leverage_x": 0.53,
+      "stressed_int_cov_x": 15.12,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 56.83,
+      "implied_return_pct": -9.8
+    },
+    {
+      "scenario_id": "RECESSION_SHOCK",
+      "label": "Recession: EBITDA -20% / HY OAS +300 bps / Mult -1.5x",
+      "stressed_net_leverage_x": 0.63,
+      "stressed_int_cov_x": 13.06,
+      "stressed_rating": "AA",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 47.03,
+      "implied_return_pct": -25.4
+    },
+    {
+      "scenario_id": "REFI_CRUNCH",
+      "label": "Refi Wall Crunch: EBITDA -12% / Debt Cost +250 bps",
+      "stressed_net_leverage_x": 0.57,
+      "stressed_int_cov_x": 12.96,
+      "stressed_rating": "AA+",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 50.95,
+      "implied_return_pct": -19.2
+    }
+  ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
     "edgar_source_sha256": "fd31bc147b36495f6912e063188aea71434077236f4e995268620b47fda99e61",
-    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/NFLX?range=1mo&interval=1d",
-    "quote_source_sha256": "bcb7e1031c7eac731c8846e594ce2a993288577b2574944fbabaaf30a0aaa473",
+    "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/NFLX?range=1y&interval=1d",
+    "quote_source_sha256": "52c2d71db3b95709e969ab3a9217706ef78946f8b1c225f2b484ec286c05fda2",
+    "consensus_source_sha256": "2db097dd719cdc4d0ac547500633f08d4be4c0f2fa14b1f733aed4ebdf6a97f8",
+    "sec_8k_source_sha256": "c300d8a9a7e587c099c20227c25fcad65b189f8b816f8a1f6f9dcd3b106a560b",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v1.0.0",
-    "model_sha256": "bbb3c90cf3e8924a737cf4810d646113b7b33742ea0d28cc94ce99abcd0f4fea"
+    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
+    "model_sha256": "21e0712c0bcf76e6541243e8f3d279ede85e687cd73356dae08e78cfe39932fa"
   }
 }
