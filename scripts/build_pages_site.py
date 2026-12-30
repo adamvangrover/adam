@@ -66,7 +66,6 @@ COPY_DIRS = [
     ("shared/ui", "shared/ui"),
     ("directory", "directory"),
     ("catalog", "catalog"),
-    ("showcase", "showcase"),
     ("public", "public"),
     ("newsletters", "newsletters"),
     ("briefings", "briefings"),
@@ -428,6 +427,7 @@ def _infer_series(path: str, category: str) -> str:
         "catalog": "gateway",
         "workstation": "workstation",
         "tutorials": "tutorials",
+        "publications": "publications",
     }
     if prefix in known:
         return known[prefix]
@@ -646,6 +646,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
     scan_specs = [
         ("workstation", "single-file-terminal", "Workstation Suite", 12),
         ("tutorials", "tutorial", "Tutorials & Walkthroughs", 16),
+        ("publications", "dossier", "Publications", 40),
         ("market-mayhem", "dossier", "Market Mayhem", 12),
         ("fortress-hunt", "single-file-terminal", "Fortress & Hunt", 12),
         ("newsletters", "dossier", "Newsletters", 15),
@@ -1274,8 +1275,24 @@ def build(
     legacy_showcase_root: bool = False,
     skip_link_existence: bool = False,
     deterministic: bool = False,
+    strict_links: bool = False,
 ) -> tuple[dict, list[dict]]:
     """Assemble the GitHub Pages artifact in ``out`` and verify all links and path invariants."""
+    try:
+        from scripts.afos_pages_contracts import (
+            build_afos_data_contracts,
+            compile_publications,
+            stage_curated_showcase,
+            verify_strict_links,
+        )
+    except ImportError:
+        from afos_pages_contracts import (
+            build_afos_data_contracts,
+            compile_publications,
+            stage_curated_showcase,
+            verify_strict_links,
+        )
+
     epoch = _source_epoch(deterministic)
     out_r = _validate_out_dir(repo, out)
     if out_r.exists():
@@ -1291,6 +1308,9 @@ def build(
 
     for src_rel, dst_rel in COPY_DIRS:
         _copy_tree(repo / src_rel, out_r / dst_rel)
+
+    # Curated showcase staging: ONLY KEEP_FLAGSHIP (10), KEEP_TERMINAL (8) & assets (BURN_LEGACY excluded)
+    curated_terminals = stage_curated_showcase(repo, out_r)
 
     # Mirror public/market-mayhem, public/fortress-hunt, and shared root assets into out/
     # Note: public/market-mayhem takes precedence over root market-mayhem/ on filename collisions.
@@ -1319,9 +1339,18 @@ def build(
         _copy_file(manifest_src, out_r / "manifest.yaml")
 
     build_workstation_suite(repo, out_r, deterministic=(epoch is not None))
+    compiled_publications = compile_publications(repo, out_r, epoch=epoch)
     rendered_dossiers = render_dossiers(repo, out_r, cartridge)
     render_launchpad(repo, out_r, epoch=epoch)
     site_map = generate_site_map(out_r, rendered_dossiers, epoch=epoch)
+    build_afos_data_contracts(
+        repo,
+        out_r,
+        publications=compiled_publications,
+        terminals=curated_terminals,
+        site_map=site_map,
+        epoch=epoch,
+    )
     generate_eval_traces(out_r, epoch=epoch)
     generate_ag_ui_manifest(repo, out_r, cartridge, site_map, rendered_dossiers, epoch=epoch)
     try:
@@ -1336,6 +1365,10 @@ def build(
     (out_r / ".nojekyll").write_text("", encoding="utf-8")
 
     run_path_safety_pass(out_r, site_map, check_existence=not skip_link_existence)
+    if strict_links:
+        strict_errors = verify_strict_links(out_r)
+        if strict_errors:
+            raise ValueError("Strict link verification failed:\n" + "\n".join(strict_errors))
     if epoch is not None:
         _normalize_deterministic_tree(out_r, epoch)
     return site_map, rendered_dossiers
@@ -1354,6 +1387,11 @@ def main(argv: list[str] | None = None) -> int:
         "--skip-link-existence",
         action="store_true",
         help="Keep path-escape checks enabled but skip strict target-existence verification.",
+    )
+    parser.add_argument(
+        "--strict-links",
+        action="store_true",
+        help="Fail non-zero on any broken internal link, missing image/asset, or escaping relative path across _site/.",
     )
     parser.add_argument(
         "--deterministic",
@@ -1381,6 +1419,7 @@ def main(argv: list[str] | None = None) -> int:
             legacy_showcase_root=args.legacy_showcase_root,
             skip_link_existence=args.skip_link_existence,
             deterministic=deterministic,
+            strict_links=args.strict_links,
         )
         site_hash = compute_site_hash(args.out) if deterministic else None
         if args.verify_hash:
@@ -1395,6 +1434,7 @@ def main(argv: list[str] | None = None) -> int:
                     legacy_showcase_root=args.legacy_showcase_root,
                     skip_link_existence=args.skip_link_existence,
                     deterministic=True,
+                    strict_links=args.strict_links,
                 )
                 second_hash = compute_site_hash(verify_out)
                 if second_hash != site_hash:

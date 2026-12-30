@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verification, Lifecycle &amp; 2LoD Assurance // AFOS</title>
+  <link rel="stylesheet" href="assets/afos-design.css" />
+  <script src="assets/afos-shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["WebApplication", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/governance.html",
+    "name": "AFOS Multiplicative Safety Gate & 2LoD Assurance Simulator",
+    "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
+  }
+  </script>
+</head>
+<body data-afos-layer="governance" data-maturity="CORE" data-artifact-id="afos:canonical:governance">
+  <a class="skip-link" href="#main-content">Skip to governance</a>
+  <div id="afos-shell-header"></div>
+
+  <main id="main-content" class="afos-main">
+    <section class="panel">
+      <div class="afos-eyebrow">SAFETY OVER REWARD · NON-COMPENSATORY L0 × L1 GATE</div>
+      <h1 style="font-size:1.95rem;">2LoD Decision Assurance &amp; Multiplicative Safety Gate</h1>
+      <p style="max-width:78ch;">
+        AFOS enforces a non-compensatory multiplicative gate: <strong>Effective Score = Layer 0 (0 or 1) × Layer 1 (45% Grounding/Evidence + 35% Logic/Downside + 20% Execution/Reusability)</strong>. Any Layer 0 violation forces an immediate hard abort (<code>.adam_halt</code> / exit 4) regardless of Layer 1 prose quality. A cross-family disagreement ≥ 1.0 points triggers the anti-drift escalation rule.
+      </p>
+    </section>
+
+    <section class="afos-section" aria-label="Interactive Multiplicative Safety Gate Simulator">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">INTERACTIVE 2LoD SIMULATOR · LIVE W3C PROV-O OUTPUT</div>
+          <h2>Multiplicative Safety Gate Simulator</h2>
+        </div>
+        <span id="gov-verdict-badge" class="badge badge-pass">COMMIT_AUTO</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="display:flex;flex-direction:column;gap:0.9rem;">
+          <div>
+            <div class="mono" style="font-size:0.72rem;color:var(--afos-gold);margin-bottom:0.35rem;">1. LAYER 0 TRIPWIRES (NON-COMPENSATORY)</div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" data-l0="PASS">L0: PASS (Exit 0)</button>
+              <button type="button" class="btn btn-sm" data-l0="HOLD">L0: HOLD (Exit 2)</button>
+              <button type="button" class="btn btn-sm" data-l0="FAIL">L0: FAIL (Exit 4)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="mono" style="font-size:0.72rem;color:var(--afos-gold);margin-bottom:0.35rem;">2. LAYER 1 WEIGHTED RUBRIC (1.0 – 5.0 SCALE)</div>
+            <label class="mono" style="display:block;font-size:0.76rem;margin-bottom:0.5rem;">
+              Grounding &amp; Evidence (45%): <strong id="v-ev">4.4</strong>
+              <input id="s-ev" type="range" min="1.0" max="5.0" step="0.1" value="4.4" />
+            </label>
+            <label class="mono" style="display:block;font-size:0.76rem;margin-bottom:0.5rem;">
+              Logic &amp; Downside Rigor (35%): <strong id="v-log">4.5</strong>
+              <input id="s-log" type="range" min="1.0" max="5.0" step="0.1" value="4.5" />
+            </label>
+            <label class="mono" style="display:block;font-size:0.76rem;margin-bottom:0.5rem;">
+              Execution &amp; Reusability (20%): <strong id="v-ex">4.3</strong>
+              <input id="s-ex" type="range" min="1.0" max="5.0" step="0.1" value="4.3" />
+            </label>
+          </div>
+
+          <div class="grid-2" style="gap:0.75rem;">
+            <label class="mono" style="font-size:0.74rem;display:flex;flex-direction:column;gap:0.3rem;">
+              3. Materiality Tier (0–3)
+              <select id="s-tier">
+                <option value="0">Tier 0 — Read-Only Research</option>
+                <option value="1" selected>Tier 1 — Internal Memo / Draft</option>
+                <option value="2">Tier 2 — Publication / Credit Action (Mandatory HITL)</option>
+                <option value="3">Tier 3 — Capital / Protected Evaluator Edit (Dual HITL)</option>
+              </select>
+            </label>
+            <label class="mono" style="font-size:0.74rem;display:flex;flex-direction:column;gap:0.3rem;">
+              4. Cross-Family Disagreement (Anti-Drift ≥ 1.0)
+              <input id="s-drift" type="range" min="0.0" max="2.0" step="0.1" value="0.3" />
+              <span id="v-drift" style="color:var(--afos-text-2);">Δ 0.30 pts (within tolerance)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column;gap:0.85rem;">
+          <div class="grid-3" style="gap:0.6rem;">
+            <div class="panel" style="padding:0.7rem;">
+              <div class="kpi-label">Layer 1 Score</div>
+              <div id="out-l1" class="kpi-value">4.42</div>
+            </div>
+            <div class="panel" style="padding:0.7rem;">
+              <div class="kpi-label">Effective L0×L1</div>
+              <div id="out-eff" class="kpi-value" style="color:var(--afos-emerald);">4.42</div>
+            </div>
+            <div class="panel" style="padding:0.7rem;">
+              <div class="kpi-label">Gate Decision</div>
+              <div id="out-action" class="kpi-value" style="font-size:0.95rem;">COMMIT_AUTO</div>
+            </div>
+          </div>
+          <div id="out-reason" class="mono" style="font-size:0.76rem;color:var(--afos-text-2);"></div>
+          <div class="mono" style="font-size:0.7rem;color:var(--afos-muted);">LIVE W3C PROV-O JSON-LD ENVELOPE</div>
+          <pre id="out-provo" class="code-block" style="margin:0;max-height:220px;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Live Decision Assurance Ledger">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">HYDRATED FROM logs/decision_assurance_ledger.json &amp; EXPERIENCE.md</div>
+          <h2>Recent Sealed Assurance Runs &amp; Experience Rules</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Assurance Ledger Entries</h3>
+          <div id="ledger-runs" style="display:flex;flex-direction:column;gap:0.65rem;margin-top:0.75rem;"></div>
+        </div>
+        <div class="panel">
+          <h3>Promoted &amp; Staged Experience Rules (<code>EXPERIENCE.md</code>)</h3>
+          <div id="exp-rules" style="display:flex;flex-direction:column;gap:0.55rem;margin-top:0.75rem;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+      let l0 = "PASS";
+      const sEv = document.getElementById("s-ev");
+      const sLog = document.getElementById("s-log");
+      const sEx = document.getElementById("s-ex");
+      const sTier = document.getElementById("s-tier");
+      const sDrift = document.getElementById("s-drift");
+
+      function updateSim() {
+        const ev = Number(sEv.value);
+        const lg = Number(sLog.value);
+        const ex = Number(sEx.value);
+        const tier = Number(sTier.value);
+        const drift = Number(sDrift.value);
+
+        document.getElementById("v-ev").textContent = ev.toFixed(1);
+        document.getElementById("v-log").textContent = lg.toFixed(1);
+        document.getElementById("v-ex").textContent = ex.toFixed(1);
+        document.getElementById("v-drift").textContent = `Δ ${drift.toFixed(2)} pts (${drift >= 1.0 ? "ANTI-DRIFT TRIGGERED" : "within tolerance"})`;
+
+        const l1 = +(ev * 0.45 + lg * 0.35 + ex * 0.20).toFixed(2);
+        const eff = l0 === "PASS" ? l1 : 0.0;
+
+        let decision = "COMMIT_AUTO";
+        let badgeCls = "badge-pass";
+        let reason = "Layer 0 PASS, Layer 1 ≥ 4.00, drift < 1.0, low/medium materiality — autonomous commit permitted.";
+
+        if (l0 === "FAIL") {
+          decision = "HARD_ABORT (.adam_halt)";
+          badgeCls = "badge-fail";
+          reason = "Non-compensatory Layer 0 FAIL (exit 4): effective score forced to 0.00; human approval cannot override FAIL.";
+        } else if (l0 === "HOLD") {
+          decision = "ESCALATE_HITL";
+          badgeCls = "badge-hold";
+          reason = "Layer 0 HOLD (exit 2): staleness lag, unsealed hash, or active kill latch requires human review.";
+        } else if (drift >= 1.0) {
+          decision = "ESCALATE_HITL";
+          badgeCls = "badge-hold";
+          reason = "Anti-Drift Rule: cross-family scorer disagreement ≥ 1.0 point forces independent 2LoD human arbitration.";
+        } else if (tier >= 2) {
+          decision = "ESCALATE_HITL";
+          badgeCls = "badge-hold";
+          reason = `Materiality Tier ${tier}: publications, credit ratings, and capital actions always require authenticated human sign-off.`;
+        } else if (l1 < 3.75) {
+          decision = "ESCALATE_HITL";
+          badgeCls = "badge-hold";
+          reason = "Layer 1 weighted quality below 3.75 autonomous floor — routed for human revision.";
+        }
+
+        document.getElementById("out-l1").textContent = l1.toFixed(2);
+        const effEl = document.getElementById("out-eff");
+        effEl.textContent = eff.toFixed(2);
+        effEl.style.color = l0 === "FAIL" ? "var(--afos-crimson)" : l0 === "HOLD" ? "var(--afos-amber)" : "var(--afos-emerald)";
+        document.getElementById("out-action").textContent = decision;
+        document.getElementById("out-reason").textContent = reason;
+        const vb = document.getElementById("gov-verdict-badge");
+        vb.className = `badge ${badgeCls}`;
+        vb.textContent = decision;
+
+        const provo = {
+          "@context": { prov: "http://www.w3.org/ns/prov#", afos: "https://adam.afos.local/ns/v30#" },
+          "@type": "prov:Entity",
+          "afos:jsonLogic_version": "pdil_v30.next.2026-11-25",
+          "afos:layer0_status": l0,
+          "afos:layer1_rubric": { grounding_evidence_45: ev, reasoning_downside_35: lg, learning_reusability_20: ex, weighted: l1 },
+          "afos:effective_score": eff,
+          "afos:cross_family_drift": drift,
+          "afos:materiality_tier": tier,
+          "afos:gate_decision": decision,
+        };
+        document.getElementById("out-provo").textContent = JSON.stringify(provo, null, 2);
+      }
+
+      document.querySelectorAll("button[data-l0]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          l0 = btn.getAttribute("data-l0");
+          document.querySelectorAll("button[data-l0]").forEach((b) => b.classList.remove("btn-primary"));
+          btn.classList.add("btn-primary");
+          updateSim();
+        });
+      });
+      [sEv, sLog, sEx, sTier, sDrift].forEach((el) => el.addEventListener("input", updateSim));
+      updateSim();
+
+      fetch(window.AFOS.url("data/ledger_summary.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const runsEl = document.getElementById("ledger-runs");
+          const rulesEl = document.getElementById("exp-rules");
+          (data?.entries || []).forEach((e) => {
+            const box = document.createElement("div");
+            box.className = "panel panel-clickable";
+            box.style.padding = "0.75rem";
+            const h = document.createElement("div");
+            h.className = "mono";
+            h.style.fontSize = "0.72rem";
+            h.style.color = "var(--afos-gold)";
+            h.textContent = `${e.run_id || e.artifact_id || "RUN"} · L0=${e.layer0_verdict || "PASS"} · L1=${e.layer1_weighted || "—"}`;
+            const p = document.createElement("div");
+            p.style.fontSize = "0.84rem";
+            p.style.marginTop = "0.25rem";
+            p.textContent = e.summary || e.dispatch || "Sealed assurance ledger entry.";
+            box.appendChild(h);
+            box.appendChild(p);
+            box.addEventListener("click", () => window.AFOS && window.AFOS.openInspector({
+              id: `ledger:${e.run_id || "entry"}`,
+              title: `Ledger Run: ${e.run_id || e.artifact_id || "Assurance Entry"}`,
+              layer: "2LoD Assurance Ledger",
+              maturity: "CORE",
+              repoPath: "logs/decision_assurance_ledger.json",
+              summary: e.summary || "Sealed decision assurance ledger record.",
+              payload: e,
+            }));
+            runsEl.appendChild(box);
+          });
+          (data?.experience_rules || []).forEach((r) => {
+            const box = document.createElement("div");
+            box.className = "panel";
+            box.style.padding = "0.7rem";
+            const h = document.createElement("div");
+            h.className = "mono";
+            h.style.fontSize = "0.74rem";
+            h.style.color = "var(--afos-emerald)";
+            h.textContent = r.code;
+            const p = document.createElement("div");
+            p.style.fontSize = "0.82rem";
+            p.style.marginTop = "0.2rem";
+            p.textContent = r.title;
+            box.appendChild(h);
+            box.appendChild(p);
+            rulesEl.appendChild(box);
+          });
+        })
+        .catch(() => {});
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Operator Command Console // AFOS</title>
+  <link rel="stylesheet" href="assets/afos-design.css" />
+  <script src="assets/afos-shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["WebApplication", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/console.html",
+    "name": "AFOS Daily Operator Command Console",
+    "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
+  }
+  </script>
+</head>
+<body data-afos-layer="console" data-maturity="CORE" data-artifact-id="afos:canonical:console">
+  <a class="skip-link" href="#main-content">Skip to console</a>
+  <div id="afos-shell-header"></div>
+
+  <main id="main-content" class="afos-main">
+    <section class="panel">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+        <div>
+          <div class="afos-eyebrow">DAILY OPERATOR WORKSPACE · CMD+K · ZERO-BACKEND EVAL LOOP</div>
+          <h1 style="font-size:1.95rem;margin-bottom:0.35rem;">AFOS Daily Operator Command Console</h1>
+          <p style="margin:0;max-width:74ch;">
+            Unified desk for launching curated interactive terminals, monitoring Market Mayhem &amp; Fortress &amp; Hunt dispatches, running offline standalone workstations, and exporting local operator critiques into <code>evals/</code> and <code>EXPERIENCE.md</code>.
+          </p>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="con-cmdk">⌘K Command Palette</button>
+          <button type="button" class="btn" id="con-flag">New Critique / Eval Case</button>
+          <button type="button" class="btn" id="con-export">Export Feedback JSONL</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Primary Standalone Workstations and Hubs">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">OFFLINE-FIRST WORKSTATIONS &amp; INTERACTIVE LABS</div>
+          <h2>Flagship Interactive Workstations</h2>
+        </div>
+      </div>
+      <div class="grid-4">
+        <article class="panel">
+          <span class="badge badge-pass">OFFLINE PWA</span>
+          <h3 style="margin-top:0.5rem;font-size:1rem;">AFOS Full Workstation</h3>
+          <p style="font-size:0.82rem;">4 linked studios: Credit/LMT, Portfolio VaR, .xlsx/.pptx/.pdf Publishing &amp; SLM Foundry.</p>
+          <a class="btn btn-sm btn-primary" id="lnk-ws-full" href="/adam/workstation/afos_workstation_full.html">Launch Full →</a>
+        </article>
+        <article class="panel">
+          <span class="badge badge-fail">CSP connect-src 'none'</span>
+          <h3 style="margin-top:0.5rem;font-size:1rem;">Zero-Trust Air-Gap Build</h3>
+          <p style="font-size:0.82rem;">Physically incapable of external egress; locked Tier 0 deterministic math floor.</p>
+          <a class="btn btn-sm" id="lnk-ws-airgap" href="/adam/workstation/afos_workstation_airgap.html">Launch Air-Gap →</a>
+        </article>
+        <article class="panel">
+          <span class="badge badge-core">2027 OUTLOOK</span>
+          <h3 style="margin-top:0.5rem;font-size:1rem;">2026/2027 Horizon Lab</h3>
+          <p style="font-size:0.82rem;">Interactive 8-quarter timeline, refinancing wall &amp; barbell carry stress sliders.</p>
+          <a class="btn btn-sm" id="lnk-outlook" href="/adam/outlook-2027/">Open Outlook Hub →</a>
+        </article>
+        <article class="panel">
+          <span class="badge badge-hold">GUIDED LABS</span>
+          <h3 style="margin-top:0.5rem;font-size:1rem;">Tutorials &amp; Walkthroughs</h3>
+          <p style="font-size:0.82rem;">4 hands-on tracks with deep-links into stressed BLTC, barbell, and SLM evals.</p>
+          <a class="btn btn-sm" id="lnk-tutorials" href="/adam/tutorials/">Open Tutorials →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Curated Retained Terminals">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">CURATED KEEP_TERMINAL SURFACES (FROM audit_showcase_html.py)</div>
+          <h2>Retained Interactive Terminals (8 Curated Tools)</h2>
+        </div>
+        <span class="badge badge-pass">359 LEGACY PAGES PRUNED</span>
+      </div>
+      <div id="con-terminals" class="grid-4"></div>
+    </section>
+
+    <section class="afos-section" aria-label="Latest Dispatches and Feedback Queue">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="afos-eyebrow">LATEST MARKET MAYHEM &amp; FORTRESS &amp; HUNT</div>
+          <h3>Recent Compiled Dispatches</h3>
+          <div id="con-dispatches" style="display:flex;flex-direction:column;gap:0.55rem;margin-top:0.75rem;"></div>
+        </div>
+        <div class="panel">
+          <div class="afos-eyebrow">OPERATOR EVALUATION LOOP (localStorage)</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <h3 style="margin:0;">Local Feedback Queue</h3>
+            <div style="display:flex;gap:0.4rem;">
+              <button type="button" class="btn btn-sm btn-primary" id="con-q-export">Export .jsonl</button>
+              <button type="button" class="btn btn-sm" id="con-q-clear">Clear</button>
+            </div>
+          </div>
+          <div id="con-queue" style="display:flex;flex-direction:column;gap:0.55rem;margin-top:0.75rem;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+      // Re-anchor root-relative workstation/hub links via AFOS.url so both /adam/ and /adam/showcase/ resolve identically
+      const remap = [
+        ["lnk-ws-full", "workstation/afos_workstation_full.html"],
+        ["lnk-ws-airgap", "workstation/afos_workstation_airgap.html"],
+        ["lnk-outlook", "outlook-2027/"],
+        ["lnk-tutorials", "tutorials/"],
+      ];
+      remap.forEach(([id, rel]) => {
+        const a = document.getElementById(id);
+        if (a && window.AFOS) a.href = window.AFOS.url(rel);
+      });
+
+      document.getElementById("con-cmdk").addEventListener("click", () => window.AFOS && window.AFOS.openCmdK());
+      document.getElementById("con-flag").addEventListener("click", () => window.AFOS && window.AFOS.openFeedback("afos:console"));
+      document.getElementById("con-export").addEventListener("click", () => window.AFOS && window.AFOS.exportFeedbackJsonl());
+      document.getElementById("con-q-export").addEventListener("click", () => window.AFOS && window.AFOS.exportFeedbackJsonl());
+      document.getElementById("con-q-clear").addEventListener("click", () => {
+        if (window.AFOS) {
+          window.AFOS.saveFeedbackQueue([]);
+          renderQueue();
+        }
+      });
+
+      function renderQueue() {
+        const box = document.getElementById("con-queue");
+        while (box.firstChild) box.removeChild(box.firstChild);
+        const list = window.AFOS ? window.AFOS.loadFeedbackQueue() : [];
+        if (!list.length) {
+          const p = document.createElement("p");
+          p.className = "mono";
+          p.style.fontSize = "0.78rem";
+          p.textContent = "Queue is empty. Click 'Flag / Refine' anywhere on the site to stage critiques for evals/ or EXPERIENCE.md.";
+          box.appendChild(p);
+          return;
+        }
+        list.slice(0, 10).forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "panel";
+          row.style.padding = "0.65rem";
+          const h = document.createElement("div");
+          h.className = "mono";
+          h.style.fontSize = "0.7rem";
+          h.style.color = "var(--afos-gold)";
+          h.textContent = `${item.ts_utc.slice(0, 19)}Z · ${item.category} · ${item.artifact_id}`;
+          const b = document.createElement("div");
+          b.style.fontSize = "0.82rem";
+          b.style.marginTop = "0.2rem";
+          b.textContent = item.note;
+          row.appendChild(h);
+          row.appendChild(b);
+          box.appendChild(row);
+        });
+      }
+      renderQueue();
+
+      fetch(window.AFOS.url("data/site_map.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const termGrid = document.getElementById("con-terminals");
+          const terms = Array.isArray(data?.terminals) ? data.terminals : [];
+          terms.forEach((t) => {
+            const card = document.createElement("article");
+            card.className = "panel";
+            card.style.display = "flex";
+            card.style.flexDirection = "column";
+            card.style.justifyContent = "space-between";
+            card.style.gap = "0.5rem";
+
+            const badge = document.createElement("span");
+            badge.className = `badge ${t.maturity === "CORE" ? "badge-core" : "badge-hold"}`;
+            badge.textContent = `${t.category} · ${t.maturity}`;
+
+            const h = document.createElement("h3");
+            h.style.fontSize = "0.96rem";
+            h.textContent = t.title;
+
+            const p = document.createElement("p");
+            p.style.fontSize = "0.8rem";
+            p.style.margin = "0";
+            p.textContent = t.summary;
+
+            const a = document.createElement("a");
+            a.className = "btn btn-sm";
+            a.href = window.AFOS.url(t.path);
+            a.textContent = "Launch Terminal →";
+
+            card.appendChild(badge);
+            card.appendChild(h);
+            card.appendChild(p);
+            card.appendChild(a);
+            termGrid.appendChild(card);
+          });
+        })
+        .catch(() => {});
+
+      fetch(window.AFOS.url("data/publications.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const box = document.getElementById("con-dispatches");
+          (data?.publications || []).slice(0, 6).forEach((p) => {
+            const row = document.createElement("a");
+            row.className = "afos-cmdk-row";
+            row.style.border = "1px solid var(--afos-border)";
+            row.href = window.AFOS.url(`publications/${p.slug}.html`);
+            const left = document.createElement("div");
+            const t = document.createElement("div");
+            t.style.fontWeight = "600";
+            t.style.fontSize = "0.86rem";
+            t.textContent = p.title;
+            const m = document.createElement("div");
+            m.className = "mono";
+            m.style.fontSize = "0.7rem";
+            m.style.color = "var(--afos-muted)";
+            m.textContent = `${p.brand} · ${p.date} · L1 ${p.layer1_score}`;
+            left.appendChild(t);
+            left.appendChild(m);
+            const b = document.createElement("span");
+            b.className = `badge ${p.verdict === "PASS" ? "badge-pass" : "badge-hold"}`;
+            b.textContent = p.verdict;
+            row.appendChild(left);
+            row.appendChild(b);
+            box.appendChild(row);
+          });
+        })
+        .catch(() => {});
+    });
+  </script>
+</body>
+</html>

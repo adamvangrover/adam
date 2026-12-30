@@ -1,177 +1,217 @@
 <!DOCTYPE html>
-<html lang="en" data-adam-role="terminal" data-adam-family="platform">
+<html lang="en" data-theme="obsidian">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADAM | Workflows</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #050505;
-            color: #d4d4d8;
-            font-family: 'JetBrains Mono', monospace;
-            overflow: hidden;
-        }
-        .workflow-card {
-            background: rgba(20, 20, 25, 0.9);
-            border: 1px solid #333;
-            transition: all 0.2s;
-        }
-        .workflow-card:hover {
-            border-color: #00f3ff;
-            background: rgba(20, 20, 25, 1);
-        }
-        .status-dot {
-            width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px;
-        }
-        .status-active { background: #10b981; box-shadow: 0 0 5px #10b981; }
-        .status-idle { background: #6b7280; }
-        .status-error { background: #ef4444; box-shadow: 0 0 5px #ef4444; }
-        
-        .btn-run {
-            background: rgba(0, 243, 255, 0.1);
-            border: 1px solid #00f3ff;
-            color: #00f3ff;
-            padding: 4px 12px;
-            font-size: 0.75rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn-run:hover {
-            background: rgba(0, 243, 255, 0.2);
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
-        }
-    </style>
-<!-- adam-kit -->
-<link rel="stylesheet" href="kit/adam-kit.css">
-<script src="kit/adam-kit.js"></script>
-<!-- /adam-kit -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workflows, Harness &amp; Top 50 Prompt Library // AFOS</title>
+  <link rel="stylesheet" href="assets/afos-design.css" />
+  <script src="assets/afos-shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["CollectionPage", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/workflows.html",
+    "name": "AFOS Lifecycle Harness & Top 50 Prompt Library",
+    "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
+  }
+  </script>
 </head>
-<body class="p-6">
-    <header class="flex justify-between items-center mb-8 border-b border-zinc-800 pb-4">
-        <h1 class="text-xl font-bold tracking-wider text-cyan-400"><i class="fas fa-project-diagram mr-3"></i>WORKFLOW ORCHESTRATOR</h1>
-        <div class="text-xs text-zinc-500">SYSTEM STATUS: <span class="text-green-400">OPTIMAL</span></div>
-    </header>
+<body data-afos-layer="workflows" data-maturity="CORE" data-artifact-id="afos:canonical:workflows">
+  <a class="skip-link" href="#main-content">Skip to workflows</a>
+  <div id="afos-shell-header"></div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        
-        <!-- Workflow 1 -->
-        <div class="workflow-card p-5 rounded">
-            <div class="flex justify-between items-start mb-4">
-                <h3 class="font-bold text-white">Daily Market Scan</h3>
-                <span class="text-xs bg-zinc-800 px-2 py-1 rounded text-zinc-400">08:00 EST</span>
-            </div>
-            <p class="text-xs text-zinc-400 mb-6 h-12">
-                Ingests global market data, processes sentiment analysis, and updates the knowledge graph.
-            </p>
-            <div class="flex justify-between items-center">
-                <div class="text-xs"><span class="status-dot status-idle"></span>IDLE</div>
-                <button class="btn-run" onclick="runWorkflow('scan')"><i class="fas fa-play mr-2"></i>RUN</button>
-            </div>
+  <main id="main-content" class="afos-main">
+    <section class="panel">
+      <div class="afos-eyebrow">HARNESS LIFECYCLE · TOP50_ADAM_PROMPTS.YAML</div>
+      <h1 style="font-size:1.95rem;">Lifecycle Harness Hooks &amp; Top 50 Prompt Library</h1>
+      <p style="max-width:78ch;">
+        Every System 2 task executes inside four deterministic lifecycle hooks (<code>h_ctx</code>, <code>h_ctrl</code>, <code>h_act</code>, <code>h_ver</code>) governed by <code>config/agent_schema.yaml</code>. Below is the complete, live-parsed catalog of <code>prompt_library/top50_adam_prompts.yaml</code> with cross-family primary/verifier bindings and deterministic/MNPI/persistent flags.
+      </p>
+    </section>
+
+    <section class="afos-section" aria-label="Harness Lifecycle Diagram">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">PRE-TURN · POST-TOOL · PRE-STOP · CLICK ANY HOOK TO INSPECT</div>
+          <h2>System 2 Agent Lifecycle Harness</h2>
         </div>
+      </div>
+      <div class="svg-frame">
+        <svg viewBox="0 0 1100 155" role="img" aria-label="AFOS Lifecycle Harness Diagram">
+          <defs>
+            <marker id="hk-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C8A24A" />
+            </marker>
+          </defs>
+          <g class="svg-node" data-hook="h_ctx" tabindex="0">
+            <rect x="14" y="22" width="242" height="108" fill="var(--afos-surface)" stroke="var(--afos-gold)" />
+            <text x="28" y="46" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11">PRE-TURN // h_ctx.py</text>
+            <text x="28" y="70" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Context Budget &amp; Masking</text>
+            <text x="28" y="96" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Masks stale observations</text>
+            <text x="28" y="114" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Halts on token budget overrun</text>
+          </g>
+          <line x1="256" y1="76" x2="290" y2="76" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#hk-arr)" />
 
-        <!-- Workflow 2 -->
-        <div class="workflow-card p-5 rounded">
-            <div class="flex justify-between items-start mb-4">
-                <h3 class="font-bold text-white">Risk Assessment</h3>
-                <span class="text-xs bg-zinc-800 px-2 py-1 rounded text-zinc-400">CONTINUOUS</span>
-            </div>
-            <p class="text-xs text-zinc-400 mb-6 h-12">
-                Monitors portfolio VaR and liquidity constraints. Triggers alerts on threshold breach.
-            </p>
-            <div class="flex justify-between items-center">
-                <div class="text-xs"><span class="status-dot status-active"></span>ACTIVE</div>
-                <button class="btn-run" onclick="runWorkflow('risk')"><i class="fas fa-sync fa-spin mr-2"></i>MONITORING</button>
-            </div>
+          <g class="svg-node" data-hook="h_ctrl" tabindex="0">
+            <rect x="292" y="22" width="242" height="108" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+            <text x="306" y="46" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11">PRE-TURN // h_ctrl.py</text>
+            <text x="306" y="70" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Turn Cap &amp; Loop Breaker</text>
+            <text x="306" y="96" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Duplicate tool-call breaker</text>
+            <text x="306" y="114" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Bounded next_step handoffs</text>
+          </g>
+          <line x1="534" y1="76" x2="568" y2="76" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#hk-arr)" />
+
+          <g class="svg-node" data-hook="h_act" tabindex="0">
+            <rect x="570" y="22" width="242" height="108" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+            <text x="584" y="46" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11">POST-TOOL // h_act.py</text>
+            <text x="584" y="70" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Tool Output Normalization</text>
+            <text x="584" y="96" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Truncates oversized stdout</text>
+            <text x="584" y="114" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Normalizes ToolResult errors</text>
+          </g>
+          <line x1="812" y1="76" x2="846" y2="76" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#hk-arr)" />
+
+          <g class="svg-node" data-hook="h_ver" tabindex="0">
+            <rect x="848" y="22" width="238" height="108" fill="var(--afos-surface)" stroke="var(--afos-emerald)" stroke-width="1.5" />
+            <text x="862" y="46" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="11">PRE-STOP // h_ver.py</text>
+            <text x="862" y="70" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Provenance &amp; HITL Gate</text>
+            <text x="862" y="96" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Requires jsonLogic_version</text>
+            <text x="862" y="114" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="10">Hard-aborts ungrounded output</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Top 50 Prompt Library Explorer">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">LIVE FROM data/prompts_index.json · CLICK ANY ROW TO INSPECT FULL PROMPT</div>
+          <h2>Top 50 ADAM Prompt Library (<code>ADAM-01</code> – <code>ADAM-50</code>)</h2>
         </div>
+        <span id="pr-count" class="mono" style="font-size:0.74rem;color:var(--afos-muted);">Loading prompts...</span>
+      </div>
 
-        <!-- Workflow 3 -->
-        <div class="workflow-card p-5 rounded">
-            <div class="flex justify-between items-start mb-4">
-                <h3 class="font-bold text-white">Newsletter Gen</h3>
-                <span class="text-xs bg-zinc-800 px-2 py-1 rounded text-zinc-400">17:00 EST</span>
-            </div>
-            <p class="text-xs text-zinc-400 mb-6 h-12">
-                Synthesizes daily insights into 'Market Mayhem' HTML newsletter format.
-            </p>
-            <div class="flex justify-between items-center">
-                <div class="text-xs"><span class="status-dot status-idle"></span>IDLE</div>
-                <button class="btn-run" onclick="runWorkflow('newsletter')"><i class="fas fa-play mr-2"></i>RUN</button>
-            </div>
-        </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-bottom:0.9rem;">
+        <input id="pr-search" type="search" placeholder="Search by ID (ADAM-30), title, primary/verifier, or skill..." style="flex:1;min-width:240px;" />
+        <select id="pr-flag">
+          <option value="ALL">All Governance Flags</option>
+          <option value="DET">deterministic_only</option>
+          <option value="MNPI">mnpi_vpc_eligible</option>
+          <option value="PERSIST">persistent_allowed</option>
+          <option value="HITL">hitl_required</option>
+        </select>
+      </div>
 
-        <!-- Workflow 4 -->
-        <div class="workflow-card p-5 rounded">
-            <div class="flex justify-between items-start mb-4">
-                <h3 class="font-bold text-white">Deep Dive Research</h3>
-                <span class="text-xs bg-zinc-800 px-2 py-1 rounded text-zinc-400">ON DEMAND</span>
-            </div>
-            <p class="text-xs text-zinc-400 mb-6 h-12">
-                Spawns research agents to investigate specific tickers or themes (e.g., 'Semiconductors').
-            </p>
-            <div class="flex justify-between items-center">
-                <div class="text-xs"><span class="status-dot status-idle"></span>IDLE</div>
-                <button class="btn-run" onclick="runWorkflow('research')"><i class="fas fa-search mr-2"></i>INITIATE</button>
-            </div>
-        </div>
+      <div class="table-wrap">
+        <table class="afos-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Domain Group</th>
+              <th>Primary → Verifier</th>
+              <th>Flags</th>
+            </tr>
+          </thead>
+          <tbody id="pr-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
-        <!-- Workflow 5 -->
-        <div class="workflow-card p-5 rounded">
-            <div class="flex justify-between items-start mb-4">
-                <h3 class="font-bold text-white">System Diagnostics</h3>
-                <span class="text-xs bg-zinc-800 px-2 py-1 rounded text-zinc-400">WEEKLY</span>
-            </div>
-            <p class="text-xs text-zinc-400 mb-6 h-12">
-                Checks agent health, database integrity, and bridge connectivity.
-            </p>
-            <div class="flex justify-between items-center">
-                <div class="text-xs"><span class="status-dot status-error"></span>ALERT</div>
-                <button class="btn-run" onclick="runWorkflow('diag')"><i class="fas fa-wrench mr-2"></i>DIAGNOSE</button>
-            </div>
-        </div>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+      const HOOKS = {
+        h_ctx: { id: "hook:h_ctx", title: "h_ctx.py — Pre-Turn Context Hygiene", layer: "Harness", maturity: "CORE", repoPath: "core/engine/harness/h_ctx.py", summary: "Masks stale tool observations and halts before exceeding context window policy limits.", payload: { stage: "pre-turn", config_key: "harness.context" } },
+        h_ctrl: { id: "hook:h_ctrl", title: "h_ctrl.py — Turn Cap & Circuit Breaker", layer: "Harness", maturity: "CORE", repoPath: "core/engine/harness/h_ctrl.py", summary: "Enforces per-request turn cap, duplicate tool-call breaker, and allowlisted next_step handoff routes.", payload: { stage: "pre-turn", config_key: "harness.control.handoff_routes" } },
+        h_act: { id: "hook:h_act", title: "h_act.py — Post-Tool Normalization", layer: "Harness", maturity: "CORE", repoPath: "core/engine/harness/h_act.py", summary: "Truncates tool stdout cleanly and normalizes exceptions into structured ToolResult payloads.", payload: { stage: "post-tool", wrapper: "TemplateAgentV30.run_tool()" } },
+        h_ver: { id: "hook:h_ver", title: "h_ver.py — Pre-Stop Verification Gate", layer: "Harness", maturity: "CORE", repoPath: "core/engine/harness/h_ver.py", summary: "Hard-aborts outputs lacking provenance_trace or jsonLogic_version; enforces mandatory HITL on high-impact actions.", payload: { stage: "pre-stop", protected_evaluator: true } },
+      };
+      document.querySelectorAll(".svg-node[data-hook]").forEach((g) => {
+        const open = () => { const h = HOOKS[g.getAttribute("data-hook")]; if (h && window.AFOS) window.AFOS.openInspector(h); };
+        g.addEventListener("click", open);
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      });
 
-        <!-- Workflow 6 -->
-        <div class="workflow-card p-5 rounded">
-            <div class="flex justify-between items-start mb-4">
-                <h3 class="font-bold text-white">Alpha Search</h3>
-                <span class="text-xs bg-zinc-800 px-2 py-1 rounded text-zinc-400">ALGORITHMIC</span>
-            </div>
-            <p class="text-xs text-zinc-400 mb-6 h-12">
-                Runs 'Prompt Alpha' logic to identify high-probability trade setups.
-            </p>
-            <div class="flex justify-between items-center">
-                <div class="text-xs"><span class="status-dot status-active"></span>SCANNING</div>
-                <button class="btn-run" onclick="runWorkflow('alpha')"><i class="fas fa-chart-line mr-2"></i>VIEW</button>
-            </div>
-        </div>
+      const tbody = document.getElementById("pr-tbody");
+      const countEl = document.getElementById("pr-count");
+      const searchEl = document.getElementById("pr-search");
+      const flagEl = document.getElementById("pr-flag");
+      let prompts = [];
 
-    </div>
+      function render() {
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+        const q = (searchEl.value || "").trim().toLowerCase();
+        const fl = flagEl.value;
+        const list = prompts.filter((p) => {
+          if (fl === "DET" && !p.deterministic_only) return false;
+          if (fl === "MNPI" && !p.mnpi_vpc_eligible) return false;
+          if (fl === "PERSIST" && !p.persistent_allowed) return false;
+          if (fl === "HITL" && !p.hitl_required) return false;
+          if (!q) return true;
+          return `${p.id} ${p.title} ${p.group} ${p.primary} ${p.verifier} ${(p.skill_bindings || []).join(" ")}`.toLowerCase().includes(q);
+        });
+        countEl.textContent = `Showing ${list.length} of ${prompts.length} prompts`;
+        list.forEach((p) => {
+          const tr = document.createElement("tr");
+          tr.id = `prompt-${p.id}`;
+          tr.style.cursor = "pointer";
 
-    <script>
-        function runWorkflow(id) {
-            console.log(`Workflow triggered: ${id}`);
-            // In a real app, this would call an API
-            const btn = event.currentTarget;
-            const originalText = btn.innerHTML;
-            
-            btn.innerHTML = `<i class="fas fa-circle-notch fa-spin mr-2"></i>STARTING...`;
-            btn.style.color = '#fbbf24';
-            btn.style.borderColor = '#fbbf24';
-            
-            setTimeout(() => {
-                btn.innerHTML = `<i class="fas fa-check mr-2"></i>QUEUED`;
-                btn.style.color = '#34d399';
-                btn.style.borderColor = '#34d399';
-                
-                setTimeout(() => {
-                    btn.innerHTML = originalText;
-                    btn.style.color = '';
-                    btn.style.borderColor = '';
-                }, 2000);
-            }, 1000);
-        }
-    </script>
+          const tdId = document.createElement("td");
+          tdId.className = "mono";
+          tdId.textContent = p.id;
+
+          const tdTitle = document.createElement("td");
+          tdTitle.textContent = p.title;
+
+          const tdGrp = document.createElement("td");
+          tdGrp.className = "mono";
+          tdGrp.textContent = p.group || "—";
+
+          const tdRoute = document.createElement("td");
+          tdRoute.className = "mono";
+          tdRoute.textContent = `${p.primary || "pdil"} → ${p.verifier || "none"}`;
+
+          const tdFlags = document.createElement("td");
+          const wrap = document.createElement("div");
+          wrap.style.display = "flex";
+          wrap.style.flexWrap = "wrap";
+          wrap.style.gap = "0.25rem";
+          if (p.deterministic_only) { const b = document.createElement("span"); b.className = "badge badge-pass"; b.textContent = "deterministic_only"; wrap.appendChild(b); }
+          if (p.mnpi_vpc_eligible) { const b = document.createElement("span"); b.className = "badge badge-core"; b.textContent = "mnpi_vpc_eligible"; wrap.appendChild(b); }
+          if (p.persistent_allowed) { const b = document.createElement("span"); b.className = "badge"; b.textContent = "persistent_allowed"; wrap.appendChild(b); }
+          if (p.hitl_required) { const b = document.createElement("span"); b.className = "badge badge-hold"; b.textContent = "HITL"; wrap.appendChild(b); }
+          tdFlags.appendChild(wrap);
+
+          tr.appendChild(tdId);
+          tr.appendChild(tdTitle);
+          tr.appendChild(tdGrp);
+          tr.appendChild(tdRoute);
+          tr.appendChild(tdFlags);
+          tr.addEventListener("click", () => window.AFOS && window.AFOS.openInspector({
+            id: `prompt:${p.id}`,
+            title: `${p.id} — ${p.title}`,
+            layer: p.group || "Prompt Library",
+            maturity: "CORE",
+            repoPath: "prompt_library/top50_adam_prompts.yaml",
+            summary: p.system_prompt || p.user_template || "AFOS governed prompt template.",
+            payload: p,
+          }));
+          tbody.appendChild(tr);
+        });
+      }
+
+      searchEl.addEventListener("input", render);
+      flagEl.addEventListener("change", render);
+
+      fetch(window.AFOS.url("data/prompts_index.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          prompts = Array.isArray(data?.prompts) ? data.prompts : [];
+          render();
+        })
+        .catch(() => { countEl.textContent = "Prompt index unavailable."; });
+    });
+  </script>
 </body>
 </html>

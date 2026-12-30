@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Operator Quickstart &amp; OSS Contribution // AFOS</title>
+  <link rel="stylesheet" href="assets/afos-design.css" />
+  <script src="assets/afos-shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["HowTo", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/quickstart.html",
+    "name": "AFOS Operator Quickstart & OSS Contribution Guide",
+    "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
+  }
+  </script>
+</head>
+<body data-afos-layer="quickstart" data-maturity="CORE" data-artifact-id="afos:canonical:quickstart">
+  <a class="skip-link" href="#main-content">Skip to quickstart</a>
+  <div id="afos-shell-header"></div>
+
+  <main id="main-content" class="afos-main">
+    <section class="panel">
+      <div class="afos-eyebrow">OPERATOR QUICKSTART · ZERO-BUILD PAGES · OSS CONTRIBUTION</div>
+      <h1 style="font-size:1.95rem;">Run AFOS Locally, Verify Gates &amp; Contribute</h1>
+      <p style="max-width:78ch;">
+        Boot the deterministic Python/Rust workspace, build and inspect the GitHub Pages console locally with strict link verification, run decision assurance gates, and contribute new eval cases, PDIL rules, or prompt templates following the Path A / Path B firewall.
+      </p>
+    </section>
+
+    <section class="afos-section" aria-label="Contribution Lifecycle Diagram">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">PROMOTION PROTOCOL · COPY + TEST, NEVER IMPORT PATH B</div>
+          <h2>Path B → Path A Contribution Lifecycle</h2>
+        </div>
+      </div>
+      <div class="svg-frame">
+        <svg viewBox="0 0 1080 120" role="img" aria-label="Path B to Path A Contribution Lifecycle SVG">
+          <defs>
+            <marker id="qs-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C8A24A" />
+            </marker>
+          </defs>
+          <rect x="14" y="20" width="225" height="78" fill="var(--afos-surface)" stroke="var(--afos-amber)" />
+          <text x="28" y="44" fill="var(--afos-amber)" font-family="JetBrains Mono,monospace" font-size="10">01 // PATH B LAB</text>
+          <text x="28" y="68" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">Prototype in lab/ or evals/</text>
+          <line x1="239" y1="59" x2="285" y2="59" stroke="#C8A24A" stroke-width="1.4" marker-end="url(#qs-arr)" />
+
+          <rect x="287" y="20" width="235" height="78" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+          <text x="301" y="44" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="10">02 // EVAL &amp; BOUNDARY</text>
+          <text x="301" y="68" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">Pytest + Assurance Gate</text>
+          <line x1="522" y1="59" x2="568" y2="59" stroke="#C8A24A" stroke-width="1.4" marker-end="url(#qs-arr)" />
+
+          <rect x="570" y="20" width="225" height="78" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+          <text x="584" y="44" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="10">03 // TIER 2 REVIEW</text>
+          <text x="584" y="68" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">Human PR Sign-Off</text>
+          <line x1="795" y1="59" x2="841" y2="59" stroke="#C8A24A" stroke-width="1.4" marker-end="url(#qs-arr)" />
+
+          <rect x="843" y="20" width="222" height="78" fill="var(--afos-surface)" stroke="var(--afos-emerald)" />
+          <text x="857" y="44" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="10">04 // PATH A CORE</text>
+          <text x="857" y="68" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">Promoted &amp; PROV-O Sealed</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="afos-section grid-2" aria-label="CLI Commands">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+          <h3 style="margin:0;">1. Environment Boot &amp; Preflight</h3>
+          <button type="button" class="btn btn-sm" data-copy="cli-1">Copy</button>
+        </div>
+        <pre id="cli-1" class="code-block">bash scripts/boot_sec_check.sh
+uv sync --inexact --all-extras
+uv run adam slice --json
+uv run adam verify</pre>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:1rem 0 0.5rem;">
+          <h3 style="margin:0;">2. Build &amp; Serve Institutional Pages Locally</h3>
+          <button type="button" class="btn btn-sm" data-copy="cli-2">Copy</button>
+        </div>
+        <pre id="cli-2" class="code-block">python3 scripts/audit_showcase_html.py
+python3 scripts/build_pages_site.py --strict-links --skip-npm
+python3 -m http.server -d _site 8000
+# Open http://127.0.0.1:8000/showcase/index.html</pre>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+          <h3 style="margin:0;">3. Run Assurance Gate &amp; Smoke Benchmarks</h3>
+          <button type="button" class="btn btn-sm" data-copy="cli-3">Copy</button>
+        </div>
+        <pre id="cli-3" class="code-block">uv run python scripts/eval_assurance_gate.py --help
+uv run python evals/runner/run_benchmark.py --fixture evals/fixtures/adam_v1_smoke.jsonl
+uv run pytest tests/unit/test_architecture_boundaries.py -q
+node --test workstation/tests/golden_suite.test.mjs</pre>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:1rem 0 0.5rem;">
+          <h3 style="margin:0;">4. Standalone Offline Workstation &amp; Local Bridge</h3>
+          <button type="button" class="btn btn-sm" data-copy="cli-4">Copy</button>
+        </div>
+        <pre id="cli-4" class="code-block">node workstation/scripts/build_shards.mjs
+node workstation/scripts/build_workstation.mjs
+python3 workstation/bridge/afos_bridge_server.py --port 8787
+grep -o "connect-src 'none'" _site/workstation/afos_workstation_airgap.html</pre>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Contribution Checklist">
+      <div class="panel">
+        <div class="afos-eyebrow">OPEN-SOURCE CONTRIBUTION RULES (AGENTS.md &amp; CONSTITUTION.md)</div>
+        <h3>How to Submit Eval Cases, Domain Rules &amp; Prompts</h3>
+        <div class="grid-3" style="margin-top:0.8rem;">
+          <div class="panel" style="padding:0.85rem;">
+            <span class="badge badge-core">EVAL CASES</span>
+            <h4 style="margin-top:0.4rem;"><code>evals/fixtures/</code></h4>
+            <p style="font-size:0.82rem;margin:0;">Export critiques from the <strong>Flag / Refine</strong> drawer as <code>adam-feedback-YYYYMMDD.jsonl</code>, convert into schema-valid fixtures with <code>layer0_assertions</code>, and verify hashes.</p>
+          </div>
+          <div class="panel" style="padding:0.85rem;">
+            <span class="badge badge-pass">PDIL RULES</span>
+            <h4 style="margin-top:0.4rem;"><code>reports/.../pdil_v30_next.json</code></h4>
+            <p style="font-size:0.82rem;margin:0;">Protected evaluator assets require Tier 2 human approval. Prototype rule changes in <code>lab/</code> with deterministic parity tests before proposing a versioned PDIL bump.</p>
+          </div>
+          <div class="panel" style="padding:0.85rem;">
+            <span class="badge badge-hold">PROMPTS</span>
+            <h4 style="margin-top:0.4rem;"><code>prompt_library/top50_adam_prompts.yaml</code></h4>
+            <p style="font-size:0.82rem;margin:0;">Every prompt must declare cross-family primary/verifier models, explicit <code>profile</code>, and <code>deterministic_only</code> / <code>mnpi_vpc_eligible</code> flags.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+      document.querySelectorAll("button[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const el = document.getElementById(btn.getAttribute("data-copy"));
+          if (el && navigator.clipboard) {
+            navigator.clipboard.writeText(el.textContent || "").then(() => {
+              const orig = btn.textContent;
+              btn.textContent = "Copied";
+              setTimeout(() => { btn.textContent = orig; }, 1200);
+            }).catch(() => {});
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

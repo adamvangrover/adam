@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Model Benchmarking &amp; Routing // AFOS</title>
+  <link rel="stylesheet" href="assets/afos-design.css" />
+  <script src="assets/afos-shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["Dataset", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/benchmarks.html",
+    "name": "AFOS Multi-Family Model Benchmark & Routing Matrix",
+    "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
+  }
+  </script>
+</head>
+<body data-afos-layer="benchmarks" data-maturity="CORE" data-artifact-id="afos:canonical:benchmarks">
+  <a class="skip-link" href="#main-content">Skip to benchmarks</a>
+  <div id="afos-shell-header"></div>
+
+  <main id="main-content" class="afos-main">
+    <section class="panel">
+      <div class="afos-eyebrow">EVALS/MODEL_REGISTRY.YAML · ADAM_V1_240 · CROSS-FAMILY VERIFICATION</div>
+      <h1 style="font-size:1.95rem;">Model Benchmarking, Pareto Frontier &amp; SR 11-7 Routing</h1>
+      <p style="max-width:78ch;">
+        AFOS routes across Frontier (T1), Balanced (T2), Economy (T3), and Sovereign VPC SLM (T4) tiers under strict cross-family separation (<code>verifier_exclude_family</code>): a model family may never grade its own outputs. Deterministic credit calculations bypass LLMs entirely (<code>deterministic_only</code>), and private-side deals lock strictly to <code>mnpi_vpc_eligible</code> endpoints.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <span class="badge badge-pass">Cross-Family h_ver Enforced</span>
+        <span class="badge badge-core">deterministic_only -> PDIL</span>
+        <span class="badge badge-hold">mnpi_vpc_eligible -> Tier 3 VPC</span>
+        <span class="badge badge-fail">SR 11-7 Quarantine: gpt-6.1-astra</span>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Accuracy vs Cost Pareto Chart">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">INTERACTIVE PARETO FRONTIER · CLICK ANY MODEL DOT TO INSPECT</div>
+          <h2>Layer 1 Accuracy vs. Blended Cost ($/1M Tokens) by Tier</h2>
+        </div>
+        <span id="bench-meta" class="mono" style="font-size:0.74rem;color:var(--afos-muted);">Loading data/benchmarks_summary.json...</span>
+      </div>
+      <div class="svg-frame">
+        <svg id="pareto-svg" viewBox="0 0 1040 320" role="img" aria-label="Model Accuracy vs Cost Pareto Chart"></svg>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Registered Models and Routing Matrix">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">PARSED LIVE FROM evals/model_registry.yaml</div>
+          <h2>Multi-Family Model Registry &amp; Verification Rules</h2>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <select id="bm-tier-filter" aria-label="Filter by tier">
+            <option value="ALL">All Tiers</option>
+            <option value="T1">T1 Frontier</option>
+            <option value="T2">T2 Balanced</option>
+            <option value="T3">T3 Economy</option>
+            <option value="T4">T4 Sovereign VPC</option>
+          </select>
+          <select id="bm-mnpi-filter" aria-label="Filter by MNPI eligibility">
+            <option value="ALL">All Privacy Classes</option>
+            <option value="MNPI">MNPI VPC Eligible Only</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="afos-table">
+          <thead>
+            <tr>
+              <th>Model Alias</th>
+              <th>Family</th>
+              <th>Tier</th>
+              <th class="num">In $/1M</th>
+              <th class="num">Out $/1M</th>
+              <th class="num">Context</th>
+              <th>MNPI VPC</th>
+              <th>Excluded Verifier</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="bm-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+      const svg = document.getElementById("pareto-svg");
+      const tbody = document.getElementById("bm-tbody");
+      const metaEl = document.getElementById("bench-meta");
+      const tierSel = document.getElementById("bm-tier-filter");
+      const mnpiSel = document.getElementById("bm-mnpi-filter");
+      const NS = "http://www.w3.org/2000/svg";
+      let models = [];
+
+      function sEl(tag, attrs = {}, text = null) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+        if (text !== null) n.textContent = String(text);
+        return n;
+      }
+
+      function renderPareto(list) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        // Axes & Grid
+        svg.appendChild(sEl("line", { x1: 70, y1: 270, x2: 1000, y2: 270, stroke: "#334057", "stroke-width": 1.2 }));
+        svg.appendChild(sEl("line", { x1: 70, y1: 25, x2: 70, y2: 270, stroke: "#334057", "stroke-width": 1.2 }));
+        [0.75, 0.80, 0.85, 0.90, 0.95].forEach((acc) => {
+          const y = 270 - ((acc - 0.72) / 0.26) * 235;
+          svg.appendChild(sEl("line", { x1: 70, y1: y, x2: 1000, y2: y, stroke: "#242C3D", "stroke-dasharray": "3 4" }));
+          svg.appendChild(sEl("text", { x: 16, y: y + 4, fill: "#94A3B8", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, `${Math.round(acc * 100)}%`));
+        });
+        svg.appendChild(sEl("text", { x: 450, y: 306, fill: "#94A3B8", "font-family": "JetBrains Mono,monospace", "font-size": 11 }, "Blended Token Cost (Log Scale: $/1M Tokens) →"));
+        svg.appendChild(sEl("text", { x: 14, y: 18, fill: "#C8A24A", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, "L1 PASS RATE"));
+
+        const tierColor = { T1: "#C8A24A", T2: "#94A3B8", T3: "#10B981", T4: "#F59E0B" };
+        list.slice(0, 18).forEach((m) => {
+          const cost = Math.max(0.15, Number(m.blended_usd_per_1m || m.usd_per_1m_in || 1));
+          const acc = Math.min(0.97, Math.max(0.74, Number(m.bench_accuracy || 0.86)));
+          const x = 95 + (Math.log10(cost * 10) / Math.log10(300)) * 860;
+          const y = 270 - ((acc - 0.72) / 0.26) * 235;
+          const g = sEl("g", { class: "svg-node", tabindex: "0" });
+          const color = tierColor[m.tier] || "#C8A24A";
+          g.appendChild(sEl("circle", { cx: x, cy: y, r: m.mnpi_vpc_eligible ? 8 : 6, fill: color, stroke: "#0B0E14", "stroke-width": 1.5 }));
+          g.appendChild(sEl("text", { x: x + 10, y: y + 4, fill: "#F1F5F9", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, m.alias));
+          const open = () => window.AFOS && window.AFOS.openInspector({
+            id: `model:${m.alias}`,
+            title: `${m.alias} (${m.family} · ${m.tier})`,
+            layer: "Benchmark & Routing",
+            maturity: m.status === "active" ? "CORE" : "BETA",
+            repoPath: "evals/model_registry.yaml",
+            summary: m.notes || `Registered ${m.family} model for ${m.tier} routing with cross-family verifier isolation.`,
+            payload: m,
+          });
+          g.addEventListener("click", open);
+          svg.appendChild(g);
+        });
+      }
+
+      function renderTable() {
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+        const tf = tierSel.value;
+        const mf = mnpiSel.value;
+        const filtered = models.filter((m) => (tf === "ALL" || m.tier === tf) && (mf === "ALL" || m.mnpi_vpc_eligible));
+        renderPareto(filtered);
+        filtered.forEach((m) => {
+          const tr = document.createElement("tr");
+          tr.style.cursor = "pointer";
+          const cols = [
+            { t: m.alias, cls: "mono" },
+            { t: m.family, cls: "" },
+            { t: m.tier || "—", cls: "mono" },
+            { t: m.usd_per_1m_in != null ? `$${m.usd_per_1m_in}` : "—", cls: "num" },
+            { t: m.usd_per_1m_out != null ? `$${m.usd_per_1m_out}` : "—", cls: "num" },
+            { t: m.context_window_tokens ? `${Math.round(m.context_window_tokens / 1000)}k` : "—", cls: "num" },
+            { t: m.mnpi_vpc_eligible ? "YES (VPC)" : "NO", cls: "mono" },
+            { t: m.verifier_exclude_family || m.family, cls: "mono" },
+            { t: m.status || "active", cls: "mono" },
+          ];
+          cols.forEach((c) => {
+            const td = document.createElement("td");
+            if (c.cls) td.className = c.cls;
+            td.textContent = String(c.t);
+            tr.appendChild(td);
+          });
+          tr.addEventListener("click", () => window.AFOS && window.AFOS.openInspector({
+            id: `model:${m.alias}`,
+            title: `${m.alias} (${m.family})`,
+            layer: `Tier ${m.tier || "N/A"}`,
+            maturity: m.status === "active" ? "CORE" : "BETA",
+            repoPath: "evals/model_registry.yaml",
+            summary: m.notes || "Multi-family benchmark model entry.",
+            payload: m,
+          }));
+          tbody.appendChild(tr);
+        });
+      }
+
+      tierSel.addEventListener("change", renderTable);
+      mnpiSel.addEventListener("change", renderTable);
+
+      fetch(window.AFOS.url("data/benchmarks_summary.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          models = Array.isArray(data?.models) ? data.models : [];
+          if (metaEl) {
+            metaEl.textContent = `Registry v${data?.registry_version || "2026-12-27"} · ${models.length} models · ${data?.eval_suite_cases || 240} suite cases (${data?.smoke_fixtures || 6} smoke pinned)`;
+          }
+          renderTable();
+        })
+        .catch(() => { if (metaEl) metaEl.textContent = "Benchmark data unavailable."; });
+    });
+  </script>
+</body>
+</html>
