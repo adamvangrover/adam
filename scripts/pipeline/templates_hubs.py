@@ -92,8 +92,13 @@ def render_macro_outlook(
         ]
     )
     bd = summary.get("bucket_distribution", {})
-    html_doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADAM Macro, Credit Spread &amp; 60-Issuer Stress Outlook</title><style>{tpl.BASE_CSS}</style></head><body><div class="wrap">
+    html_doc = f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM Macro, Credit Spread &amp; 60-Issuer Stress Outlook</title>
+<link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
+<link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
+<script src="/adam/shared/ui/adam_shell.js" defer></script>
+<script src="/adam/shared/ui/adam_handoff.js" defer></script>
+<style>{tpl.BASE_CSS}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
     <span class="brand">ADAM OS v2 // MACRO, CREDIT STRESS &amp; DISLOCATION OUTLOOK</span>
     <nav class="nav">
@@ -181,22 +186,28 @@ def render_coverage_hub(
         )
     sectors = sorted({r["sector"] for r in summary["issuers"]})
     sec_opts = "".join(f"<option value='{tpl.esc(s)}'>{tpl.esc(s)}</option>" for s in sectors)
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADAM Institutional Coverage Universe — {summary['issuer_count']} Issuers (IG, BB, B &amp; CCC)</title><style>{tpl.BASE_CSS}</style></head><body><div class="wrap">
+    return f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM Institutional Coverage Universe — {summary['issuer_count']} Issuers (IG, BB, B &amp; CCC)</title>
+<link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
+<link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
+<script src="/adam/shared/ui/adam_shell.js" defer></script>
+<script src="/adam/shared/ui/adam_handoff.js" defer></script>
+<style>{tpl.BASE_CSS}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
-    <span class="brand">ADAM OS v2 // 60-ISSUER MULTI-MODEL COVERAGE, STRESS &amp; DISLOCATIONS</span>
+    <span class="brand">ADAM OS v30.2 // 60-ISSUER MULTI-MODEL COVERAGE, STRESS &amp; DISLOCATIONS</span>
     <nav class="nav">
-      <a href="../index.html">AFOS Home</a>
+      <a href="/adam/index.html">Launchpad</a>
+      <a href="/adam/fortress-hunt/">Fortress &amp; Hunt</a>
+      <a href="/adam/market-mayhem/">Market Mayhem</a>
+      <a href="/adam/daily/">ADAM Daily</a>
       <a href="outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
       <a href="process.html">Show the Process</a>
       <a href="models/coverage_universe_models.csv">CSV</a>
-      <a href="../api/ratings_targets.json">Ratings API</a>
-      <a href="../api/stress_matrix.json">Stress API</a>
-      <a href="../api/dislocations.json">Dislocations API</a>
+      <a href="/adam/guide/">Field Guide &amp; FAQ</a>
     </nav>
   </div>
   <h1>Institutional Coverage Universe ({summary['issuer_count']} Issuers · IG to CCC)</h1>
-  <p class="sub">4 Credit Models (S&amp;P BRP×FRP · Altman Z'' · Merton DD · Agency) + 5 Valuation Methods + Street Consensus + SEC 8-K + Live Browser Sensitivity Sliders · Updated {tpl.esc(summary['as_of'][:10])}</p>
+  <p class="sub">4 Credit Models (S&amp;P BRP×FRP · Altman Z'' · Merton DD · Agency) + 5 Valuation Methods + Street Consensus + SEC 8-K + Live Browser Sensitivity Sliders + Offline→Live Handoff · Updated {tpl.esc(summary['as_of'][:10])}</p>
   <div class="grid">
     <div class="kpi"><div class="lbl">Coverage (IG/BB/B/CCC)</div><div class="val" style="font-size:16px">{bd.get('IG',0)} / {bd.get('BB',0)} / {bd.get('B',0)} / {bd.get('CCC',0)}</div></div>
     <div class="kpi"><div class="lbl">US 10Y (DGS10)</div><div class="val">{tpl.fmt_num(ms.get('DGS10', {}).get('value'), suffix='%')}</div></div>
@@ -247,16 +258,22 @@ def render_process_html(run_record: dict[str, Any]) -> str:
         f"<div class='prov'>Outputs: {tpl.esc(', '.join(st['outputs']))}<br>SHA-256: {tpl.esc(st['output_sha256'])}</div></div>"
         for st in stages
     )
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADAM Live Pipeline Process &amp; Provenance Inspector</title><style>{tpl.BASE_CSS}</style></head><body><div class="wrap">
+    return f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM Live Pipeline Process &amp; Provenance Inspector</title>
+<link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
+<link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
+<script src="/adam/shared/ui/adam_shell.js" defer></script>
+<script src="/adam/shared/ui/adam_handoff.js" defer></script>
+<style>{tpl.BASE_CSS}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
-    <span class="brand">ADAM OS v2 // SHOW THE PROCESS — VERIFIABLE 5-STAGE PIPELINE</span>
+    <span class="brand">ADAM OS v30.2 // SHOW THE PROCESS — VERIFIABLE 5-STAGE PIPELINE</span>
     <nav class="nav">
       <a href="index.html">Coverage Hub ({run_record['issuer_count']})</a>
       <a href="outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
-      <a href="../api/pipeline_runs.json">Run Ledger JSON</a>
-      <a href="../api/stress_matrix.json">Stress API</a>
-      <a href="../api/dislocations.json">Dislocations API</a>
+      <a href="/adam/guide/">Field Guide &amp; FAQ</a>
+      <a href="/adam/api/pipeline_runs.json">Run Ledger JSON</a>
+      <a href="/adam/api/stress_matrix.json">Stress API</a>
+      <a href="/adam/api/dislocations.json">Dislocations API</a>
     </nav>
   </div>
   <h1>End-to-End Institutional Data → Intel → Model → Deliverable Lineage</h1>

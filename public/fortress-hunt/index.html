@@ -1,160 +1,164 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fortress & Hunt - Advisory</title>
-    <link rel="stylesheet" href="../../shared/ui/adam_tokens.css">
-    <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print">
-    <link rel="stylesheet" href="../styles.css">
-    <style>
-        body {
-            background-color: var(--adam-bg, var(--fortress-bg));
-            color: var(--adam-fg, var(--fortress-text));
-            font-family: var(--adam-font-sans, 'Georgia', serif);
-        }
-        .fh-dec24-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
-        .fh-card { background: var(--adam-surface, #121722); border: 1px solid var(--adam-border, #253045); border-radius: 8px; padding: 0.85rem; }
-        .fh-card-tail { border: 2px dashed var(--adam-danger, #f87171); background: rgba(248, 113, 113, 0.08); }
-        .fh-card h3 { margin: 0 0 0.25rem; font-size: 0.8rem; color: var(--adam-fg-muted, #9aa4b8); text-transform: uppercase; letter-spacing: 0.05em; }
-        .fh-card .val { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--adam-fg, #f3f6fc); }
-        .fh-card .meta-sm { font-size: 0.72rem; color: var(--adam-fg-muted, #9aa4b8); margin-top: 0.25rem; }
-        .header {
-            background-color: var(--fortress-primary);
-            color: #fff;
-            padding: 50px 20px;
-            text-align: center;
-            border-bottom: 5px solid var(--fortress-accent);
-        }
-        .header h1 {
-            font-size: 2.5rem;
-            margin: 0;
-            font-weight: normal;
-            letter-spacing: 1px;
-        }
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-        .article {
-            background: #fff;
-            padding: 30px;
-            margin-bottom: 30px;
-            border: 1px solid #ddd;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .article h2 {
-            color: var(--fortress-primary);
-            margin-top: 0;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 10px;
-        }
-        .meta {
-            color: #666;
-            font-size: 0.9rem;
-            font-family: 'Inter', sans-serif;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-        }
-        .nav-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: var(--fortress-primary);
-            text-decoration: none;
-            font-family: 'Inter', sans-serif;
-            font-weight: bold;
-        }
-        .nav-link:hover {
-            color: var(--fortress-accent);
-        }
-    </style>
-    <link rel="stylesheet" href="style.css">
-    <script src="../../shared/ui/adam_shell.js" defer></script>
-</head>
-<body>
-    <div class="header">
-        <h1>FORTRESS & HUNT</h1>
-        <p style="font-family: 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 2px; color: var(--fortress-accent);">Strategic Advisory & Macro Outlook</p>
-    <div class="nav-links-global" style="margin-top: 20px; display: flex; justify-content: center; gap: 20px;">
-        <a href="../index.html" style="color: white; text-decoration: none; border-bottom: 1px solid white;">FDOS Desktop</a>
-        <a href="../adam-institutional/index.html" style="color: white; text-decoration: none; border-bottom: 1px solid white;">Institutional</a>
+<!DOCTYPE html><html lang="en" data-theme="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fortress &amp; Hunt — ADAM v30.2 Live Leveraged Credit &amp; Distressed Terminal</title>
+<link rel="stylesheet" href="../../shared/ui/adam_tokens.css">
+<link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print">
+<script src="../../shared/ui/adam_shell.js" defer></script>
+<script src="../../shared/ui/adam_handoff.js" defer></script>
+<style>:root{--bg:#070a0f;--panel:#0e1420;--panel2:#131b2b;--border:#223049;--text:#e6edf7;--muted:#8b9bb4;
+--accent:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--purple:#a78bfa;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:22px}
+.brand{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.nav{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}h2{margin:22px 0 10px;font-size:15px;color:#cbd5e1;border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
+.kpi .val{font-size:19px;font-weight:700;margin-top:4px;font-family:var(--mono)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin:14px 0}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;white-space:nowrap}
+.b-pass,.b-out{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.b-hold,.b-mkt{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
+.b-fail,.b-und{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+.b-obs{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)}
+.b-purp{background:rgba(167,139,250,.15);color:#c4b5fd;border:1px solid rgba(167,139,250,.35)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2)}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+tr:hover td{background:rgba(56,189,248,.04)}
+.mono{font-family:var(--mono);font-size:12px}.muted{color:var(--muted)}
+.prov{background:#0a0f18;border:1px dashed var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+input,select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px}
+.sandbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:12px 0}
+.sl-box{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.sl-box label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px}
+.sl-box input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-family:var(--mono);font-size:12px}
+.btn:hover{border-color:var(--accent)}
+@media print{body{background:#fff;color:#111}.card,.kpi,.prov{border-color:#ccc;background:#fff}a{color:#111}}
+.fh-tail{border:1px dashed rgba(248,113,113,.55);background:rgba(248,113,113,.06)}
+</style></head><body>
+<div id="adam-shell-mount"></div>
+<main id="main-content" class="wrap">
+  <div class="brand">FORTRESS &amp; HUNT // LIVE LEVERAGED CREDIT, WATERFALL &amp; COVENANT TERMINAL (v30.2)</div>
+  <h1>Fortress &amp; Hunt Credit Underwriting Workbench</h1>
+  <p class="sub">Driven live by ADAM Stage 2 v2 (60 IG–CCC issuers · S&amp;P BRP×FRP · Altman Z'' · Merton DD · 4-Scenario Stress) · Updated 2026-12-30</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+    <a class="btn" href="/adam/coverage/index.html">60-Issuer Coverage Hub</a>
+    <a class="btn" href="/adam/coverage/outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
+    <a class="btn" href="/adam/workstation/afos_credit_terminal.html">Open Credit Workstation (Offline) →</a>
+    <a class="btn" href="/adam/market-mayhem/">Market Mayhem Desk</a>
+    <a class="btn" href="/adam/guide/">Methodology &amp; FAQ</a>
+    <button class="btn" type="button" id="fh-handoff">Handoff Waterfall State ↗</button>
+  </div>
+
+  <div class="grid">
+    <div class="kpi"><div class="lbl">US 10Y (Live DGS10)</div><div class="val">5.04%</div></div>
+    <div class="kpi"><div class="lbl">SOFR Spot</div><div class="val">4.22%</div></div>
+    <div class="kpi"><div class="lbl">HY / CCC OAS</div><div class="val" style="font-size:16px">352 / 1,339bp</div></div>
+    <div class="kpi"><div class="lbl">Recession Fallen Angels</div><div class="val">4 (CCL, RCL, UAL, APA)</div></div>
+    <div class="kpi"><div class="lbl">Recession Cov. Breaches</div><div class="val">16 / 60</div></div>
+  </div>
+
+  <section class="card fh-tail" data-epistemic-envelope="STRESS_SIM_TAIL" aria-label="Interactive Priority Waterfall and Covenant Stress Simulator">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0;border:none;padding:0">Interactive Priority Waterfall &amp; Covenant Stress Sandbox (60 Live Issuers)</h2>
+      <span class="badge b-fail">STRESS_SIM_TAIL · ZERO-BACKEND</span>
     </div>
+    <p class="sub" style="margin-top:6px">Select any issuer from the 60-company universe, apply a macro regime shock or custom EBITDA haircut/exit multiple, and inspect live 1L/Unsecured recovery waterfalls and covenant headroom.</p>
+    <div class="controls">
+      <select id="fh-tkr" style="min-width:280px" aria-label="Select issuer"><option value='AAPL'>AAPL — Apple Inc. (AAA / IG)</option><option value='MSFT'>MSFT — MICROSOFT CORP (AAA / IG)</option><option value='NVDA'>NVDA — NVIDIA CORP (AAA / IG)</option><option value='AMZN'>AMZN — AMAZON.COM, INC. (AA+ / IG)</option><option value='GOOGL'>GOOGL — Alphabet Inc. (AAA / IG)</option><option value='META'>META — Meta Platforms, Inc. (AAA / IG)</option><option value='ORCL'>ORCL — Oracle Corporation (BB+ / BB)</option><option value='MU'>MU — MICRON TECHNOLOGY INC (AA / IG)</option><option value='AVGO'>AVGO — Broadcom Inc. (AA+ / IG)</option><option value='AMD'>AMD — ADVANCED MICRO DEVICES INC (A / IG)</option><option value='UBER'>UBER — Uber Technologies, Inc (A+ / IG)</option><option value='SNAP'>SNAP — SNAP INC (B- / B)</option><option value='CHTR' selected>CHTR — Charter Communications, Inc. (BB- / BB)</option><option value='SIRI'>SIRI — SIRIUS XM HOLDINGS INC. (BB- / BB)</option><option value='T'>T — AT&amp;T INC. (A- / IG)</option><option value='VZ'>VZ — Verizon Communications Inc. (A- / IG)</option><option value='NFLX'>NFLX — Netflix, Inc. (AA+ / IG)</option><option value='DIS'>DIS — WALT DISNEY CO/ (AA / IG)</option><option value='LUMN'>LUMN — LUMEN TECHNOLOGIES, INC. (CCC- / CCC)</option><option value='AMC'>AMC — AMC ENTERTAINMENT HOLDINGS, INC. (CCC- / CCC)</option><option value='HCA'>HCA — HCA Healthcare, Inc. (BBB+ / IG)</option><option value='UNH'>UNH — UnitedHealth Group Incorporated (A- / IG)</option><option value='JNJ'>JNJ — Johnson &amp; Johnson (AAA / IG)</option><option value='CVS'>CVS — CVS HEALTH Corp (BB / BB)</option><option value='LLY'>LLY — ELI LILLY AND COMPANY (AAA / IG)</option><option value='THC'>THC — TENET HEALTHCARE CORP (A- / IG)</option><option value='CYH'>CYH — COMMUNITY HEALTH SYSTEMS, INC. (CCC- / CCC)</option><option value='BHC'>BHC — Bausch Health Companies Inc. (CCC- / CCC)</option><option value='CCL'>CCL — Carnival Corp Ltd. (BBB- / IG)</option><option value='RCL'>RCL — ROYAL CARIBBEAN CRUISES LTD (BBB- / IG)</option><option value='NCLH'>NCLH — NORWEGIAN CRUISE LINE HOLDINGS LTD (CCC+ / CCC)</option><option value='DAL'>DAL — DELTA AIR LINES, INC. (BBB / IG)</option><option value='UAL'>UAL — United Airlines Holdings, Inc. (BBB- / IG)</option><option value='AAL'>AAL — American Airlines Group Inc. (CCC / CCC)</option><option value='MGM'>MGM — MGM Resorts International (B / B)</option><option value='CZR'>CZR — CAESARS ENTERTAINMENT, INC. (B- / B)</option><option value='F'>F — Ford Motor Co (B / B)</option><option value='GM'>GM — GENERAL MOTORS COMPANY (BB- / BB)</option><option value='GT'>GT — THE GOODYEAR TIRE &amp; RUBBER COMPANY (CCC- / CCC)</option><option value='CVNA'>CVNA — CARVANA CO. (BB+ / BB)</option><option value='RIVN'>RIVN — Rivian Automotive, Inc. / DE (CCC- / CCC)</option><option value='LCID'>LCID — Lucid Group, Inc. (CCC- / CCC)</option><option value='XOM'>XOM — Exxon Mobil Corporation (AA+ / IG)</option><option value='CVX'>CVX — Chevron Corp (AA+ / IG)</option><option value='OXY'>OXY — OCCIDENTAL PETROLEUM CORPORATION (BBB / IG)</option><option value='APA'>APA — APA CORPORATION (BBB- / IG)</option><option value='RIG'>RIG — Transocean Ltd. (B- / B)</option><option value='CLF'>CLF — CLEVELAND-CLIFFS INC. (CCC+ / CCC)</option><option value='BA'>BA — THE BOEING COMPANY (B- / B)</option><option value='CAT'>CAT — CATERPILLAR INC (AA+ / IG)</option><option value='JPM'>JPM — JPMORGAN CHASE &amp; CO (AA+ / IG)</option><option value='GS'>GS — The Goldman Sachs Group, Inc. (A / IG)</option><option value='BLK'>BLK — BLACKROCK FINANCE, INC. (A+ / IG)</option><option value='BX'>BX — Blackstone Inc. (AA- / IG)</option><option value='COIN'>COIN — Coinbase Global, Inc. (BB- / BB)</option><option value='WMT'>WMT — Walmart Inc. (A+ / IG)</option><option value='COST'>COST — COSTCO WHOLESALE CORP /NEW (AA- / IG)</option><option value='WYNN'>WYNN — WYNN RESORTS, LIMITED (B / B)</option><option value='M'>M — Macy&#x27;s, Inc. (BB- / BB)</option><option value='KSS'>KSS — KOHL’S CORP (CCC+ / CCC)</option></select>
+      <select id="fh-sc" aria-label="Select stress scenario">
+        <option value="BASE">BASE (0% EBITDA, 0 bps Rates)</option>
+        <option value="RATES_PLUS_150">RATES +150 bps (0% EBITDA, +150 bps Debt)</option>
+        <option value="RECESSION_SHOCK" selected>RECESSION SHOCK (-20% EBITDA, +200 bps Debt, -1.5x Mult)</option>
+        <option value="REFI_CRUNCH">REFI WALL CRUNCH (-12% EBITDA, +250 bps Debt, -1.0x Mult)</option>
+      </select>
+      <a class="btn" id="fh-rpt-link" href="/adam/coverage/reports/CHTR_report.html">Full Issuer Report →</a>
     </div>
+    <div class="sandbox-grid">
+      <div class="sl-box"><label><span>Custom EBITDA Haircut</span><strong id="fh-lbl-hc">-20%</strong></label><input id="fh-hc" type="range" min="0" max="50" step="5" value="20"></div>
+      <div class="sl-box"><label><span>Exit / Restructuring Multiple</span><strong id="fh-lbl-m">6.5x</strong></label><input id="fh-m" type="range" min="3.5" max="12.0" step="0.5" value="6.5"></div>
+      <div class="sl-box"><label><span>1st Lien Share of Total Debt</span><strong id="fh-lbl-1l">55%</strong></label><input id="fh-1l" type="range" min="20" max="90" step="5" value="55"></div>
+      <div class="sl-box"><label><span>Refi Rate Shock</span><strong id="fh-lbl-bps">+200 bps</strong></label><input id="fh-bps" type="range" min="0" max="450" step="25" value="200"></div>
+    </div>
+    <div class="grid" style="margin-bottom:0">
+      <div class="kpi"><div class="lbl">Stressed Net Leverage</div><div class="val" id="fh-lev">—</div></div>
+      <div class="kpi"><div class="lbl">Stressed Int. Coverage</div><div class="val" id="fh-cov">—</div></div>
+      <div class="kpi"><div class="lbl">Covenant Gate (4.5x/2.0x)</div><div class="val" id="fh-gate">—</div></div>
+      <div class="kpi"><div class="lbl">1st Lien Recovery</div><div class="val" id="fh-r1">—</div></div>
+      <div class="kpi"><div class="lbl">Unsecured Recovery</div><div class="val" id="fh-r2">—</div></div>
+      <div class="kpi"><div class="lbl">Implied Equity Stub</div><div class="val" id="fh-eq">—</div></div>
+    </div>
+  </section>
 
-    <main id="main-content" class="container">
-        <section aria-label="Dec 24 Verified Market Tape (LIVE_OBSERVED)" data-epistemic-envelope="LIVE_OBSERVED">
-            <h2>Dec 24 Verified Macro &amp; Credit Tape</h2>
-            <div class="fh-dec24-grid">
-                <div class="fh-card" data-editorial-tag="[OBSERVED]">
-                    <h3>S&amp;P 500 (SPX)</h3>
-                    <div class="val">7,430.93</div>
-                    <div class="meta-sm">LIVE_OBSERVED · Dec 24 close</div>
-                </div>
-                <div class="fh-card" data-editorial-tag="[OBSERVED]">
-                    <h3>Micron (MU)</h3>
-                    <div class="val">$760.19</div>
-                    <div class="meta-sm">LIVE_OBSERVED · Dec 24 close</div>
-                </div>
-                <div class="fh-card" data-editorial-tag="[OBSERVED]">
-                    <h3>US 10Y Treasury</h3>
-                    <div class="val">5.04%</div>
-                    <div class="meta-sm">LIVE_OBSERVED · Treasury/YCharts</div>
-                </div>
-                <div class="fh-card" data-editorial-tag="[OBSERVED]">
-                    <h3>HY OAS (BAMLH0A0HYM2)</h3>
-                    <div class="val">355 bps</div>
-                    <div class="meta-sm">LIVE_OBSERVED · 365→355 bps</div>
-                </div>
-                <div class="fh-card" data-editorial-tag="[OBSERVED]">
-                    <h3>Brent Crude (Feb)</h3>
-                    <div class="val">$90.80</div>
-                    <div class="meta-sm">LIVE_OBSERVED · $95 stop (+4.63%)</div>
-                </div>
-                <div class="fh-card" data-editorial-tag="[OBSERVED]">
-                    <h3>SOFR</h3>
-                    <div class="val">4.03%</div>
-                    <div class="meta-sm">LIVE_OBSERVED · Nov 30 (Nov 27 3.98%)</div>
-                </div>
-            </div>
-        </section>
+  <div class='card'><div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px'><h2 style='margin:0;border:none;padding:0'>Book 1: Fortress IG Core (Low Default Risk + Intrinsic Value)</h2><span class='badge b-obs'>IG ANCHOR</span></div><div style='overflow-x:auto'><table><thead><tr><th>Issuer</th><th>ADAM (S&amp;P)</th><th class='num'>Net Lev</th><th class='num'>Merton DD</th><th class='num'>Live → Target</th><th>IC Deck</th></tr></thead><tbody><tr><td><a href='/adam/coverage/reports/MU_report.html'><strong>MU</strong></a> · MICRON TECHNOLOGY INC</td><td><span class='badge b-purp'>AA</span> <span class='muted mono'>(BBB-)</span></td><td class='num'>-0.53x</td><td class='num'>6.09σ</td><td class='num'>$712.35 → $1,888.36</td><td class='mono'><a href='/adam/coverage/presentations/MU_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/NVDA_report.html'><strong>NVDA</strong></a> · NVIDIA CORP</td><td><span class='badge b-purp'>AAA</span> <span class='muted mono'>(AA-)</span></td><td class='num'>-0.19x</td><td class='num'>9.55σ</td><td class='num'>$140.11 → $301.68</td><td class='mono'><a href='/adam/coverage/presentations/NVDA_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/APA_report.html'><strong>APA</strong></a> · APA CORPORATION</td><td><span class='badge b-purp'>BBB-</span> <span class='muted mono'>(BBB-)</span></td><td class='num'>0.60x</td><td class='num'>5.47σ</td><td class='num'>$43.11 → $75.82</td><td class='mono'><a href='/adam/coverage/presentations/APA_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/UBER_report.html'><strong>UBER</strong></a> · Uber Technologies, Inc</td><td><span class='badge b-purp'>A+</span> <span class='muted mono'>(BBB-)</span></td><td class='num'>0.89x</td><td class='num'>8.58σ</td><td class='num'>$58.86 → $93.56</td><td class='mono'><a href='/adam/coverage/presentations/UBER_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/GOOGL_report.html'><strong>GOOGL</strong></a> · Alphabet Inc.</td><td><span class='badge b-purp'>AAA</span> <span class='muted mono'>(AA+)</span></td><td class='num'>-0.76x</td><td class='num'>9.35σ</td><td class='num'>$285.55 → $432.20</td><td class='mono'><a href='/adam/coverage/presentations/GOOGL_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/T_report.html'><strong>T</strong></a> · AT&amp;T INC.</td><td><span class='badge b-purp'>A-</span> <span class='muted mono'>(BBB)</span></td><td class='num'>2.74x</td><td class='num'>5.52σ</td><td class='num'>$24.41 → $32.78</td><td class='mono'><a href='/adam/coverage/presentations/T_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/UAL_report.html'><strong>UAL</strong></a> · United Airlines Holdings, </td><td><span class='badge b-purp'>BBB-</span> <span class='muted mono'>(BB)</span></td><td class='num'>1.53x</td><td class='num'>3.30σ</td><td class='num'>$107.88 → $141.39</td><td class='mono'><a href='/adam/coverage/presentations/UAL_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/VZ_report.html'><strong>VZ</strong></a> · Verizon Communications Inc</td><td><span class='badge b-purp'>A-</span> <span class='muted mono'>(BBB+)</span></td><td class='num'>3.22x</td><td class='num'>6.13σ</td><td class='num'>$51.45 → $67.36</td><td class='mono'><a href='/adam/coverage/presentations/VZ_ic_deck.html'>8-Slide Deck</a></td></tr></tbody></table></div></div>
+  <div class='card'><div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px'><h2 style='margin:0;border:none;padding:0'>Book 2: Crossover &amp; Rising Star Candidates</h2><span class='badge b-obs'>CROSSOVER</span></div><div style='overflow-x:auto'><table><thead><tr><th>Issuer</th><th>ADAM (S&amp;P)</th><th class='num'>Net Lev</th><th class='num'>Merton DD</th><th class='num'>Live → Target</th><th>IC Deck</th></tr></thead><tbody><tr><td><a href='/adam/coverage/reports/T_report.html'><strong>T</strong></a> · AT&amp;T INC.</td><td><span class='badge b-purp'>A-</span> <span class='muted mono'>(BBB)</span></td><td class='num'>2.74x</td><td class='num'>5.52σ</td><td class='num'>$24.41 → $32.78</td><td class='mono'><a href='/adam/coverage/presentations/T_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/THC_report.html'><strong>THC</strong></a> · TENET HEALTHCARE CORP</td><td><span class='badge b-purp'>A-</span> <span class='muted mono'>(BB-)</span></td><td class='num'>2.42x</td><td class='num'>4.49σ</td><td class='num'>$308.05 → $388.39</td><td class='mono'><a href='/adam/coverage/presentations/THC_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/CCL_report.html'><strong>CCL</strong></a> · Carnival Corp Ltd.</td><td><span class='badge b-purp'>BBB-</span> <span class='muted mono'>(BB)</span></td><td class='num'>3.21x</td><td class='num'>3.67σ</td><td class='num'>$29.85 → $31.77</td><td class='mono'><a href='/adam/coverage/presentations/CCL_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/UAL_report.html'><strong>UAL</strong></a> · United Airlines Holdings, </td><td><span class='badge b-purp'>BBB-</span> <span class='muted mono'>(BB)</span></td><td class='num'>1.53x</td><td class='num'>3.30σ</td><td class='num'>$107.88 → $141.39</td><td class='mono'><a href='/adam/coverage/presentations/UAL_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/XOM_report.html'><strong>XOM</strong></a> · Exxon Mobil Corporation</td><td><span class='badge b-purp'>AA+</span> <span class='muted mono'>(AA-)</span></td><td class='num'>0.36x</td><td class='num'>10.00σ</td><td class='num'>$162.84 → $132.44</td><td class='mono'><a href='/adam/coverage/presentations/XOM_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/CVX_report.html'><strong>CVX</strong></a> · Chevron Corp</td><td><span class='badge b-purp'>AA+</span> <span class='muted mono'>(AA-)</span></td><td class='num'>0.47x</td><td class='num'>10.00σ</td><td class='num'>$215.13 → $175.53</td><td class='mono'><a href='/adam/coverage/presentations/CVX_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/OXY_report.html'><strong>OXY</strong></a> · OCCIDENTAL PETROLEUM CORPO</td><td><span class='badge b-purp'>BBB</span> <span class='muted mono'>(BB+)</span></td><td class='num'>0.75x</td><td class='num'>7.00σ</td><td class='num'>$53.34 → $52.46</td><td class='mono'><a href='/adam/coverage/presentations/OXY_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/GS_report.html'><strong>GS</strong></a> · The Goldman Sachs Group, I</td><td><span class='badge b-purp'>A</span> <span class='muted mono'>(BBB+)</span></td><td class='num'>11.15x</td><td class='num'>4.08σ</td><td class='num'>$813.62 → $623.80</td><td class='mono'><a href='/adam/coverage/presentations/GS_ic_deck.html'>8-Slide Deck</a></td></tr></tbody></table></div></div>
+  <div class='card'><div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px'><h2 style='margin:0;border:none;padding:0'>Book 3: HY &amp; Distressed Surveillance Watchlist (B / CCC)</h2><span class='badge b-obs'>DISTRESSED WATCH</span></div><div style='overflow-x:auto'><table><thead><tr><th>Issuer</th><th>ADAM (S&amp;P)</th><th class='num'>Net Lev</th><th class='num'>Merton DD</th><th class='num'>Live → Target</th><th>IC Deck</th></tr></thead><tbody><tr><td><a href='/adam/coverage/reports/CYH_report.html'><strong>CYH</strong></a> · COMMUNITY HEALTH SYSTEMS, </td><td><span class='badge b-fail'>CCC-</span> <span class='muted mono'>(CCC+)</span></td><td class='num'>7.68x</td><td class='num'>-2.75σ</td><td class='num'>$1.38 → $1.02</td><td class='mono'><a href='/adam/coverage/presentations/CYH_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/BHC_report.html'><strong>BHC</strong></a> · Bausch Health Companies In</td><td><span class='badge b-fail'>CCC-</span> <span class='muted mono'>(CCC)</span></td><td class='num'>6.01x</td><td class='num'>-1.27σ</td><td class='num'>$8.58 → $6.42</td><td class='mono'><a href='/adam/coverage/presentations/BHC_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/LCID_report.html'><strong>LCID</strong></a> · Lucid Group, Inc.</td><td><span class='badge b-fail'>CCC-</span> <span class='muted mono'>(CCC+)</span></td><td class='num'>n/a</td><td class='num'>-0.99σ</td><td class='num'>$2.82 → $0.50</td><td class='mono'><a href='/adam/coverage/presentations/LCID_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/GT_report.html'><strong>GT</strong></a> · THE GOODYEAR TIRE &amp; RUBBER</td><td><span class='badge b-fail'>CCC-</span> <span class='muted mono'>(B+)</span></td><td class='num'>6.81x</td><td class='num'>-0.12σ</td><td class='num'>$2.95 → $2.31</td><td class='mono'><a href='/adam/coverage/presentations/GT_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/AMC_report.html'><strong>AMC</strong></a> · AMC ENTERTAINMENT HOLDINGS</td><td><span class='badge b-fail'>CCC-</span> <span class='muted mono'>(CCC+)</span></td><td class='num'>8.59x</td><td class='num'>0.76σ</td><td class='num'>$3.80 → $0.96</td><td class='mono'><a href='/adam/coverage/presentations/AMC_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/LUMN_report.html'><strong>LUMN</strong></a> · LUMEN TECHNOLOGIES, INC.</td><td><span class='badge b-fail'>CCC-</span> <span class='muted mono'>(CCC+)</span></td><td class='num'>6.31x</td><td class='num'>1.25σ</td><td class='num'>$5.12 → $1.91</td><td class='mono'><a href='/adam/coverage/presentations/LUMN_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/KSS_report.html'><strong>KSS</strong></a> · KOHL’S CORP</td><td><span class='badge b-fail'>CCC+</span> <span class='muted mono'>(B+)</span></td><td class='num'>4.24x</td><td class='num'>1.75σ</td><td class='num'>$22.89 → $7.91</td><td class='mono'><a href='/adam/coverage/presentations/KSS_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/CLF_report.html'><strong>CLF</strong></a> · CLEVELAND-CLIFFS INC.</td><td><span class='badge b-fail'>CCC+</span> <span class='muted mono'>(BB-)</span></td><td class='num'>5.21x</td><td class='num'>2.21σ</td><td class='num'>$13.81 → $0.85</td><td class='mono'><a href='/adam/coverage/presentations/CLF_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/NCLH_report.html'><strong>NCLH</strong></a> · NORWEGIAN CRUISE LINE HOLD</td><td><span class='badge b-fail'>CCC+</span> <span class='muted mono'>(BB-)</span></td><td class='num'>5.60x</td><td class='num'>2.32σ</td><td class='num'>$17.61 → $5.64</td><td class='mono'><a href='/adam/coverage/presentations/NCLH_ic_deck.html'>8-Slide Deck</a></td></tr><tr><td><a href='/adam/coverage/reports/AAL_report.html'><strong>AAL</strong></a> · American Airlines Group In</td><td><span class='badge b-fail'>CCC</span> <span class='muted mono'>(B+)</span></td><td class='num'>6.36x</td><td class='num'>2.36σ</td><td class='num'>$12.17 → $6.95</td><td class='mono'><a href='/adam/coverage/presentations/AAL_ic_deck.html'>8-Slide Deck</a></td></tr></tbody></table></div></div>
 
-        <section aria-label="Segregated Stress Tail Envelope (STRESS_SIM_TAIL)" data-epistemic-envelope="STRESS_SIM_TAIL" class="fh-card fh-card-tail" style="margin-bottom:1.5rem;">
-            <h3>Segregated Stress Envelope — STRESS_SIM_TAIL (Never Blended with LIVE_OBSERVED)</h3>
-            <p class="meta-sm">Wave 8 FDIC / 8.20% 10Y tail shocks live exclusively in the isolated <a href="/adam/outlook-2027/">2027 Outlook Stress Lab</a> and are never aggregated with Dec 24 LIVE_OBSERVED marks.</p>
-        </section>
-
-        <div class="article card">
-            <h2>2027 Multi-Quarter Credit &amp; Macro Outlook</h2>
-            <div class="meta">Interactive PDIL Lab · <span data-editorial-tag="[REFRESHED]">REFRESHED</span></div>
-            <p>Stress-test 2027 SOFR, senior credit spreads, EBITDA haircuts, exit EV/EBITDA multiples, and 65/35–75/25 barbell carry with deterministic PROV-O traces.</p>
-            <a href="/adam/outlook-2027/" class="nav-link">Open 2027 Outlook Interactive Lab &rarr;</a>
-            &nbsp;&middot;&nbsp;
-            <a href="/adam/market-mayhem/" class="nav-link">Market Mayhem Desk &rarr;</a>
-            &nbsp;&middot;&nbsp;
-            <a href="/adam/directory/" class="nav-link">Site Directory &rarr;</a>
-        </div>
-
-        <div class="article card">
-            <h2>Q3 Macroeconomic Outlook</h2>
-            <div class="meta">Published: October 2025 | Sector: Leveraged Finance</div>
-            <p>Our proprietary models indicate a significant shift in TMT sector valuations. The underlying agent swarm has detected anomalous credit spreads.</p>
-            <a href="../../showcase/dashboards/showcase_private_equity.html" class="nav-link">View Due Diligence Report &rarr;</a>
-            <br>
-            <a href="../adam-os/index.html" class="nav-link" style="font-size: 0.8rem; color: #888;">[Inspect Underlying Agent Swarm in Adam OS]</a>
-            <br><br>
-            <a href="briefs.html" class="nav-link">View Daily Briefs Archive &rarr;</a>
-        </div>
-
-        <div class="article card">
-            <h2>Corporate Credit Commentary</h2>
-            <div class="meta">Published: September 2025 | Sector: TMT</div>
-            <p>An analysis of covenant breaches and liquidity runways across major tech issuers, driven by our Fundamental Analyst AI models.</p>
-            <a href="../../showcase/dashboards/credit_valuation_architect.html" class="nav-link">View Credit Architect &rarr;</a>
-        </div>
-
-        <a href="../index.html" class="nav-link" style="display: inline-block; color: #f59e0b; border: 1px solid #f59e0b; padding: 5px 10px; margin-top: 20px; text-decoration: none;">&lt;&lt; RETURN TO FDOS DESKTOP</a>
-    </main>
-</body>
-</html>
+  <section class="card" aria-label="Verified Historical Baseline Reference (Dec 24)" data-epistemic-envelope="LIVE_OBSERVED">
+    <h2>Verified Historical Baseline Tape Reference (Dec 24 Audit Anchor)</h2>
+    <p class="sub">Preserved as a verifiable cross-period baseline alongside the live FRED tape above (see <a href="/adam/outlook-2027/">2026/2027 Annual Outlook Hub</a>).</p>
+    <div class="grid">
+      <div class="kpi" data-editorial-tag="[OBSERVED]"><div class="lbl">S&amp;P 500 (Dec 24)</div><div class="val">7,430.93</div></div>
+      <div class="kpi" data-editorial-tag="[OBSERVED]"><div class="lbl">Micron MU (Dec 24)</div><div class="val">$760.19</div></div>
+      <div class="kpi" data-editorial-tag="[OBSERVED]"><div class="lbl">US 10Y Anchor</div><div class="val">5.04%</div></div>
+      <div class="kpi" data-editorial-tag="[OBSERVED]"><div class="lbl">HY OAS Baseline</div><div class="val">355 bps</div></div>
+    </div>
+    <p class="sub" style="margin-bottom:0">Related surfaces: <a href="/adam/directory/">Surface Directory</a> · <a href="/adam/market-mayhem/">Market Mayhem</a> · <a href="/adam/outlook-2027/">2026/2027 Outlook</a> · <a href="briefs.html">Legacy Briefs Archive</a></p>
+  </section>
+</main>
+<script>(()=>{
+  const DATA=[{"t": "AAPL", "n": "Apple Inc.", "s": "Technology & AI", "b": "IG", "rtg": "AAA", "agy": "AA+", "px": 343.4, "tp": 266.98, "ebitda": 171486.0, "debt": 78114.0, "cash": 56722.0, "intExp": 3933.0, "shares": 14532.18, "dd": 10.0, "z": "SAFE", "sha": "78c257b9b9272abb"}, {"t": "MSFT", "n": "MICROSOFT CORP", "s": "Technology & AI", "b": "IG", "rtg": "AAA", "agy": "AAA", "px": 461.84, "tp": 551.62, "ebitda": 189537.0, "debt": 133931.0, "cash": 64509.0, "intExp": 3051.0, "shares": 7426.19, "dd": 10.0, "z": "SAFE", "sha": "63c5862c7c2e64b2"}, {"t": "NVDA", "n": "NVIDIA CORP", "s": "Technology & AI", "b": "IG", "rtg": "AAA", "agy": "AA-", "px": 140.11, "tp": 301.68, "ebitda": 243280.0, "debt": 32371.0, "cash": 78211.0, "intExp": 259.0, "shares": 24000.0, "dd": 9.55, "z": "SAFE", "sha": "f3219ad7a8ccf8b9"}, {"t": "AMZN", "n": "AMAZON.COM, INC.", "s": "Technology & AI", "b": "IG", "rtg": "AA+", "agy": "AA", "px": 273.99, "tp": 255.26, "ebitda": 145731.0, "debt": 304841.0, "cash": 114226.0, "intExp": 2274.0, "shares": 10813.14, "dd": 9.0, "z": "INSUFFICIENT_DATA", "sha": "3c0a19cb2513508c"}, {"t": "GOOGL", "n": "Alphabet Inc.", "s": "Technology & AI", "b": "IG", "rtg": "AAA", "agy": "AA+", "px": 285.55, "tp": 432.2, "ebitda": 150175.0, "debt": 150331.0, "cash": 265098.0, "intExp": 736.0, "shares": 5888.0, "dd": 9.35, "z": "SAFE", "sha": "f244fca7c4b51cc3"}, {"t": "META", "n": "Meta Platforms, Inc.", "s": "Technology & AI", "b": "IG", "rtg": "AAA", "agy": "AA-", "px": 722.07, "tp": 836.51, "ebitda": 101892.0, "debt": 83669.0, "cash": 82449.0, "intExp": 1090.0, "shares": 2214.47, "dd": 8.45, "z": "SAFE", "sha": "bdc8d853b25c3b7f"}, {"t": "ORCL", "n": "Oracle Corporation", "s": "Technology & AI", "b": "BB", "rtg": "BB+", "agy": "BBB", "px": 115.26, "tp": 171.05, "ebitda": 28229.0, "debt": 129541.0, "cash": 33884.0, "intExp": 4599.0, "shares": 3139.45, "dd": 3.37, "z": "INSUFFICIENT_DATA", "sha": "d1dd7856c3379716"}, {"t": "MU", "n": "MICRON TECHNOLOGY INC", "s": "Technology & AI", "b": "IG", "rtg": "AA", "agy": "BBB-", "px": 712.35, "tp": 1888.36, "ebitda": 108843.0, "debt": 4744.0, "cash": 62493.0, "intExp": 106.0, "shares": 1130.66, "dd": 6.09, "z": "SAFE", "sha": "aff1c7e7e96e1bbb"}, {"t": "AVGO", "n": "Broadcom Inc.", "s": "Technology & AI", "b": "IG", "rtg": "AA+", "agy": "BBB+", "px": 397.98, "tp": 419.21, "ebitda": 55411.0, "debt": 58827.0, "cash": 28624.0, "intExp": 3005.0, "shares": 4783.98, "dd": 8.37, "z": "SAFE", "sha": "4f12b7f44cb06102"}, {"t": "AMD", "n": "ADVANCED MICRO DEVICES INC", "s": "Technology & AI", "b": "IG", "rtg": "A", "agy": "A", "px": 476.95, "tp": 221.94, "ebitda": 11143.0, "debt": 7079.0, "cash": 15776.0, "intExp": 131.0, "shares": 1655.07, "dd": 6.59, "z": "INSUFFICIENT_DATA", "sha": "9311732a6725b552"}, {"t": "UBER", "n": "Uber Technologies, Inc", "s": "Technology & AI", "b": "IG", "rtg": "A+", "agy": "BBB-", "px": 58.86, "tp": 93.56, "ebitda": 6284.0, "debt": 15664.0, "cash": 10068.0, "intExp": 440.0, "shares": 2041.9, "dd": 8.58, "z": "SAFE", "sha": "f6696f69d42fc6e4"}, {"t": "SNAP", "n": "SNAP INC", "s": "Technology & AI", "b": "B", "rtg": "B-", "agy": "B+", "px": 5.58, "tp": 0.74, "ebitda": 189.4, "debt": 3486.4, "cash": 2770.7, "intExp": 122.0, "shares": 1472.43, "dd": 3.11, "z": "DISTRESS", "sha": "5d3df6f78060ea22"}, {"t": "CHTR", "n": "Charter Communications, Inc.", "s": "Telecom & Media", "b": "BB", "rtg": "BB-", "agy": "BB+", "px": 182.95, "tp": 377.35, "ebitda": 21619.0, "debt": 109928.0, "cash": 573.0, "intExp": 846.0, "shares": 114.45, "dd": 1.44, "z": "INSUFFICIENT_DATA", "sha": "56675c49d3cf89e9"}, {"t": "SIRI", "n": "SIRIUS XM HOLDINGS INC.", "s": "Telecom & Media", "b": "BB", "rtg": "BB-", "agy": "BB", "px": 33.56, "tp": 22.28, "ebitda": 1893.0, "debt": 9323.0, "cash": 210.0, "intExp": 459.0, "shares": 336.49, "dd": 5.13, "z": "GREY", "sha": "25e0d67d54b3b3d9"}, {"t": "T", "n": "AT&T INC.", "s": "Telecom & Media", "b": "IG", "rtg": "A-", "agy": "BBB", "px": 24.41, "tp": 32.78, "ebitda": 45048.0, "debt": 136100.0, "cash": 12657.0, "intExp": 6804.0, "shares": 6736.47, "dd": 5.52, "z": "DISTRESS", "sha": "7dfcf966d72b1d27"}, {"t": "VZ", "n": "Verizon Communications Inc.", "s": "Telecom & Media", "b": "IG", "rtg": "A-", "agy": "BBB+", "px": 51.45, "tp": 67.36, "ebitda": 47608.0, "debt": 158150.0, "cash": 4845.0, "intExp": 6694.0, "shares": 4144.6, "dd": 6.13, "z": "INSUFFICIENT_DATA", "sha": "a1b37b5e533af7bb"}, {"t": "NFLX", "n": "Netflix, Inc.", "s": "Telecom & Media", "b": "IG", "rtg": "AA+", "agy": "A", "px": 63.03, "tp": 65.32, "ebitda": 13660.0, "debt": 15132.4, "cash": 8223.0, "intExp": 776.5, "shares": 4106.33, "dd": 9.74, "z": "SAFE", "sha": "21e0712c0bcf76e6"}, {"t": "DIS", "n": "WALT DISNEY CO/", "s": "Telecom & Media", "b": "IG", "rtg": "AA", "agy": "A", "px": 135.5, "tp": 135.95, "ebitda": 25333.0, "debt": 47584.0, "cash": 6679.0, "intExp": 1906.0, "shares": 1708.03, "dd": 9.54, "z": "INSUFFICIENT_DATA", "sha": "dfadfff545ff0c71"}, {"t": "LUMN", "n": "LUMEN TECHNOLOGIES,\u00a0INC.", "s": "Telecom & Media", "b": "CCC", "rtg": "CCC-", "agy": "CCC+", "px": 5.12, "tp": 1.91, "ebitda": 1937.0, "debt": 13193.0, "cash": 978.0, "intExp": 1284.0, "shares": 1031.04, "dd": 1.25, "z": "INSUFFICIENT_DATA", "sha": "11ee4f106dff9ef2"}, {"t": "AMC", "n": "AMC ENTERTAINMENT HOLDINGS, INC.", "s": "Telecom & Media", "b": "CCC", "rtg": "CCC-", "agy": "CCC+", "px": 3.8, "tp": 0.96, "ebitda": 792.7, "debt": 7560.0, "cash": 751.9, "intExp": 459.5, "shares": 892.6, "dd": 0.76, "z": "DISTRESS", "sha": "ce81878cbb4d2dcd"}, {"t": "HCA", "n": "HCA Healthcare, Inc.", "s": "Healthcare", "b": "IG", "rtg": "BBB+", "agy": "BBB-", "px": 512.33, "tp": 458.98, "ebitda": 13355.0, "debt": 50493.0, "cash": 908.0, "intExp": 2248.0, "shares": 208.89, "dd": 5.75, "z": "SAFE", "sha": "78e3b5fd2d6ffe5d"}, {"t": "UNH", "n": "UnitedHealth Group Incorporated", "s": "Healthcare", "b": "IG", "rtg": "A-", "agy": "A+", "px": 353.85, "tp": 371.24, "ebitda": 23325.0, "debt": 77681.0, "cash": 28549.0, "intExp": 4002.0, "shares": 896.02, "dd": 6.69, "z": "GREY", "sha": "b4bbe53af4b964bb"}, {"t": "JNJ", "n": "Johnson & Johnson", "s": "Healthcare", "b": "IG", "rtg": "AAA", "agy": "AAA", "px": 259.8, "tp": 189.34, "ebitda": 40084.0, "debt": 44651.0, "cash": 17228.0, "intExp": 971.0, "shares": 2407.31, "dd": 10.0, "z": "SAFE", "sha": "6afa8073ea198e61"}, {"t": "CVS", "n": "CVS HEALTH Corp", "s": "Healthcare", "b": "BB", "rtg": "BB", "agy": "BBB", "px": 80.39, "tp": 89.59, "ebitda": 17294.0, "debt": 64570.0, "cash": 14887.0, "intExp": 3119.0, "shares": 1279.47, "dd": 5.37, "z": "GREY", "sha": "b71af0e887f6135e"}, {"t": "LLY", "n": "ELI LILLY AND COMPANY", "s": "Healthcare", "b": "IG", "rtg": "AAA", "agy": "A+", "px": 1350.39, "tp": 1280.23, "ebitda": 46489.0, "debt": 42503.0, "cash": 5006.6, "intExp": 895.0, "shares": 890.75, "dd": 10.0, "z": "INSUFFICIENT_DATA", "sha": "5e8a8a907f738957"}, {"t": "THC", "n": "TENET HEALTHCARE CORP", "s": "Healthcare", "b": "IG", "rtg": "A-", "agy": "BB-", "px": 308.05, "tp": 388.39, "ebitda": 4371.0, "debt": 13243.0, "cash": 2676.0, "intExp": 821.0, "shares": 79.59, "dd": 4.49, "z": "SAFE", "sha": "96c1d49bfa0d980b"}, {"t": "CYH", "n": "COMMUNITY HEALTH SYSTEMS, INC.", "s": "Healthcare", "b": "CCC", "rtg": "CCC-", "agy": "CCC+", "px": 1.38, "tp": 1.02, "ebitda": 1228.0, "debt": 9586.0, "cash": 155.0, "intExp": 615.1, "shares": 141.03, "dd": -2.75, "z": "DISTRESS", "sha": "eead49ea0e4b101c"}, {"t": "BHC", "n": "Bausch Health Companies Inc.", "s": "Healthcare", "b": "CCC", "rtg": "CCC-", "agy": "CCC", "px": 8.58, "tp": 6.42, "ebitda": 3021.0, "debt": 20637.0, "cash": 2485.0, "intExp": 1604.0, "shares": 374.27, "dd": -1.27, "z": "DISTRESS", "sha": "772ad98d476f4a0c"}, {"t": "CCL", "n": "Carnival Corp Ltd.", "s": "Travel & Gaming", "b": "IG", "rtg": "BBB-", "agy": "BB", "px": 29.85, "tp": 31.77, "ebitda": 7273.0, "debt": 24559.0, "cash": 1220.0, "intExp": 1349.0, "shares": 1344.61, "dd": 3.67, "z": "INSUFFICIENT_DATA", "sha": "4cdb62b5be615237"}, {"t": "RCL", "n": "ROYAL CARIBBEAN CRUISES LTD", "s": "Travel & Gaming", "b": "IG", "rtg": "BBB-", "agy": "BBB-", "px": 303.38, "tp": 171.52, "ebitda": 6628.0, "debt": 22355.0, "cash": 851.0, "intExp": 992.0, "shares": 267.47, "dd": 4.73, "z": "SAFE", "sha": "5d0a7f28db3f3d57"}, {"t": "NCLH", "n": "NORWEGIAN CRUISE LINE HOLDINGS LTD", "s": "Travel & Gaming", "b": "CCC", "rtg": "CCC+", "agy": "BB-", "px": 17.61, "tp": 5.64, "ebitda": 2723.0, "debt": 15498.0, "cash": 256.5, "intExp": 727.5, "shares": 459.28, "dd": 2.32, "z": "DISTRESS", "sha": "df611c80f580a329"}, {"t": "DAL", "n": "DELTA AIR LINES, INC.", "s": "Travel & Gaming", "b": "IG", "rtg": "BBB", "agy": "BBB-", "px": 83.14, "tp": 86.82, "ebitda": 8265.0, "debt": 26101.0, "cash": 3787.0, "intExp": 396.0, "shares": 657.91, "dd": 5.02, "z": "INSUFFICIENT_DATA", "sha": "d777e55cb1d94224"}, {"t": "UAL", "n": "United Airlines Holdings, Inc.", "s": "Travel & Gaming", "b": "IG", "rtg": "BBB-", "agy": "BB", "px": 107.88, "tp": 141.39, "ebitda": 7652.0, "debt": 26398.0, "cash": 14653.0, "intExp": 1373.0, "shares": 324.89, "dd": 3.3, "z": "INSUFFICIENT_DATA", "sha": "db6ac9055a9b1162"}, {"t": "AAL", "n": "American Airlines Group Inc.", "s": "Travel & Gaming", "b": "CCC", "rtg": "CCC", "agy": "B+", "px": 12.17, "tp": 6.95, "ebitda": 3667.0, "debt": 29321.0, "cash": 5999.0, "intExp": 1716.0, "shares": 662.62, "dd": 2.36, "z": "INSUFFICIENT_DATA", "sha": "793480c79edfa928"}, {"t": "MGM", "n": "MGM Resorts International", "s": "Travel & Gaming", "b": "B", "rtg": "B", "agy": "BB-", "px": 33.09, "tp": 11.24, "ebitda": 2019.6, "debt": 29731.1, "cash": 2396.0, "intExp": 419.0, "shares": 253.01, "dd": 3.06, "z": "DISTRESS", "sha": "c72df7ee97278a32"}, {"t": "CZR", "n": "CAESARS ENTERTAINMENT,\u00a0INC.", "s": "Travel & Gaming", "b": "B", "rtg": "B-", "agy": "B+", "px": 29.87, "tp": 21.05, "ebitda": 3275.0, "debt": 25809.0, "cash": 900.1, "intExp": 2329.0, "shares": 203.81, "dd": 3.13, "z": "DISTRESS", "sha": "db950c0b5ec9002c"}, {"t": "F", "n": "Ford Motor Co", "s": "Autos & Mobility", "b": "B", "rtg": "B", "agy": "BBB-", "px": 12.52, "tp": 7.19, "ebitda": 6805.0, "debt": 46321.2, "cash": 34107.0, "intExp": 1254.0, "shares": 3922.37, "dd": 4.32, "z": "DISTRESS", "sha": "716096c03ae37b9a"}, {"t": "GM", "n": "GENERAL MOTORS COMPANY", "s": "Autos & Mobility", "b": "BB", "rtg": "BB-", "agy": "BBB", "px": 90.62, "tp": 155.99, "ebitda": 14889.0, "debt": 36840.7, "cash": 30245.0, "intExp": 4121.0, "shares": 843.55, "dd": 4.96, "z": "GREY", "sha": "c5d4d13d266d2bd7"}, {"t": "GT", "n": "THE GOODYEAR TIRE & RUBBER COMPANY", "s": "Autos & Mobility", "b": "CCC", "rtg": "CCC-", "agy": "B+", "px": 2.95, "tp": 2.31, "ebitda": 912.0, "debt": 7020.0, "cash": 812.0, "intExp": 445.0, "shares": 287.95, "dd": -0.12, "z": "DISTRESS", "sha": "fb77a258743f446e"}, {"t": "CVNA", "n": "CARVANA CO.", "s": "Autos & Mobility", "b": "BB", "rtg": "BB+", "agy": "B+", "px": 79.76, "tp": 34.23, "ebitda": 1881.0, "debt": 5176.0, "cash": 3049.0, "intExp": 505.0, "shares": 722.71, "dd": 5.16, "z": "SAFE", "sha": "133f2ed66f2ecf59"}, {"t": "RIVN", "n": "Rivian Automotive, Inc. / DE", "s": "Autos & Mobility", "b": "CCC", "rtg": "CCC-", "agy": "B-", "px": 12.8, "tp": 0.62, "ebitda": -2548.0, "debt": 4446.0, "cash": 5502.0, "intExp": 274.0, "shares": 1479.89, "dd": 3.63, "z": "DISTRESS", "sha": "bab7d932df6836ed"}, {"t": "LCID", "n": "Lucid Group, Inc.", "s": "Autos & Mobility", "b": "CCC", "rtg": "CCC-", "agy": "CCC+", "px": 2.82, "tp": 0.5, "ebitda": -3437.8, "debt": 4448.9, "cash": 935.5, "intExp": 95.1, "shares": 396.25, "dd": -0.99, "z": "DISTRESS", "sha": "dba91c5d10688367"}, {"t": "XOM", "n": "Exxon Mobil Corporation", "s": "Energy & Industrials", "b": "IG", "rtg": "AA+", "agy": "AA-", "px": 162.84, "tp": 132.44, "ebitda": 67261.0, "debt": 34250.0, "cash": 10189.0, "intExp": 603.0, "shares": 4079.22, "dd": 10.0, "z": "SAFE", "sha": "4f6005cbdf880d75"}, {"t": "CVX", "n": "Chevron Corp", "s": "Energy & Industrials", "b": "IG", "rtg": "AA+", "agy": "AA-", "px": 215.13, "tp": 175.53, "ebitda": 39875.0, "debt": 32803.0, "cash": 13919.0, "intExp": 1217.0, "shares": 1951.25, "dd": 10.0, "z": "SAFE", "sha": "a56ddc78e99ee287"}, {"t": "OXY", "n": "OCCIDENTAL PETROLEUM CORPORATION", "s": "Energy & Industrials", "b": "IG", "rtg": "BBB", "agy": "BB+", "px": 53.34, "tp": 52.46, "ebitda": 10661.0, "debt": 11830.0, "cash": 3884.0, "intExp": 1079.0, "shares": 999.89, "dd": 7.0, "z": "INSUFFICIENT_DATA", "sha": "84fa6708872caf6c"}, {"t": "APA", "n": "APA CORPORATION", "s": "Energy & Industrials", "b": "IG", "rtg": "BBB-", "agy": "BBB-", "px": 43.11, "tp": 75.82, "ebitda": 5391.0, "debt": 3295.0, "cash": 75.0, "intExp": 323.0, "shares": 335.76, "dd": 5.47, "z": "INSUFFICIENT_DATA", "sha": "a9a159d15a5be3e5"}, {"t": "RIG", "n": "Transocean Ltd.", "s": "Energy & Industrials", "b": "B", "rtg": "B-", "agy": "B-", "px": 4.79, "tp": 2.17, "ebitda": 1458.0, "debt": 5018.0, "cash": 649.0, "intExp": 555.0, "shares": 2188.24, "dd": 3.59, "z": "INSUFFICIENT_DATA", "sha": "378e47adfff78361"}, {"t": "CLF", "n": "CLEVELAND-CLIFFS INC.", "s": "Energy & Industrials", "b": "CCC", "rtg": "CCC+", "agy": "BB-", "px": 13.81, "tp": 0.85, "ebitda": 1018.0, "debt": 5376.0, "cash": 77.0, "intExp": 216.5, "shares": 570.58, "dd": 2.21, "z": "DISTRESS", "sha": "52e6d521c3f64e3f"}, {"t": "BA", "n": "THE BOEING COMPANY", "s": "Energy & Industrials", "b": "B", "rtg": "B-", "agy": "BBB-", "px": 160.87, "tp": 26.28, "ebitda": 2012.0, "debt": 54098.0, "cash": 20714.0, "intExp": 2771.0, "shares": 792.45, "dd": 6.02, "z": "GREY", "sha": "afc7a9ecd7618549"}, {"t": "CAT", "n": "CATERPILLAR INC", "s": "Energy & Industrials", "b": "IG", "rtg": "AA+", "agy": "A", "px": 584.0, "tp": 382.33, "ebitda": 13413.0, "debt": 10138.8, "cash": 8307.0, "intExp": 1.0, "shares": 457.59, "dd": 6.37, "z": "SAFE", "sha": "1af9eb50e999d60b"}, {"t": "JPM", "n": "JPMORGAN CHASE & CO", "s": "Financials & Alts", "b": "IG", "rtg": "AA+", "agy": "A", "px": 311.19, "tp": 268.37, "ebitda": 81416.0, "debt": 460160.0, "cash": 326271.0, "intExp": 81321.0, "shares": 2655.61, "dd": 8.63, "z": "N/A_FINANCIAL", "sha": "cb9599c25b218888"}, {"t": "GS", "n": "The Goldman Sachs Group, Inc.", "s": "Financials & Alts", "b": "IG", "rtg": "A", "agy": "BBB+", "px": 813.62, "tp": 623.8, "ebitda": 24034.0, "debt": 444816.0, "cash": 176767.0, "intExp": 66814.0, "shares": 288.43, "dd": 4.08, "z": "N/A_FINANCIAL", "sha": "909f35801ad00256"}, {"t": "BLK", "n": "BLACKROCK FINANCE, INC.", "s": "Financials & Alts", "b": "IG", "rtg": "A+", "agy": "AA-", "px": 1138.94, "tp": 736.45, "ebitda": 12002.0, "debt": 14985.0, "cash": 10228.0, "intExp": 292.0, "shares": 154.42, "dd": 10.0, "z": "N/A_FINANCIAL", "sha": "dc820b7be9e3ca3f"}, {"t": "BX", "n": "Blackstone Inc.", "s": "Financials & Alts", "b": "IG", "rtg": "AA-", "agy": "A+", "px": 115.26, "tp": 61.96, "ebitda": 7269.6, "debt": 13521.9, "cash": 3037.5, "intExp": 508.3, "shares": 751.12, "dd": 7.12, "z": "N/A_FINANCIAL", "sha": "68ee9e76a198a801"}, {"t": "COIN", "n": "Coinbase Global, Inc.", "s": "Financials & Alts", "b": "BB", "rtg": "BB-", "agy": "BB-", "px": 96.4, "tp": 47.71, "ebitda": 271.5, "debt": 5947.8, "cash": 8820.9, "intExp": 85.4, "shares": 223.73, "dd": 2.92, "z": "SAFE", "sha": "bc1210cee6155fbd"}, {"t": "WMT", "n": "Walmart Inc.", "s": "Consumer & Retail", "b": "IG", "rtg": "A+", "agy": "AA", "px": 124.61, "tp": 53.62, "ebitda": 44028.0, "debt": 82534.0, "cash": 13432.0, "intExp": 2318.0, "shares": 7918.47, "dd": 10.0, "z": "INSUFFICIENT_DATA", "sha": "24af31c2d3ff8471"}, {"t": "COST", "n": "COSTCO WHOLESALE CORP /NEW", "s": "Consumer & Retail", "b": "IG", "rtg": "AA-", "agy": "AA", "px": 1056.83, "tp": 679.52, "ebitda": 14359.0, "debt": 6161.0, "cash": 23198.0, "intExp": 145.0, "shares": 443.77, "dd": 10.0, "z": "SAFE", "sha": "cf54743af97e96c4"}, {"t": "WYNN", "n": "WYNN RESORTS, LIMITED", "s": "Consumer & Retail", "b": "B", "rtg": "B", "agy": "BB-", "px": 81.53, "tp": 26.16, "ebitda": 1739.0, "debt": 10734.2, "cash": 1642.2, "intExp": 625.6, "shares": 102.55, "dd": 4.49, "z": "DISTRESS", "sha": "cafd798d847ce49d"}, {"t": "M", "n": "Macy's, Inc.", "s": "Consumer & Retail", "b": "BB", "rtg": "BB-", "agy": "BB+", "px": 17.84, "tp": 23.43, "ebitda": 1354.0, "debt": 4997.0, "cash": 1220.0, "intExp": 139.0, "shares": 259.14, "dd": 3.41, "z": "INSUFFICIENT_DATA", "sha": "9cee3b4bff569af3"}, {"t": "KSS", "n": "KOHL\u2019S CORP", "s": "Consumer & Retail", "b": "CCC", "rtg": "CCC+", "agy": "B+", "px": 22.89, "tp": 7.91, "ebitda": 1324.0, "debt": 6336.0, "cash": 723.0, "intExp": 303.0, "shares": 110.97, "dd": 1.75, "z": "INSUFFICIENT_DATA", "sha": "2cc0ebe2898df142"}];
+  const byT=Object.fromEntries(DATA.map(x=>[x.t,x]));
+  const selT=document.getElementById('fh-tkr'), selS=document.getElementById('fh-sc');
+  const slHc=document.getElementById('fh-hc'), slM=document.getElementById('fh-m'), sl1=document.getElementById('fh-1l'), slB=document.getElementById('fh-bps');
+  let lastState={};
+  const PRESETS={BASE:[0,8.0,0],RATES_PLUS_150:[0,7.5,150],RECESSION_SHOCK:[20,6.5,200],REFI_CRUNCH:[12,7.0,250]};
+  function calc(){
+    const x=byT[selT.value]||DATA[0];
+    const hc=+slHc.value, mult=+slM.value, s1=+sl1.value/100, bps=+slB.value;
+    document.getElementById('fh-lbl-hc').textContent='-'+hc+'%';
+    document.getElementById('fh-lbl-m').textContent=mult.toFixed(1)+'x';
+    document.getElementById('fh-lbl-1l').textContent=Math.round(s1*100)+'%';
+    document.getElementById('fh-lbl-bps').textContent='+'+bps+' bps';
+    document.getElementById('fh-rpt-link').href=`/adam/coverage/reports/${x.t}_report.html`;
+    const sEbitda=Math.max(1,x.ebitda*(1-hc/100));
+    const netDebt=Math.max(0,x.debt-x.cash);
+    const lev=netDebt/sEbitda;
+    const sInt=x.intExp + (x.debt*0.35)*(bps/10000);
+    const cov=sEbitda/Math.max(1,sInt);
+    const breach=(lev>4.5||cov<2.0);
+    const ev=sEbitda*mult + x.cash;
+    const d1=x.debt*s1, d2=Math.max(0,x.debt-d1);
+    const r1=d1>0?Math.min(100,(ev/d1)*100):100;
+    const rem1=Math.max(0,ev-d1);
+    const r2=d2>0?Math.min(100,(rem1/d2)*100):100;
+    const eqStub=Math.max(0,ev-x.debt)/x.shares;
+    document.getElementById('fh-lev').textContent=lev.toFixed(2)+'x';
+    document.getElementById('fh-cov').textContent=cov.toFixed(2)+'x';
+    document.getElementById('fh-gate').textContent=breach?'BREACH':'PASS';
+    document.getElementById('fh-gate').style.color=breach?'#f87171':'#34d399';
+    document.getElementById('fh-r1').textContent=r1.toFixed(0)+'%';
+    document.getElementById('fh-r2').textContent=r2.toFixed(0)+'%';
+    document.getElementById('fh-eq').textContent='$'+eqStub.toFixed(2);
+    lastState={ticker:x.t,entity:x.n,scenario:selS.value,adamRating:x.rtg,agencySp:x.agy,haircutPct:hc,exitMultipleX:mult,rateShockBps:bps,stressedNetLevX:+lev.toFixed(2),stressedIntCovX:+cov.toFixed(2),covenantGate:breach?'BREACH':'PASS',firstLienRecPct:+r1.toFixed(1),unsecuredRecPct:+r2.toFixed(1),equityStubPrice:+eqStub.toFixed(2),sha256:x.sha};
+  }
+  selS.addEventListener('change',()=>{const p=PRESETS[selS.value];if(p){slHc.value=p[0];slM.value=p[1];slB.value=p[2];}calc();});
+  [selT,slHc,slM,sl1,slB].forEach(el=>el.addEventListener('input',calc));
+  calc();
+  document.getElementById('fh-handoff').addEventListener('click',()=>{
+    if(window.AdamHandoff) window.AdamHandoff.open({surface:'Fortress & Hunt Waterfall Sandbox ('+lastState.ticker+')',ticker:lastState.ticker,sha256:lastState.sha256,liveState:lastState,summaryLines:[
+      `Issuer: ${lastState.ticker} (${lastState.entity}) | ADAM ${lastState.adamRating} vs S&P ${lastState.agencySp}`,
+      `Scenario: ${lastState.scenario} (EBITDA -${lastState.haircutPct}%, Exit ${lastState.exitMultipleX}x, Rates +${lastState.rateShockBps}bp)`,
+      `Waterfall Output: Net Lev ${lastState.stressedNetLevX}x | Int Cov ${lastState.stressedIntCovX}x | Covenant ${lastState.covenantGate} | 1L Rec ${lastState.firstLienRecPct}% | Unsec Rec ${lastState.unsecuredRecPct}% | Equity Stub $${lastState.equityStubPrice}`
+    ]});
+  });
+})();</script>
+</body></html>

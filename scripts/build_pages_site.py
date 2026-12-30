@@ -341,11 +341,44 @@ def render_dossiers(repo: Path, out: Path, cartridge: dict) -> list[dict]:
     return rendered
 
 
+def _build_live_tape_html(repo: Path) -> str:
+    macro_path = repo / "data" / "market_snapshots" / "macro_latest.json"
+    if not macro_path.is_file():
+        return "<span><strong>ADAM OS</strong> v30.2 Deterministic PDIL Engine [LIVE_OBSERVED]</span>"
+    try:
+        ms = json.loads(macro_path.read_text(encoding="utf-8")).get("series", {})
+    except Exception:
+        return "<span><strong>ADAM OS</strong> v30.2 Deterministic PDIL Engine [LIVE_OBSERVED]</span>"
+    specs = [
+        ("US 10Y", "DGS10", "%", 1.0, 2),
+        ("SOFR", "SOFR", "%", 1.0, 2),
+        ("US 2Y", "DGS2", "%", 1.0, 2),
+        ("IG OAS", "BAMLC0A0CM", " bps", 100.0, 0),
+        ("BB OAS", "BAMLH0A1HYBB", " bps", 100.0, 0),
+        ("HY OAS", "BAMLH0A0HYM2", " bps", 100.0, 0),
+        ("CCC OAS", "BAMLH0A3HYC", " bps", 100.0, 0),
+        ("VIX", "VIXCLS", "", 1.0, 2),
+    ]
+    spans = []
+    for lbl, sid, unit, scale, digits in specs:
+        val = ms.get(sid, {}).get("value")
+        if val is None:
+            continue
+        obs = ms.get(sid, {}).get("observation_date", "")
+        spans.append(
+            f"<span><strong>{html.escape(lbl)}</strong> {float(val) * scale:.{digits}f}{html.escape(unit)} "
+            f"<em style=\"color:var(--adam-accent)\">[OBSERVED {html.escape(obs)}]</em></span>"
+        )
+    spans.append("<span><strong>COVERAGE</strong> 60 Issuers (IG 34 · BB 8 · B 7 · CCC 11) [PDIL v30.2]</span>")
+    return "".join(spans + spans)
+
+
 def render_launchpad(repo: Path, out: Path, *, epoch: int | None = None) -> None:
     tmpl = (repo / "scripts" / "templates" / "launchpad.html").read_text(encoding="utf-8")
     dt = datetime.fromtimestamp(epoch, tz=timezone.utc) if epoch is not None else datetime.now(timezone.utc)
     now = dt.strftime("%Y-%m-%d")
-    (out / "index.html").write_text(tmpl.replace("{{BUILD_DATE}}", now), encoding="utf-8")
+    rendered = tmpl.replace("{{BUILD_DATE}}", now).replace("{{LIVE_TAPE_HTML}}", _build_live_tape_html(repo))
+    (out / "index.html").write_text(rendered, encoding="utf-8")
 
 
 def _copy_legacy_secondary_page(repo: Path, out: Path, filename: str = "index_v30_1.html") -> bool:
@@ -729,6 +762,30 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
                 "featured": True,
             }
         )
+    if (out / "daily" / "index.html").is_file():
+        items.append(
+            {
+                "title": "ADAM Daily — Automated Institutional Morning Briefing",
+                "archetype": "dossier",
+                "category": "Daily Briefing",
+                "path": "daily/index.html",
+                "mtime": _mtime(out / "daily" / "index.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
+    if (out / "guide" / "index.html").is_file():
+        items.append(
+            {
+                "title": "ADAM OS v30.2 Field Guide, User Guide, Walkthrough & FAQ",
+                "archetype": "tutorial",
+                "category": "Field Guide & FAQ",
+                "path": "guide/index.html",
+                "mtime": _mtime(out / "guide" / "index.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
     if (out / "catalog" / "index.html").is_file():
         items.append(
             {
@@ -899,6 +956,8 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             "api/ratings_targets.json",
             "api/stress_matrix.json",
             "api/dislocations.json",
+            "api/daily_briefing.json",
+            "api/surface_classification.json",
             "api/pipeline_runs.json",
             ".well-known/agent.json",
             "llms.txt",
@@ -1086,8 +1145,12 @@ def generate_ag_ui_manifest(
             "ratingsTargets": "api/ratings_targets.json",
             "stressMatrix": "api/stress_matrix.json",
             "dislocations": "api/dislocations.json",
+            "dailyBriefing": "api/daily_briefing.json",
+            "surfaceClassification": "api/surface_classification.json",
             "pipelineRuns": "api/pipeline_runs.json",
             "coverageHub": "coverage/index.html",
+            "adamDaily": "daily/",
+            "fieldGuide": "guide/",
         },
         "featuredSurfaces": site_map.get("featured", {}),
     }
@@ -1098,7 +1161,7 @@ def generate_ag_ui_manifest(
     well_known.mkdir(parents=True, exist_ok=True)
     agent_card = {
         "schemaVersion": "1.0.0",
-        "name": "ADAM OS // v30.next",
+        "name": "ADAM OS // v30.2",
         "url": f"https://adamvangrover.github.io{BASE_PATH}",
         "protocols": ["ag-ui/1.0", "w3c-prov-o", "pdil-jsonlogic"],
         "capabilities": {
@@ -1113,8 +1176,12 @@ def generate_ag_ui_manifest(
             "ratingsTargets": f"{BASE_PATH}api/ratings_targets.json",
             "stressMatrix": f"{BASE_PATH}api/stress_matrix.json",
             "dislocations": f"{BASE_PATH}api/dislocations.json",
+            "dailyBriefing": f"{BASE_PATH}api/daily_briefing.json",
+            "surfaceClassification": f"{BASE_PATH}api/surface_classification.json",
             "pipelineRuns": f"{BASE_PATH}api/pipeline_runs.json",
             "coverageHub": f"{BASE_PATH}coverage/index.html",
+            "adamDaily": f"{BASE_PATH}daily/",
+            "fieldGuide": f"{BASE_PATH}guide/",
             "siteMap": f"{BASE_PATH}site_map.json",
             "evalTraces": f"{BASE_PATH}eval_traces.json",
             "llmsTxt": f"{BASE_PATH}llms.txt",
@@ -1134,6 +1201,8 @@ def generate_ag_ui_manifest(
         ("data/models/universe_summary.json", "ratings_targets.json"),
         ("data/models/stress_matrix.json", "stress_matrix.json"),
         ("data/models/dislocations.json", "dislocations.json"),
+        ("data/daily_briefing.json", "daily_briefing.json"),
+        ("data/surface_classification.json", "surface_classification.json"),
         ("data/pipeline_runs.json", "pipeline_runs.json"),
     ):
         src_f = repo / src_rel
@@ -1144,10 +1213,15 @@ def generate_ag_ui_manifest(
     llms_base = llms_src.read_text(encoding="utf-8").rstrip() if llms_src.is_file() else "# ADAM OS"
     pages_addendum = (
         "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
-        f"- Live 60-Issuer IG–CCC Coverage, Reports (Interactive Sliders), 8-Slide IC Decks & Targets: `{BASE_PATH}coverage/`\n"
+        f"- Live 60-Issuer IG–CCC Coverage, Reports (Interactive Sliders & Handoff), 8-Slide IC Decks & Targets: `{BASE_PATH}coverage/`\n"
+        f"- Live Fortress & Hunt Credit Waterfall Terminal: `{BASE_PATH}fortress-hunt/`\n"
+        f"- Live Market Mayhem Macro & Dislocation Desk: `{BASE_PATH}market-mayhem/`\n"
+        f"- Live ADAM Daily Morning Briefing: `{BASE_PATH}daily/` (`{BASE_PATH}api/daily_briefing.json`)\n"
+        f"- Unified Field Guide, User Guide, Walkthrough & FAQ: `{BASE_PATH}guide/`\n"
         f"- Live Ratings & Target Prices API JSON: `{BASE_PATH}api/ratings_targets.json`\n"
         f"- Live 4-Scenario Macro & Credit Stress Matrix API JSON: `{BASE_PATH}api/stress_matrix.json`\n"
         f"- Live Credit-vs-Equity Dislocation Scanner API JSON: `{BASE_PATH}api/dislocations.json`\n"
+        f"- Surface Provenance & Lifecycle Classification Audit JSON: `{BASE_PATH}api/surface_classification.json`\n"
         f"- Live Pipeline Run Ledger & Process Inspector: `{BASE_PATH}coverage/process.html` (`{BASE_PATH}api/pipeline_runs.json`)\n"
         f"- Unified Hot-Load Capability Manifest (Path A): `{BASE_PATH}adam.manifest.json`\n"
         f"- Canonical Eval & Benchmark Registry: `{BASE_PATH}api/evals_registry.json`\n"
@@ -1356,7 +1430,7 @@ def build(
 
     # Mirror public/market-mayhem, public/fortress-hunt, and shared root assets into out/
     # Note: public/market-mayhem takes precedence over root market-mayhem/ on filename collisions.
-    for sub in ("market-mayhem", "fortress-hunt", "outlook-2027", "tutorials"):
+    for sub in ("market-mayhem", "fortress-hunt", "outlook-2027", "tutorials", "daily", "guide"):
         _copy_tree(repo / "public" / sub, out_r / sub)
         _rebase_mirrored_public_subdir(out_r, sub)
 

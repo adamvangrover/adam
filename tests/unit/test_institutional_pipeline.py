@@ -127,3 +127,32 @@ def test_stage3_deliverables_sliders_8slide_decks_and_5stage_ledger():
 
     runs = json.loads((REPO / "data" / "pipeline_runs.json").read_text(encoding="utf-8"))
     assert len(runs["latest"]["stages"]) == 5
+
+
+def test_stage3b_flagship_desks_handoff_and_surface_classification():
+    for rel in (
+        "public/fortress-hunt/index.html",
+        "public/market-mayhem/index.html",
+        "public/daily/index.html",
+        "public/guide/index.html",
+        "data/daily_briefing.json",
+        "data/surface_classification.json",
+        "docs/FIELD_GUIDE.md",
+        "docs/SURFACE_AUDIT_AND_LIFECYCLE.md",
+        "shared/ui/adam_handoff.js",
+    ):
+        assert (REPO / rel).is_file(), f"Missing v30.2 artifact: {rel}"
+
+    shell_js = (REPO / "shared" / "ui" / "adam_shell.js").read_text(encoding="utf-8")
+    for nav_lbl in ("Coverage (60)", "Fortress & Hunt", "Market Mayhem", "ADAM Daily", "Workstation", "Guide & FAQ", "Directory", "Catalog", "Handoff ↗"):
+        assert nav_lbl in shell_js, f"Unified shell missing nav item: {nav_lbl}"
+
+    cls = json.loads((REPO / "data" / "surface_classification.json").read_text(encoding="utf-8"))
+    assert cls["total_html_surfaces"] >= 1000
+    assert cls["tier_counts"].get("CANONICAL_v30_2", 0) >= 140
+    assert cls["canonical_external_cdn_violations"] == []
+
+    daily = json.loads((REPO / "data" / "daily_briefing.json").read_text(encoding="utf-8"))
+    assert daily["issuer_count"] >= 60
+    assert len(daily["top_gainers"]) >= 5 and len(daily["top_decliners"]) >= 5
+

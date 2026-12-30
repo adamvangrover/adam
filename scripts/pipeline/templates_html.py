@@ -168,7 +168,11 @@ def render_interactive_sandbox(model: dict[str, Any]) -> str:
   <div class="card" id="adam-sandbox" data-px="{px:.4f}" data-tp="{base_tp:.4f}" data-wacc="{base_wacc:.2f}" data-g="{base_g:.2f}" data-mult="{base_mult:.2f}" data-rtg="{esc(base_rtg)}">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <h2 style="margin:0;border:none;padding:0">Interactive Analyst Sensitivity Sandbox (Live Client-Side)</h2>
-      <button class="btn" type="button" id="sb-reset">Reset to Base Model</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" type="button" onclick="window.AdamHandoff&&window.AdamHandoff.open()">Handoff Live Slider State ↗</button>
+        <a class="btn" href="/adam/fortress-hunt/">Waterfall Simulator</a>
+        <button class="btn" type="button" id="sb-reset">Reset to Base Model</button>
+      </div>
     </div>
     <p class="sub" style="margin-top:6px">Stress WACC, near-term growth, exit multiple, and qualitative credit notches in real time. All math executes locally in your browser.</p>
     <div class="sandbox-grid">

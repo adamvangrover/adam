@@ -1,6 +1,9 @@
-/* ADAM OS Shared Shell (Vanilla ES6, Zero External Dependencies, XSS-Safe DOM APIs)
- * Renders sticky top bar with inline //A: emblem, breadcrumbs, theme switcher,
- * and Cmd+K / Ctrl+K command palette reading ./site_map.json (or BASE + "site_map.json").
+/* ADAM OS Unified Institutional Shell (Vanilla ES6, Zero External Dependencies, XSS-Safe DOM APIs)
+ * Renders the single canonical top navigation spine (including Coverage 60, Fortress & Hunt,
+ * Market Mayhem, ADAM Daily, Workstation, Showcase, Field Guide & FAQ, Directory, and Catalog),
+ * breadcrumbs, theme switcher, Offline-to-Live Handoff trigger, automatic Historical/Experimental
+ * provenance banners (from api/surface_classification.json), and universal Cmd+K search across
+ * both site_map.json surfaces AND all 60 live coverage tickers.
  */
 (() => {
   "use strict";
@@ -22,11 +25,7 @@
   function applyTheme(theme) {
     const t = theme === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", t);
-    try {
-      localStorage.setItem(THEME_KEY, t);
-    } catch (_) {
-      // ignore storage errors in restricted contexts
-    }
+    try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
     const btn = document.getElementById("adam-theme-toggle");
     if (btn) {
       btn.textContent = t === "dark" ? "Theme: Obsidian" : "Theme: Editorial";
@@ -38,9 +37,7 @@
     try {
       const saved = localStorage.getItem(THEME_KEY);
       if (saved === "light" || saved === "dark") return saved;
-    } catch (_) {
-      // ignore
-    }
+    } catch (_) {}
     return document.documentElement.getAttribute("data-theme") || "dark";
   }
 
@@ -85,12 +82,12 @@
 
     const baseNorm = normalizeBase(BASE);
     const pathname = window.location ? window.location.pathname : "";
-    let rel = pathname.startsWith(baseNorm) ? pathname.slice(baseNorm.length) : pathname.replace(/^\/+/, "");
+    const rel = pathname.startsWith(baseNorm) ? pathname.slice(baseNorm.length) : pathname.replace(/^\/+/, "");
     const segments = rel.split("/").filter(Boolean);
 
     const homeLink = document.createElement("a");
     homeLink.href = resolvePath("");
-    homeLink.textContent = "ADAM";
+    homeLink.textContent = "ADAM v30.2";
     nav.appendChild(homeLink);
 
     let acc = "";
@@ -116,22 +113,32 @@
     return nav;
   }
 
-  async function loadSiteMap() {
+  async function loadSearchItems() {
     if (cachedItems) return cachedItems;
-    const candidates = [resolvePath("site_map.json"), "./site_map.json"];
-    for (const url of candidates) {
-      try {
-        const res = await fetch(url, { credentials: "same-origin" });
-        if (res.ok) {
-          const data = await res.json();
-          cachedItems = Array.isArray(data.items) ? data.items : [];
-          return cachedItems;
-        }
-      } catch (_) {
-        // try next candidate
-      }
+    const out = [];
+    const seen = new Set();
+    const push = (item) => {
+      if (!item || !item.path || seen.has(item.path)) return;
+      seen.add(item.path);
+      out.push(item);
+    };
+    const [smRes, rtRes] = await Promise.all([
+      fetch(resolvePath("site_map.json"), { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(resolvePath("api/ratings_targets.json"), { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    if (rtRes && Array.isArray(rtRes.issuers)) {
+      rtRes.issuers.forEach((iss) => {
+        push({
+          title: `${iss.ticker} — ${iss.entity_name} (${iss.shadow_rating} · TP $${iss.target_price})`,
+          path: iss.report_path || `coverage/reports/${iss.ticker}_report.html`,
+          category: `ISSUER · ${iss.credit_bucket} · ${iss.sector}`,
+        });
+      });
     }
-    cachedItems = [];
+    if (smRes && Array.isArray(smRes.items)) {
+      smRes.items.forEach(push);
+    }
+    cachedItems = out;
     return cachedItems;
   }
 
@@ -142,12 +149,12 @@
       if (!q) return true;
       const hay = `${it.title || ""} ${it.path || ""} ${it.category || ""} ${it.series || ""}`.toLowerCase();
       return hay.includes(q);
-    }).slice(0, 20);
+    }).slice(0, 24);
 
     if (!matches.length) {
       const li = document.createElement("li");
       li.className = "adam-cmdk-item";
-      li.textContent = "No matching surfaces found.";
+      li.textContent = "No matching surfaces or issuers found.";
       listEl.appendChild(li);
       return;
     }
@@ -169,6 +176,47 @@
       li.appendChild(a);
       listEl.appendChild(li);
     });
+  }
+
+  function openHandoff() {
+    if (window.AdamHandoff && typeof window.AdamHandoff.open === "function") {
+      window.AdamHandoff.open();
+      return;
+    }
+    const sc = document.createElement("script");
+    sc.src = resolvePath("shared/ui/adam_handoff.js");
+    sc.onload = () => { if (window.AdamHandoff) window.AdamHandoff.open(); };
+    document.head.appendChild(sc);
+  }
+
+  async function maybeMountProvenanceBanner(headerEl) {
+    try {
+      const baseNorm = normalizeBase(BASE);
+      const pathname = window.location ? window.location.pathname : "";
+      const rel = pathname.startsWith(baseNorm) ? pathname.slice(baseNorm.length) : pathname.replace(/^\/+/, "");
+      if (!rel || rel === "index.html") return;
+      const res = await fetch(resolvePath("api/surface_classification.json"), { credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const hit = data && data.banner_lookup && (data.banner_lookup[rel] || data.banner_lookup[`showcase/${rel}`]);
+      if (!hit) return;
+
+      const bar = document.createElement("div");
+      bar.setAttribute("role", "status");
+      bar.style.cssText = "background:rgba(245,158,11,.13);border-bottom:1px solid rgba(245,158,11,.45);color:#fde68a;padding:6px 16px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between";
+      const msg = document.createElement("span");
+      const badge = hit.tier === "EXPERIMENTAL_LAB_HISTORICAL" ? "EXPERIMENTAL PROTOTYPE ARCHIVE" : "HISTORICAL ARCHIVE";
+      msg.textContent = `${badge} · Re-classified Era: ${hit.era} (${hit.date}) — Preserved for provenance & learning.`;
+      bar.appendChild(msg);
+      if (hit.successor && hit.successor.url) {
+        const a = document.createElement("a");
+        a.href = hit.successor.url;
+        a.textContent = `Open Live v30.2: ${hit.successor.label} →`;
+        a.style.cssText = "color:#38bdf8;font-weight:700;text-decoration:underline;white-space:nowrap";
+        bar.appendChild(a);
+      }
+      headerEl.insertAdjacentElement("afterend", bar);
+    } catch (_) {}
   }
 
   function mountShell() {
@@ -197,10 +245,15 @@
 
     const links = [
       ["Launchpad", ""],
+      ["Coverage (60)", "coverage/index.html"],
+      ["Fortress & Hunt", "fortress-hunt/"],
+      ["Market Mayhem", "market-mayhem/"],
+      ["ADAM Daily", "daily/"],
+      ["Workstation", "workstation/index.html"],
+      ["Showcase", "showcase/"],
+      ["Guide & FAQ", "guide/"],
       ["Directory", "directory/"],
       ["Catalog", "catalog/"],
-      ["Market Mayhem", "market-mayhem/"],
-      ["Fortress & Hunt", "fortress-hunt/"],
     ];
     links.forEach(([label, rel]) => {
       const a = document.createElement("a");
@@ -213,8 +266,17 @@
     cmdBtn.type = "button";
     cmdBtn.id = "adam-cmdk-trigger";
     cmdBtn.className = "adam-btn adam-btn-primary";
-    cmdBtn.textContent = "⌘K Search";
+    cmdBtn.textContent = "⌘K";
     nav.appendChild(cmdBtn);
+
+    const handoffBtn = document.createElement("button");
+    handoffBtn.type = "button";
+    handoffBtn.id = "adam-handoff-trigger";
+    handoffBtn.className = "adam-btn";
+    handoffBtn.textContent = "Handoff ↗";
+    handoffBtn.title = "Open Offline Sandbox → Live Prompt / Gateway / MCP Handoff";
+    handoffBtn.addEventListener("click", openHandoff);
+    nav.appendChild(handoffBtn);
 
     const themeBtn = document.createElement("button");
     themeBtn.type = "button";
@@ -237,7 +299,9 @@
       document.body.insertBefore(header, document.body.firstChild);
     }
 
-    // Build Cmd+K Palette overlay
+    maybeMountProvenanceBanner(header);
+
+    // Build Cmd+K Palette overlay (searches surfaces + all 60 live issuers)
     const backdrop = document.createElement("div");
     backdrop.id = "adam-shell-cmdk";
     backdrop.className = "adam-cmdk-backdrop";
@@ -252,8 +316,8 @@
     input.type = "search";
     input.id = "adam-shell-cmdk-input";
     input.className = "adam-cmdk-input";
-    input.placeholder = "Search ADAM surfaces (site_map.json)...";
-    input.setAttribute("aria-label", "Search ADAM surfaces");
+    input.placeholder = "Search 60 issuers (AAPL, CHTR, CYH...) or any ADAM surface...";
+    input.setAttribute("aria-label", "Search ADAM surfaces and issuers");
 
     const listEl = document.createElement("ul");
     listEl.className = "adam-cmdk-list";
@@ -266,7 +330,7 @@
     async function openPalette() {
       backdrop.classList.add("open");
       input.value = "";
-      const items = await loadSiteMap();
+      const items = await loadSearchItems();
       renderPaletteResults(listEl, items, "");
       input.focus();
     }
@@ -276,31 +340,21 @@
     }
 
     cmdBtn.addEventListener("click", openPalette);
-    backdrop.addEventListener("click", (ev) => {
-      if (ev.target === backdrop) closePalette();
-    });
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closePalette(); });
     input.addEventListener("input", async () => {
-      const items = await loadSiteMap();
+      const items = await loadSearchItems();
       renderPaletteResults(listEl, items, input.value);
     });
-    document.addEventListener("keydown", (ev) => {
-      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
-        ev.preventDefault();
-        if (backdrop.classList.contains("open")) closePalette();
-        else openPalette();
-      } else if (ev.key === "Escape" && backdrop.classList.contains("open")) {
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (document.getElementById("overlay-cmdk")) return;
+        e.preventDefault();
+        openPalette();
+      } else if (e.key === "Escape" && backdrop.classList.contains("open")) {
         closePalette();
       }
     });
   }
-
-  window.AdamShell = {
-    BASE: normalizeBase(BASE),
-    resolvePath,
-    applyTheme,
-    loadSiteMap,
-    mountShell,
-  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountShell);

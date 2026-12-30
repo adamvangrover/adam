@@ -17,16 +17,19 @@
   ];
 
   const CANONICAL_NAV = [
-    { label: "Overview", path: "showcase/index.html", alt: "index.html" },
-    { label: "Architecture", path: "architecture.html" },
-    { label: "Domains", path: "domains.html" },
-    { label: "Benchmarks", path: "benchmarks.html" },
-    { label: "Pipeline", path: "pipeline.html" },
-    { label: "Governance", path: "governance.html" },
-    { label: "Workflows", path: "workflows.html" },
-    { label: "Publications", path: "publications.html" },
+    { label: "Launchpad", path: "index.html" },
+    { label: "Coverage (60)", path: "coverage/index.html" },
+    { label: "Fortress & Hunt", path: "fortress-hunt/" },
+    { label: "Market Mayhem", path: "market-mayhem/" },
+    { label: "ADAM Daily", path: "daily/" },
+    { label: "Workstation", path: "workstation/index.html" },
+    { label: "Showcase", path: "showcase/index.html" },
     { label: "Console", path: "console.html" },
-    { label: "Quickstart", path: "quickstart.html" },
+    { label: "Publications", path: "publications.html" },
+    { label: "Governance", path: "governance.html" },
+    { label: "Guide & FAQ", path: "guide/" },
+    { label: "Directory", path: "directory/" },
+    { label: "Catalog", path: "catalog/" },
   ];
 
   function detectBasePath() {

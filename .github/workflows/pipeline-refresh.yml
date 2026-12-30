@@ -65,6 +65,11 @@ jobs:
       - name: Stage 3 — Generate 60 reports (sliders), 8-slide IC decks, Stress Outlook & Run Ledger
         run: python3 scripts/pipeline/generate_artifacts.py
 
+      - name: Stage 3B — Refresh surface classification & live Fortress/Mayhem/Daily/Guide desks
+        run: |
+          python3 scripts/classify_site_surfaces.py
+          python3 scripts/pipeline/generate_flagship_desks.py
+
       - name: Verify institutional pipeline contract tests
         env:
           PYTHONPATH: .
@@ -74,7 +79,10 @@ jobs:
         id: commit
         run: |
           git add data/fundamentals data/market_snapshots data/intel data/models data/pipeline_runs.json \
-            reports/coverage state/ratings_targets.jsonl state/pipeline_runs.jsonl
+            data/daily_briefing.json data/surface_classification.json \
+            reports/coverage public/fortress-hunt public/market-mayhem public/daily public/guide \
+            docs/FIELD_GUIDE.md docs/SURFACE_AUDIT_AND_LIFECYCLE.md \
+            state/ratings_targets.jsonl state/pipeline_runs.jsonl
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
