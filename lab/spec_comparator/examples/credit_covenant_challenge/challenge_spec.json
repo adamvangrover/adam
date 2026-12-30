@@ -1,0 +1,25 @@
+{
+  "materiality_tier": 2,
+  "spec_sha256": "a836790f9ef91323e1729b80ea74e370e2f31a486f3af1fbdd32a700811782c3",
+  "spec_version": "adam.credit_covenant_challenge.v1",
+  "targets": [
+    {
+      "description": "Total Net Leverage Ratio (Debt - Unrestricted Cash) / Consolidated EBITDA <= 4.50x.",
+      "expected_output_type": "boolean",
+      "signature_hash": "94e96d79e187f6070e26709b1ebcb8c4a74317ee0b8dc806e20593ef3536bbcd",
+      "target_id": "leverage_ratio_cap"
+    },
+    {
+      "description": "Available Restricted Payment builder basket (50% CNI + starter basket - prior usage), gated by no EOD and pro forma leverage <= 4.00x.",
+      "expected_output_type": "number",
+      "signature_hash": "3936217bce899d9ec10cd2f64f45fe3b19ddf673bf795d8c4bbc7e6be50c6a6d",
+      "target_id": "restricted_payment_basket"
+    },
+    {
+      "description": "J.Crew/Serta-style guard rejecting transfer of Material IP to Unrestricted Subsidiaries or transfers exceeding the basket cap.",
+      "expected_output_type": "boolean",
+      "signature_hash": "f5d5066635c534d053bceb7387730cf6fbcf01b6f1d5986c35ca97b6dad1bce8",
+      "target_id": "unrestricted_sub_dropdown_guard"
+    }
+  ]
+}
