@@ -181,3 +181,35 @@ def test_stage3b_3c_flagship_desks_analytics_hubs_skins_and_surface_classificati
     assert daily["cadence"] == "DAILY"
     assert len(daily["top_gainers"]) >= 5 and len(daily["top_decliners"]) >= 5
 
+
+def test_dc_leases_mw_workstation_122_and_empirical_scorecards():
+    # 1. Live SEC EDGAR ASC 842 leases, uncommenced DC commitments & 10-K MW capacity
+    dc_fil = json.loads((REPO / "data" / "intel" / "datacenter_filings_latest.json").read_text(encoding="utf-8"))
+    assert dc_fil["xbrl_leases_observed"] >= 40
+    assert dc_fil["uncommenced_leases_observed"] >= 5
+    assert dc_fil["power_capacity_mw_observed"] >= 6
+
+    dc_mon = json.loads((REPO / "data" / "models" / "datacenter_monitor.json").read_text(encoding="utf-8"))
+    assert dc_mon["xbrl_leases_observed_count"] >= 35
+    assert dc_mon["total_on_bs_leases_usd_b"] >= 200.0
+    assert dc_mon["total_uncommenced_leases_usd_b"] >= 200.0
+    assert dc_mon["total_disclosed_power_gw"] >= 100.0
+    dc_html = (REPO / "public" / "datacenter" / "index.html").read_text(encoding="utf-8")
+    assert "OBSERVED_10K_EXCERPT" in dc_html and "Lease-Adj Lev" in dc_html
+
+    # 2. Workstation preloaded shards upgraded to full 122-issuer universe (+ BLTC & SYNTH_TMT_01)
+    ws_manifest = json.loads((REPO / "workstation" / "shards" / "manifest.json").read_text(encoding="utf-8"))
+    corp_entry = next(s for s in ws_manifest["shards"] if s["shard_id"] == "shard_corporates_credit")
+    assert corp_entry["record_count"] >= 122
+
+    # 3. Empirical PDIL 122-issuer calibration & deterministic fixture scorecard
+    sc = json.loads((REPO / "evals" / "scorecards" / "pdil_v30_3_empirical.json").read_text(encoding="utf-8"))
+    assert sc["epistemic"] == "EMPIRICAL_MEASURED"
+    assert sc["coverage_metrics"]["issuers_evaluated"] >= 120
+    assert sc["coverage_metrics"]["layer0_pass_rate_pct"] == 100.0
+    assert sc["deterministic_fixture_suite"]["pass_rate_pct"] == 100.0
+    assert sc["deterministic_fixture_suite"]["registry_policy_audit"]["cross_family_verifier_enforced"] is True
+    assert sc["deterministic_fixture_suite"]["registry_policy_audit"]["gpt_6_1_astra_quarantined"] is True
+    assert len(sc["scorecard_sha256"]) == 64
+
+

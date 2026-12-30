@@ -42,11 +42,65 @@
       </div>
     </section>
 
+    <section class="afos-section" id="empirical-scorecards" aria-label="Empirical Measured Model and PDIL Calibration Scorecards">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">LIVE EMPIRICAL LEDGER · evals/scorecards/pdil_v30_3_empirical.json · ZERO FABRICATION</div>
+          <h2>Empirical Measured Scorecards <span class="badge badge-pass" style="vertical-align:middle;">EMPIRICAL_MEASURED</span></h2>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+          <a class="btn btn-sm" href="/adam/data/empirical_scorecards.json">Raw Scorecard JSON -&gt;</a>
+          <a class="btn btn-sm" href="/adam/coverage/index.html">122-Issuer Live Models -&gt;</a>
+        </div>
+      </div>
+      <div class="kpi-strip" style="margin-bottom:1rem;">
+        <div class="kpi-cell"><div class="kpi-label">Issuers Evaluated</div><div class="kpi-value" id="emp-issuers">—</div><div class="kpi-sub" id="emp-l0">Layer 0 PASS —</div></div>
+        <div class="kpi-cell"><div class="kpi-label">ADAM MAE vs S&amp;P</div><div class="kpi-value" id="emp-mae">—</div><div class="kpi-sub" id="emp-merton">vs Merton —</div></div>
+        <div class="kpi-cell"><div class="kpi-label">4-Bucket Credit Acc</div><div class="kpi-value" id="emp-bucket">—</div><div class="kpi-sub" id="emp-w2">±2 Notches —</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Deterministic Fixtures</div><div class="kpi-value" id="emp-fix">—</div><div class="kpi-sub">Smoke + Claude 5.6 Pack</div></div>
+        <div class="kpi-cell"><div class="kpi-label">Scorecard SHA-256</div><div class="kpi-value mono" style="font-size:0.95rem;" id="emp-sha">—</div><div class="kpi-sub" id="emp-ts">Attested Run</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div class="svg-frame">
+          <div class="mono" style="font-size:0.72rem;color:var(--afos-muted);margin-bottom:0.45rem;">MEASURED NOTCH ERROR HISTOGRAM (ADAM SHADOW RATING − S&amp;P AGENCY BENCHMARK · 122 ISSUERS)</div>
+          <svg id="emp-hist-svg" viewBox="0 0 560 220" role="img" aria-label="Notch Error Distribution vs S&amp;P"></svg>
+        </div>
+        <div class="panel" style="margin:0;">
+          <div class="afos-eyebrow">4-BUCKET CONFUSION MATRIX (S&amp;P ROWS × ADAM COLUMNS)</div>
+          <h3 style="margin-top:0.15rem;">IG / BB / B / CCC Regime Alignment</h3>
+          <div class="table-wrap" style="margin-top:0.5rem;">
+            <table class="afos-table">
+              <thead><tr><th>S&amp;P \ ADAM</th><th class="num">IG</th><th class="num">BB</th><th class="num">B</th><th class="num">CCC</th></tr></thead>
+              <tbody id="emp-conf-tbody"></tbody>
+            </table>
+          </div>
+          <p id="emp-val-note" class="mono" style="font-size:0.72rem;color:var(--afos-muted);margin:0.65rem 0 0;"></p>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
+          <div>
+            <div class="afos-eyebrow">PLUGGABLE LIVE-LLM ADAMBENCH CLI · BRING YOUR OWN API KEY OR LOCAL OLLAMA</div>
+            <h3 style="margin:0;">Run &amp; Attest Your Own Live Frontier or Local SLM Scorecard (+ SFT/DPO Export)</h3>
+          </div>
+          <span class="badge badge-core">scripts/evals/run_adambench.py</span>
+        </div>
+        <pre class="code-block" style="margin:0.4rem 0 0;font-size:0.76rem;overflow-x:auto;"># 1. Zero-key deterministic 122-issuer PDIL calibration + fixture verification:
+python3 scripts/evals/run_adambench.py --mode pdil-calibration
+
+# 2. Run a live LLM or local Ollama model, write SHA-256 scorecard &amp; export SFT/DPO traces:
+python3 scripts/evals/run_adambench.py --mode live-llm \
+  --provider anthropic|openai|google|openrouter|ollama --model &lt;model-id&gt; \
+  --suite evals/fixtures/adam_v1_smoke.jsonl \
+  --export-sft runs/sft_traces.jsonl --export-dpo runs/dpo_pairs.jsonl</pre>
+      </div>
+    </section>
+
     <section class="afos-section" aria-label="Interactive Quality vs Cost and Quality vs Latency Pareto Frontiers">
       <div class="afos-section-head">
         <div>
           <div class="afos-eyebrow">INTERACTIVE DUAL PARETO FRONTIER · FILTER BY TASK DOMAIN &amp; CLICK ANY DOT</div>
-          <h2>Quality vs. Cost ($/1M) &amp; Quality vs. Latency (P50 Sec)</h2>
+          <h2>Quality vs. Cost ($/1M) &amp; Quality vs. Latency (P50 Sec) <span class="badge badge-hold" style="vertical-align:middle;">REGISTRY_ESTIMATE</span></h2>
         </div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
           <select id="bm-domain-filter" aria-label="Filter AdamBench task domain">
@@ -105,6 +159,7 @@
               <th class="num">Acc / $</th>
               <th>MNPI VPC</th>
               <th>Excluded Verifier</th>
+              <th>Epistemic</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -318,6 +373,7 @@
             { t: m.accuracy_per_dollar != null ? `${m.accuracy_per_dollar}` : "—", cls: "num" },
             { t: m.mnpi_vpc_eligible ? "YES (VPC)" : "NO", cls: "mono" },
             { t: m.verifier_exclude_family || m.family, cls: "mono" },
+            { t: m.epistemic || "REGISTRY_ESTIMATE", cls: "mono" },
             { t: m.status || "active", cls: "mono" },
           ];
           cols.forEach((c) => {
@@ -332,11 +388,83 @@
             layer: `Tier ${m.tier || "N/A"}`,
             maturity: m.status === "active" ? "CORE" : "BETA",
             repoPath: "evals/model_registry.yaml",
-            summary: m.notes || "Multi-family benchmark model entry.",
+            summary: `[${m.epistemic || "REGISTRY_ESTIMATE"}] ${m.notes || "Multi-family benchmark model entry."}`,
             payload: m,
           }));
           tbody.appendChild(tr);
         });
+      }
+
+      function renderEmpirical(empData) {
+        const sc = empData?.pdil_calibration;
+        if (!sc) return;
+        const cm = sc.coverage_metrics || {};
+        const rc = sc.rating_calibration_vs_sp || {};
+        const fx = sc.deterministic_fixture_suite || {};
+        const vl = sc.valuation_vs_street_consensus || {};
+        const dc = sc.datacenter_sec_edgar_audit || {};
+
+        document.getElementById("emp-issuers").textContent = String(cm.issuers_evaluated || 0);
+        document.getElementById("emp-l0").textContent = `Layer 0 PASS ${cm.layer0_pass_rate_pct || 0}% · PROV ${cm.prov_sha256_integrity_pct || 0}%`;
+        document.getElementById("emp-mae").textContent = `${rc.adam_mae_notches ?? "—"}n`;
+        document.getElementById("emp-merton").textContent = `vs Merton ${rc.merton_standalone_mae_notches ?? "—"}n (${rc.mae_improvement_vs_merton_notches > 0 ? "-" : "+"}${Math.abs(rc.mae_improvement_vs_merton_notches || 0)}n)`;
+        document.getElementById("emp-bucket").textContent = `${rc.bucket_4_accuracy_pct ?? "—"}%`;
+        document.getElementById("emp-w2").textContent = `±2 Notches ${rc.within_2_notches_pct ?? "—"}% · ±1n ${rc.within_1_notch_pct ?? "—"}%`;
+        document.getElementById("emp-fix").textContent = `${fx.cases_passed ?? 0}/${fx.cases_total ?? 0}`;
+        document.getElementById("emp-sha").textContent = String(sc.scorecard_sha256 || "").slice(0, 14) + "…";
+        document.getElementById("emp-ts").textContent = `Measured ${String(sc.measured_at || "").slice(0, 10)} · $0.00`;
+
+        // Draw inline SVG Notch Error Histogram
+        const histSvg = document.getElementById("emp-hist-svg");
+        const bins = Array.isArray(rc.notch_error_histogram) ? rc.notch_error_histogram : [];
+        if (histSvg && bins.length) {
+          while (histSvg.firstChild) histSvg.removeChild(histSvg.firstChild);
+          const maxC = Math.max(1, ...bins.map((b) => b.count || 0));
+          const x0 = 26, yBase = 178, barW = 46, gap = 12, maxH = 135;
+          histSvg.appendChild(sEl("line", { x1: 18, y1: yBase, x2: 544, y2: yBase, stroke: "var(--afos-border-strong)", "stroke-width": 1.2 }));
+          bins.forEach((b, i) => {
+            const h = Math.max(4, ((b.count || 0) / maxC) * maxH);
+            const x = x0 + i * (barW + gap);
+            const y = yBase - h;
+            const isClose = ["-2", "-1", "0", "+1", "+2"].includes(b.bin);
+            const fill = b.bin === "0" ? "var(--afos-emerald)" : (isClose ? "var(--afos-gold)" : "var(--afos-amber)");
+            histSvg.appendChild(sEl("rect", { x, y, width: barW, height: h, rx: 4, fill, opacity: isClose ? "0.88" : "0.62" }));
+            histSvg.appendChild(sEl("text", { x: x + barW / 2, y: y - 6, "text-anchor": "middle", fill: "var(--afos-text)", "font-family": "JetBrains Mono,monospace", "font-size": 10.5 }, String(b.count || 0)));
+            histSvg.appendChild(sEl("text", { x: x + barW / 2, y: yBase + 16, "text-anchor": "middle", fill: "var(--afos-muted)", "font-family": "JetBrains Mono,monospace", "font-size": 10 }, b.bin));
+          });
+          histSvg.appendChild(sEl("text", { x: 280, y: 212, "text-anchor": "middle", fill: "var(--afos-muted)", "font-family": "JetBrains Mono,monospace", "font-size": 9.5 }, "Negative = ADAM Tighter than S&P  |  0 = Exact Match  |  Positive = ADAM More Conservative"));
+        }
+
+        // Render 4-Bucket Confusion Matrix
+        const confBody = document.getElementById("emp-conf-tbody");
+        const conf = rc.confusion_matrix_sp_rows_vs_adam_cols || {};
+        if (confBody) {
+          while (confBody.firstChild) confBody.removeChild(confBody.firstChild);
+          ["IG", "BB", "B", "CCC"].forEach((spB) => {
+            const tr = document.createElement("tr");
+            const th = document.createElement("td");
+            th.className = "mono";
+            th.textContent = `S&P ${spB}`;
+            tr.appendChild(th);
+            ["IG", "BB", "B", "CCC"].forEach((adB) => {
+              const td = document.createElement("td");
+              td.className = "num mono";
+              const val = (conf[spB] && conf[spB][adB]) || 0;
+              td.textContent = String(val);
+              if (spB === adB) {
+                td.style.fontWeight = "700";
+                td.style.color = "var(--afos-emerald)";
+              }
+              tr.appendChild(td);
+            });
+            confBody.appendChild(tr);
+          });
+        }
+
+        const valNote = document.getElementById("emp-val-note");
+        if (valNote) {
+          valNote.textContent = `Valuation vs Street (${vl.issuers_with_street_target || 0} names): median ${vl.median_delta_pct ?? "—"}% | Dir. agreement ${vl.directional_agreement_pct ?? "—"}% | SEC DC Audit: ${dc.xbrl_leases_observed || 0}/${dc.monitored_issuers || 0} XBRL leases ($${dc.total_on_bs_leases_usd_b || 0}B on-BS, $${dc.total_uncommenced_leases_usd_b || 0}B uncommenced, ${dc.total_disclosed_power_gw || 0} GW).`;
+        }
       }
 
       function renderPrompts() {
@@ -429,12 +557,17 @@
       prSearch.addEventListener("input", renderPrompts);
       prGov.addEventListener("change", renderPrompts);
 
+      fetch(window.AFOS.url("data/empirical_scorecards.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((empData) => { if (empData) renderEmpirical(empData); })
+        .catch(() => {});
+
       fetch(window.AFOS.url("data/benchmarks_summary.json"))
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           models = Array.isArray(data?.models) ? data.models : [];
           if (metaEl) {
-            metaEl.textContent = `Registry v${data?.registry_version || "2026-12-27"} · ${models.length} models · ${data?.eval_suite_cases || 240} suite cases (${data?.smoke_fixtures || 6} smoke pinned) · Click any dot or row for full telemetry.`;
+            metaEl.textContent = `Registry v${data?.registry_version || "2026-12-27"} · ${models.length} models · ${data?.empirical_scorecard_count || 0} empirical scorecard(s) · ${data?.eval_suite_cases || 240} suite cases (${data?.smoke_fixtures || 6} smoke pinned) · Click any dot or row for full telemetry.`;
           }
           document.getElementById("kpi-suite").textContent = String(data?.eval_suite_cases || 240);
           renderAll();

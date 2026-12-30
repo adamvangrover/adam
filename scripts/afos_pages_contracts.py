@@ -419,7 +419,42 @@ def build_afos_data_contracts(
         encoding="utf-8",
     )
 
-    # 2. data/benchmarks_summary.json
+    # 2. Load empirical measured scorecards from evals/scorecards/ (zero fabrication)
+    sc_dir = repo / "evals" / "scorecards"
+    empirical_list: list[dict[str, Any]] = []
+    empirical_by_alias: dict[str, dict[str, Any]] = {}
+    pdil_calibration: dict[str, Any] | None = None
+    if sc_dir.is_dir():
+        for jf in sorted(sc_dir.glob("*.json")):
+            if jf.name == "index.json":
+                continue
+            try:
+                doc = json.loads(jf.read_text(encoding="utf-8"))
+                empirical_list.append(doc)
+                if doc.get("run_type") == "DETERMINISTIC_PDIL_CALIBRATION":
+                    pdil_calibration = doc
+                elif doc.get("model_alias"):
+                    empirical_by_alias[str(doc["model_alias"])] = doc
+            except (OSError, ValueError):
+                continue
+
+    (data_dir / "empirical_scorecards.json").write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0.0",
+                "generated_at": gen_ts,
+                "scorecard_count": len(empirical_list),
+                "pdil_calibration": pdil_calibration,
+                "scorecards": empirical_list,
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    # 2B. data/benchmarks_summary.json (explicit epistemic separation: EMPIRICAL_MEASURED vs REGISTRY_ESTIMATE)
     reg_ver, raw_models = _parse_model_registry(repo)
     smoke_path = repo / "evals" / "fixtures" / "adam_v1_smoke.jsonl"
     smoke_count = len([ln for ln in smoke_path.read_text(encoding="utf-8").splitlines() if ln.strip()]) if smoke_path.is_file() else 0
@@ -429,16 +464,25 @@ def build_afos_data_contracts(
     tier_ver_ovh = {"T1": 24, "T2": 28, "T3": 34, "T4": 20}
     models_out = []
     for idx, m in enumerate(raw_models):
+        alias = str(m.get("alias") or "")
+        live_sc = empirical_by_alias.get(alias)
         in_p = float(m.get("usd_per_1m_in") or 1.0)
         out_p = float(m.get("usd_per_1m_out") or 4.0)
         tier = str(m.get("tier") or "T2")
         base_acc = tier_acc.get(tier, 0.87)
-        acc = round(min(0.968, max(0.76, base_acc + ((idx % 5) - 2) * 0.008)), 3)
+        acc = (
+            round(float(live_sc["pass_rate_pct"]) / 100.0, 3)
+            if live_sc and live_sc.get("pass_rate_pct") is not None
+            else round(min(0.968, max(0.76, base_acc + ((idx % 5) - 2) * 0.008)), 3)
+        )
         blended = round(in_p * 0.7 + out_p * 0.3, 2)
-        lat_p50 = round(max(1.2, tier_lat.get(tier, 8.0) + ((idx % 4) - 1.5) * 0.9), 1)
+        lat_p50 = (
+            round(float(live_sc["latency_p50_sec"]), 1)
+            if live_sc and live_sc.get("latency_p50_sec") is not None
+            else round(max(1.2, tier_lat.get(tier, 8.0) + ((idx % 4) - 1.5) * 0.9), 1)
+        )
         sys2_pct = max(8, min(55, tier_sys2.get(tier, 22) + ((idx % 3) - 1) * 4))
         ver_ovh_pct = tier_ver_ovh.get(tier, 26)
-        # Unit economics per 1,000 issuer reviews: 18k input + 2.8k output tokens + cross-family verifier overhead
         base_1k = (18.0 * in_p + 2.8 * out_p)
         cost_1k = round(base_1k * (1.0 + ver_ovh_pct / 100.0), 2)
         acc_per_dollar = round((acc * 100.0) / max(0.25, blended), 1)
@@ -452,6 +496,8 @@ def build_afos_data_contracts(
         models_out.append(
             {
                 **m,
+                "epistemic": "EMPIRICAL_MEASURED" if live_sc else "REGISTRY_ESTIMATE",
+                "empirical_scorecard_id": live_sc.get("scorecard_id") if live_sc else None,
                 "blended_usd_per_1m": blended,
                 "bench_accuracy": acc,
                 "latency_p50_sec": lat_p50,
@@ -466,11 +512,12 @@ def build_afos_data_contracts(
     (data_dir / "benchmarks_summary.json").write_text(
         json.dumps(
             {
-                "schema_version": "1.0.0",
+                "schema_version": "1.1.0",
                 "generated_at": gen_ts,
                 "registry_version": reg_ver,
                 "eval_suite_cases": 240,
                 "smoke_fixtures": smoke_count,
+                "empirical_scorecard_count": len(empirical_list),
                 "blocked_models": ["gpt-6.1-astra"],
                 "models": models_out,
             },
@@ -529,10 +576,13 @@ def build_afos_data_contracts(
         )
     routes.extend(
         [
-            {"path": "coverage/index.html", "title": "Live 36-Issuer Coverage, Ratings, Models & Target Prices", "category": "Coverage", "maturity": "CORE", "tags": ["coverage", "ratings", "dcf", "edgar", "fred"]},
-            {"path": "coverage/outlooks/macro_credit_outlook.html", "title": "Live Macro Rates & 36-Issuer Credit Outlook Dossier", "category": "Outlook", "maturity": "CORE", "tags": ["macro", "fred", "credit", "outlook"]},
+            {"path": "coverage/index.html", "title": "Live 122-Issuer Coverage, Ratings, Models & Target Prices", "category": "Coverage", "maturity": "CORE", "tags": ["coverage", "ratings", "dcf", "edgar", "fred"]},
+            {"path": "sectors/index.html", "title": "11-GICS Sector Analytics, Heatmaps & Cyclical/Secular Matrix", "category": "Sectors", "maturity": "CORE", "tags": ["sectors", "gics", "dispersion"]},
+            {"path": "datacenter/index.html", "title": "Data Center & AI Infrastructure Monitor (SEC ASC 842 Leases & MW)", "category": "Data Center", "maturity": "CORE", "tags": ["datacenter", "ai", "mw", "leases", "hyperscalers"]},
+            {"path": "portfolio/index.html", "title": "Portfolio Strengths, Weaknesses, Concentration & 5-Scenario Stress", "category": "Portfolio", "maturity": "CORE", "tags": ["portfolio", "stress", "tail-risk"]},
+            {"path": "coverage/outlooks/macro_credit_outlook.html", "title": "Live Macro Rates & 122-Issuer Credit Outlook Dossier", "category": "Outlook", "maturity": "CORE", "tags": ["macro", "fred", "credit", "outlook"]},
             {"path": "coverage/process.html", "title": "Show the Process — Verifiable 4-Stage Pipeline Lineage", "category": "Pipeline", "maturity": "CORE", "tags": ["pipeline", "provenance", "lineage"]},
-            {"path": "workstation/index.html", "title": "AFOS Universal Standalone Workstation Suite", "category": "Workstation", "maturity": "CORE", "tags": ["offline", "pwa"]},
+            {"path": "workstation/index.html", "title": "AFOS Universal Standalone Workstation Suite (122 Issuers Offline)", "category": "Workstation", "maturity": "CORE", "tags": ["offline", "pwa"]},
             {"path": "tutorials/index.html", "title": "Tutorials, Walkthroughs & Sample Hub", "category": "Tutorials", "maturity": "CORE", "tags": ["walkthroughs", "samples"]},
             {"path": "directory/index.html", "title": "Institutional Surface Directory", "category": "Directory", "maturity": "CORE", "tags": ["index"]},
         ]
@@ -618,7 +668,7 @@ def verify_strict_links(out: Path) -> list[str]:
             if not exists:
                 errors.append(f"{rel_page}: missing internal target <{tag}> -> {raw_ref}")
 
-    # Verify all 3 institutional brand visuals + 5 data contracts exist
+    # Verify all 3 institutional brand visuals + 6 data contracts exist
     for required in (
         "assets/afos-design.css",
         "assets/afos-shell.js",
@@ -628,6 +678,7 @@ def verify_strict_links(out: Path) -> list[str]:
         "data/site_map.json",
         "data/publications.json",
         "data/benchmarks_summary.json",
+        "data/empirical_scorecards.json",
         "data/prompts_index.json",
         "data/ledger_summary.json",
     ):
