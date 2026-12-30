@@ -229,7 +229,7 @@ function buildPwaAssets(targets, manifestJson) {
   ];
 
   const sw = `// AFOS Workstation Offline-First Service Worker
-const CACHE_NAME = 'afos-workstation-v30-next-1';
+const CACHE_NAME = 'afos-workstation-v30-3-1';
 const PRECACHE = ${JSON.stringify(cacheList, null, 2)};
 
 self.addEventListener('install', (event) => {
@@ -280,16 +280,18 @@ self.addEventListener('fetch', (event) => {
   <div style="margin-bottom:14px;font-family:monospace;font-size:12px;">
     <a href="../" style="color:#38bdf8;text-decoration:none;">← ADAM OS Gateway Launchpad</a>
     &nbsp;·&nbsp;
-    <a href="../tutorials/" style="color:#8ea1bd;text-decoration:none;">Tutorials &amp; Walkthroughs</a>
+    <a href="../coverage/index.html" style="color:#8ea1bd;text-decoration:none;">122-Issuer Coverage</a>
+    &nbsp;·&nbsp;
+    <a href="../datacenter/" style="color:#8ea1bd;text-decoration:none;">Data Center Monitor</a>
+    &nbsp;·&nbsp;
+    <a href="../sectors/" style="color:#8ea1bd;text-decoration:none;">11 GICS Sectors</a>
     &nbsp;·&nbsp;
     <a href="../showcase/" style="color:#8ea1bd;text-decoration:none;">Showcase</a>
     &nbsp;·&nbsp;
     <a href="../directory/" style="color:#8ea1bd;text-decoration:none;">Directory</a>
-    &nbsp;·&nbsp;
-    <a href="../catalog/" style="color:#8ea1bd;text-decoration:none;">Machine Catalog</a>
   </div>
-  <h1>AFOS Universal Standalone Workstation Suite</h1>
-  <p class="sub">ADAM v30.next · Modular Multi-Target Offline-to-Hosted Builds · Zero External CDN</p>
+  <h1>AFOS Universal Standalone Workstation Suite (v30.3)</h1>
+  <p class="sub">ADAM v30.3 · Preloaded with 122 Live SEC-Verified Issuers (11 GICS Sectors, IG–CCC), 41 Data Center/AI Issuers (MW &amp; ASC 842 Leases) &amp; Live FRED Curves · Zero External CDN</p>
   <div class="grid">
     ${targets
       .map(
@@ -304,14 +306,16 @@ self.addEventListener('fetch', (event) => {
   <h2 style="margin-top:28px;font-size:16px;">Pre-Staged Knowledge Shards (Drop onto any app offline)</h2>
   <ul style="font-family:monospace;font-size:12px;color:#8ea1bd;">
     ${manifestJson.shards.map((s) => `<li><a style="color:#38bdf8" href="./shards/${s.filename}">${s.filename}</a> — ${(s.gzip_bytes / 1024).toFixed(1)} KB gz (${s.record_count} records, as_of ${s.as_of_ts})</li>`).join('')}
-    <li><a style="color:#38bdf8" href="./shards/live_60_issuers_v30_2.json">live_60_issuers_v30_2.json</a> — Live 60-Issuer IG–CCC Models, Ratings &amp; Target Prices Shard</li>
-    <li><a style="color:#38bdf8" href="./shards/live_stress_matrix_v30_2.json">live_stress_matrix_v30_2.json</a> — Live 4-Scenario Macro &amp; Credit Stress Matrix Shard</li>
+    <li><a style="color:#38bdf8" href="./shards/live_122_issuers_v30_3.json">live_122_issuers_v30_3.json</a> — Live 122-Issuer 11-GICS IG–CCC Models, Rating Bridges &amp; Target Prices Shard</li>
+    <li><a style="color:#38bdf8" href="./shards/live_stress_matrix_v30_3.json">live_stress_matrix_v30_3.json</a> — Live 5-Scenario Macro &amp; Supply-Chain Stress Matrix Shard</li>
+    <li><a style="color:#38bdf8" href="./shards/live_sector_analytics_v30_3.json">live_sector_analytics_v30_3.json</a> — Live 11-GICS Sector Analytics &amp; Cyclical/Secular Matrix Shard</li>
+    <li><a style="color:#38bdf8" href="./shards/live_datacenter_monitor_v30_3.json">live_datacenter_monitor_v30_3.json</a> — Live 41-Issuer Data Center Monitor (SEC ASC 842 Leases &amp; 10-K MW Capacity)</li>
     <li><a style="color:#38bdf8" href="./shards/sample_delta_patch.delta.json">sample_delta_patch.delta.json</a> — Bitemporal Q4 Delta Patch Pack</li>
     <li><a style="color:#38bdf8" href="./shards/manifest.sha256">manifest.sha256</a> — SHA-256 Verification Manifest</li>
   </ul>
   <p style="margin-top:20px;font-family:monospace;font-size:12px;color:#8ea1bd;">
     <a style="color:#38bdf8" href="../index.html">← Back to Launchpad</a> ·
-    <a style="color:#38bdf8" href="../coverage/index.html">60-Issuer Coverage Hub</a> ·
+    <a style="color:#38bdf8" href="../coverage/index.html">122-Issuer Coverage Hub</a> ·
     <a style="color:#38bdf8" href="../fortress-hunt/">Fortress &amp; Hunt</a> ·
     <a style="color:#38bdf8" href="../guide/">Field Guide &amp; FAQ</a>
   </p>
@@ -334,8 +338,12 @@ function main() {
   for (const file of fs.readdirSync(SHARDS_DIR)) {
     fs.copyFileSync(path.join(SHARDS_DIR, file), path.join(OUT_DIR, 'shards', file));
   }
-  // Stage live 60-issuer v30.2 model & stress shards if present in repo
+  // Stage live 122-issuer v30.3 shards (+ backwards-compatible v30.2 filenames)
   const liveShards = [
+    [path.join(REPO_ROOT, 'data/models/universe_summary.json'), 'live_122_issuers_v30_3.json'],
+    [path.join(REPO_ROOT, 'data/models/stress_matrix.json'), 'live_stress_matrix_v30_3.json'],
+    [path.join(REPO_ROOT, 'data/models/sector_analytics.json'), 'live_sector_analytics_v30_3.json'],
+    [path.join(REPO_ROOT, 'data/models/datacenter_monitor.json'), 'live_datacenter_monitor_v30_3.json'],
     [path.join(REPO_ROOT, 'data/models/universe_summary.json'), 'live_60_issuers_v30_2.json'],
     [path.join(REPO_ROOT, 'data/models/stress_matrix.json'), 'live_stress_matrix_v30_2.json'],
   ];
