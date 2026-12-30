@@ -427,6 +427,7 @@ def _infer_series(path: str, category: str) -> str:
         "directory": "gateway",
         "catalog": "gateway",
         "workstation": "workstation",
+        "tutorials": "tutorials",
     }
     if prefix in known:
         return known[prefix]
@@ -629,8 +630,22 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             }
         )
 
+    if (out / "tutorials" / "index.html").is_file():
+        items.append(
+            {
+                "title": "ADAM OS // Tutorials, Walkthroughs & Live Samples",
+                "archetype": "tutorial",
+                "category": "Tutorials & Walkthroughs",
+                "path": "tutorials/index.html",
+                "mtime": _mtime(out / "tutorials" / "index.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
+
     scan_specs = [
         ("workstation", "single-file-terminal", "Workstation Suite", 12),
+        ("tutorials", "tutorial", "Tutorials & Walkthroughs", 16),
         ("market-mayhem", "dossier", "Market Mayhem", 12),
         ("fortress-hunt", "single-file-terminal", "Fortress & Hunt", 12),
         ("newsletters", "dossier", "Newsletters", 15),
@@ -753,6 +768,68 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             "portalPath": "adam_os_v31_1_portal.html",
         },
     }
+
+    # Generate deterministic Complete Archive Index (directory/archive.html) on full site builds
+    # so every indexed showcase, briefing, export, terminal, and legacy surface is reachable via curated links.
+    if (out / "directory" / "index.html").is_file():
+        archive_path = out / "directory" / "archive.html"
+        grouped: dict[str, list[dict]] = {}
+        for it in sorted(items, key=lambda x: (x.get("category", ""), x.get("path", ""))):
+            grouped.setdefault(it.get("category", "Other"), []).append(it)
+        sections_html: list[str] = []
+        for cat in sorted(grouped):
+            rows = []
+            for it in grouped[cat]:
+                p = it["path"].lstrip("/")
+                href = html.escape(f"../{p}")
+                title_txt = html.escape(it.get("title") or p)
+                path_txt = html.escape(p)
+                rows.append(
+                    f'<li><a href="{href}"><strong>{title_txt}</strong></a> '
+                    f'<span class="adam-mono" style="font-size:0.74rem;color:var(--adam-text-muted);">({path_txt})</span></li>'
+                )
+            sections_html.append(
+                f'<section class="adam-panel" style="margin-bottom:1rem;">'
+                f'<h2 style="margin:0 0 0.55rem;font-size:1.1rem;">{html.escape(cat)} ({len(rows)})</h2>'
+                f'<ul style="margin:0;padding-left:1.2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0.4rem 1.2rem;">'
+                f'{"".join(rows)}</ul></section>'
+            )
+        archive_html = (
+            '<!DOCTYPE html>\n<html lang="en" data-theme="dark">\n<head>\n'
+            '  <meta charset="utf-8" />\n'
+            '  <meta name="viewport" content="width=device-width, initial-scale=1" />\n'
+            '  <title>ADAM OS // Complete Archive &amp; Collection Index</title>\n'
+            '  <link rel="stylesheet" href="../shared/ui/adam_tokens.css" />\n'
+            '  <link rel="stylesheet" href="../shared/ui/adam_print.css" media="print" />\n'
+            '  <script src="../shared/ui/adam_shell.js" defer></script>\n'
+            '</head>\n<body>\n'
+            '  <a class="adam-skip-link" href="#main-content">Skip to archive</a>\n'
+            '  <div id="adam-shell-mount"></div>\n'
+            '  <main id="main-content" class="adam-container" style="padding-top:1.25rem;padding-bottom:2.5rem;">\n'
+            '    <p class="adam-mono" style="margin:0;font-size:0.75rem;color:var(--adam-accent-gold);">'
+            '<a href="index.html">← Surface Directory</a> &nbsp;·&nbsp; <a href="../showcase/">Showcase</a> &nbsp;·&nbsp; '
+            '<a href="../tutorials/">Tutorials</a> &nbsp;·&nbsp; <a href="../workstation/">Workstation Suite</a></p>\n'
+            '    <h1 style="margin:0.3rem 0 0.45rem;font-size:1.65rem;">Complete Categorized Archive Index</h1>\n'
+            f'    <p style="margin:0 0 1.1rem;max-width:78ch;">Every indexed ADAM OS surface ({len(items)} pages) grouped by collection for zero-JavaScript, crawler, and keyboard navigation.</p>\n'
+            + "\n".join(sections_html)
+            + "\n  </main>\n</body>\n</html>\n"
+        )
+        archive_path.write_text(archive_html, encoding="utf-8")
+        if "directory/archive.html" not in seen:
+            seen.add("directory/archive.html")
+            items.append(
+                {
+                    "title": "ADAM OS // Complete Archive & Collection Index",
+                    "archetype": "gateway",
+                    "category": "Directory",
+                    "path": "directory/archive.html",
+                    "mtime": epoch if epoch is not None else int(archive_path.stat().st_mtime),
+                    "skins": True,
+                    "featured": True,
+                }
+            )
+            if epoch is not None:
+                items.sort(key=lambda x: (x.get("path", ""), x.get("title", "")))
 
     # v2 additive metadata: series, status, editorialTag, prevNext, relatedAssets, orphanFlag (report-only).
     inbound_targets: set[str] = {"index.html"}
@@ -1217,7 +1294,7 @@ def build(
 
     # Mirror public/market-mayhem, public/fortress-hunt, and shared root assets into out/
     # Note: public/market-mayhem takes precedence over root market-mayhem/ on filename collisions.
-    for sub in ("market-mayhem", "fortress-hunt", "outlook-2027"):
+    for sub in ("market-mayhem", "fortress-hunt", "outlook-2027", "tutorials"):
         _copy_tree(repo / "public" / sub, out_r / sub)
         _rebase_mirrored_public_subdir(out_r, sub)
 

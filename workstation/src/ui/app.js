@@ -22,6 +22,48 @@ const ALL_TABS = [
   { id: 'benchmark', label: 'Benchmarks & Routing' },
 ];
 
+function applyDeepLinkParams(bus, allowedTabs) {
+  if (typeof window === 'undefined' || !window.location?.search) return;
+  try {
+    const q = new URLSearchParams(window.location.search);
+    const studio = q.get('studio');
+    if (studio && allowedTabs.some((t) => t.id === studio)) {
+      bus.state.activeStudio = studio;
+    }
+    const ticker = q.get('ticker');
+    if (ticker && bus.state.shards.corporates?.companies) {
+      const upper = ticker.trim().toUpperCase();
+      if (bus.state.shards.corporates.companies[upper]) {
+        bus.state.credit.selectedTicker = upper;
+      }
+    }
+    const sofr = Number(q.get('sofr'));
+    if (q.has('sofr') && Number.isFinite(sofr)) {
+      bus.state.credit.sofrShiftBps = Math.max(-150, Math.min(400, Math.round(sofr)));
+    }
+    const haircut = Number(q.get('haircut'));
+    if (q.has('haircut') && Number.isFinite(haircut)) {
+      bus.state.credit.ebitdaHaircutPct = Math.max(0, Math.min(50, Math.round(haircut)));
+    }
+    const lmt = Number(q.get('lmt'));
+    if (q.has('lmt') && Number.isFinite(lmt)) {
+      bus.state.credit.lmtPrimingPct = Math.max(0, Math.min(40, Math.round(lmt)));
+    }
+    const strategy = q.get('strategy');
+    if (strategy && ['BARBELL_75_25', 'RISK_PARITY', 'MEAN_VARIANCE'].includes(strategy)) {
+      bus.state.portfolio.strategy = strategy;
+    }
+    if (q.get('airgap') === '1' || q.get('airgap') === 'true') {
+      bus.setAirGap(true);
+    }
+    if (q.get('mnpi') === '1' || q.get('mnpi') === 'true') {
+      bus.setMnpiMode(true);
+    }
+  } catch {
+    // Ignore malformed query strings
+  }
+}
+
 export function bootWorkstation({ target = 'full', title = 'AFOS Universal Workstation', airGapLocked = false, initialShards = {}, sampleDelta = null } = {}) {
   const allowedTabs =
     target === 'full' || target === 'airgap'
@@ -30,6 +72,7 @@ export function bootWorkstation({ target = 'full', title = 'AFOS Universal Works
 
   const defaultStudio = target === 'full' || target === 'airgap' ? 'credit' : target;
   const bus = createAfosStateBus(initialShards, { defaultStudio, airGapLocked, airGapActive: airGapLocked });
+  applyDeepLinkParams(bus, allowedTabs);
 
   // Expose canonical bus globally for inspection, Tauri IPC, and automated verification
   if (typeof window !== 'undefined') {

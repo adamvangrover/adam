@@ -164,20 +164,16 @@ export async function probeDeviceCapabilities(bus, options = {}) {
   const ua = nav.userAgent || 'Node.js Runtime';
   const os = /Mac|iPhone|iPad/i.test(ua) ? 'macOS / iOS' : /Windows/i.test(ua) ? 'Windows' : /Android/i.test(ua) ? 'Android' : /Linux/i.test(ua) ? 'Linux' : 'Cross-OS';
 
-  // Probe localhost afos-bridge ONLY when explicitly triggered or online over http(s) (zero network errors on offline file:// boot)
+  // Probe localhost afos-bridge ONLY when explicitly triggered (zero console errors on offline file:// or hosted GitHub Pages boot)
   let localhostBridgeReachable = false;
   let localhostBackends = [];
   const bridgeUrl = bus.state.endpoints.localhostBridgeUrl;
-  const allowAutoProbe =
-    typeof location !== 'undefined' &&
-    location.protocol.startsWith('http') &&
-    (typeof nav.onLine !== 'boolean' || nav.onLine);
   const shouldProbeBridge =
     !bus.state.governance.airGapLocked &&
     !bus.state.governance.airGapActive &&
     typeof fetch === 'function' &&
     Boolean(bridgeUrl) &&
-    (options.probeNetwork === true || allowAutoProbe);
+    options.probeNetwork === true;
   if (shouldProbeBridge) {
     try {
       const ctrl = new AbortController();

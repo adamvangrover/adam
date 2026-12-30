@@ -280,6 +280,10 @@ self.addEventListener('fetch', (event) => {
   <div style="margin-bottom:14px;font-family:monospace;font-size:12px;">
     <a href="../" style="color:#38bdf8;text-decoration:none;">← ADAM OS Gateway Launchpad</a>
     &nbsp;·&nbsp;
+    <a href="../tutorials/" style="color:#8ea1bd;text-decoration:none;">Tutorials &amp; Walkthroughs</a>
+    &nbsp;·&nbsp;
+    <a href="../showcase/" style="color:#8ea1bd;text-decoration:none;">Showcase</a>
+    &nbsp;·&nbsp;
     <a href="../directory/" style="color:#8ea1bd;text-decoration:none;">Directory</a>
     &nbsp;·&nbsp;
     <a href="../catalog/" style="color:#8ea1bd;text-decoration:none;">Machine Catalog</a>

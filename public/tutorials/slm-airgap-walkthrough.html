@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Walkthrough 03 // Local SLM Foundry, Air-Gap CSP &amp; afos-bridge</title>
+  <link rel="stylesheet" href="../../shared/ui/adam_tokens.css" />
+  <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print" />
+  <script src="../../shared/ui/adam_shell.js" defer></script>
+  <style>
+    .code-box { background: var(--adam-inset); border: 1px solid var(--adam-border-strong); border-radius: 8px; padding: 0.85rem; font-family: var(--adam-font-mono); font-size: 0.78rem; overflow-x: auto; white-space: pre; }
+    .tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin: 1rem 0; }
+    .tier-card { padding: 0.85rem; border: 1px solid var(--adam-border-strong); border-radius: 8px; background: var(--adam-inset); }
+  </style>
+</head>
+<body>
+  <a class="adam-skip-link" href="#main-content">Skip to walkthrough</a>
+  <div id="adam-shell-mount"></div>
+
+  <main id="main-content" class="adam-container" style="padding-top:1.25rem;padding-bottom:2.5rem;">
+    <p class="adam-mono" style="margin:0;font-size:0.75rem;color:var(--adam-accent-cyan);">
+      <a href="index.html">← Tutorials Hub</a> &nbsp;·&nbsp; WALKTHROUGH 03 // STUDIO D &amp; 5-TIER ROUTING
+    </p>
+    <h1 style="margin:0.3rem 0 0.5rem;font-size:1.65rem;">Local SLM Foundry, Zero-Trust Air-Gap &amp; Localhost Bridge</h1>
+    <p style="margin:0 0 1rem;max-width:78ch;">
+      Walk through ADAM's 5-tier offline-to-hosted compute ladder, verify zero-egress CSP enforcement, run Layer 0 × Layer 1 smoke evaluations on <code>adam_v1_smoke.jsonl</code>, and launch the standardized <code>afos-bridge</code> daemon or native Tauri v2 desktop shell.
+    </p>
+
+    <section class="adam-panel" aria-label="5-Tier Routing Ladder">
+      <h2 style="margin:0 0 0.6rem;font-size:1.15rem;">5-Tier Adaptive Routing &amp; Privacy Ladder</h2>
+      <div class="tier-grid">
+        <div class="tier-card">
+          <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-emerald);">TIER 0 // AIR-GAPPED</div>
+          <strong>Offline Deterministic</strong>
+          <p style="font-size:0.82rem;margin:0.3rem 0 0;">PDIL JSONLogic, Merton PD, DCF/LMT, Monte Carlo VaR, OOXML/PDF exports. Always runs first.</p>
+        </div>
+        <div class="tier-card">
+          <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-cyan);">TIER 1A &amp; 1B // LOCAL</div>
+          <strong>WebGPU / WASM + afos-bridge</strong>
+          <p style="font-size:0.82rem;margin:0.3rem 0 0;">Browser SLM fallback or <code>127.0.0.1:8787</code> daemon unifying Ollama, MLX, llama.cpp &amp; Rust kernel.</p>
+        </div>
+        <div class="tier-card">
+          <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-gold);">TIER 2 &amp; 3 // BYOK &amp; VPC</div>
+          <strong>Client Keys / Sovereign VPC</strong>
+          <p style="font-size:0.82rem;margin:0.3rem 0 0;">Ephemeral session BYOK (blocked in Air-Gap/MNPI) or private <code>mnpi_vpc_eligible</code> endpoints.</p>
+        </div>
+        <div class="tier-card">
+          <div class="adam-mono" style="font-size:0.72rem;">TIER 4 // HOSTED</div>
+          <strong>Optional Hosted AFOS</strong>
+          <p style="font-size:0.82rem;margin:0.3rem 0 0;">Optional live feeds and distributed evals. Hard-blocked when Air-Gap or MNPI toggle is ON.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="adam-panel" aria-label="Local CLI Verification & Bridge Commands" style="margin-top:1.1rem;">
+      <h2 style="margin:0 0 0.6rem;font-size:1.15rem;">Operator Commands (Offline Verification, Bridge &amp; Tauri Native)</h2>
+      <pre class="code-box"># 1. Verify Zero-Trust Air-Gap build physically cannot phone home
+grep -o "connect-src 'none'" _site/workstation/afos_workstation_airgap.html
+
+# 2. Verify signed bitemporal shard checksums &amp; 16-case golden math suite
+(cd workstation/shards &amp;&amp; sha256sum -c manifest.sha256)
+node --test workstation/tests/golden_suite.test.mjs
+
+# 3. Start Tier 1B localhost daemon (Ollama / MLX / llama.cpp / Rust kernel contract)
+python3 workstation/bridge/afos_bridge_server.py --port 8787
+
+# 4. Build cross-OS native desktop/mobile shell (Tauri v2 Rust)
+cargo tauri build --manifest-path workstation/native/tauri/Cargo.toml</pre>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.85rem;">
+        <a class="adam-btn adam-btn-primary" href="../../workstation/afos_slm_foundry.html">Launch SLM Foundry (Studio D) →</a>
+        <a class="adam-btn" href="../../workstation/afos_workstation_airgap.html?studio=benchmark&amp;airgap=1">Launch Zero-Trust Air-Gap Build</a>
+        <a class="adam-btn" href="../../workstation/afos_workstation_full.html?studio=benchmark&amp;mnpi=1">Test MNPI Sovereign Mode</a>
+      </div>
+    </section>
+
+    <section class="adam-panel" aria-label="Live Model Registry Inspection" style="margin-top:1.1rem;">
+      <h2 style="margin:0 0 0.5rem;font-size:1.15rem;">Live SR 11-7 Model Registry Snapshot (<code>api/models_index.json</code>)</h2>
+      <div id="m-status" class="adam-mono" style="font-size:0.75rem;color:var(--adam-text-muted);margin-bottom:0.5rem;">Loading model registry...</div>
+      <div style="overflow-x:auto;">
+        <table class="adam-table">
+          <thead>
+            <tr><th>Alias</th><th>Family</th><th>Tier</th><th>MNPI VPC Eligible</th><th>Status</th></tr>
+          </thead>
+          <tbody id="m-tbody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.85rem;">
+        <a class="adam-btn" href="credit-lmt-walkthrough.html">← Walkthrough 01</a>
+        <a class="adam-btn" href="portfolio-barbell-walkthrough.html">← Walkthrough 02</a>
+        <a class="adam-btn adam-btn-primary" href="index.html">Back to Tutorials Hub</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const tbody = document.getElementById("m-tbody");
+      const status = document.getElementById("m-status");
+      fetch("../../api/models_index.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const rows = Array.isArray(data?.models) ? data.models : Array.isArray(data?.providers) ? data.providers : [];
+          if (status) status.textContent = `Loaded ${rows.length} registered models (as_of: ${data?.as_of || "static"}).`;
+          rows.slice(0, 14).forEach((m) => {
+            const tr = document.createElement("tr");
+            const vals = [
+              m.alias || m.api_model_id || "—",
+              m.family || "—",
+              m.tier || "—",
+              m.mnpi_vpc_eligible ? "YES (Tier 3)" : "NO",
+              m.status || "active",
+            ];
+            vals.forEach((v) => {
+              const td = document.createElement("td");
+              td.textContent = String(v);
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(() => {
+          if (status) status.textContent = "Offline fallback: inspect workstation/shards/shard_slm_evals.json.gz inside Studio D.";
+        });
+    })();
+  </script>
+</body>
+</html>

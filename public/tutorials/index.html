@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ADAM OS // Tutorials, Walkthroughs &amp; Live Samples</title>
+  <link rel="stylesheet" href="../../shared/ui/adam_tokens.css" />
+  <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print" />
+  <script src="../../shared/ui/adam_shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["CollectionPage", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/tutorials/",
+    "name": "ADAM OS Interactive Tutorials, Walkthroughs & Sample Labs",
+    "url": "https://adamvangrover.github.io/adam/tutorials/",
+    "description": "Guided hands-on walkthroughs, deep-linked AFOS Workstation scenarios, visual architecture guides, and live Prompt & Model Registry sample explorers."
+  }
+  </script>
+  <style>
+    .tut-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1.1rem 0; }
+    .tut-visuals { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .tut-visuals img { width: 100%; height: 185px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adam-border-strong); background: #070b12; display: block; }
+    .step-badge { display: inline-block; font-family: var(--adam-font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--adam-border-strong); margin-bottom: 0.45rem; }
+    .track-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.75rem 0; }
+    .progress-bar { flex: 1; min-width: 180px; height: 8px; background: var(--adam-inset); border: 1px solid var(--adam-border-strong); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--adam-accent-emerald); width: 0%; transition: width 0.2s ease; }
+    .sample-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0; }
+    .sample-input { flex: 1; min-width: 220px; background: var(--adam-inset); color: var(--adam-text-primary); border: 1px solid var(--adam-border-strong); border-radius: var(--adam-radius-sm); padding: 0.45rem 0.65rem; font-family: var(--adam-font-mono); font-size: 0.8rem; }
+    .sample-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+    .sample-item { padding: 0.8rem; border: 1px solid var(--adam-border-strong); border-radius: 8px; background: var(--adam-inset); }
+    .check-row { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--adam-font-mono); font-size: 0.76rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <a class="adam-skip-link" href="#main-content">Skip to tutorials</a>
+  <div id="adam-shell-mount"></div>
+
+  <main id="main-content" class="adam-container" style="padding-top:1.25rem;padding-bottom:2.5rem;">
+    <header style="margin-bottom:1.1rem;">
+      <p class="adam-mono" style="margin:0;font-size:0.75rem;color:var(--adam-accent-gold);">ADAM OS // LEARNING &amp; SAMPLE LABS</p>
+      <h1 style="margin:0.25rem 0 0.4rem;font-size:1.7rem;">Interactive Tutorials, Walkthroughs &amp; Sample Pages</h1>
+      <p style="margin:0;max-width:78ch;">
+        Hands-on labs covering deterministic PDIL credit underwriting, 75/25 Fortress &amp; Hunt barbell stress testing, offline Air-Gap publishing, and local SLM fine-tuning. Every walkthrough deep-links directly into live pre-configured scenarios inside the <strong>AFOS Universal Workstation</strong>.
+      </p>
+      <div class="track-progress">
+        <span id="tut-progress-label" class="adam-mono" style="font-size:0.78rem;">0 / 4 tracks completed</span>
+        <div class="progress-bar" aria-hidden="true"><div id="tut-progress-fill" class="progress-fill"></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+          <a class="adam-btn adam-btn-primary" href="../../workstation/">Open AFOS Workstation Suite</a>
+          <a class="adam-btn" href="../../showcase/">Visual Showcase &amp; Archive</a>
+          <a class="adam-btn" href="../../directory/">Surface Directory</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="tut-grid" aria-label="Guided Walkthrough Tracks">
+      <article class="adam-panel">
+        <span class="step-badge" style="color:var(--adam-accent-gold);">TRACK 01 // 10 MIN · CREDIT &amp; LMT</span>
+        <h2 style="margin:0.25rem 0 0.4rem;font-size:1.15rem;">Leveraged Credit, PDIL SNC &amp; LMT Priming</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;">
+          Underwrite <code>BLTC</code> and <code>SYNTH_TMT_01</code> under +200 bps SOFR &amp; -20% EBITDA stress, inspect Dual-Model PD, simulate a 25% LMT priming carve-out, and trace W3C PROV-O hashes.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.65rem;">
+          <a class="adam-btn adam-btn-primary" href="credit-lmt-walkthrough.html">Start Walkthrough →</a>
+          <a class="adam-btn" href="../../workstation/afos_credit_terminal.html?ticker=BLTC&amp;sofr=200&amp;haircut=20&amp;lmt=25">Launch Stressed BLTC</a>
+        </div>
+        <label class="check-row"><input type="checkbox" data-track="track-credit" /> Mark Track 01 complete</label>
+      </article>
+
+      <article class="adam-panel">
+        <span class="step-badge" style="color:var(--adam-accent-emerald);">TRACK 02 // 10 MIN · PORTFOLIO &amp; VAR</span>
+        <h2 style="margin:0.25rem 0 0.4rem;font-size:1.15rem;">75/25 Fortress &amp; Hunt Barbell + VaR Limits</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;">
+          Compare 75/25 Barbell, Risk Parity, and Max-Sharpe optimizers, run seeded Web Worker Monte Carlo VaR/CVaR, and trigger 2LoD concentration limit breaches.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.65rem;">
+          <a class="adam-btn adam-btn-primary" href="portfolio-barbell-walkthrough.html">Start Walkthrough →</a>
+          <a class="adam-btn" href="../../workstation/afos_portfolio_studio.html?strategy=BARBELL_75_25">Launch Barbell Studio</a>
+        </div>
+        <label class="check-row"><input type="checkbox" data-track="track-portfolio" /> Mark Track 02 complete</label>
+      </article>
+
+      <article class="adam-panel">
+        <span class="step-badge" style="color:var(--adam-accent-cyan);">TRACK 03 // 12 MIN · SLM &amp; AIR-GAP</span>
+        <h2 style="margin:0.25rem 0 0.4rem;font-size:1.15rem;">Local SLM Foundry, Air-Gap CSP &amp; Bridge</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;">
+          Score <code>adam_v1_smoke.jsonl</code> against Layer 0 × Layer 1 rules, verify SR 11-7 quarantine blocks, export MLX/QLoRA scripts, and connect the <code>127.0.0.1:8787</code> bridge.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.65rem;">
+          <a class="adam-btn adam-btn-primary" href="slm-airgap-walkthrough.html">Start Walkthrough →</a>
+          <a class="adam-btn" href="../../workstation/afos_slm_foundry.html">Launch SLM Foundry</a>
+        </div>
+        <label class="check-row"><input type="checkbox" data-track="track-slm" /> Mark Track 03 complete</label>
+      </article>
+
+      <article class="adam-panel">
+        <span class="step-badge" style="color:var(--adam-text-muted);">TRACK 04 // 5 MIN · OFFLINE PUBLISHING</span>
+        <h2 style="margin:0.25rem 0 0.4rem;font-size:1.15rem;">Air-Gap IC Deck, Formula .xlsx &amp; PDF Desk</h2>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;">
+          Flow live <code>AFOS_STATE</code> from Credit &amp; Portfolio straight into zero-CDN client-side formula Excel models, 4-slide PowerPoint decks, Word memos, and W3C PROV-O JSON-LD.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.65rem;">
+          <a class="adam-btn adam-btn-primary" href="../../workstation/afos_workstation_airgap.html?studio=publishing&amp;ticker=NVDA">Launch Air-Gap Desk →</a>
+          <a class="adam-btn" href="../../workstation/afos_workstation_full.html?studio=credit&amp;ticker=MSFT">Full Workstation (MSFT)</a>
+        </div>
+        <label class="check-row"><input type="checkbox" data-track="track-publish" /> Mark Track 04 complete</label>
+      </article>
+    </section>
+
+    <section class="adam-panel" aria-label="Visual Architecture Asset Guides" style="margin-top:1.1rem;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <h2 style="margin:0;font-size:1.15rem;">Visual Architecture &amp; Macro Regime Assets</h2>
+        <a class="adam-btn" href="../../showcase/">Explore Full Visual Showcase →</a>
+      </div>
+      <div class="tut-visuals">
+        <article class="sample-item">
+          <a href="../../assets/visuals/2026-lookback-regime-map.svg">
+            <img src="../../assets/visuals/2026-lookback-regime-map.svg" alt="2026 Year-End Lookback Macro and Credit Regime Map" loading="lazy" />
+          </a>
+          <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-cyan);margin-top:0.5rem;">ASSET 01 // MACRO REGIMES</div>
+          <div style="font-weight:700;margin:0.2rem 0;">2026 Lookback Regime Map</div>
+          <p style="margin:0;font-size:0.82rem;">Maps Q1–Q4 2026 spread regimes into the PDIL state machine (<code>NORMAL_MONITORING</code> → <code>DISTRESSED_FREEZE</code>).</p>
+        </article>
+        <article class="sample-item">
+          <a href="../../assets/visuals/2027-quarterly-horizon-radar.svg">
+            <img src="../../assets/visuals/2027-quarterly-horizon-radar.svg" alt="2027 Multi-Quarter Horizon and Risk Radar" loading="lazy" />
+          </a>
+          <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-gold);margin-top:0.5rem;">ASSET 02 // 2027 REFINANCING WALL</div>
+          <div style="font-weight:700;margin:0.2rem 0;">2027 Quarterly Horizon Radar</div>
+          <p style="margin:0;font-size:0.82rem;">Connects maturity wall stress windows to the <a href="../../outlook-2027/">2027 Outlook Hub</a> and Studio B barbell sizing.</p>
+        </article>
+        <article class="sample-item">
+          <a href="../../assets/visuals/adam-agui-dual-surface-architecture.svg">
+            <img src="../../assets/visuals/adam-agui-dual-surface-architecture.svg" alt="ADAM OS Human UI and Machine AG-UI Dual-Surface Architecture" loading="lazy" />
+          </a>
+          <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-emerald);margin-top:0.5rem;">ASSET 03 // DUAL-PLANE AG-UI</div>
+          <div style="font-weight:700;margin:0.2rem 0;">Human UI ↔ Machine AG-UI Architecture</div>
+          <p style="margin:0;font-size:0.82rem;">Shows how static HTML surfaces pair with <code>site_map.json</code>, <code>ag-ui.json</code>, and read-only <code>api/</code> endpoints.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="adam-panel" aria-label="Live Prompt Library & Model Registry Samples" style="margin-top:1.1rem;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <h2 style="margin:0;font-size:1.15rem;">Live Sample Explorer (Hydrated from Read-Only <code>api/</code> Assets)</h2>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a class="adam-btn" href="../../api/index.html">API Surface Index</a>
+          <a class="adam-btn" href="../../catalog/">Machine Catalog</a>
+        </div>
+      </div>
+      <div class="sample-controls">
+        <input id="sample-search" class="sample-input" type="search" placeholder="Filter live prompts or models (e.g. credit, covenant, gemini, vpc)..." aria-label="Filter live samples" />
+        <button id="tab-prompts" type="button" class="adam-btn adam-btn-primary">Top Prompts</button>
+        <button id="tab-models" type="button" class="adam-btn">Model Registry</button>
+      </div>
+      <div id="sample-status" class="adam-mono" style="font-size:0.76rem;color:var(--adam-text-muted);">Loading static API index...</div>
+      <div id="sample-list" class="sample-list"></div>
+      <noscript>
+        <p>JavaScript is disabled. Browse machine endpoints directly via <a href="../../api/prompts_index.json">prompts_index.json</a> and <a href="../../api/models_index.json">models_index.json</a>.</p>
+      </noscript>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "adam_tutorial_progress_v1";
+      const checkboxes = Array.from(document.querySelectorAll("input[data-track]"));
+      const labelEl = document.getElementById("tut-progress-label");
+      const fillEl = document.getElementById("tut-progress-fill");
+
+      function loadProgress() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (_) { return {}; }
+      }
+      function saveProgress(map) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+      }
+      function syncProgress() {
+        const state = loadProgress();
+        let done = 0;
+        checkboxes.forEach((cb) => {
+          const id = cb.getAttribute("data-track");
+          cb.checked = Boolean(state[id]);
+          if (cb.checked) done += 1;
+        });
+        if (labelEl) labelEl.textContent = `${done} / ${checkboxes.length} tracks completed`;
+        if (fillEl) fillEl.style.width = `${Math.round((done / Math.max(1, checkboxes.length)) * 100)}%`;
+      }
+      checkboxes.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const state = loadProgress();
+          state[cb.getAttribute("data-track")] = cb.checked;
+          saveProgress(state);
+          syncProgress();
+        });
+      });
+      syncProgress();
+
+      const searchEl = document.getElementById("sample-search");
+      const statusEl = document.getElementById("sample-status");
+      const listEl = document.getElementById("sample-list");
+      const btnPrompts = document.getElementById("tab-prompts");
+      const btnModels = document.getElementById("tab-models");
+
+      let mode = "prompts";
+      let promptsData = [];
+      let modelsData = [];
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function renderSamples() {
+        if (!listEl) return;
+        clearNode(listEl);
+        const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+        const items = mode === "prompts" ? promptsData : modelsData;
+        const filtered = items.filter((item) => JSON.stringify(item).toLowerCase().includes(q)).slice(0, 12);
+        if (statusEl) {
+          statusEl.textContent = `Showing ${filtered.length} of ${items.length} ${mode === "prompts" ? "prompts" : "models"} (read-only api/${mode}_index.json)`;
+        }
+        filtered.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "sample-item";
+
+          const meta = document.createElement("div");
+          meta.className = "adam-mono";
+          meta.style.fontSize = "0.72rem";
+          meta.style.color = "var(--adam-accent-gold)";
+          meta.textContent = mode === "prompts"
+            ? `${item.id || item.prompt_id || "PROMPT"} // ${item.category || "AFOS"}`
+            : `${item.family || "MODEL"} // ${item.tier || "TIER"} · ${item.status || "active"}`;
+
+          const title = document.createElement("div");
+          title.style.fontWeight = "700";
+          title.style.margin = "0.25rem 0";
+          title.textContent = item.title || item.name || item.alias || item.api_model_id || "Untitled";
+
+          const desc = document.createElement("p");
+          desc.style.margin = "0";
+          desc.style.fontSize = "0.82rem";
+          desc.textContent = mode === "prompts"
+            ? String(item.summary || item.objective || item.template || "Institutional AFOS prompt specification.").slice(0, 160)
+            : `Context: ${item.context_window_tokens || "N/A"} | MNPI VPC: ${item.mnpi_vpc_eligible ? "YES" : "NO"} | In/Out $/1M: ${item.usd_per_1m_in ?? "—"}/${item.usd_per_1m_out ?? "—"}`;
+
+          card.appendChild(meta);
+          card.appendChild(title);
+          card.appendChild(desc);
+          listEl.appendChild(card);
+        });
+      }
+
+      if (btnPrompts) {
+        btnPrompts.addEventListener("click", () => {
+          mode = "prompts";
+          btnPrompts.classList.add("adam-btn-primary");
+          if (btnModels) btnModels.classList.remove("adam-btn-primary");
+          renderSamples();
+        });
+      }
+      if (btnModels) {
+        btnModels.addEventListener("click", () => {
+          mode = "models";
+          btnModels.classList.add("adam-btn-primary");
+          if (btnPrompts) btnPrompts.classList.remove("adam-btn-primary");
+          renderSamples();
+        });
+      }
+      if (searchEl) searchEl.addEventListener("input", renderSamples);
+
+      Promise.all([
+        fetch("../../api/prompts_index.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("../../api/models_index.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]).then(([pJson, mJson]) => {
+        promptsData = Array.isArray(pJson?.prompts) ? pJson.prompts : Array.isArray(pJson?.items) ? pJson.items : [];
+        modelsData = Array.isArray(mJson?.models) ? mJson.models : Array.isArray(mJson?.providers) ? mJson.providers : [];
+        renderSamples();
+      });
+    })();
+  </script>
+</body>
+</html>

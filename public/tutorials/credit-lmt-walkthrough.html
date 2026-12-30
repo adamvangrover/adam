@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Walkthrough 01 // Credit Underwriting, PDIL SNC &amp; LMT Priming</title>
+  <link rel="stylesheet" href="../../shared/ui/adam_tokens.css" />
+  <link rel="stylesheet" href="../../shared/ui/adam_print.css" media="print" />
+  <script src="../../shared/ui/adam_shell.js" defer></script>
+  <script src="../../assets/js/deterministic-math.js" defer></script>
+  <style>
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .kpi-box { padding: 0.8rem; border: 1px solid var(--adam-border-strong); border-radius: 8px; background: var(--adam-inset); }
+    .kpi-val { font-family: var(--adam-font-mono); font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
+    .step-list { padding-left: 1.25rem; }
+    .step-list li { margin-bottom: 0.55rem; }
+    label.sl { display: block; font-size: 0.82rem; margin-bottom: 0.7rem; }
+    input[type="range"] { width: 100%; margin-top: 0.25rem; }
+  </style>
+</head>
+<body>
+  <a class="adam-skip-link" href="#main-content">Skip to walkthrough</a>
+  <div id="adam-shell-mount"></div>
+
+  <main id="main-content" class="adam-container" style="padding-top:1.25rem;padding-bottom:2.5rem;">
+    <p class="adam-mono" style="margin:0;font-size:0.75rem;color:var(--adam-accent-gold);">
+      <a href="index.html">← Tutorials Hub</a> &nbsp;·&nbsp; WALKTHROUGH 01 // STUDIO A CREDIT &amp; LMT
+    </p>
+    <h1 style="margin:0.3rem 0 0.5rem;font-size:1.65rem;">Leveraged Finance Underwriting, PDIL SNC Grading &amp; LMT Priming</h1>
+    <p style="margin:0 0 1rem;max-width:78ch;">
+      Learn how ADAM separates LLM narrative from deterministic credit math (<strong>Invariant A / PDIL</strong>). Test live stressed ICR and debt-service coverage below, then jump straight into pre-configured obligors inside the <strong>AFOS Credit Terminal</strong>.
+    </p>
+
+    <section class="adam-panel" aria-label="Interactive PDIL Credit Waterfall Sandbox">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+        <h2 style="margin:0;font-size:1.15rem;">Live Deterministic Credit Waterfall Sandbox (<code>assets/js/deterministic-math.js</code>)</h2>
+        <span class="adam-mono" style="font-size:0.74rem;color:var(--adam-accent-emerald);">PDIL pdil_v30.next.2026-11-25</span>
+      </div>
+      <div class="lab-grid">
+        <div>
+          <label class="sl">SOFR Rate: <strong id="lbl-sofr" class="adam-mono">4.60%</strong>
+            <input id="w-sofr" type="range" min="2.5" max="7.5" step="0.1" value="4.6" />
+          </label>
+          <label class="sl">1L BSL Spread: <strong id="lbl-spread" class="adam-mono">475 bps</strong>
+            <input id="w-spread" type="range" min="200" max="900" step="25" value="475" />
+          </label>
+          <label class="sl">EBITDA Stress Haircut: <strong id="lbl-haircut" class="adam-mono">15%</strong>
+            <input id="w-haircut" type="range" min="0" max="45" step="5" value="15" />
+          </label>
+          <label class="sl">Exit EV / EBITDA Multiple: <strong id="lbl-mult" class="adam-mono">6.0x</strong>
+            <input id="w-mult" type="range" min="4.0" max="10.0" step="0.5" value="6.0" />
+          </label>
+        </div>
+        <div class="lab-grid" style="margin:0;">
+          <div class="kpi-box">
+            <div class="adam-mono" style="font-size:0.72rem;">ALL-IN 1L APR</div>
+            <div id="out-apr" class="kpi-val">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="adam-mono" style="font-size:0.72rem;">STRESSED DSCR</div>
+            <div id="out-dscr" class="kpi-val">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="adam-mono" style="font-size:0.72rem;">PDIL SNC GRADE</div>
+            <div id="out-snc" class="kpi-val">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="adam-mono" style="font-size:0.72rem;">IMPLIED EQUITY CUSHION</div>
+            <div id="out-eq" class="kpi-val">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="adam-panel" aria-label="Sample Obligors and Deep Links" style="margin-top:1.1rem;">
+      <h2 style="margin:0 0 0.65rem;font-size:1.15rem;">Worked Sample Scenarios — 1-Click Launch into Studio A</h2>
+      <div style="overflow-x:auto;">
+        <table class="adam-table">
+          <thead>
+            <tr>
+              <th>Obligor</th>
+              <th>Profile</th>
+              <th>Pre-Configured Stress</th>
+              <th>Launch Live Scenario</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>BLTC</strong> (BroadLine Telecom)</td>
+              <td>Stressed HY BSL (B- snapshot, weak LMT blockers)</td>
+              <td><code>+200 bps SOFR, -20% EBITDA, 25% LMT priming</code></td>
+              <td><a class="adam-btn adam-btn-primary" href="../../workstation/afos_credit_terminal.html?ticker=BLTC&amp;sofr=200&amp;haircut=20&amp;lmt=25">Open Stressed BLTC →</a></td>
+            </tr>
+            <tr>
+              <td><strong>SYNTH_TMT_01</strong></td>
+              <td>Fortress &amp; Hunt Leveraged TMT Target (5.25x lev)</td>
+              <td><code>+100 bps SOFR, -10% EBITDA, 15% LMT priming</code></td>
+              <td><a class="adam-btn" href="../../workstation/afos_credit_terminal.html?ticker=SYNTH_TMT_01&amp;sofr=100&amp;haircut=10&amp;lmt=15">Open SYNTH_TMT_01 →</a></td>
+            </tr>
+            <tr>
+              <td><strong>NVDA</strong> (NVIDIA Corp.)</td>
+              <td>High-margin IG Semiconductor benchmark</td>
+              <td><code>Base case DCF &amp; EV/EBITDA comps</code></td>
+              <td><a class="adam-btn" href="../../workstation/afos_credit_terminal.html?ticker=NVDA">Open NVDA Base →</a></td>
+            </tr>
+            <tr>
+              <td><strong>MSFT</strong> (Microsoft Corp.)</td>
+              <td>AAA Sovereign-Grade Cash Fortress</td>
+              <td><code>+150 bps SOFR rate resilience test</code></td>
+              <td><a class="adam-btn" href="../../workstation/afos_credit_terminal.html?ticker=MSFT&amp;sofr=150">Open MSFT Stress →</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="adam-panel" aria-label="Step-by-Step Procedure" style="margin-top:1.1rem;">
+      <h2 style="margin:0 0 0.6rem;font-size:1.15rem;">Guided 4-Step Pipeline Check</h2>
+      <ol class="step-list">
+        <li>Open <strong>Stressed BLTC</strong> above and verify the <strong>STALE_T1</strong> bitemporal badge and <code>pdil_v30.next.2026-11-25</code> SNC tag.</li>
+        <li>Click <strong>Apply Q4 Delta Patch</strong> in the left sidebar to merge incremental spread/EBITDA updates while preserving bitemporal history.</li>
+        <li>Click <strong>Push PD &amp; Target Price → Studio B Portfolio</strong> to propagate stressed PD directly into portfolio concentration limits.</li>
+        <li>Click <strong>Export Verified Trace → Studio D SLM Foundry</strong> to stage a SHA-256 attested training example for local QLoRA/GRPO.</li>
+      </ol>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.85rem;">
+        <a class="adam-btn adam-btn-primary" href="portfolio-barbell-walkthrough.html">Next: Walkthrough 02 (Portfolio &amp; Barbell) →</a>
+        <a class="adam-btn" href="index.html">Back to Tutorials Hub</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+      const sSofr = document.getElementById("w-sofr");
+      const sSpread = document.getElementById("w-spread");
+      const sHaircut = document.getElementById("w-haircut");
+      const sMult = document.getElementById("w-mult");
+
+      function update() {
+        const sofr = Number(sSofr.value);
+        const spread = Number(sSpread.value);
+        const haircut = Number(sHaircut.value);
+        const mult = Number(sMult.value);
+        document.getElementById("lbl-sofr").textContent = `${sofr.toFixed(2)}%`;
+        document.getElementById("lbl-spread").textContent = `${spread} bps`;
+        document.getElementById("lbl-haircut").textContent = `${haircut}%`;
+        document.getElementById("lbl-mult").textContent = `${mult.toFixed(1)}x`;
+
+        const M = window.AdamDeterministicMath;
+        const wf = M && typeof M.creditWaterfall === "function"
+          ? M.creditWaterfall({ ebitda: 610, capex: 85, seniorDebt: 2200, mezzDebt: 1220, sofrPct: sofr, seniorSpreadBps: spread, mezzCouponPct: 10.25, amortPct: 1.0, ebitdaHaircutPct: haircut, rateShockBps: 0 })
+          : { seniorAprPct: sofr + spread / 100, dscr: 1.25, stressedEbitda: 610 * (1 - haircut / 100) };
+
+        const stressedEbitda = wf.stressedEbitda ?? 610 * (1 - haircut / 100);
+        const totalInterest = 2200 * ((sofr + spread / 100) / 100) + 1220 * 0.1025;
+        const icr = stressedEbitda / Math.max(1, totalInterest);
+        const snc = icr < 1.1 ? "DOUBTFUL" : icr < 1.5 ? "SUBSTANDARD" : icr < 1.85 ? "SPECIAL_MENTION" : "PASS_WATCH";
+        const ev = stressedEbitda * mult;
+        const eq = ev - 3420;
+
+        document.getElementById("out-apr").textContent = `${Number(wf.seniorAprPct).toFixed(2)}%`;
+        document.getElementById("out-dscr").textContent = `${Number(wf.dscr).toFixed(2)}x`;
+        document.getElementById("out-snc").textContent = snc;
+        document.getElementById("out-eq").textContent = `${eq >= 0 ? "$" : "-$"}${Math.abs(Math.round(eq)).toLocaleString()}M`;
+      }
+      [sSofr, sSpread, sHaircut, sMult].forEach((el) => el.addEventListener("input", update));
+      update();
+    });
+  </script>
+</body>
+</html>
