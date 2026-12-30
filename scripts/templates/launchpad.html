@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ADAM OS // v30.next Gateway Launchpad</title>
+  <title>ADAM OS // v30.2 Unified Gateway Launchpad</title>
   <link rel="alternate" type="application/json" title="ADAM OS AG-UI Manifest" href="ag-ui.json" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090b10'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='%2338bdf8' font-family='monospace'>A</text></svg>" />
   <link rel="stylesheet" href="assets/skins/tokens.css" />
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="shared/ui/adam_tokens.css" />
   <link rel="stylesheet" href="shared/ui/adam_print.css" media="print" />
   <script src="shared/ui/adam_shell.js" defer></script>
+  <script src="shared/ui/adam_handoff.js" defer></script>
   <script src="assets/skins/skin-engine.js" defer></script>
   <script src="assets/js/deterministic-math.js" defer></script>
   <script src="assets/js/prov.js" defer></script>
@@ -19,11 +20,11 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "ADAM OS // v30.next Gateway Launchpad",
+    "name": "ADAM OS // v30.2 Unified Institutional Launchpad",
     "url": "https://adamvangrover.github.io/adam/",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Web",
-    "description": "Dual Human UI (5 semantic skins) and Machine AG-UI static intelligence portal for macro strategy, private credit underwriting, and 2026/2027 multi-quarter outlook."
+    "description": "Unified Human UI & Machine AG-UI institutional operating system for 60-issuer IG-CCC credit & equity research, leveraged finance underwriting, macro dislocations, offline sandboxes, and deterministic LLM handoffs."
   }
   </script>
   <style>
@@ -56,20 +57,20 @@
     .badge { font-family: var(--adam-font-mono); font-size: 0.65rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 999px; border: 1px solid var(--adam-border); text-transform: uppercase; }
     .badge-ok { color: var(--adam-ok); border-color: var(--adam-ok); }
     .badge-warn { color: var(--adam-warn); border-color: var(--adam-warn); }
-    header.topbar { position: sticky; top: 0; z-index: 30; background: var(--adam-bg-elevated); border-bottom: 1px solid var(--adam-border); padding: 0.65rem 0; }
+    .lp-utility { background: var(--adam-bg-elevated); border-bottom: 1px solid var(--adam-border); padding: 0.55rem 0; }
     .topbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .ticker-wrap { overflow: hidden; border-top: 1px solid var(--adam-border); margin-top: 0.5rem; padding-top: 0.4rem; }
+    .ticker-wrap { overflow: hidden; border-top: 1px solid var(--adam-border); margin-top: 0.45rem; padding-top: 0.4rem; }
     @keyframes lp-marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    .ticker-track { display: inline-flex; gap: 1.5rem; white-space: nowrap; font-family: var(--adam-font-mono); font-size: 0.75rem; animation: lp-marquee 38s linear infinite; }
+    .ticker-track { display: inline-flex; gap: 1.5rem; white-space: nowrap; font-family: var(--adam-font-mono); font-size: 0.74rem; animation: lp-marquee 42s linear infinite; }
     .adam-reduced-motion .ticker-track { animation: none !important; }
     .adam-reduced-motion .ticker-wrap { overflow-x: auto !important; }
     @media (prefers-reduced-motion: reduce) {
       .ticker-track { animation: none !important; }
       .ticker-wrap { overflow-x: auto !important; }
     }
-    .hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+    .hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
     @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } }
-    .hero-card { padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; transition: border-color 0.15s ease; }
+    .hero-card { padding: 1.35rem 1.45rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem; transition: border-color 0.15s ease; }
     .hero-card:hover { border-color: var(--adam-accent); }
     .ribbon { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; padding: 0.75rem; }
     .overlay-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.65); display: none; align-items: center; justify-content: center; padding: 1rem; }
@@ -79,41 +80,38 @@
     .muted { color: var(--adam-fg-muted); }
     .mono { font-family: var(--adam-font-mono); }
     .outlook-banner {
-      margin-top: 1.25rem; padding: 1.35rem 1.5rem;
-      display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.1rem; align-items: center;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--adam-accent) 12%, var(--adam-bg-elevated)), var(--adam-bg-elevated) 55%, color-mix(in srgb, var(--adam-accent-2) 12%, var(--adam-bg-elevated)));
+      margin-top: 1.1rem; padding: 1.35rem 1.5rem;
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.1rem; align-items: center;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--adam-accent) 13%, var(--adam-bg-elevated)), var(--adam-bg-elevated) 55%, color-mix(in srgb, var(--adam-accent-2) 12%, var(--adam-bg-elevated)));
     }
     @media (max-width: 860px) { .outlook-banner { grid-template-columns: 1fr; } }
-    .visual-gallery {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.85rem; margin-top: 1rem;
-    }
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.65rem; margin-top: 0.9rem; }
+    .kpi-mini { background: color-mix(in srgb, var(--adam-bg) 70%, var(--adam-bg-elevated)); border: 1px solid var(--adam-border); border-radius: 6px; padding: 0.6rem 0.75rem; }
+    .kpi-mini .lbl { font-family: var(--adam-font-mono); font-size: 0.65rem; color: var(--adam-fg-muted); text-transform: uppercase; }
+    .kpi-mini .val { font-family: var(--adam-font-mono); font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .visual-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin-top: 1rem; }
     @media (max-width: 860px) { .visual-gallery { grid-template-columns: 1fr; } }
-    .visual-card {
-      padding: 0.7rem; display: flex; flex-direction: column; gap: 0.45rem;
-      cursor: pointer; transition: border-color 0.15s ease;
-    }
+    .visual-card { padding: 0.7rem; display: flex; flex-direction: column; gap: 0.45rem; cursor: pointer; transition: border-color 0.15s ease; }
     .visual-card:hover { border-color: var(--adam-accent); }
-    .visual-card img {
-      width: 100%; height: 156px; object-fit: cover;
-      border-radius: 6px; border: 1px solid var(--adam-border); background: #070b12;
-    }
+    .visual-card img { width: 100%; height: 156px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adam-border); background: #070b12; }
   </style>
 </head>
 <body>
   <a class="adam-skip-link" href="#main-content">Skip to main content</a>
   <div id="adam-shell-mount"></div>
-  <!-- Sticky Topbar -->
-  <header class="topbar">
+
+  <!-- Operator Control Strip & Live FRED Macro Tape -->
+  <section class="lp-utility" aria-label="Operator Tools and Live FRED Market Tape">
     <div class="wrap">
       <div class="topbar-row">
-        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
-          <strong class="mono" style="color:var(--adam-accent);letter-spacing:0.06em;">ADAM OS // v30.next</strong>
-          <span class="badge badge-ok" data-epistemic="LIVE_OBSERVED">L0 GATE: PASS</span>
-          <span class="badge badge-warn" data-epistemic="STRESS_SIM_TAIL">PDIL v30.next</span>
+        <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+          <strong class="mono" style="color:var(--adam-accent);letter-spacing:0.06em;">ADAM OS // v30.2 PRODUCTION</strong>
+          <span class="badge badge-ok" data-epistemic="LIVE_OBSERVED">60 ISSUERS · L0 PASS</span>
+          <span class="badge badge-warn" data-epistemic="STRESS_SIM_TAIL">PDIL v30.2</span>
         </div>
         <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
           <button id="open-cmdk" type="button" class="btn">⌘K Palette</button>
+          <button id="open-handoff" type="button" class="btn btn-primary" onclick="window.AdamHandoff&&window.AdamHandoff.open()">Handoff ↗</button>
           <button id="open-agui" type="button" class="btn">AG-UI</button>
           <button id="open-library" type="button" class="btn">Library</button>
           <button id="open-eval" type="button" class="btn">7-Stage + Eval</button>
@@ -123,112 +121,165 @@
         </div>
       </div>
       <div class="ticker-wrap">
-        <div id="lp-ticker" class="ticker-track">
-          <span><strong>TAPE</strong> Awaiting cartridge hydration [FEED_REQ]</span>
-          <span><strong>PDIL</strong> v30.next Deterministic Kernel [FEED_REQ]</span>
-        </div>
+        <div id="lp-ticker" class="ticker-track">{{LIVE_TAPE_HTML}}</div>
       </div>
     </div>
-  </header>
+  </section>
 
   <main id="main-content" class="wrap" style="flex:1;padding-bottom:2rem;">
-    <!-- Evergreen Annual Flagship: 2026 Year-End Lookback & 2027 Outlook -->
-    <section class="surface outlook-banner" aria-label="2026 Year-End Lookback and 2027 Outlook">
+    <!-- Primary Live Flagship Banner: 60-Issuer IG-CCC Coverage + Field Guide -->
+    <section class="surface outlook-banner" aria-label="Live 60-Issuer Institutional Coverage Engine">
       <div>
         <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
-          <span class="mono muted" style="font-size:0.7rem;">EVERGREEN COMPENDIUM // Q1 2026 → Q4 2027</span>
+          <span class="mono muted" style="font-size:0.7rem;">LIVE INSTITUTIONAL ENGINE // SEC EDGAR · FRED · STREET CONSENSUS · 8-K/NEWS</span>
           <span class="badge badge-ok">LIVE_OBSERVED</span>
-          <span class="badge" style="color:var(--adam-accent);border-color:var(--adam-accent);">MULTIMODAL + AG-UI</span>
+          <span class="badge" style="color:var(--adam-accent);border-color:var(--adam-accent);">ZERO-HALLUCINATION PDIL</span>
         </div>
-        <h1 style="margin:0.45rem 0 0.4rem;font-size:1.55rem;line-height:1.2;">2026 Year-End Lookback &amp; 2027 Multi-Quarter Outlook</h1>
-        <p class="muted" style="margin:0 0 0.85rem;font-size:0.88rem;line-height:1.5;">
-          Built to stay relevant across quarters: interactive 8-quarter timeline, vector regime maps, live deterministic PDIL refinancing-wall &amp; barbell-carry lab, audio briefing, and machine-readable AG-UI endpoints.
+        <h1 style="margin:0.45rem 0 0.4rem;font-size:1.6rem;line-height:1.2;">60-Issuer IG–CCC Credit, Valuation, Stress &amp; Dislocation Platform</h1>
+        <p class="muted" style="margin:0 0 0.8rem;font-size:0.88rem;line-height:1.5;">
+          Real SEC EDGAR XBRL fundamentals, 11 live FRED rate &amp; IG→CCC spread series, 4 credit models (S&amp;P BRP×FRP, Altman Z'', Merton DD, Agency OAS), 5 valuation methods, interactive client-side sliders, 8-slide IC decks, and 4-lane Offline→Live LLM Handoffs.
         </p>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <a id="hero-outlook-2027" href="outlook-2027/" class="btn btn-primary">Open 2026/2027 Outlook Hub →</a>
-          <a id="hero-outlook-dossier" href="dossiers/year-end-2026-outlook-2027.html" class="btn">Print Annual Dossier</a>
-          <button id="banner-open-agui" type="button" class="btn">Inspect AG-UI Stream</button>
-          <a href="ag-ui.json" class="btn">ag-ui.json</a>
+          <a href="coverage/index.html" class="btn btn-primary">Open 60-Issuer Coverage Hub →</a>
+          <a href="coverage/outlooks/macro_credit_outlook.html" class="btn">Macro &amp; Stress Outlook</a>
+          <a href="coverage/process.html" class="btn">Show the Process (5 Stages)</a>
+          <a href="guide/" class="btn">Field Guide &amp; FAQ</a>
+          <a href="api/ratings_targets.json" class="btn">Ratings API</a>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-mini"><div class="lbl">Coverage (IG/BB/B/CCC)</div><div class="val">34 / 8 / 7 / 11</div></div>
+          <div class="kpi-mini"><div class="lbl">Credit / Val Models</div><div class="val">4 Credit · 5 Val</div></div>
+          <div class="kpi-mini"><div class="lbl">Stress Scenarios</div><div class="val">4 Live Shocks</div></div>
+          <div class="kpi-mini"><div class="lbl">Deliverables</div><div class="val">60 Reports + Decks</div></div>
         </div>
       </div>
-      <a href="outlook-2027/" aria-label="Preview 2027 Multi-Quarter Outlook Horizon Radar" style="display:block;">
-        <img src="assets/visuals/2027-quarterly-horizon-radar.svg" alt="2027 Multi-Quarter Outlook Horizon and Risk Radar" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--adam-border);display:block;background:#070b12;" />
-      </a>
+      <div style="display:flex;flex-direction:column;gap:0.6rem;">
+        <a href="outlook-2027/" id="hero-outlook-2027" aria-label="Open 2026/2027 Multi-Quarter Outlook Hub" style="display:block;">
+          <img src="assets/visuals/2027-quarterly-horizon-radar.svg" alt="2027 Multi-Quarter Outlook Horizon and Risk Radar" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--adam-border);display:block;background:#070b12;" />
+        </a>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+          <span class="mono muted" style="font-size:0.7rem;">2026 Lookback &amp; 2027 Horizon Compendium</span>
+          <div style="display:flex;gap:0.4rem;">
+            <a id="hero-outlook-dossier" href="dossiers/year-end-2026-outlook-2027.html" class="btn">Annual Dossier</a>
+            <button id="banner-open-agui" type="button" class="btn">AG-UI Stream</button>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- 2-Card Hero -->
-    <section class="hero-grid" aria-label="Featured Intelligence Surfaces">
+    <!-- 4-Card Live Flagship Desks Grid -->
+    <section class="hero-grid" aria-label="Live Flagship Intelligence Desks">
       <article class="surface hero-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="mono muted" style="font-size:0.7rem;">FLAGSHIP BRIEFING // MACRO</span>
+            <span class="mono muted" style="font-size:0.7rem;">FLAGSHIP DESK // MACRO &amp; VOLATILITY</span>
             <span class="badge badge-ok">LIVE_OBSERVED</span>
           </div>
-          <h2 style="margin:0.5rem 0 0.35rem;font-size:1.45rem;">Market Mayhem</h2>
-          <p class="muted" style="margin:0;font-size:0.88rem;line-height:1.45;">
-            Institutional macro tape, scenario decompression curves, barbell carry, and frontier AI capex contagion briefings.
+          <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">Market Mayhem</h2>
+          <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
+            Live FRED Treasury &amp; IG→CCC spread decompression radar, Credit-vs-Equity Dislocation Tape, trailing SEC 8-K red-flag alerts, and preserved historical dispatch archive.
           </p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
           <a id="hero-market-mayhem" href="market-mayhem/" class="btn btn-primary">Open Market Mayhem →</a>
-          <a id="hero-dossier" href="dossiers/market-mayhem-2026-12-11.html" class="btn">Print Dossier</a>
+          <a id="hero-dossier" href="dossiers/market-mayhem-2026-12-11.html" class="btn">Dec Print Dossier</a>
+          <a href="api/dislocations.json" class="btn">Dislocations JSON</a>
         </div>
       </article>
 
       <article class="surface hero-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="mono muted" style="font-size:0.7rem;">CREDIT UNDERWRITING // PDIL</span>
+            <span class="mono muted" style="font-size:0.7rem;">CREDIT UNDERWRITING // WATERFALL SANDBOX</span>
             <span class="badge badge-warn">STRESS_SIM_TAIL</span>
           </div>
-          <h2 style="margin:0.5rem 0 0.35rem;font-size:1.45rem;">Fortress &amp; Hunt</h2>
-          <p class="muted" style="margin:0;font-size:0.88rem;line-height:1.45;">
-            Leveraged finance DSCR/APR waterfalls, covenant breach surveillance, and deterministic System-2 underwriting workbenches.
+          <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">Fortress &amp; Hunt</h2>
+          <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
+            Interactive 60-issuer Priority Waterfall &amp; Covenant Breach Simulator, 3 live Model Books (Fortress IG, Crossover, HY/CCC Distressed Watch), and 4-scenario macro stress toggles.
           </p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
           <a id="hero-fortress-hunt" href="fortress-hunt/" class="btn btn-primary">Open Fortress &amp; Hunt →</a>
-          <a href="adam_os_v31_1_portal.html" class="btn">Portal Terminal</a>
+          <a href="workstation/afos_credit_terminal.html" class="btn">Offline Credit Workstation</a>
+          <a href="api/stress_matrix.json" class="btn">Stress JSON</a>
+        </div>
+      </article>
+
+      <article class="surface hero-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mono muted" style="font-size:0.7rem;">MORNING BRIEFING // AUTO-REFRESHED DAILY</span>
+            <span class="badge badge-ok">AUTOMATED</span>
+          </div>
+          <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">ADAM Daily Briefing</h2>
+          <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
+            Automated institutional morning note: overnight FRED rate/spread deltas, 60-issuer top gainers &amp; decliners, recession fallen-angel surveillance, and HITL divergence review queue.
+          </p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a href="daily/" class="btn btn-primary">Read Today's Briefing →</a>
+          <a href="publications.html" class="btn">Publications Newsroom</a>
+          <a href="api/daily_briefing.json" class="btn">Daily JSON</a>
+        </div>
+      </article>
+
+      <article class="surface hero-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mono muted" style="font-size:0.7rem;">MANUAL, WALKTHROUGH &amp; GOVERNANCE</span>
+            <span class="badge badge-ok">HUMAN + AGENT</span>
+          </div>
+          <h2 style="margin:0.45rem 0 0.3rem;font-size:1.35rem;">Field Guide, Tutorials &amp; FAQ</h2>
+          <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
+            Start here to understand the 5-stage pipeline, credit &amp; valuation math, Offline→Live LLM Handoffs (ChatGPT/Claude/Gemini/Ollama/MCP), repo version history, and interactive labs.
+          </p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a href="guide/" class="btn btn-primary">Open Field Guide &amp; FAQ →</a>
+          <a href="tutorials/" class="btn">Interactive Tutorials</a>
+          <a href="showcase/" class="btn">AFOS Showcase</a>
         </div>
       </article>
     </section>
 
-    <!-- Quick-Jump Ribbon (hydrated from site_map.json with hardcoded fallback) -->
+    <!-- Curated Quick-Jump Ribbon (Always keeps Directory, Catalog, Showcase, Workstation & Machine Endpoints handy) -->
     <section class="surface ribbon" aria-label="Quick-Jump Ribbon">
       <span class="mono muted" style="font-size:0.72rem;align-self:center;margin-right:0.25rem;">QUICK JUMP:</span>
       <div id="quick-jump-links" style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-        <a href="showcase/" class="btn btn-primary">AFOS Institutional Showcase</a>
-        <a href="console.html" class="btn btn-primary">Operator Console</a>
-        <a href="publications.html" class="btn btn-primary">Publications Newsroom</a>
-        <a href="workstation/" class="btn btn-primary">AFOS Workstation Suite</a>
-        <a href="tutorials/" class="btn">Tutorials &amp; Walkthroughs</a>
-        <a href="governance.html" class="btn">2LoD Safety Gate</a>
-        <a href="benchmarks.html" class="btn">Benchmarks</a>
-        <a href="workflows.html" class="btn">Top 50 Prompts</a>
+        <a href="coverage/index.html" class="btn btn-primary">Coverage (60)</a>
+        <a href="fortress-hunt/" class="btn btn-primary">Fortress &amp; Hunt</a>
+        <a href="market-mayhem/" class="btn btn-primary">Market Mayhem</a>
+        <a href="daily/" class="btn btn-primary">ADAM Daily</a>
+        <a href="workstation/" class="btn btn-primary">Workstation Suite</a>
+        <a href="showcase/" class="btn">AFOS Showcase</a>
+        <a href="console.html" class="btn">Operator Console</a>
+        <a href="publications.html" class="btn">Publications</a>
+        <a href="guide/" class="btn">Field Guide &amp; FAQ</a>
+        <a href="tutorials/" class="btn">Tutorials</a>
         <a href="directory/" class="btn">Directory</a>
         <a href="directory/archive.html" class="btn">Complete Archive</a>
         <a href="catalog/" class="btn">Machine Catalog</a>
-        <a href="outlook-2027/" class="btn">2026/2027 Outlook Hub</a>
+        <a href="governance.html" class="btn">2LoD Safety Gate</a>
+        <a href="benchmarks.html" class="btn">Benchmarks</a>
+        <a href="workflows.html" class="btn">Top 50 Prompts</a>
+        <a href="outlook-2027/" class="btn">2026/2027 Outlook</a>
         <a href="analytical-os/" class="btn">Analytical OS (React)</a>
-        <a href="adam_os_v31_1_portal.html" class="btn">Portal Terminal v31.1</a>
-        <a href="dossiers/year-end-2026-outlook-2027.html" class="btn">Annual Dossier</a>
-        <a href="dossiers/market-mayhem-2026-12-11.html" class="btn">Macro Dossier</a>
-        <a href="market-mayhem/" class="btn">Market Mayhem</a>
-        <a href="fortress-hunt/" class="btn">Fortress &amp; Hunt</a>
+        <a href="adam.manifest.json" class="btn">adam.manifest.json</a>
+        <a href="llms.txt" class="btn">llms.txt</a>
       </div>
     </section>
 
-    <!-- Workstation & Guided Walkthroughs Spotlight -->
-    <section class="hero-grid" aria-label="AFOS Workstation and Guided Walkthroughs">
+    <!-- Offline-First Workstation & Machine Accessibility Spotlight -->
+    <section class="hero-grid" aria-label="AFOS Universal Workstation and Machine Hot-Load">
       <article class="surface hero-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="mono muted" style="font-size:0.7rem;">OFFLINE-FIRST // 5-TIER SUITE</span>
+            <span class="mono muted" style="font-size:0.7rem;">OFFLINE-FIRST // 6 STANDALONE TARGETS</span>
             <span class="badge badge-ok">ZERO-CDN PWA</span>
           </div>
-          <h2 style="margin:0.5rem 0 0.35rem;font-size:1.35rem;">AFOS Universal Workstation</h2>
-          <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
-            Four linked studios (Credit/LMT, Portfolio/Web Worker VaR, Client-Side .xlsx/.pptx/.docx/.pdf Publishing, and SLM Foundry) with a dedicated zero-egress Air-Gap CSP build.
+          <h2 style="margin:0.45rem 0 0.3rem;font-size:1.3rem;">AFOS Universal Workstation Suite</h2>
+          <p class="muted" style="margin:0;font-size:0.85rem;line-height:1.45;">
+            Four linked studios (Credit/LMT, Portfolio VaR, Client-Side .xlsx/.pptx/.docx/.pdf Publishing, SLM Foundry) preloaded with the live 60-issuer shard plus a strict zero-egress Air-Gap CSP build.
           </p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
@@ -241,18 +292,19 @@
       <article class="surface hero-card">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="mono muted" style="font-size:0.7rem;">HANDS-ON LABS // DEEP LINKS</span>
-            <span class="badge badge-ok">INTERACTIVE</span>
+            <span class="mono muted" style="font-size:0.7rem;">MACHINE HOT-LOAD // AG-UI + MCP + API</span>
+            <span class="badge badge-ok">ONE-FETCH READY</span>
           </div>
-          <h2 style="margin:0.5rem 0 0.35rem;font-size:1.35rem;">Tutorials, Walkthroughs &amp; Samples</h2>
-          <p class="muted" style="margin:0;font-size:0.86rem;line-height:1.45;">
-            Step-by-step leveraged credit/LMT, 75/25 barbell carry, and local SLM/afos-bridge labs with live in-page simulators and 1-click Workstation scenario launches.
+          <h2 style="margin:0.45rem 0 0.3rem;font-size:1.3rem;">Machine &amp; AI Agent Entrypoints</h2>
+          <p class="muted" style="margin:0;font-size:0.85rem;line-height:1.45;">
+            Point ChatGPT, Claude, Gemini, or coding agents at <code>llms.txt</code> or <code>adam.manifest.json</code>, consume read-only JSON APIs, or audit all 1,759 classified repo surfaces.
           </p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <a href="tutorials/" class="btn btn-primary">Open Tutorials Hub →</a>
-          <a href="tutorials/credit-lmt-walkthrough.html" class="btn">Credit &amp; LMT Lab</a>
-          <a href="showcase/" class="btn">Visual Showcase</a>
+          <a href="catalog/" class="btn btn-primary">Machine Catalog →</a>
+          <a href="ag-ui.json" class="btn">ag-ui.json</a>
+          <a href=".well-known/agent.json" class="btn">agent.json</a>
+          <a href="api/surface_classification.json" class="btn">Surface Audit JSON</a>
         </div>
       </article>
     </section>
@@ -445,10 +497,7 @@
       return String((item && (item.label || item.title || item.id || item.path)) || "");
     }
     function renderQuickJump() {
-      const el = document.getElementById("quick-jump-links");
-      el.innerHTML = siteLinks.slice(0, 10).map((item) =>
-        `<a href="${esc(item.path)}" class="btn">${esc(itemName(item))}</a>`
-      ).join("");
+      // Keep curated 20-link Quick-Jump ribbon intact (Directory, Catalog, Coverage 60, Fortress, Mayhem, Daily, Guide, Workstation).
     }
     function renderLibrary() {
       const el = document.getElementById("library-items");

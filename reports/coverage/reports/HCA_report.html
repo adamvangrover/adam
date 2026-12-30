@@ -1,5 +1,10 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HCA — ADAM v2 Credit &amp; Equity Research Report</title><style>:root{--bg:#070a0f;--panel:#0e1420;--panel2:#131b2b;--border:#223049;--text:#e6edf7;--muted:#8b9bb4;
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HCA — ADAM v30.2 Credit &amp; Equity Research Report</title>
+<link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
+<link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
+<script src="/adam/shared/ui/adam_shell.js" defer></script>
+<script src="/adam/shared/ui/adam_handoff.js" defer></script>
+<style>:root{--bg:#070a0f;--panel:#0e1420;--panel2:#131b2b;--border:#223049;--text:#e6edf7;--muted:#8b9bb4;
 --accent:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--purple:#a78bfa;--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
@@ -35,15 +40,16 @@ input,select{background:var(--panel);color:var(--text);border:1px solid var(--bo
 .sl-box input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-family:var(--mono);font-size:12px}
 .btn:hover{border-color:var(--accent)}
-@media print{body{background:#fff;color:#111}.card,.kpi,.prov{border-color:#ccc;background:#fff}a{color:#111}}</style></head><body><div class="wrap">
+@media print{body{background:#fff;color:#111}.card,.kpi,.prov{border-color:#ccc;background:#fff}a{color:#111}}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
-    <span class="brand">ADAM OS v2 // INSTITUTIONAL CREDIT &amp; EQUITY RESEARCH</span>
+    <span class="brand">ADAM OS v30.2 // INSTITUTIONAL CREDIT &amp; EQUITY RESEARCH</span>
     <nav class="nav">
       <a href="../index.html">Coverage Hub (60)</a>
       <a href="../presentations/HCA_ic_deck.html">8-Slide IC Deck →</a>
       <a href="../models/HCA.model.json">Model JSON</a>
       <a href="../outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
-      <a href="../process.html">Pipeline Process</a>
+      <a href="/adam/fortress-hunt/">Fortress &amp; Hunt</a>
+      <a href="/adam/guide/">Guide &amp; FAQ</a>
     </nav>
   </div>
   <h1>HCA Healthcare, Inc. (HCA)</h1>
@@ -70,7 +76,11 @@ input,select{background:var(--panel);color:var(--text);border:1px solid var(--bo
   <div class="card" id="adam-sandbox" data-px="512.3300" data-tp="458.9800" data-wacc="8.53" data-g="5.73" data-mult="10.27" data-rtg="BBB+">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <h2 style="margin:0;border:none;padding:0">Interactive Analyst Sensitivity Sandbox (Live Client-Side)</h2>
-      <button class="btn" type="button" id="sb-reset">Reset to Base Model</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" type="button" onclick="window.AdamHandoff&&window.AdamHandoff.open()">Handoff Live Slider State ↗</button>
+        <a class="btn" href="/adam/fortress-hunt/">Waterfall Simulator</a>
+        <button class="btn" type="button" id="sb-reset">Reset to Base Model</button>
+      </div>
     </div>
     <p class="sub" style="margin-top:6px">Stress WACC, near-term growth, exit multiple, and qualitative credit notches in real time. All math executes locally in your browser.</p>
     <div class="sandbox-grid">

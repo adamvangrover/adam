@@ -121,16 +121,22 @@ def _render_issuer_report_html(model: dict[str, Any]) -> str:
             f"Equity Stub <strong>{tpl.fmt_num(dw['equity_stub_price'],'$')}</strong></p>"
         )
 
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{tpl.esc(tkr)} — ADAM v2 Credit &amp; Equity Research Report</title><style>{tpl.BASE_CSS}</style></head><body><div class="wrap">
+    return f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{tpl.esc(tkr)} — ADAM v30.2 Credit &amp; Equity Research Report</title>
+<link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
+<link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
+<script src="/adam/shared/ui/adam_shell.js" defer></script>
+<script src="/adam/shared/ui/adam_handoff.js" defer></script>
+<style>{tpl.BASE_CSS}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
-    <span class="brand">ADAM OS v2 // INSTITUTIONAL CREDIT &amp; EQUITY RESEARCH</span>
+    <span class="brand">ADAM OS v30.2 // INSTITUTIONAL CREDIT &amp; EQUITY RESEARCH</span>
     <nav class="nav">
       <a href="../index.html">Coverage Hub (60)</a>
       <a href="../presentations/{tpl.esc(tkr)}_ic_deck.html">8-Slide IC Deck →</a>
       <a href="../models/{tpl.esc(tkr)}.model.json">Model JSON</a>
       <a href="../outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
-      <a href="../process.html">Pipeline Process</a>
+      <a href="/adam/fortress-hunt/">Fortress &amp; Hunt</a>
+      <a href="/adam/guide/">Guide &amp; FAQ</a>
     </nav>
   </div>
   <h1>{tpl.esc(model['entity_name'])} ({tpl.esc(tkr)})</h1>

@@ -304,9 +304,17 @@ self.addEventListener('fetch', (event) => {
   <h2 style="margin-top:28px;font-size:16px;">Pre-Staged Knowledge Shards (Drop onto any app offline)</h2>
   <ul style="font-family:monospace;font-size:12px;color:#8ea1bd;">
     ${manifestJson.shards.map((s) => `<li><a style="color:#38bdf8" href="./shards/${s.filename}">${s.filename}</a> — ${(s.gzip_bytes / 1024).toFixed(1)} KB gz (${s.record_count} records, as_of ${s.as_of_ts})</li>`).join('')}
+    <li><a style="color:#38bdf8" href="./shards/live_60_issuers_v30_2.json">live_60_issuers_v30_2.json</a> — Live 60-Issuer IG–CCC Models, Ratings &amp; Target Prices Shard</li>
+    <li><a style="color:#38bdf8" href="./shards/live_stress_matrix_v30_2.json">live_stress_matrix_v30_2.json</a> — Live 4-Scenario Macro &amp; Credit Stress Matrix Shard</li>
     <li><a style="color:#38bdf8" href="./shards/sample_delta_patch.delta.json">sample_delta_patch.delta.json</a> — Bitemporal Q4 Delta Patch Pack</li>
     <li><a style="color:#38bdf8" href="./shards/manifest.sha256">manifest.sha256</a> — SHA-256 Verification Manifest</li>
   </ul>
+  <p style="margin-top:20px;font-family:monospace;font-size:12px;color:#8ea1bd;">
+    <a style="color:#38bdf8" href="../index.html">← Back to Launchpad</a> ·
+    <a style="color:#38bdf8" href="../coverage/index.html">60-Issuer Coverage Hub</a> ·
+    <a style="color:#38bdf8" href="../fortress-hunt/">Fortress &amp; Hunt</a> ·
+    <a style="color:#38bdf8" href="../guide/">Field Guide &amp; FAQ</a>
+  </p>
   </main>
 </body>
 </html>
@@ -325,6 +333,16 @@ function main() {
   // Copy pre-staged shards into _site/workstation/shards/
   for (const file of fs.readdirSync(SHARDS_DIR)) {
     fs.copyFileSync(path.join(SHARDS_DIR, file), path.join(OUT_DIR, 'shards', file));
+  }
+  // Stage live 60-issuer v30.2 model & stress shards if present in repo
+  const liveShards = [
+    [path.join(REPO_ROOT, 'data/models/universe_summary.json'), 'live_60_issuers_v30_2.json'],
+    [path.join(REPO_ROOT, 'data/models/stress_matrix.json'), 'live_stress_matrix_v30_2.json'],
+  ];
+  for (const [src, dstName] of liveShards) {
+    if (fs.existsSync(src)) {
+      fs.copyFileSync(src, path.join(OUT_DIR, 'shards', dstName));
+    }
   }
 
   const manifestJson = JSON.parse(fs.readFileSync(path.join(SHARDS_DIR, 'manifest.json'), 'utf8'));
