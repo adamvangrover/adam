@@ -20,15 +20,15 @@ def render_macro_outlook(
     max_y = max((v for _, v in curve_pts), default=6.0) or 6.0
     poly = " ".join(f"{60 + i * 145},{125 - (v / max_y) * 95:.1f}" for i, (_, v) in enumerate(curve_pts))
     dots = "".join(
-        f'<circle cx="{60 + i * 145}" cy="{125 - (v / max_y) * 95:.1f}" r="5" fill="#38bdf8"/>'
-        f'<text x="{60 + i * 145}" y="{113 - (v / max_y) * 95:.1f}" fill="#e6edf7" font-size="11" font-family="monospace" text-anchor="middle">{v:.2f}%</text>'
-        f'<text x="{60 + i * 145}" y="142" fill="#8b9bb4" font-size="11" font-family="monospace" text-anchor="middle">{k}</text>'
+        f'<circle cx="{60 + i * 145}" cy="{125 - (v / max_y) * 95:.1f}" r="5" fill="var(--accent,#38bdf8)"/>'
+        f'<text x="{60 + i * 145}" y="{113 - (v / max_y) * 95:.1f}" fill="var(--text,#e6edf7)" font-size="11" font-family="monospace" text-anchor="middle">{v:.2f}%</text>'
+        f'<text x="{60 + i * 145}" y="142" fill="var(--muted,#8b9bb4)" font-size="11" font-family="monospace" text-anchor="middle">{k}</text>'
         for i, (k, v) in enumerate(curve_pts)
     )
     curve_svg = (
         '<svg viewBox="0 0 560 154" width="100%" style="max-width:580px;display:block;margin:8px 0">'
-        '<rect width="560" height="154" rx="8" fill="#0a0f18" stroke="#223049"/>'
-        f'<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="{poly}"/>{dots}</svg>'
+        '<rect width="560" height="154" rx="8" fill="var(--panel2,#0a0f18)" stroke="var(--border,#223049)"/>'
+        f'<polyline fill="none" stroke="var(--accent,#38bdf8)" stroke-width="2.5" points="{poly}"/>{dots}</svg>'
     )
 
     # Credit spread curve IG -> BB -> B -> CCC (bps)
@@ -42,13 +42,13 @@ def render_macro_outlook(
     max_sp = max((v for _, v in spread_pts), default=900.0) or 900.0
     sp_bars = "".join(
         f'<rect x="{32+i*102}" y="{115-(v/max_sp)*90:.1f}" width="72" height="{max(4,(v/max_sp)*90):.1f}" rx="4" fill="{col}" opacity="0.85"/>'
-        f'<text x="{68+i*102}" y="{108-(v/max_sp)*90:.1f}" fill="#e6edf7" font-size="10.5" font-family="monospace" text-anchor="middle">{v:.0f}bp</text>'
-        f'<text x="{68+i*102}" y="132" fill="#8b9bb4" font-size="10.5" font-family="monospace" text-anchor="middle">{lbl}</text>'
+        f'<text x="{68+i*102}" y="{108-(v/max_sp)*90:.1f}" fill="var(--text,#e6edf7)" font-size="10.5" font-family="monospace" text-anchor="middle">{v:.0f}bp</text>'
+        f'<text x="{68+i*102}" y="132" fill="var(--muted,#8b9bb4)" font-size="10.5" font-family="monospace" text-anchor="middle">{lbl}</text>'
         for i, ((lbl, v), col) in enumerate(zip(spread_pts, ["#38bdf8", "#10b981", "#f59e0b", "#fb923c", "#ef4444"]))
     )
     spread_svg = (
         '<svg viewBox="0 0 540 144" width="100%" style="max-width:560px;display:block;margin:8px 0">'
-        '<rect width="540" height="144" rx="8" fill="#0a0f18" stroke="#223049"/>' + sp_bars + "</svg>"
+        '<rect width="540" height="144" rx="8" fill="var(--panel2,#0a0f18)" stroke="var(--border,#223049)"/>' + sp_bars + "</svg>"
     )
 
     macro_rows = "".join(
@@ -59,11 +59,11 @@ def render_macro_outlook(
     )
     stress_rows = "".join(
         f"<tr><td class='mono'>{tpl.esc(sc['scenario_id'])}</td><td>{tpl.esc(sc['label'])}</td>"
-        f"<td class='num'>{sc['fallen_angel_count']}</td><td class='mono'>{tpl.esc(', '.join(sc['fallen_angels']) or 'None')}</td>"
+        f"<td class='num'>{sc['fallen_angel_count']}</td><td class='mono'>{tpl.esc(', '.join(sc['fallen_angels'][:10]) or 'None')}</td>"
         f"<td class='num'>{sc['covenant_breach_count']}</td><td class='num'>{tpl.fmt_num(sc['avg_equity_return_pct'], suffix='%', digits=1)}</td></tr>"
         for sc in stress_matrix.get("scenarios", [])
     )
-    disl_list = dislocations.get("dislocations", [])[:15]
+    disl_list = dislocations.get("dislocations", [])[:18]
     disl_rows = "".join(
         f"<tr><td><a href='../reports/{tpl.esc(d['ticker'])}_report.html'><strong>{tpl.esc(d['ticker'])}</strong></a> · {tpl.esc(d['entity_name'][:28])}</td>"
         f"<td><span class='{tpl.badge_cls(d['dislocation_type'])}'>{tpl.esc(d['dislocation_type'])}</span></td>"
@@ -74,7 +74,7 @@ def render_macro_outlook(
         for d in disl_list
     )
     sec_rows = "".join(
-        f"<tr><td>{tpl.esc(s['sector'])}</td><td class='num'>{s['count']}</td>"
+        f"<tr><td><a href='/adam/sectors/'>{tpl.esc(s['sector'])}</a></td><td class='num'>{s['count']}</td>"
         f"<td class='num'>{tpl.fmt_num(s['total_mkt_cap_usd_b'], '$', 'B', 1)}</td>"
         f"<td class='num'>{tpl.fmt_num(s['avg_net_leverage_x'], suffix='x')}</td>"
         f"<td class='num'>{tpl.fmt_num(s['avg_upside_pct'], suffix='%', digits=1)}</td></tr>"
@@ -92,49 +92,52 @@ def render_macro_outlook(
         ]
     )
     bd = summary.get("bucket_distribution", {})
-    html_doc = f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADAM Macro, Credit Spread &amp; 60-Issuer Stress Outlook</title>
+    icnt = summary["issuer_count"]
+    html_doc = f"""<!DOCTYPE html><html lang="en" data-theme="obsidian"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM Macro, Credit Spread &amp; {icnt}-Issuer Stress Outlook</title>
 <link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
 <link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
 <script src="/adam/shared/ui/adam_shell.js" defer></script>
 <script src="/adam/shared/ui/adam_handoff.js" defer></script>
 <style>{tpl.BASE_CSS}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
-    <span class="brand">ADAM OS v2 // MACRO, CREDIT STRESS &amp; DISLOCATION OUTLOOK</span>
+    <span class="brand">ADAM OS v30.3 // MACRO, 5-SCENARIO CREDIT STRESS &amp; DISLOCATION OUTLOOK</span>
     <nav class="nav">
-      <a href="../index.html">Coverage Hub ({summary['issuer_count']})</a>
+      <a href="../index.html">Coverage Hub ({icnt})</a>
+      <a href="/adam/sectors/">11-GICS Sectors</a>
+      <a href="/adam/datacenter/">Data Centers</a>
+      <a href="/adam/portfolio/">Portfolio</a>
       <a href="../process.html">Pipeline Process</a>
       <a href="../models/coverage_universe_models.csv">CSV Export</a>
       <a href="../../api/stress_matrix.json">Stress JSON</a>
-      <a href="../../api/dislocations.json">Dislocations JSON</a>
     </nav>
   </div>
-  <h1>Macro Rates, IG→CCC Credit Spreads &amp; 60-Issuer Stress Outlook</h1>
+  <h1>Macro Rates, IG→CCC Credit Spreads &amp; {icnt}-Issuer Stress Outlook</h1>
   <p class="sub">Generated {tpl.esc(summary['as_of'][:10])} · Live FRED (11 series) + SEC EDGAR XBRL + Street Consensus · Buckets: IG={bd.get('IG',0)} · BB={bd.get('BB',0)} · B={bd.get('B',0)} · CCC={bd.get('CCC',0)}</p>
   <div class="grid">{book_cards}</div>
-  <div class="card"><h2>4-Scenario Macro &amp; Credit Stress Matrix ({summary['issuer_count']} Issuers)</h2>
+  <div class="card"><h2>5-Scenario Macro &amp; Supply-Chain Stress Matrix ({icnt} Issuers)</h2>
     <table><thead><tr><th>Scenario</th><th>Macro Shock</th><th class="num">Fallen Angels</th><th>Fallen Angel Tickers</th><th class="num">Cov. Breaches</th><th class="num">Avg Eq Return</th></tr></thead><tbody>{stress_rows}</tbody></table>
   </div>
-  <div class="card"><h2>Credit-vs-Equity Dislocation Scanner (Top 15 Signals)</h2>
+  <div class="card"><h2>Credit-vs-Equity Dislocation Scanner (Top 18 Signals)</h2>
     <table><thead><tr><th>Issuer</th><th>Dislocation Signal</th><th>ADAM / S&amp;P</th><th class="num">Merton DD</th><th class="num">ADAM vs Street TP</th><th class="num">Upside</th></tr></thead><tbody>{disl_rows}</tbody></table>
   </div>
   <div class="card"><h2>Live US Treasury Curve &amp; IG→CCC Credit Spreads (FRED Observed)</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">{curve_svg}{spread_svg}</div>
     <table><thead><tr><th>Series</th><th>Indicator</th><th class="num">Latest</th><th class="num">1Y Δ</th><th>Obs Date</th></tr></thead><tbody>{macro_rows}</tbody></table>
   </div>
-  <div class="card"><h2>Coverage Universe Sector Rollup ({summary['issuer_count']} Issuers)</h2>
+  <div class="card"><h2>11-GICS Coverage Universe Sector Rollup ({icnt} Issuers)</h2>
     <table><thead><tr><th>Sector</th><th class="num">Issuers</th><th class="num">Total Mkt Cap</th><th class="num">Avg Net Lev</th><th class="num">Avg Upside</th></tr></thead><tbody>{sec_rows}</tbody></table>
   </div>
 </div></body></html>"""
 
     md_doc = "\n".join([
-        f"# ADAM Macro, Credit Spread & {summary['issuer_count']}-Issuer Stress Outlook",
+        f"# ADAM Macro, Credit Spread & {icnt}-Issuer Stress Outlook",
         f"> Generated `{summary['as_of']}` from live FRED (11 series), SEC EDGAR XBRL, Wall Street Consensus, and 8-K/News feeds.",
         f"> Credit Buckets: IG=`{bd.get('IG',0)}` | BB=`{bd.get('BB',0)}` | B=`{bd.get('B',0)}` | CCC=`{bd.get('CCC',0)}`",
         "",
-        "## 4-Scenario Macro & Credit Stress Summary",
+        "## 5-Scenario Macro & Supply-Chain Credit Stress Summary",
         *[
-            f"- **{sc['scenario_id']}** ({sc['label']}): Fallen Angels=`{sc['fallen_angel_count']}` (`{', '.join(sc['fallen_angels']) or 'None'}`), "
+            f"- **{sc['scenario_id']}** ({sc['label']}): Fallen Angels=`{sc['fallen_angel_count']}` (`{', '.join(sc['fallen_angels'][:10]) or 'None'}`), "
             f"Covenant Breaches=`{sc['covenant_breach_count']}`, Avg Equity Return=`{sc['avg_equity_return_pct']}%`"
             for sc in stress_matrix.get("scenarios", [])
         ],
@@ -151,6 +154,21 @@ def render_macro_outlook(
     return html_doc, md_doc
 
 
+def _rating_band(rtg: str) -> str:
+    r = str(rtg or "BBB").upper()
+    if r.startswith("AAA") or r.startswith("AA"):
+        return "AAA/AA"
+    if r.startswith("A"):
+        return "A"
+    if r.startswith("BBB"):
+        return "BBB"
+    if r.startswith("BB"):
+        return "BB"
+    if r.startswith("B"):
+        return "B"
+    return "CCC"
+
+
 def render_coverage_hub(
     summary: dict[str, Any],
     stress_matrix: dict[str, Any],
@@ -158,19 +176,29 @@ def render_coverage_hub(
 ) -> str:
     ms = summary.get("macro_snapshot", {})
     bd = summary.get("bucket_distribution", {})
+    rb_dist = summary.get("rating_band_distribution", {})
     rec_sc = next((s for s in stress_matrix.get("scenarios", []) if s["scenario_id"] == "RECESSION_SHOCK"), {})
+    icnt = summary["issuer_count"]
     rows = []
+    tech_segments: set[str] = set()
     for r in summary["issuers"]:
         disl = r.get("dislocation_type", "ALIGNED")
         hitl = "1" if r.get("hitl_divergence_flag") else "0"
+        tseg = r.get("tech_segment") or ""
+        if tseg:
+            tech_segments.add(tseg)
+        band = _rating_band(r.get("shadow_rating", "BBB"))
+        dc_flag = "1" if r.get("is_data_center_ai") else "0"
         hitl_badge = ' <span class="badge b-hold" title="HITL Model/Agency/Street Divergence">HITL</span>' if hitl == "1" else ""
+        dc_badge = ' <span class="badge b-purp" title="Data Center / AI Infrastructure">DC/AI</span>' if dc_flag == "1" else ""
         rows.append(
             f"<tr data-sector='{tpl.esc(r['sector'])}' data-bucket='{tpl.esc(r['credit_bucket'])}' "
+            f"data-band='{tpl.esc(band)}' data-tseg='{tpl.esc(tseg)}' data-dc='{dc_flag}' "
             f"data-disl='{tpl.esc(disl)}' data-hitl='{hitl}' "
-            f"data-q='{tpl.esc(r['ticker'] + ' ' + r['entity_name'] + ' ' + r['sector'] + ' ' + r['shadow_rating'] + ' ' + str(r.get('agency_sp')))}'>"
-            f"<td><strong>{tpl.esc(r['ticker'])}</strong>{hitl_badge}"
+            f"data-q='{tpl.esc(r['ticker'] + ' ' + r['entity_name'] + ' ' + r['sector'] + ' ' + str(r.get('sub_industry') or '') + ' ' + tseg + ' ' + r['shadow_rating'] + ' ' + str(r.get('agency_sp')))}'>"
+            f"<td><strong>{tpl.esc(r['ticker'])}</strong>{dc_badge}{hitl_badge}"
             f"<div class='muted' style='font-size:11px'>{tpl.esc(r['entity_name'][:30])}</div></td>"
-            f"<td>{tpl.esc(r['sector'])}</td>"
+            f"<td>{tpl.esc(r['sector'])}<div class='muted' style='font-size:11px'>{tpl.esc(str(r.get('sub_industry') or '')[:26])}</div></td>"
             f"<td class='num'>{tpl.fmt_num(r['price'], '$')}</td>"
             f"<td class='num'>{tpl.fmt_num(r['target_price'], '$')}</td>"
             f"<td class='num'>{tpl.fmt_num(r.get('street_target_mean'), '$')}</td>"
@@ -186,65 +214,67 @@ def render_coverage_hub(
         )
     sectors = sorted({r["sector"] for r in summary["issuers"]})
     sec_opts = "".join(f"<option value='{tpl.esc(s)}'>{tpl.esc(s)}</option>" for s in sectors)
-    return f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADAM Institutional Coverage Universe — {summary['issuer_count']} Issuers (IG, BB, B &amp; CCC)</title>
+    tseg_opts = "".join(f"<option value='{tpl.esc(s)}'>{tpl.esc(s)}</option>" for s in sorted(tech_segments))
+    return f"""<!DOCTYPE html><html lang="en" data-theme="obsidian"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM Institutional Coverage Universe — {icnt} Issuers across {len(sectors)} GICS Sectors</title>
 <link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
 <link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
 <script src="/adam/shared/ui/adam_shell.js" defer></script>
 <script src="/adam/shared/ui/adam_handoff.js" defer></script>
 <style>{tpl.BASE_CSS}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
-    <span class="brand">ADAM OS v30.2 // 60-ISSUER MULTI-MODEL COVERAGE, STRESS &amp; DISLOCATIONS</span>
+    <span class="brand">ADAM OS v30.3 // {icnt}-ISSUER 11-GICS COVERAGE, CYCLICAL/SECULAR RATINGS &amp; DISLOCATIONS</span>
     <nav class="nav">
-      <a href="/adam/index.html">Launchpad</a>
-      <a href="/adam/fortress-hunt/">Fortress &amp; Hunt</a>
-      <a href="/adam/market-mayhem/">Market Mayhem</a>
-      <a href="/adam/daily/">ADAM Daily</a>
-      <a href="outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
+      <a href="/adam/sectors/">11-GICS Sectors</a>
+      <a href="/adam/datacenter/">Data Center Monitor ({summary.get('datacenter_monitored_count', 0)})</a>
+      <a href="/adam/portfolio/">Portfolio Analytics</a>
+      <a href="outlooks/macro_credit_outlook.html">5-Scenario Stress Outlook</a>
       <a href="process.html">Show the Process</a>
       <a href="models/coverage_universe_models.csv">CSV</a>
-      <a href="/adam/guide/">Field Guide &amp; FAQ</a>
+      <a href="/adam/guide/#rating-methodology">Rating Methodology</a>
     </nav>
   </div>
-  <h1>Institutional Coverage Universe ({summary['issuer_count']} Issuers · IG to CCC)</h1>
-  <p class="sub">4 Credit Models (S&amp;P BRP×FRP · Altman Z'' · Merton DD · Agency) + 5 Valuation Methods + Street Consensus + SEC 8-K + Live Browser Sensitivity Sliders + Offline→Live Handoff · Updated {tpl.esc(summary['as_of'][:10])}</p>
+  <h1>Institutional Coverage Universe ({icnt} Issuers · 11 GICS Sectors · AAA to CCC)</h1>
+  <p class="sub">4 Credit Models + Cyclical/Secular/Policy/LMT Rating Bridge + 5 Valuation Methods + Street Consensus + SEC 8-K + 5-Scenario Stress + Live Browser Sliders · Updated {tpl.esc(summary['as_of'][:10])}</p>
   <div class="grid">
     <div class="kpi"><div class="lbl">Coverage (IG/BB/B/CCC)</div><div class="val" style="font-size:16px">{bd.get('IG',0)} / {bd.get('BB',0)} / {bd.get('B',0)} / {bd.get('CCC',0)}</div></div>
+    <div class="kpi"><div class="lbl">GICS Sectors / DC-AI</div><div class="val" style="font-size:16px">{len(sectors)} / {summary.get('datacenter_monitored_count',0)}</div></div>
     <div class="kpi"><div class="lbl">US 10Y (DGS10)</div><div class="val">{tpl.fmt_num(ms.get('DGS10', {}).get('value'), suffix='%')}</div></div>
-    <div class="kpi"><div class="lbl">IG / HY OAS</div><div class="val" style="font-size:16px">{tpl.fmt_num((ms.get('BAMLC0A0CM',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A0HYM2',{}).get('value') or 0)*100,digits=0)}bp</div></div>
-    <div class="kpi"><div class="lbl">CCC &amp; Lower OAS</div><div class="val">{tpl.fmt_num((ms.get('BAMLH0A3HYC', {}).get('value') or 0)*100, suffix=' bps', digits=0)}</div></div>
+    <div class="kpi"><div class="lbl">IG / HY / CCC OAS</div><div class="val" style="font-size:15px">{tpl.fmt_num((ms.get('BAMLC0A0CM',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A0HYM2',{}).get('value') or 0)*100,digits=0)} / {tpl.fmt_num((ms.get('BAMLH0A3HYC',{}).get('value') or 0)*100,digits=0)}bp</div></div>
     <div class="kpi"><div class="lbl">Recession Fallen Angels</div><div class="val">{rec_sc.get('fallen_angel_count', 0)} issuers</div></div>
     <div class="kpi"><div class="lbl">Dislocations / HITL</div><div class="val" style="font-size:16px">{len(dislocations.get('dislocations', []))} / {summary.get('hitl_divergence_count', 0)}</div></div>
   </div>
   <div class="controls">
-    <input id="q" type="search" placeholder="Search ticker, company, rating..." aria-label="Search issuers" style="min-width:220px">
-    <select id="sec" aria-label="Filter sector"><option value="">All Sectors ({len(sectors)})</option>{sec_opts}</select>
-    <select id="bkt" aria-label="Filter credit bucket"><option value="">All Buckets (IG–CCC)</option><option value="IG">IG ({bd.get('IG',0)})</option><option value="BB">BB ({bd.get('BB',0)})</option><option value="B">B ({bd.get('B',0)})</option><option value="CCC">CCC ({bd.get('CCC',0)})</option></select>
+    <input id="q" type="search" placeholder="Search ticker, company, sub-industry, rating..." aria-label="Search issuers" style="min-width:220px">
+    <select id="sec" aria-label="Filter GICS sector"><option value="">All 11 GICS Sectors ({len(sectors)})</option>{sec_opts}</select>
+    <select id="band" aria-label="Filter rating band"><option value="">All 6 Rating Bands</option><option value="AAA/AA">AAA / AA ({rb_dist.get('AAA/AA',0)})</option><option value="A">A ({rb_dist.get('A',0)})</option><option value="BBB">BBB ({rb_dist.get('BBB',0)})</option><option value="BB">BB ({rb_dist.get('BB',0)})</option><option value="B">B ({rb_dist.get('B',0)})</option><option value="CCC">CCC ({rb_dist.get('CCC',0)})</option></select>
+    <select id="tseg" aria-label="Filter tech and data center segment"><option value="">All Tech / Data Center</option><option value="DC_ONLY">Core Data Center / AI Infra</option>{tseg_opts}</select>
     <select id="disl" aria-label="Filter dislocation"><option value="">All Dislocations</option><option value="ANY_DISL">Dislocated Only</option><option value="CREDIT_FORTRESS_VS_EQUITY_DISCOUNT">Fortress Discount</option><option value="EQUITY_EUPHORIA_VS_CREDIT_STRESS">Equity Euphoria vs Stress</option><option value="FALLEN_ANGEL_RISK">Fallen Angel Risk</option></select>
     <select id="hitl" aria-label="Filter HITL"><option value="">All Governance</option><option value="1">HITL Divergence Only ({summary.get('hitl_divergence_count',0)})</option></select>
-    <span class="mono muted" id="cnt" style="align-self:center">Showing {summary['issuer_count']} / {summary['issuer_count']}</span>
+    <span class="mono muted" id="cnt" style="align-self:center">Showing {icnt} / {icnt}</span>
   </div>
   <div class="card" style="overflow-x:auto">
     <table id="tbl"><thead><tr>
-      <th>Issuer</th><th>Sector</th><th class="num">Price</th><th class="num">ADAM TP</th><th class="num">Street TP</th>
+      <th>Issuer</th><th>GICS Sector / Sub-Industry</th><th class="num">Price</th><th class="num">ADAM TP</th><th class="num">Street TP</th>
       <th class="num">Upside</th><th>Stance</th><th>ADAM (S&amp;P)</th><th class="num">Merton DD</th><th class="num">Net Lev</th><th>Dislocation</th><th>Deliverables</th>
     </tr></thead><tbody>{''.join(rows)}</tbody></table>
   </div>
 </div>
 <script>(()=>{{
-  const q=document.getElementById('q'),s=document.getElementById('sec'),b=document.getElementById('bkt'),d=document.getElementById('disl'),h=document.getElementById('hitl'),cnt=document.getElementById('cnt');
+  const q=document.getElementById('q'),s=document.getElementById('sec'),bd=document.getElementById('band'),ts=document.getElementById('tseg'),d=document.getElementById('disl'),h=document.getElementById('hitl'),cnt=document.getElementById('cnt');
   const rows=[...document.querySelectorAll('#tbl tbody tr')];
   function f(){{
-    const t=q.value.toLowerCase(),sec=s.value,bkt=b.value,dv=d.value,hv=h.value; let shown=0;
+    const t=q.value.toLowerCase(),sec=s.value,bv=bd.value,tv=ts.value,dv=d.value,hv=h.value; let shown=0;
     rows.forEach(r=>{{
       const rd=r.dataset.disl;
       const okDisl=!dv||(dv==='ANY_DISL'?rd!=='ALIGNED':rd===dv);
-      const ok=(!t||r.dataset.q.toLowerCase().includes(t))&&(!sec||r.dataset.sector===sec)&&(!bkt||r.dataset.bucket===bkt)&&okDisl&&(!hv||r.dataset.hitl===hv);
+      const okTech=!tv||(tv==='DC_ONLY'?r.dataset.dc==='1':r.dataset.tseg===tv);
+      const ok=(!t||r.dataset.q.toLowerCase().includes(t))&&(!sec||r.dataset.sector===sec)&&(!bv||r.dataset.band===bv)&&okTech&&okDisl&&(!hv||r.dataset.hitl===hv);
       r.style.display=ok?'':'none'; if(ok) shown++;
     }});
     cnt.textContent=`Showing ${{shown}} / ${{rows.length}}`;
   }}
-  [q,s,b,d,h].forEach(el=>el.addEventListener(el===q?'input':'change',f));
+  [q,s,bd,ts,d,h].forEach(el=>el.addEventListener(el===q?'input':'change',f));
 }})();</script>
 </body></html>"""
 
@@ -258,7 +288,7 @@ def render_process_html(run_record: dict[str, Any]) -> str:
         f"<div class='prov'>Outputs: {tpl.esc(', '.join(st['outputs']))}<br>SHA-256: {tpl.esc(st['output_sha256'])}</div></div>"
         for st in stages
     )
-    return f"""<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f"""<!DOCTYPE html><html lang="en" data-theme="obsidian"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ADAM Live Pipeline Process &amp; Provenance Inspector</title>
 <link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
 <link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
@@ -266,14 +296,15 @@ def render_process_html(run_record: dict[str, Any]) -> str:
 <script src="/adam/shared/ui/adam_handoff.js" defer></script>
 <style>{tpl.BASE_CSS}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
-    <span class="brand">ADAM OS v30.2 // SHOW THE PROCESS — VERIFIABLE 5-STAGE PIPELINE</span>
+    <span class="brand">ADAM OS v30.3 // SHOW THE PROCESS — VERIFIABLE 5-STAGE PIPELINE</span>
     <nav class="nav">
       <a href="index.html">Coverage Hub ({run_record['issuer_count']})</a>
+      <a href="/adam/sectors/">11-GICS Sectors</a>
+      <a href="/adam/datacenter/">Data Centers</a>
+      <a href="/adam/portfolio/">Portfolio</a>
       <a href="outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
       <a href="/adam/guide/">Field Guide &amp; FAQ</a>
       <a href="/adam/api/pipeline_runs.json">Run Ledger JSON</a>
-      <a href="/adam/api/stress_matrix.json">Stress API</a>
-      <a href="/adam/api/dislocations.json">Dislocations API</a>
     </nav>
   </div>
   <h1>End-to-End Institutional Data → Intel → Model → Deliverable Lineage</h1>

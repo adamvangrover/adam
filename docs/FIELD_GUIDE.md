@@ -1,15 +1,19 @@
-# ADAM OS v30.2 — Institutional Field Guide, User Guide & FAQ
+# ADAM OS v30.3 — Institutional Field Guide, Rating Methodology & FAQ
 
-> **Snapshot:** `2026-12-30` | **Coverage:** `60` Issuers (`IG=34`, `BB=8`, `B=7`, `CCC=11`) | **Audited Surfaces:** `1761`
+> **Snapshot:** `2026-12-30` | **Coverage:** `122` Issuers across 11 GICS Sectors (`IG=82`, `BB=16`, `B=10`, `CCC=14`) | **Audited Surfaces:** `1761`
 
-## Live Flagship Pillars
+## Live Flagship Pillars & Three-Cadence Publishing
 - **Launchpad:** `/adam/index.html`
-- **60-Issuer Coverage Hub:** `/adam/coverage/index.html`
-- **Fortress & Hunt Credit Terminal:** `/adam/fortress-hunt/`
-- **Market Mayhem Macro & Dislocation Desk:** `/adam/market-mayhem/`
-- **ADAM Daily Morning Briefing:** `/adam/daily/`
+- **122-Issuer Coverage Hub:** `/adam/coverage/index.html`
+- **11-GICS Sector Analytics:** `/adam/sectors/`
+- **Tech & Data Center / AI Infrastructure Monitor:** `/adam/datacenter/`
+- **Portfolio Strengths, Weaknesses & Tail-Risk Dashboard:** `/adam/portfolio/`
+- **ADAM Daily (Daily Cadence):** `/adam/daily/`
+- **Market Mayhem (Weekly Cadence):** `/adam/market-mayhem/`
+- **Fortress & Hunt (Quarterly Cadence & Waterfall):** `/adam/fortress-hunt/`
+- **AdamBench Pareto & LLM Playbooks:** `/adam/benchmarks.html`
 - **AFOS Universal Workstation (Offline PWA + Air-Gap):** `/adam/workstation/`
-- **Machine APIs:** `/adam/api/ratings_targets.json`, `/adam/api/stress_matrix.json`, `/adam/api/dislocations.json`, `/adam/api/daily_briefing.json`, `/adam/api/surface_classification.json`, `/adam/adam.manifest.json`
+- **Machine APIs:** `/adam/api/ratings_targets.json`, `/adam/api/sector_analytics.json`, `/adam/api/datacenter_monitor.json`, `/adam/api/portfolio_analytics.json`, `/adam/api/stress_matrix.json`, `/adam/api/dislocations.json`, `/adam/api/daily_briefing.json`, `/adam/adam.manifest.json`
 
 ## Institutional FAQ
 ### [Architecture] How does ADAM prevent LLM hallucinations in ratings and target prices?

@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "BA",
   "entity_name": "THE BOEING COMPANY",
   "cik": "0000012927",
   "sic": "3721",
   "sic_description": "Aircraft",
-  "sector": "Energy & Industrials",
+  "sector": "Industrials",
+  "sub_industry": "Commercial Airframes & Defense",
+  "tech_segment": null,
+  "is_data_center_ai": false,
+  "supply_chain_exposure": "High",
   "credit_tier": "CROSSOVER",
   "is_financial": false,
   "layer0_gate": {
@@ -27,17 +31,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 160.87,
-    "change_1d_pct": -0.54,
-    "return_3m_pct": -13.53,
-    "return_12m_pct": -26.38,
+    "price": 159.75,
+    "change_1d_pct": -0.7,
+    "return_3m_pct": -16.92,
+    "return_12m_pct": -26.89,
     "max_drawdown_1y_pct": -40.44,
-    "vol_1y_ann": 0.3465,
+    "vol_1y_ann": 0.3459,
     "beta_1y_realized": 1.02,
     "fifty_two_week_low": 147.97,
     "fifty_two_week_high": 254.35,
-    "market_cap_usd_m": 127481.43,
-    "enterprise_value_usd_m": 160865.43,
+    "market_cap_usd_m": 126593.89,
+    "enterprise_value_usd_m": 159977.89,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -99,7 +103,7 @@
     "shadow_pd_1y_bps": 920,
     "lgd_assumed": 0.52,
     "fair_spread_bps": 698.4,
-    "benchmark_oas_bps": 393.0,
+    "benchmark_oas_bps": 391.0,
     "benchmark_oas_series": "BAMLH0A2HYB",
     "covenant_gate": {
       "status": "HOLD",
@@ -113,14 +117,14 @@
         "cicra": 3
       },
       "altman_z": {
-        "z_score": 1.89,
+        "z_score": 1.88,
         "zone": "GREY",
         "implied_rating": "BB-"
       },
       "merton_structural": {
         "debt_barrier_m": 27372.0,
-        "asset_value_m": 153508.1,
-        "asset_vol_ann": 0.2878,
+        "asset_value_m": 152620.5,
+        "asset_vol_ann": 0.2869,
         "distance_to_default": 6.02,
         "edf_1y_bps": 12.0,
         "implied_rating": "A+"
@@ -137,9 +141,13 @@
       "quant_anchor": "B",
       "merton_market_adj": 1,
       "altman_distress_adj": 0,
+      "cyclicality_adj": 0,
+      "secular_trend_adj": 1,
+      "policy_lmt_adj": -1,
       "qualitative_overlay_adj": -2,
       "sec_8k_news_adj": 0,
-      "final_adam_rating": "B-"
+      "final_adam_rating": "B-",
+      "confidence_band": "REVIEW_HITL"
     },
     "arbitration_signal": "FALLEN_ANGEL_RISK",
     "hitl_divergence_flag": true
@@ -147,15 +155,15 @@
   "valuation_calculated": {
     "epistemic": "MODEL_EST",
     "methodology": "10Y_CONSENSUS_DCF_AND_FORWARD_COMPS",
-    "wacc_pct": 9.15,
+    "wacc_pct": 9.14,
     "cost_of_equity_pct": 10.48,
     "beta_used": 1.21,
     "growth_near_pct": -2.93,
     "terminal_growth_pct": 2.5,
-    "peer_multiple": 12.0,
+    "peer_multiple": 14.82,
     "dcf_10y_price": 0.0,
     "comps_price": 0.0,
-    "fwd_pe_price": 28.56,
+    "fwd_pe_price": 35.27,
     "reverse_dcf_implied_cagr_pct": 55.0,
     "distressed_waterfall": {
       "stressed_ebitda_m": 1770.6,
@@ -167,15 +175,15 @@
       "equity_stub_price": 5.41
     },
     "target_bridge": {
-      "quant_intrinsic_price": 28.56,
+      "quant_intrinsic_price": 35.27,
       "qualitative_overlay_pct": -8.0,
       "news_sentiment_pct": 0.0,
-      "final_adam_target": 26.28
+      "final_adam_target": 32.45
     },
-    "bear_target_price": 20.5,
-    "target_price": 26.28,
-    "bull_target_price": 32.59,
-    "upside_pct": -83.66,
+    "bear_target_price": 25.31,
+    "target_price": 32.45,
+    "bull_target_price": 40.24,
+    "upside_pct": -79.69,
     "recommendation": "UNDERPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
@@ -187,12 +195,12 @@
       "buy_count": 25,
       "hold_count": 4,
       "sell_count": 0,
-      "adam_vs_street_pct": -88.6,
-      "variance_attribution": "More conservative than Street (-88.6% vs. $229.75) due to live DGS10=5.04% WACC (9.15%) and deterministic leverage/margin discipline."
+      "adam_vs_street_pct": -85.9,
+      "variance_attribution": "More conservative than Street (-85.9% vs. $229.75) due to live DGS10=5.04% WACC (9.14%) and deterministic leverage/margin discipline."
     },
     "sensitivity_grid": [
       {
-        "wacc_pct": 8.15,
+        "wacc_pct": 8.14,
         "prices": {
           "g=2.0%": 0.0,
           "g=2.5%": 0.0,
@@ -200,7 +208,7 @@
         }
       },
       {
-        "wacc_pct": 9.15,
+        "wacc_pct": 9.14,
         "prices": {
           "g=2.0%": 0.0,
           "g=2.5%": 0.0,
@@ -208,7 +216,7 @@
         }
       },
       {
-        "wacc_pct": 10.15,
+        "wacc_pct": 10.14,
         "prices": {
           "g=2.0%": 0.0,
           "g=2.5%": 0.0,
@@ -285,6 +293,22 @@
       "sentiment_label": "NEUTRAL",
       "headlines": [
         {
+          "title": "Is Boeing Stock Still Worth Holding? $100,000 Became $79,000",
+          "publisher": "Trefis",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/boeing-stock-still-worth-holding-142524527.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Joby Stock Could Fall Further If The Market Turns",
+          "publisher": "Trefis",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/joby-stock-could-fall-further-120033270.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
           "title": "A $50 Billion Hedge Fund Has 30% of Its Stock Portfolio in GE Aerospace. It\u2019s Climbed 14% Since Sept. 30",
           "publisher": "TIKR",
           "date": "2026-12-30",
@@ -315,26 +339,10 @@
           "link": "https://finance.yahoo.com/markets/stocks/articles/buy-boeing-stock-now-wait-232904005.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
-        },
-        {
-          "title": "Trump Thanks Air India \u201cfor Buying Boeing.\u201d Is the 787 Finally Turning Boeing Around?",
-          "publisher": "TIKR",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/trump-thanks-air-india-buying-225817993.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
-        },
-        {
-          "title": "Aviation Capital Group Delivers Boeing 737-8 to Trinity Airways, Completing Seven-Aircraft Mandate",
-          "publisher": "PR Newswire",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/technology/articles/aviation-capital-group-delivers-boeing-220800966.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=BA&newsCount=6&quotesCount=0",
-      "source_sha256": "c89e6f568a53a29f2139d2f2826168527be13628ee4f7356dbf0f5c34c244df5"
+      "source_sha256": "21a8ee1f126ae49f95108862f344cf2a1a36d78ee7307420317aafedcca4ab14"
     },
     "dislocation": {
       "dislocation_type": "EQUITY_EUPHORIA_VS_CREDIT_STRESS",
@@ -351,8 +359,8 @@
       "stressed_rating": "B-",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 26.28,
-      "implied_return_pct": -83.7
+      "stressed_target_price": 32.45,
+      "implied_return_pct": -79.7
     },
     {
       "scenario_id": "RATES_PLUS_150",
@@ -362,8 +370,8 @@
       "stressed_rating": "CCC",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 22.86,
-      "implied_return_pct": -85.8
+      "stressed_target_price": 28.23,
+      "implied_return_pct": -82.3
     },
     {
       "scenario_id": "RECESSION_SHOCK",
@@ -373,8 +381,8 @@
       "stressed_rating": "CCC",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 18.92,
-      "implied_return_pct": -88.2
+      "stressed_target_price": 23.36,
+      "implied_return_pct": -85.4
     },
     {
       "scenario_id": "REFI_CRUNCH",
@@ -384,19 +392,56 @@
       "stressed_rating": "CCC",
       "fallen_angel": false,
       "covenant_breach": true,
-      "stressed_target_price": 20.5,
-      "implied_return_pct": -87.3
+      "stressed_target_price": 25.31,
+      "implied_return_pct": -84.2
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Supply Chain / AI CapEx & Power Shock (High Exposure)",
+      "stressed_net_leverage_x": 20.23,
+      "stressed_int_cov_x": 0.56,
+      "stressed_rating": "CCC",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 24.66,
+      "implied_return_pct": -84.6
     }
   ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000012927.json",
     "edgar_source_sha256": "794d5fb4c83e163b258afbc6828a6d9ce6657f3dae28d5fce0c29623619a957d",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/BA?range=1y&interval=1d",
-    "quote_source_sha256": "aa38346765b1264449ee7f735d69644d992121f0c15fb3ad282600cfb6acfd35",
-    "consensus_source_sha256": "3c17d112562e5bb7580a7ba0533145df743f8a261a4e54d11322894cc356fd25",
+    "quote_source_sha256": "24e2765495d90933131859eba61f8508af2eb2a998e931202aea6eb427197387",
+    "consensus_source_sha256": "3cc2ed25809cbc4a3ea47a3fb4b8c54b06a815c55b83eef403a900054bc7613c",
     "sec_8k_source_sha256": "d3c54284c160feb795d5f6d5c39061a5f623f0ea3c0b546f7064f041f561f37f",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "afc7a9ecd76185497d24718b94f9376544d3f6d03f0c867c7471faa5c58a71c4"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "f96f8b0e115b54555342110224bd031d778e864e52030446c281dbee4555a2cf"
+  },
+  "business_profile": {
+    "sub_industry": "Commercial Airframes & Defense",
+    "tech_segment": null,
+    "is_data_center_ai": false,
+    "supply_chain_exposure": "High",
+    "cyclicality_profile": "Moderate-to-High Cyclical (Aero/Defense Backlog Stabilized)",
+    "secular_driver": "Grid electrification, data-center thermal/electrical buildout (ETN, VRT), reshoring, and global defense rearmament",
+    "supply_chain_channel": "Aerospace castings/engines, electrical switchgear/transformers, and precision hydraulics",
+    "strengths": [
+      "Strong market-implied credit cushion (Merton DD 6.02\u03c3).",
+      "Competitive position: Duopoly (Commercial Airframes)."
+    ],
+    "weaknesses": [
+      "Thin operating margin (2.2% EBITDA) limits shock absorption.",
+      "Elevated leverage (16.59x Net Debt/EBITDA) constrains refinancing flexibility.",
+      "Negative observed Free Cash Flow ($-1,877M) weighs on self-funding capacity.",
+      "Rich market pricing: -79.7% implied downside vs. deterministic target ($32.45)."
+    ],
+    "peer_tickers": [
+      "UBER",
+      "DAL",
+      "UAL",
+      "AAL",
+      "CAT"
+    ]
   }
 }

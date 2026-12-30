@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "LUMN",
   "entity_name": "LUMEN TECHNOLOGIES,\u00a0INC.",
   "cik": "0000018926",
   "sic": "4813",
   "sic_description": "Telephone Communications (No Radiotelephone)",
-  "sector": "Telecom & Media",
+  "sector": "Communication Services",
+  "sub_industry": "Enterprise Fiber & AI Connectivity",
+  "tech_segment": "Networking & Systems",
+  "is_data_center_ai": true,
+  "supply_chain_exposure": "Moderate",
   "credit_tier": "CCC_STRESSED",
   "is_financial": false,
   "layer0_gate": {
@@ -25,17 +29,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 5.12,
-    "change_1d_pct": 1.59,
-    "return_3m_pct": -8.57,
-    "return_12m_pct": -34.53,
+    "price": 4.99,
+    "change_1d_pct": -2.56,
+    "return_3m_pct": -10.75,
+    "return_12m_pct": -36.2,
     "max_drawdown_1y_pct": -66.7,
-    "vol_1y_ann": 0.7496,
+    "vol_1y_ann": 0.7485,
     "beta_1y_realized": 2.11,
     "fifty_two_week_low": 3.44,
     "fifty_two_week_high": 11.3,
-    "market_cap_usd_m": 5278.92,
-    "enterprise_value_usd_m": 17493.92,
+    "market_cap_usd_m": 5144.89,
+    "enterprise_value_usd_m": 17359.89,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -101,7 +105,7 @@
     "shadow_pd_1y_bps": 3200,
     "lgd_assumed": 0.62,
     "fair_spread_bps": 2204.0,
-    "benchmark_oas_bps": 1339.0,
+    "benchmark_oas_bps": 1335.0,
     "benchmark_oas_series": "BAMLH0A3HYC",
     "covenant_gate": {
       "status": "HOLD",
@@ -121,9 +125,9 @@
       },
       "merton_structural": {
         "debt_barrier_m": 6611.0,
-        "asset_value_m": 10905.3,
-        "asset_vol_ann": 0.3823,
-        "distance_to_default": 1.25,
+        "asset_value_m": 10744.6,
+        "asset_vol_ann": 0.3788,
+        "distance_to_default": 1.23,
         "edf_1y_bps": 720.0,
         "implied_rating": "B"
       },
@@ -139,9 +143,13 @@
       "quant_anchor": "B",
       "merton_market_adj": -2,
       "altman_distress_adj": 0,
+      "cyclicality_adj": 0,
+      "secular_trend_adj": -1,
+      "policy_lmt_adj": -1,
       "qualitative_overlay_adj": -2,
       "sec_8k_news_adj": -2,
-      "final_adam_rating": "CCC-"
+      "final_adam_rating": "CCC-",
+      "confidence_band": "HIGH"
     },
     "arbitration_signal": "CAUTIOUS_VS_AGENCY",
     "hitl_divergence_flag": false
@@ -149,12 +157,12 @@
   "valuation_calculated": {
     "epistemic": "CALCULATED",
     "methodology": "DISTRESSED_EV_RECOVERY_WATERFALL",
-    "wacc_pct": 11.24,
+    "wacc_pct": 11.23,
     "cost_of_equity_pct": 13.28,
     "beta_used": 1.83,
     "growth_near_pct": -4.0,
     "terminal_growth_pct": 0.5,
-    "peer_multiple": 6.73,
+    "peer_multiple": 8.1,
     "dcf_10y_price": 0.0,
     "comps_price": 2.1,
     "fwd_pe_price": null,
@@ -177,7 +185,7 @@
     "bear_target_price": 1.49,
     "target_price": 1.91,
     "bull_target_price": 2.37,
-    "upside_pct": -62.7,
+    "upside_pct": -61.72,
     "recommendation": "UNDERPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
@@ -190,7 +198,7 @@
       "hold_count": 9,
       "sell_count": 1,
       "adam_vs_street_pct": -67.7,
-      "variance_attribution": "More conservative than Street (-67.7% vs. $5.92) due to live DGS10=5.04% WACC (11.24%) and deterministic leverage/margin discipline."
+      "variance_attribution": "More conservative than Street (-67.7% vs. $5.92) due to live DGS10=5.04% WACC (11.23%) and deterministic leverage/margin discipline."
     },
     "sensitivity_grid": [
       {
@@ -221,11 +229,14 @@
   },
   "qualitative_and_intel": {
     "overlay": {
+      "cyclicality_adj": 0,
+      "secular_trend_adj": -1,
+      "policy_lmt_adj": -1,
       "credit_notch_adj": -2,
       "valuation_overlay_pct": -10.0,
       "moat": "Weak (Legacy copper/enterprise)",
-      "policy": "Prior LME/TSA debt exchanges; refi wall",
-      "catalyst": "AI private-connectivity PCF deals vs. steep legacy revenue decay"
+      "policy": "Prior LME/TSA debt exchanges; subordination risk",
+      "catalyst": "AI private-connectivity PCF deals vs. steep legacy decay"
     },
     "sec_8k": {
       "sic": "4813",
@@ -291,6 +302,22 @@
       "sentiment_label": "POSITIVE",
       "headlines": [
         {
+          "title": "Lumen's AI Deals Pay Lenders Before Shareholders",
+          "publisher": "Trefis",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/lumens-ai-deals-pay-lenders-141539294.html",
+          "bucket": "MA_ACTIVIST",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Is Verizon Stock Increasing Your Market Risk?",
+          "publisher": "Trefis",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/verizon-stock-increasing-market-risk-123028990.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
           "title": "Is It Too Late To Buy Verizon Stock?",
           "publisher": "Trefis",
           "date": "2026-12-24",
@@ -321,26 +348,10 @@
           "link": "https://finance.yahoo.com/markets/stocks/articles/3-key-takeaways-investors-know-061900685.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
-        },
-        {
-          "title": "Lumen Technologies (LUMN) Stock Gets a Massive Lift From Deal Buzz",
-          "publisher": "Insider Monkey",
-          "date": "2026-12-14",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/lumen-technologies-lumn-stock-gets-023703456.html",
-          "bucket": "MA_ACTIVIST",
-          "sentiment": 0.0
-        },
-        {
-          "title": "Lumen Technologies (LUMN) Gets Double-Digit Boost From M&A Buzz",
-          "publisher": "Insider Monkey",
-          "date": "2026-12-13",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/lumen-technologies-lumn-gets-double-051014480.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=LUMN&newsCount=6&quotesCount=0",
-      "source_sha256": "a7f485b1a3d474859389931a4d79a9b5abb21ad8ee9d1f318dd9fc9f979c7214"
+      "source_sha256": "dda4b898973688aca97e05ad0ef1d96c02a0600aa10b67b2b32dc6dec064a37b"
     },
     "dislocation": {
       "dislocation_type": "EQUITY_EUPHORIA_VS_CREDIT_STRESS",
@@ -358,7 +369,7 @@
       "fallen_angel": false,
       "covenant_breach": true,
       "stressed_target_price": 1.91,
-      "implied_return_pct": -62.7
+      "implied_return_pct": -61.7
     },
     {
       "scenario_id": "RATES_PLUS_150",
@@ -369,7 +380,7 @@
       "fallen_angel": false,
       "covenant_breach": true,
       "stressed_target_price": 1.66,
-      "implied_return_pct": -67.6
+      "implied_return_pct": -66.7
     },
     {
       "scenario_id": "RECESSION_SHOCK",
@@ -380,7 +391,7 @@
       "fallen_angel": false,
       "covenant_breach": true,
       "stressed_target_price": 1.38,
-      "implied_return_pct": -73.0
+      "implied_return_pct": -72.3
     },
     {
       "scenario_id": "REFI_CRUNCH",
@@ -391,6 +402,17 @@
       "fallen_angel": false,
       "covenant_breach": true,
       "stressed_target_price": 1.49,
+      "implied_return_pct": -70.1
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Supply Chain / AI CapEx & Power Shock (High Exposure)",
+      "stressed_net_leverage_x": 7.01,
+      "stressed_int_cov_x": 1.32,
+      "stressed_rating": "CCC-",
+      "fallen_angel": false,
+      "covenant_breach": true,
+      "stressed_target_price": 1.45,
       "implied_return_pct": -70.9
     }
   ],
@@ -398,11 +420,36 @@
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018926.json",
     "edgar_source_sha256": "3495b5d0dc1f1c4272bd17242f998e2ac5df6b46197628ddc3133e9d9e3e95c0",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/LUMN?range=1y&interval=1d",
-    "quote_source_sha256": "af24b635f6709b7f909256574e11015ead96217bc8714dadf106e6bfdec6dc1e",
-    "consensus_source_sha256": "4d7261ca7071486638d87cf825face837ef8d90b45c177d69ddf6371e26c7780",
+    "quote_source_sha256": "b56fa759e0a69b4718ca7fb4c57a155e27d3af01d750c0225f8667d169775a93",
+    "consensus_source_sha256": "8a902e316e9455fec5b299a345d215d4544e6fdbaaaeefaee0948efa2d5abce1",
     "sec_8k_source_sha256": "2ac3d99929d01d75e604141ab75b7b12637e8de4f87e869eaf4c2b5382f7396b",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "11ee4f106dff9ef2dc33af0910ab98a0d22c14d3a8648776ce3d9c8c3f0158bd"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "e012dab5becdf53f12fb65bcbe65f82862e840aefb191fb467cbab3a290eae80"
+  },
+  "business_profile": {
+    "sub_industry": "Enterprise Fiber & AI Connectivity",
+    "tech_segment": "Networking & Systems",
+    "is_data_center_ai": true,
+    "supply_chain_exposure": "Moderate",
+    "cyclicality_profile": "Low-to-Moderate (Wireless Defensive, Ad/Media Cyclical)",
+    "secular_driver": "AI-targeted digital advertising & fiber/5G convergence vs. linear TV & legacy copper decay",
+    "supply_chain_channel": "Spectrum auctions, fiber buildout equipment, and content production costs",
+    "strengths": [
+      "Competitive position: Weak (Legacy copper/enterprise)."
+    ],
+    "weaknesses": [
+      "Elevated leverage (6.31x Net Debt/EBITDA) constrains refinancing flexibility.",
+      "Tight Merton Distance-to-Default (1.23\u03c3) indicates elevated equity-implied default sensitivity.",
+      "Rich market pricing: -61.7% implied downside vs. deterministic target ($1.91).",
+      "High trailing equity drawdown (-66.7% 1Y max DD)."
+    ],
+    "peer_tickers": [
+      "GOOGL",
+      "META",
+      "SNAP",
+      "CHTR",
+      "SIRI"
+    ]
   }
 }

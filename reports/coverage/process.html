@@ -1,37 +1,37 @@
-<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en" data-theme="obsidian"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ADAM Live Pipeline Process &amp; Provenance Inspector</title>
 <link rel="stylesheet" href="/adam/shared/ui/adam_tokens.css">
 <link rel="stylesheet" href="/adam/shared/ui/adam_print.css" media="print">
 <script src="/adam/shared/ui/adam_shell.js" defer></script>
 <script src="/adam/shared/ui/adam_handoff.js" defer></script>
-<style>:root{--bg:#070a0f;--panel:#0e1420;--panel2:#131b2b;--border:#223049;--text:#e6edf7;--muted:#8b9bb4;
---accent:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--purple:#a78bfa;--mono:'JetBrains Mono',ui-monospace,monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+<style>:root{--bg:var(--adam-bg,#070a0f);--panel:var(--adam-surface,#0e1420);--panel2:var(--adam-surface-2,#131b2b);--border:var(--adam-border,#223049);--text:var(--adam-text,#e6edf7);--muted:var(--adam-muted,#8b9bb4);
+--accent:var(--adam-accent,#38bdf8);--green:var(--adam-green,#10b981);--amber:var(--adam-amber,#f59e0b);--red:var(--adam-red,#ef4444);--purple:var(--adam-purple,#a78bfa);--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--adam-font-body,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif)}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
+.wrap{max-width:1260px;margin:0 auto;padding:24px 20px 64px}
 .topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:22px}
 .brand{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
 .nav{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
-h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}h2{margin:22px 0 10px;font-size:15px;color:#cbd5e1;border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em;color:var(--text)}h2{margin:22px 0 10px;font-size:15px;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:6px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
 .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}
 .kpi{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
 .kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
-.kpi .val{font-size:19px;font-weight:700;margin-top:4px;font-family:var(--mono)}
+.kpi .val{font-size:19px;font-weight:700;margin-top:4px;font-family:var(--mono);color:var(--text)}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin:14px 0}
 .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;white-space:nowrap}
-.b-pass,.b-out{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.35)}
-.b-hold,.b-mkt{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
-.b-fail,.b-und{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35)}
-.b-obs{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)}
-.b-purp{background:rgba(167,139,250,.15);color:#c4b5fd;border:1px solid rgba(167,139,250,.35)}
+.b-pass,.b-out{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.35)}
+.b-hold,.b-mkt{background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.35)}
+.b-fail,.b-und{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.35)}
+.b-obs{background:rgba(56,189,248,.14);color:var(--accent);border:1px solid rgba(56,189,248,.3)}
+.b-purp{background:rgba(167,139,250,.15);color:var(--purple);border:1px solid rgba(167,139,250,.35)}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
-th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;color:var(--text)}
 th{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2)}
 td.num,th.num{text-align:right;font-family:var(--mono)}
-tr:hover td{background:rgba(56,189,248,.04)}
+tr:hover td{background:rgba(56,189,248,.05)}
 .mono{font-family:var(--mono);font-size:12px}.muted{color:var(--muted)}
-.prov{background:#0a0f18;border:1px dashed var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
+.prov{background:var(--panel2);border:1px dashed var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
 .controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 input,select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px}
 .sandbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:12px 0}
@@ -39,20 +39,21 @@ input,select{background:var(--panel);color:var(--text);border:1px solid var(--bo
 .sl-box label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px}
 .sl-box input[type=range]{width:100%;padding:0;accent-color:var(--accent)}
 .btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-family:var(--mono);font-size:12px}
-.btn:hover{border-color:var(--accent)}
+.btn:hover{border-color:var(--accent);text-decoration:none}
 @media print{body{background:#fff;color:#111}.card,.kpi,.prov{border-color:#ccc;background:#fff}a{color:#111}}</style></head><body><div id="adam-shell-mount"></div><div class="wrap">
   <div class="topbar">
-    <span class="brand">ADAM OS v30.2 // SHOW THE PROCESS — VERIFIABLE 5-STAGE PIPELINE</span>
+    <span class="brand">ADAM OS v30.3 // SHOW THE PROCESS — VERIFIABLE 5-STAGE PIPELINE</span>
     <nav class="nav">
-      <a href="index.html">Coverage Hub (60)</a>
+      <a href="index.html">Coverage Hub (122)</a>
+      <a href="/adam/sectors/">11-GICS Sectors</a>
+      <a href="/adam/datacenter/">Data Centers</a>
+      <a href="/adam/portfolio/">Portfolio</a>
       <a href="outlooks/macro_credit_outlook.html">Macro &amp; Stress Outlook</a>
       <a href="/adam/guide/">Field Guide &amp; FAQ</a>
       <a href="/adam/api/pipeline_runs.json">Run Ledger JSON</a>
-      <a href="/adam/api/stress_matrix.json">Stress API</a>
-      <a href="/adam/api/dislocations.json">Dislocations API</a>
     </nav>
   </div>
   <h1>End-to-End Institutional Data → Intel → Model → Deliverable Lineage</h1>
-  <p class="sub">Run ID: <code class="mono">run-20261230T130145Z</code> · Executed 2026-12-30T13:01:45Z · Zero LLM Hallucinated Math (PDIL Deterministic Core)</p>
-  <div class='card'><h2>STAGE 1 — Live Observed Data Ingestion (FRED 11 Series + SEC EDGAR XBRL + 1Y Volatility/Beta)</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/ingest_market_and_filings.py</code></p><p>Fetched 11 FRED series (SOFR–30Y + IG/BB/B/CCC OAS), 60 1Y daily equity histories, and 60 SEC EDGAR XBRL CompanyFacts.</p><div class='prov'>Outputs: data/market_snapshots/macro_latest.json, data/market_snapshots/equity_latest.json, data/fundamentals/manifest.json<br>SHA-256: 00ceae5fbd8b9c9c8d84275ad2b705a7da87449f76a705e1acd026a988704f56</div></div><div class='card'><h2>STAGE 1B — Wall Street Consensus, SEC 8-K Material Events &amp; News Sentiment Ingestion</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/ingest_intel.py</code></p><p>Ingested live Wall Street consensus price targets &amp; recommendations, SEC EDGAR 180-day 8-K material events &amp; SIC codes, and live news sentiment across 60 issuers.</p><div class='prov'>Outputs: data/intel/consensus_latest.json, data/intel/events_and_news_latest.json<br>SHA-256: db34c6b56aa4ddf277f775177a1dcf85d840f3f28a945b3cc3982c4e72b31b61</div></div><div class='card'><h2>STAGE 2 — Multi-Model Credit Arbitration (4 Models), Multi-Method Valuation (5 Methods) &amp; Stress Engine</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/run_models.py</code></p><p>Computed S&amp;P BRP×FRP, Altman Z&#x27;&#x27;, Merton/KMV DD, Agency/OAS arbitration, 10Y DCF, Peer Comps, Reverse-DCF, Distressed Waterfall, 4-scenario Stress Matrix, and Dislocation Scanner (60/60 Layer 0 PASS).</p><div class='prov'>Outputs: data/models/universe_summary.json, data/models/stress_matrix.json, data/models/dislocations.json, state/ratings_targets.jsonl<br>SHA-256: 719281c3c84a320e6df6f3cc6fab2eb28d878f35d5d9423490adb26ffd104c6d</div></div><div class='card'><h2>STAGE 3 — Institutional Deliverables, Interactive Sliders &amp; 8-Slide IC Presentations</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/generate_artifacts.py</code></p><p>Generated 60 reports with interactive browser sensitivity sliders, 60 8-slide IC decks, Macro &amp; Stress Outlook, CSV/JSON exports, and filterable Coverage Hub.</p><div class='prov'>Outputs: reports/coverage/index.html, reports/coverage/reports/*, reports/coverage/presentations/*, reports/coverage/outlooks/macro_credit_outlook.html<br>SHA-256: ca03db567fd92062ed2f771591d553a89a5de68cc62cd863436e64037007d081</div></div><div class='card'><h2>STAGE 4 — GitHub Pages Deterministic Build &amp; Machine API Publication</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/build_pages_site.py</code></p><p>Publishes /adam/coverage/ plus machine APIs (/adam/api/ratings_targets.json, stress_matrix.json, dislocations.json, pipeline_runs.json) with strict-link &amp; SHA-256 parity verification.</p><div class='prov'>Outputs: _site/coverage/index.html, _site/api/ratings_targets.json, _site/api/stress_matrix.json, _site/api/dislocations.json<br>SHA-256: 47fc9a3e525a7d114de1cabdb325bd0f8b6aca8b361be206f689c58049eec1fd</div></div>
+  <p class="sub">Run ID: <code class="mono">run-20261230T163844Z</code> · Executed 2026-12-30T16:38:44Z · Zero LLM Hallucinated Math (PDIL Deterministic Core)</p>
+  <div class='card'><h2>STAGE 1 — Live Observed Data Ingestion (FRED 11 Series + SEC EDGAR XBRL + 1Y Volatility/Beta)</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/ingest_market_and_filings.py</code></p><p>Fetched 11 FRED series (SOFR–30Y + IG/BB/B/CCC OAS), 122 1Y daily equity histories, and 122 SEC EDGAR XBRL CompanyFacts across 11 GICS sectors.</p><div class='prov'>Outputs: data/market_snapshots/macro_latest.json, data/market_snapshots/equity_latest.json, data/fundamentals/manifest.json<br>SHA-256: a98ca73f56bf61cd5485d2958962aa1e340dbc9b063b4ec8718e0d5c99812952</div></div><div class='card'><h2>STAGE 1B — Wall Street Consensus, SEC 8-K Material Events &amp; News Sentiment Ingestion</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/ingest_intel.py</code></p><p>Ingested live Wall Street consensus price targets &amp; recommendations, SEC EDGAR 180-day 8-K material events &amp; SIC codes, and live news sentiment across 122 issuers.</p><div class='prov'>Outputs: data/intel/consensus_latest.json, data/intel/events_and_news_latest.json<br>SHA-256: 7655bb5a80a42e326c4acb691e4316314ab9038da7d18edc558ec7312049ae77</div></div><div class='card'><h2>STAGE 2 — Multi-Model Credit Arbitration (4 Models + Cyclical/Secular Bridge), 5-Method Valuation &amp; 5-Scenario Stress</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/run_models.py</code></p><p>Computed S&amp;P BRP×FRP, Altman Z&#x27;&#x27;, Merton/KMV DD, Cyclical/Secular/Policy/LMT Rating Bridge, 5 valuation methods, 5-scenario Stress Matrix (incl. SUPPLY_CHAIN_SHOCK), Sector/Data Center/Portfolio rollups (122/122 Layer 0 PASS).</p><div class='prov'>Outputs: data/models/universe_summary.json, data/models/stress_matrix.json, data/models/dislocations.json, data/models/sector_analytics.json, data/models/datacenter_monitor.json, data/models/portfolio_analytics.json<br>SHA-256: 6455c57d98ad35ce29e75d3266d9bf307ef5b0259b81d444579b437d478085ea</div></div><div class='card'><h2>STAGE 3 — Institutional Deliverables, Three-Cadence Desks &amp; Sector/DataCenter/Portfolio Hubs</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/pipeline/generate_artifacts.py + generate_flagship_desks.py + generate_analytics_views.py</code></p><p>Generated 122 reports (with peer comparisons, business drivers &amp; sliders), 122 8-slide IC decks, 11-GICS Sector Hub, Data Center Monitor, Portfolio Dashboard, and Daily/Weekly/Quarterly editorial desks.</p><div class='prov'>Outputs: reports/coverage/index.html, public/sectors/index.html, public/datacenter/index.html, public/portfolio/index.html, public/daily/index.html, public/market-mayhem/index.html, public/fortress-hunt/index.html<br>SHA-256: f76ef4776271ba9f18986694ef485a6e998f757d8756fac6a36b8fab0199e0b3</div></div><div class='card'><h2>STAGE 4 — GitHub Pages Deterministic Build &amp; Machine API Publication</h2><p class='sub'><span class='badge b-pass'>PASS</span> · Script: <code class='mono'>scripts/build_pages_site.py</code></p><p>Publishes /adam/coverage/, /adam/sectors/, /adam/datacenter/, /adam/portfolio/ plus read-only JSON APIs with strict-link &amp; SHA-256 parity verification.</p><div class='prov'>Outputs: _site/coverage/index.html, _site/api/ratings_targets.json, _site/api/sector_analytics.json, _site/api/datacenter_monitor.json, _site/api/portfolio_analytics.json<br>SHA-256: b26e1cc9ab8e72b16dba798248687fe9cc0e0ece3a2dc7ebcc8386be4021ac03</div></div>
 </div></body></html>

@@ -1,12 +1,16 @@
 {
-  "schema_version": "2.0.0",
-  "as_of": "2026-12-30T11:54:24Z",
+  "schema_version": "3.0.0",
+  "as_of": "2026-12-30T16:30:31Z",
   "ticker": "F",
   "entity_name": "Ford Motor Co",
   "cik": "0000037996",
   "sic": "3711",
   "sic_description": "Motor Vehicles & Passenger Car Bodies",
-  "sector": "Autos & Mobility",
+  "sector": "Consumer Discretionary",
+  "sub_industry": "Legacy OEM & Commercial Auto",
+  "tech_segment": null,
+  "is_data_center_ai": false,
+  "supply_chain_exposure": "High",
   "credit_tier": "CROSSOVER",
   "is_financial": false,
   "layer0_gate": {
@@ -28,17 +32,17 @@
   },
   "market_observed": {
     "epistemic": "OBSERVED",
-    "price": 12.52,
-    "change_1d_pct": -0.24,
-    "return_3m_pct": 3.81,
-    "return_12m_pct": -5.37,
+    "price": 12.46,
+    "change_1d_pct": -0.5,
+    "return_3m_pct": 1.52,
+    "return_12m_pct": -5.84,
     "max_drawdown_1y_pct": -35.95,
-    "vol_1y_ann": 0.3814,
+    "vol_1y_ann": 0.3807,
     "beta_1y_realized": 0.85,
     "fifty_two_week_low": 11.05,
     "fifty_two_week_high": 17.78,
-    "market_cap_usd_m": 49108.07,
-    "enterprise_value_usd_m": 61322.31,
+    "market_cap_usd_m": 48872.73,
+    "enterprise_value_usd_m": 61086.97,
     "risk_free_10y_pct": 5.04
   },
   "fundamentals_observed": {
@@ -104,7 +108,7 @@
     "shadow_pd_1y_bps": 640,
     "lgd_assumed": 0.52,
     "fair_spread_bps": 552.8,
-    "benchmark_oas_bps": 393.0,
+    "benchmark_oas_bps": 391.0,
     "benchmark_oas_series": "BAMLH0A2HYB",
     "covenant_gate": {
       "status": "HOLD",
@@ -124,8 +128,8 @@
       },
       "merton_structural": {
         "debt_barrier_m": 23160.6,
-        "asset_value_m": 71130.2,
-        "asset_vol_ann": 0.2633,
+        "asset_value_m": 70894.8,
+        "asset_vol_ann": 0.2624,
         "distance_to_default": 4.32,
         "edf_1y_bps": 38.0,
         "implied_rating": "BBB+"
@@ -142,9 +146,13 @@
       "quant_anchor": "BB-",
       "merton_market_adj": 0,
       "altman_distress_adj": -1,
+      "cyclicality_adj": -1,
+      "secular_trend_adj": 0,
+      "policy_lmt_adj": 0,
       "qualitative_overlay_adj": -1,
       "sec_8k_news_adj": 0,
-      "final_adam_rating": "B"
+      "final_adam_rating": "B",
+      "confidence_band": "REVIEW_HITL"
     },
     "arbitration_signal": "FALLEN_ANGEL_RISK",
     "hitl_divergence_flag": true
@@ -152,13 +160,13 @@
   "valuation_calculated": {
     "epistemic": "CALCULATED",
     "methodology": "DISTRESSED_EV_RECOVERY_WATERFALL",
-    "wacc_pct": 8.09,
+    "wacc_pct": 8.08,
     "cost_of_equity_pct": 9.99,
     "beta_used": 1.1,
     "growth_near_pct": 1.91,
     "terminal_growth_pct": 1.5,
-    "peer_multiple": 7.66,
-    "dcf_10y_price": 46.85,
+    "peer_multiple": 7.59,
+    "dcf_10y_price": 46.93,
     "comps_price": 5.07,
     "fwd_pe_price": null,
     "reverse_dcf_implied_cagr_pct": null,
@@ -174,13 +182,13 @@
     "target_bridge": {
       "quant_intrinsic_price": 7.61,
       "qualitative_overlay_pct": -6.0,
-      "news_sentiment_pct": 0.5,
-      "final_adam_target": 7.19
+      "news_sentiment_pct": 0.0,
+      "final_adam_target": 7.15
     },
-    "bear_target_price": 5.61,
-    "target_price": 7.19,
-    "bull_target_price": 8.92,
-    "upside_pct": -42.57,
+    "bear_target_price": 5.58,
+    "target_price": 7.15,
+    "bull_target_price": 8.87,
+    "upside_pct": -42.62,
     "recommendation": "UNDERPERFORM",
     "street_consensus": {
       "epistemic": "OBSERVED_CONSENSUS",
@@ -192,8 +200,8 @@
       "buy_count": 10,
       "hold_count": 11,
       "sell_count": 0,
-      "adam_vs_street_pct": -52.1,
-      "variance_attribution": "More conservative than Street (-52.1% vs. $15.02) due to live DGS10=5.04% WACC (8.09%) and deterministic leverage/margin discipline."
+      "adam_vs_street_pct": -52.4,
+      "variance_attribution": "More conservative than Street (-52.4% vs. $15.02) due to live DGS10=5.04% WACC (8.08%) and deterministic leverage/margin discipline."
     },
     "sensitivity_grid": [
       {
@@ -310,61 +318,53 @@
       "source_sha256": "7b74eb32dceb2b331e4c9aae1723d94f81b226c71e28c0c855c3d48ce1e63607"
     },
     "news": {
-      "headline_count": 6,
-      "sentiment_score": 0.17,
+      "headline_count": 5,
+      "sentiment_score": 0.0,
       "sentiment_label": "NEUTRAL",
       "headlines": [
         {
-          "title": "Ford (F) Marks 50 Years On Top And Unveils Territory Platinum In Middle East",
-          "publisher": "Simply Wall St.",
-          "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/ford-f-marks-50-years-010807237.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
-        },
-        {
-          "title": "Toyota Could Challenge GM For US Market Lead By 2027, Hyundai Eyes Ford\u2019s Spot, Says Former Ford CEO",
-          "publisher": "Stocktwits",
-          "date": "2026-12-30",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/toyota-could-challenge-gm-us-002053444.html",
-          "bucket": "MANAGEMENT_GOV",
-          "sentiment": 0.0
-        },
-        {
-          "title": "Ford CEO makes $30,000 claim, and BYD should pay attention",
-          "publisher": "TheStreet",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/ford-ceo-makes-30-000-231700045.html",
-          "bucket": "MANAGEMENT_GOV",
-          "sentiment": 0.0
-        },
-        {
-          "title": "Ford Bets on $28,350 Electric Pickup to Drive Growth in 2027",
-          "publisher": "GuruFocus.com",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/technology/articles/ford-bets-28-350-electric-210320181.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 1.0
-        },
-        {
-          "title": "What Is The Biggest Risk Facing Ford Stock Now?",
-          "publisher": "Trefis",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/biggest-risk-facing-ford-stock-194129049.html",
-          "bucket": "MACRO_SECTOR",
-          "sentiment": 0.0
-        },
-        {
-          "title": "I\u2019m 71 And, Buying Tesla Shares Because It Is A Car Company",
+          "title": "Ford Yields Over 6% but Retirees Can Earn More Than 4% Without Taking Stock Market Risk",
           "publisher": "24/7 Wall St.",
-          "date": "2026-12-29",
-          "link": "https://finance.yahoo.com/markets/stocks/articles/m-71-buying-tesla-shares-171549143.html",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/ford-yields-over-6-retirees-154728665.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Tesla Stock At $384: Does Selling More Cars Pay You?",
+          "publisher": "Trefis",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/tesla-stock-384-does-selling-153004644.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Detroit's Big Three Just Hit an Unfortunate Milestone",
+          "publisher": "Motley Fool",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/detroits-big-three-just-hit-152002503.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Cathie Wood\u2019s Flagship Fund Still Makes Tesla Its Biggest Bet. The Stock Is Down 14% This Year, but Baird Sees Two 2027 Catalysts",
+          "publisher": "24/7 Wall St.",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-flagship-fund-still-142029080.html",
+          "bucket": "MACRO_SECTOR",
+          "sentiment": 0.0
+        },
+        {
+          "title": "Market Chatter: Ford Motor Names Bo Yang as China President",
+          "publisher": "MT Newswires",
+          "date": "2026-12-30",
+          "link": "https://finance.yahoo.com/markets/stocks/articles/market-chatter-ford-motor-names-115710639.html",
           "bucket": "MACRO_SECTOR",
           "sentiment": 0.0
         }
       ],
       "source_uri": "https://query1.finance.yahoo.com/v1/finance/search?q=F&newsCount=6&quotesCount=0",
-      "source_sha256": "6deda4102c85c247932225470c954137063808341f8a5b6bd376f4aa3fbb674a"
+      "source_sha256": "d125c4dbcee97e95b7424c33749e7726833bfe5e249cb4e2ef26819a68188ef2"
     },
     "dislocation": {
       "dislocation_type": "EQUITY_EUPHORIA_VS_CREDIT_STRESS",
@@ -381,7 +381,7 @@
       "stressed_rating": "B",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 7.19,
+      "stressed_target_price": 7.15,
       "implied_return_pct": -42.6
     },
     {
@@ -392,8 +392,8 @@
       "stressed_rating": "B",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 6.26,
-      "implied_return_pct": -50.0
+      "stressed_target_price": 6.22,
+      "implied_return_pct": -50.1
     },
     {
       "scenario_id": "RECESSION_SHOCK",
@@ -403,8 +403,8 @@
       "stressed_rating": "B-",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 5.18,
-      "implied_return_pct": -58.6
+      "stressed_target_price": 5.15,
+      "implied_return_pct": -58.7
     },
     {
       "scenario_id": "REFI_CRUNCH",
@@ -414,19 +414,55 @@
       "stressed_rating": "B",
       "fallen_angel": false,
       "covenant_breach": false,
-      "stressed_target_price": 5.61,
+      "stressed_target_price": 5.58,
       "implied_return_pct": -55.2
+    },
+    {
+      "scenario_id": "SUPPLY_CHAIN_SHOCK",
+      "label": "Supply Chain / AI CapEx & Power Shock (High Exposure)",
+      "stressed_net_leverage_x": 2.19,
+      "stressed_int_cov_x": 4.01,
+      "stressed_rating": "B-",
+      "fallen_angel": false,
+      "covenant_breach": false,
+      "stressed_target_price": 5.43,
+      "implied_return_pct": -56.4
     }
   ],
   "provenance": {
     "edgar_source_uri": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000037996.json",
     "edgar_source_sha256": "a572be781d554ea39f47c7b478d31b137f91b87d769f044ce2cb922ac7d36189",
     "quote_source_uri": "https://query1.finance.yahoo.com/v8/finance/chart/F?range=1y&interval=1d",
-    "quote_source_sha256": "7387e62afc1c2431499e4129025f2c67b39f1f99604a48cb92580dfd03231cdf",
-    "consensus_source_sha256": "283d94d510e4acf5316897d3bf7350a0cd3a408b32157bcf605df9c8129f1a1d",
+    "quote_source_sha256": "a4ab2713750c28f74d15739a0641d8f40d9da5b68a7524a9e406328972980d33",
+    "consensus_source_sha256": "45d1394c37fd9ffc9a6f99f719f2c5093a6c6a5e4e5cc7b694290aae953d3123",
     "sec_8k_source_sha256": "7b74eb32dceb2b331e4c9aae1723d94f81b226c71e28c0c855c3d48ce1e63607",
     "fred_dgs10_sha256": "da04a803705cdca37fe8b7aee981af7a807062da985ffbc43ede59377e76d1ba",
-    "formula_engine": "scripts/pipeline/run_models.py@v2.0.0",
-    "model_sha256": "716096c03ae37b9a3414af6f36a07f44cb1a9d4c9bf3caff274099cf682ef3ee"
+    "formula_engine": "scripts/pipeline/run_models.py@v3.0.0",
+    "model_sha256": "2963d4696744ed046b97189f09a798d370efe879fb4364323f975e8725de0ca9"
+  },
+  "business_profile": {
+    "sub_industry": "Legacy OEM & Commercial Auto",
+    "tech_segment": null,
+    "is_data_center_ai": false,
+    "supply_chain_exposure": "High",
+    "cyclicality_profile": "High-Cyclical (Autos, Travel, Gaming, Retail)",
+    "secular_driver": "Experiential travel & e-commerce share gains vs. EV margin compression and brick-and-mortar erosion",
+    "supply_chain_channel": "EV battery minerals, aerospace OEM deliveries, fuel/bunker costs, and Asian apparel sourcing",
+    "strengths": [
+      "Competitive position: Strong (Ford Pro commercial)."
+    ],
+    "weaknesses": [
+      "Thin operating margin (3.6% EBITDA) limits shock absorption.",
+      "Rich market pricing: -42.6% implied downside vs. deterministic target ($7.15).",
+      "Model/Agency/Street divergence flagged (FALLEN_ANGEL_RISK) \u2014 warrants HITL diligence.",
+      "High exogenous supply-chain sensitivity: EV battery minerals, aerospace OEM deliveries, fuel/bunker costs, and Asian apparel sourcing."
+    ],
+    "peer_tickers": [
+      "AMZN",
+      "CCL",
+      "RCL",
+      "NCLH",
+      "MGM"
+    ]
   }
 }
