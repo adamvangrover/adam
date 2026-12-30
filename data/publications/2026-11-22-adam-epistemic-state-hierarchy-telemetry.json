@@ -1,0 +1,19 @@
+{
+  "slug": "2026-11-22-adam-epistemic-state-hierarchy-telemetry",
+  "title": "ADAM Epistemic State Hierarchy: Telemetry & Final Readout",
+  "date": "2026-11-22",
+  "brand": "Credit Dossier",
+  "summary": "The operationalization of the ADAM Epistemic State Hierarchy is complete. We have successfully implemented the deterministic evaluation kernels, swarm communication ledgers, Human-in-the-Loop (HITL) feedback mechanisms, and generated the baseline training and ",
+  "tags": [
+    "epistemic",
+    "governance",
+    "layer0"
+  ],
+  "verdict": "PASS",
+  "layer1_score": 4.48,
+  "maturity": "CORE",
+  "reading_time_min": 2,
+  "sha256": "351e95301c167580e978d847e93b8b64729f8283cf5232acfd839ab91391ee2e",
+  "source_path": "reports/adam_epistemic_state_hierarchy_telemetry.md",
+  "body_markdown": "# ADAM Epistemic State Hierarchy: Telemetry & Final Readout\n\n## 1. Executive Summary\nThe operationalization of the ADAM Epistemic State Hierarchy is complete. We have successfully implemented the deterministic evaluation kernels, swarm communication ledgers, Human-in-the-Loop (HITL) feedback mechanisms, and generated the baseline training and evaluation datasets. All temporal invariants ($t_e \\le t_k \\le t_d \\le t_x$) and authority boundaries are strictly enforced.\n\n## 2. Implemented Components\n- **Prompt Library**: `prompt_library/AOPL-v2.0/professional_outcomes/adam_epistemic_state_hierarchy_evaluation.md` (System Role & Evaluation Criteria).\n- **Deterministic Evaluator**: `scripts/epistemic_evaluator.py` (Enforces Authority=\"NONE\", Temporal Multi-Clock Geometry, PROV-O traces, and Divergence limits).\n- **Swarm Communication & Ledgers**: `scripts/swarm_ledger.py` (`SwarmMessage`, `AppendOnlyLedger` with SHA-256 hash caching, and `KVStateStore`).\n- **HITL Feedback Loop**: `scripts/hitl_feedback_loop.py` (`HumanFeedback` schema and `FeedbackLoop` integration with the ledger).\n- **Training Sets & Artifacts**:\n  - `evals/training_sets/qa/qa_pairs.jsonl`\n  - `evals/training_sets/risk_buckets/representative_buckets.json`\n  - `evals/training_sets/historic_shocks/shock_profiles.json`\n\n## 3. Telemetry & Test Execution Report\n- **Test Suite**: `pytest` via `uv`\n- **Target Files**:\n  - `tests/test_epistemic_evaluator.py` (5 passing)\n  - `tests/test_swarm_ledger.py` (3 passing)\n  - `tests/test_hitl_feedback.py` (1 passing)\n- **Execution Status**: 100% Pass Rate (9/9 tests passing).\n- **Performance**: Sub-second execution for all deterministic validation rules and ledger hashing.\n- **Environment Integrity**: Verified. System dependencies (`uv.lock`) are stable and uncorrupted.\n\n## 4. Final Assessment\nThe Probabilistic-to-Deterministic Integration Layer (PDIL) boundary is secure. The system successfully isolates probabilistic inference (LLM inputs) from deterministic execution (State Transitions), maintaining cryptographic lineage traces and multi-clock integrity. The system is ready for Phase 2 integration with Temporal.io and the Canonical Observation ingestion pipeline.\n"
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Architecture &amp; Core Kernels // AFOS</title>
+  <link rel="stylesheet" href="assets/afos-design.css" />
+  <script src="assets/afos-shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["TechArticle", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/architecture.html",
+    "headline": "AFOS Core Kernels, Boot Chain & Dual-System Architecture",
+    "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
+  }
+  </script>
+</head>
+<body data-afos-layer="architecture" data-maturity="CORE" data-artifact-id="afos:canonical:architecture">
+  <a class="skip-link" href="#main-content">Skip to architecture</a>
+  <div id="afos-shell-header"></div>
+
+  <main id="main-content" class="afos-main">
+    <section class="panel">
+      <div class="afos-eyebrow">//A: CORE KERNELS · BOOT CHAIN &amp; HEXAGONAL PORTS</div>
+      <h1 style="font-size:1.95rem;">Architecture, PDIL Rust/JSONLogic Kernels &amp; Boot Chain</h1>
+      <p style="max-width:78ch;">
+        AFOS boots through a 4-step deterministic contract (<code>LLM_README.md</code> → <code>AGENTS.md</code> → <code>CONSTITUTION.md</code> → <code>AGENT_CATALOG.md</code>), validates lockfiles and evaluator hashes via <code>scripts/boot_sec_check.sh</code> and <code>manifest.sha256</code>, and routes all authoritative financial math through hexagonal ports into deterministic Rust/Maturin PyO3 and JSONLogic engines.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <span class="badge badge-core">Hexagonal Ports (9)</span>
+        <span class="badge badge-pass">Rust / Maturin PyO3</span>
+        <span class="badge">System 1 Async Swarm</span>
+        <span class="badge">System 2 LangGraph DAG</span>
+        <span class="badge badge-halt">.adam_halt Kill Latch</span>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Interactive C4 Kernel Map">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">INTERACTIVE C4 ARCHITECTURE · CLICK ANY NODE FOR REPO PATHS &amp; CONTRACTS</div>
+          <h2>Boot Sequence, S1/S2 Routing &amp; Deterministic PDIL Plane</h2>
+        </div>
+      </div>
+      <div class="svg-frame">
+        <svg viewBox="0 0 1120 340" role="img" aria-label="AFOS C4 Core Kernel Architecture Map">
+          <defs>
+            <marker id="c4-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C8A24A" />
+            </marker>
+          </defs>
+          <!-- Row 1: Boot & Latch -->
+          <g class="svg-node" data-node="boot" tabindex="0">
+            <rect x="20" y="20" width="320" height="84" fill="var(--afos-surface)" stroke="var(--afos-gold)" />
+            <text x="34" y="45" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11">BOOT CHAIN (4-STEP)</text>
+            <text x="34" y="67" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">AGENTS.md + CONSTITUTION.md</text>
+            <text x="34" y="88" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">boot_sec_check.sh · canonical_tree.yaml</text>
+          </g>
+          <line x1="340" y1="62" x2="398" y2="62" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#c4-arr)" />
+
+          <g class="svg-node" data-node="nexus" tabindex="0">
+            <rect x="400" y="20" width="320" height="84" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+            <text x="414" y="45" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11">ORCHESTRATOR &amp; ROUTER</text>
+            <text x="414" y="67" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">MetaOrchestrator &amp; Nexus</text>
+            <text x="414" y="88" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">SR 11-7 BLOCKED_MODELS · next_step dispatch</text>
+          </g>
+          <line x1="720" y1="62" x2="778" y2="62" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#c4-arr)" />
+
+          <g class="svg-node" data-node="latch" tabindex="0">
+            <rect x="780" y="20" width="320" height="84" fill="var(--afos-surface)" stroke="var(--afos-crimson)" />
+            <text x="794" y="45" fill="var(--afos-crimson)" font-family="JetBrains Mono,monospace" font-size="11">SAFETY CONTROL PLANE</text>
+            <text x="794" y="67" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">.adam_halt &amp; manifest.sha256</text>
+            <text x="794" y="88" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">HaltLatchPort · exit 2 HOLD / exit 4 FAIL</text>
+          </g>
+
+          <!-- Row 2: System 1 vs System 2 -->
+          <line x1="480" y1="104" x2="260" y2="148" stroke="#C8A24A" stroke-width="1.4" marker-end="url(#c4-arr)" />
+          <line x1="640" y1="104" x2="840" y2="148" stroke="#C8A24A" stroke-width="1.4" marker-end="url(#c4-arr)" />
+
+          <g class="svg-node" data-node="sys1" tabindex="0">
+            <rect x="20" y="150" width="490" height="78" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+            <text x="34" y="174" fill="var(--afos-amber)" font-family="JetBrains Mono,monospace" font-size="11">SYSTEM 1 // FAST TELEMETRY SWARM</text>
+            <text x="34" y="196" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">AsyncAgentBase · NeuralMesh · TypeSafe Jev</text>
+            <text x="34" y="215" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Non-blocking pub/sub pheromones · advisory telemetry only</text>
+          </g>
+
+          <g class="svg-node" data-node="sys2" tabindex="0">
+            <rect x="590" y="150" width="510" height="78" fill="var(--afos-surface)" stroke="var(--afos-emerald)" />
+            <text x="604" y="174" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="11">SYSTEM 2 // DELIBERATE NEURO-SYMBOLIC DAG</text>
+            <text x="604" y="196" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">TemplateAgentV30 · LangGraph · h_ctx/h_ctrl/h_act/h_ver</text>
+            <text x="604" y="215" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Binding credit memos · W3C PROV-O · HITL Tier 2 gating</text>
+          </g>
+
+          <!-- Row 3: PDIL & StateLedger -->
+          <line x1="265" y1="228" x2="360" y2="256" stroke="#C8A24A" stroke-width="1.4" marker-end="url(#c4-arr)" />
+          <line x1="845" y1="228" x2="740" y2="256" stroke="#C8A24A" stroke-width="1.4" marker-end="url(#c4-arr)" />
+
+          <g class="svg-node" data-node="pdil" tabindex="0">
+            <rect x="110" y="258" width="440" height="70" fill="var(--afos-surface)" stroke="var(--afos-gold)" stroke-width="1.5" />
+            <text x="124" y="282" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11">PDIL COMPUTE KERNEL PORT</text>
+            <text x="124" y="303" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">jsonLogic + rust/adam_core (PyO3/Maturin)</text>
+            <text x="124" y="319" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">canonicaljson-rs · cedar-policy · datalogic-rs</text>
+          </g>
+
+          <g class="svg-node" data-node="ledger" tabindex="0">
+            <rect x="570" y="258" width="440" height="70" fill="var(--afos-surface)" stroke="var(--afos-emerald)" />
+            <text x="584" y="282" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="11">IMMUTABLE AUDIT &amp; STATE LEDGER</text>
+            <text x="584" y="303" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="600">StateLedger · AuditSinkPort · Context Fabric</text>
+            <text x="584" y="319" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">logs/decision_assurance_ledger.json · JSONL mirror</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Hexagonal Ports and ADRs">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">PORTS BEFORE REWRITES · ADR-001..004</div>
+          <h2>Hexagonal Ports &amp; Architecture Decision Records</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Nine Canonical Core Ports (<code>src/adam/core/ports/</code>)</h3>
+          <div class="table-wrap" style="margin-top:0.75rem;">
+            <table class="afos-table">
+              <thead><tr><th>Port Interface</th><th>Role</th><th>Profile Binding</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">ComputeKernelPort</td><td>PDIL JSONLogic &amp; Rust math</td><td class="mono">rust/adam_core</td></tr>
+                <tr><td class="mono">HaltLatchPort</td><td>Fail-closed kill latch</td><td class="mono">.adam_halt</td></tr>
+                <tr><td class="mono">AuditSinkPort</td><td>Immutable PROV-O log</td><td class="mono">JSONL / Ledger</td></tr>
+                <tr><td class="mono">LlmRouterPort</td><td>Multi-family + SR 11-7 gate</td><td class="mono">config/llm_routing.yaml</td></tr>
+                <tr><td class="mono">MessageBusPort</td><td>System 1 NeuralMesh pub/sub</td><td class="mono">In-memory / Redis</td></tr>
+                <tr><td class="mono">WorkflowOrchestratorPort</td><td>System 2 DAG execution</td><td class="mono">LangGraph / Temporal</td></tr>
+                <tr><td class="mono">VectorContextPort</td><td>JIT SEC filing retrieval</td><td class="mono">Qdrant / Local</td></tr>
+                <tr><td class="mono">DataIngestionPort</td><td>Bitemporal evidence envelopes</td><td class="mono">EDGAR / Shards</td></tr>
+                <tr><td class="mono">ToolRegistryPort</td><td>MCP tool policy enforcement</td><td class="mono">mcp/server.py</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Architecture Decision Records (<code>docs/adr/</code>)</h3>
+          <div style="display:flex;flex-direction:column;gap:0.7rem;margin-top:0.75rem;">
+            <div class="panel" style="padding:0.8rem;">
+              <div class="mono" style="font-size:0.72rem;color:var(--afos-gold);">ADR-001 // PATH A / PATH B FIREWALL</div>
+              <strong>Hard AST Boundary Between Core and Lab</strong>
+              <p style="font-size:0.82rem;margin:0.25rem 0 0;">Enforced by <code>tests/unit/test_architecture_boundaries.py</code> and <code>config/canonical_tree.yaml</code>.</p>
+            </div>
+            <div class="panel" style="padding:0.8rem;">
+              <div class="mono" style="font-size:0.72rem;color:var(--afos-gold);">ADR-002 // PDIL MANDATE</div>
+              <strong>Zero LLM Financial Math</strong>
+              <p style="font-size:0.82rem;margin:0.25rem 0 0;">All credit ratios, PDs, covenants, and waterfalls run through versioned JSONLogic / Rust kernels.</p>
+            </div>
+            <div class="panel" style="padding:0.8rem;">
+              <div class="mono" style="font-size:0.72rem;color:var(--afos-gold);">ADR-003 // ADAPTER PROFILES</div>
+              <strong>Offline / Local / Live Binding Profiles</strong>
+              <p style="font-size:0.82rem;margin:0.25rem 0 0;">Defined in <code>config/adapters.yaml</code>; air-gapped offline profile performs zero external writes.</p>
+            </div>
+            <div class="panel" style="padding:0.8rem;">
+              <div class="mono" style="font-size:0.72rem;color:var(--afos-gold);">ADR-004 // EVALUATOR INTEGRITY</div>
+              <strong>Protected Evaluators &amp; SHA-256 Sealing</strong>
+              <p style="font-size:0.82rem;margin:0.25rem 0 0;"><code>h_ver</code>, AFOS-SNT-01, PDIL rules, and golden fixtures require Tier 2 human approval to modify.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+      const NODES = {
+        boot: { id: "arch:boot", title: "4-Step Boot Chain & Canonical Tree", layer: "Boot", maturity: "CORE", repoPath: "LLM_README.md · AGENTS.md · CONSTITUTION.md · AGENT_CATALOG.md", summary: "Every agent session ingests the 4-step boot chain and validates lockfiles (uv.lock, rust/Cargo.lock, pnpm-lock.yaml) and top-level directory tags via scripts/boot_sec_check.sh.", payload: { exit_codes: { PASS: 0, HOLD: 2, FAIL: 4 }, lockfiles: ["uv.lock", "rust/Cargo.lock", "pnpm-lock.yaml"] } },
+        nexus: { id: "arch:nexus", title: "MetaOrchestrator & Nexus Dispatch", layer: "Orchestration", maturity: "CORE", repoPath: "core/engine/meta_orchestrator.py · config/llm_routing.yaml", summary: "Agents never instantiate peer agents directly. They emit metadata.next_step requests; Nexus enforces SR 11-7 BLOCKED_MODELS and handoff route allowlists.", payload: { blocked_models: ["gpt-6.1-astra"], default_orchestrator: "gemini-4-argon" } },
+        latch: { id: "arch:latch", title: ".adam_halt Kill Latch & Evaluator Sealing", layer: "Safety", maturity: "CORE", repoPath: "deploy/entrypoint_guard.sh · evals/fixtures/manifest.sha256", summary: "Creating .adam_halt stops CLI, boot checks, and container entrypoints immediately with POSIX exit 2 (HOLD). Agents may never delete a latch they did not create.", payload: { halt_file: ".adam_halt", env_override: "ADAM_HALT_FILE", verify_cmd: "uv run adam verify" } },
+        sys1: { id: "arch:sys1", title: "System 1 — NeuralMesh Async Swarm", layer: "System 1", maturity: "BETA", repoPath: "core/v30_architecture/python_intelligence/ · core/system/v22_async/async_agent_base.py", summary: "Millisecond-latency event-driven telemetry perception via NeuralPacket pub/sub. System 1 output is strictly advisory and cannot authorize capital or ratings.", payload: { contract: "emit(packet_type, payload) -> NeuralPacket", binding: false } },
+        sys2: { id: "arch:sys2", title: "System 2 — TemplateAgentV30 Reasoning Graph", layer: "System 2", maturity: "CORE", repoPath: "core/agents/templates/v30_template_agent.py · core/engine/harness/", summary: "Stateful LangGraph DAG wrapped in h_ctx, h_ctrl, h_act, and h_ver hooks. Produces AgentOutput with mandatory W3C PROV-O provenance_trace and jsonLogic_version.", payload: { base_class: "TemplateAgentV30", confidence_autonomous: 0.85, confidence_abort: 0.50 } },
+        pdil: { id: "arch:pdil", title: "PDIL Deterministic Compute Kernel (Rust + JSONLogic)", layer: "PDIL", maturity: "CORE", repoPath: "rust/adam_core/src/ · reports/market_mayhem/2026-11-25/pdil_v30_next.json", summary: "Deterministic Rust/Maturin PyO3 kernel and JSONLogic rule evaluator handling PD, LGD, SNC grading, stress tests, VaR, and canonical SHA-256 hashing.", payload: { version: "pdil_v30.next.2026-11-25", crates: ["canonicaljson-rs", "cedar-policy", "datalogic-rs", "pyo3"] } },
+        ledger: { id: "arch:ledger", title: "StateLedger & Decision Assurance Audit Sink", layer: "Audit", maturity: "CORE", repoPath: "logs/decision_assurance_ledger.json · src/adam/core/context_fabric.py", summary: "Append-only provenance ledger sealing every Layer 0 × Layer 1 gate evaluation, catalyst transition, and Tier 2 HITL approval record.", payload: { ledger: "logs/decision_assurance_ledger.json", schema: "W3C PROV-O JSON-LD" } },
+      };
+      document.querySelectorAll(".svg-node[data-node]").forEach((n) => {
+        const open = () => { const s = NODES[n.getAttribute("data-node")]; if (s && window.AFOS) window.AFOS.openInspector(s); };
+        n.addEventListener("click", open);
+        n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      });
+    });
+  </script>
+</body>
+</html>

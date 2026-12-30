@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publications Newsroom // AFOS</title>
+  <link rel="stylesheet" href="assets/afos-design.css" />
+  <script src="assets/afos-shell.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+    "@type": ["CollectionPage", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/publications.html",
+    "name": "AFOS Institutional Publications Newsroom",
+    "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
+  }
+  </script>
+</head>
+<body data-afos-layer="publications" data-maturity="CORE" data-artifact-id="afos:canonical:publications">
+  <a class="skip-link" href="#main-content">Skip to publications</a>
+  <div id="afos-shell-header"></div>
+
+  <main id="main-content" class="afos-main">
+    <section class="hero-split">
+      <div>
+        <div class="afos-eyebrow">MARKET MAYHEM · FORTRESS &amp; HUNT · CREDIT RISK DOSSIERS</div>
+        <h1 class="hero-title">Institutional Publications Newsroom</h1>
+        <p>
+          Every dispatch in <code>data/publications/</code> compiles into a permanent, SHA-256 attested static page with W3C PROV-O JSON-LD, reading-time metadata, and Layer 0 × Layer 1 assurance verdicts. Switch instantaneously between <strong>Broadsheet</strong> (Market Mayhem) and <strong>Swiss Luxury</strong> (Fortress &amp; Hunt) reading skins.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.85rem;">
+          <button type="button" class="btn btn-sm btn-primary" data-brand="ALL">All Editions</button>
+          <button type="button" class="btn btn-sm" data-brand="Market Mayhem">Market Mayhem</button>
+          <button type="button" class="btn btn-sm" data-brand="Fortress & Hunt">Fortress &amp; Hunt</button>
+          <button type="button" class="btn btn-sm" data-brand="Credit Dossier">Credit Dossiers</button>
+          <button type="button" class="btn btn-sm" id="btn-skin-broadsheet">Broadsheet Skin</button>
+          <button type="button" class="btn btn-sm" id="btn-skin-swiss">Swiss Luxury Skin</button>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="assets/images/afos-publications-cover.jpg" alt="AFOS Archival Financial Broadsheet and Sovereign Gold Binding" />
+        <div class="hero-media-caption">
+          <span>FIG 03 // COMPILED DISPATCH ARCHIVE</span>
+          <span id="pub-hero-count">LOADING EDITIONS…</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Publication Coverage Telemetry">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">LIVE EDITORIAL TELEMETRY</div>
+          <h2>Compiled Editions &amp; Assurance Distribution</h2>
+        </div>
+        <input id="pub-search" type="search" placeholder="Filter dispatches by title, tag, or ticker (MSFT, LULU, barbell)..." style="min-width:260px;" />
+      </div>
+
+      <div class="svg-frame" style="margin-bottom:1.1rem;">
+        <svg id="pub-chart" viewBox="0 0 1000 110" role="img" aria-label="Compiled Publications Count by Brand"></svg>
+      </div>
+
+      <div id="pub-grid" class="grid-3"></div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      "use strict";
+      const grid = document.getElementById("pub-grid");
+      const chart = document.getElementById("pub-chart");
+      const searchEl = document.getElementById("pub-search");
+      const heroCount = document.getElementById("pub-hero-count");
+      const NS = "http://www.w3.org/2000/svg";
+      let pubs = [];
+      let brandFilter = "ALL";
+
+      function sEl(tag, attrs = {}, text = null) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+        if (text !== null) n.textContent = String(text);
+        return n;
+      }
+
+      function renderChart(list) {
+        while (chart.firstChild) chart.removeChild(chart.firstChild);
+        const brands = ["Market Mayhem", "Fortress & Hunt", "Credit Dossier"];
+        const colors = { "Market Mayhem": "#C8A24A", "Fortress & Hunt": "#10B981", "Credit Dossier": "#94A3B8" };
+        const maxVal = Math.max(1, ...brands.map((b) => list.filter((p) => p.brand === b).length));
+        brands.forEach((b, i) => {
+          const count = list.filter((p) => p.brand === b).length;
+          const y = 16 + i * 32;
+          const w = Math.max(24, (count / maxVal) * 680);
+          chart.appendChild(sEl("text", { x: 10, y: y + 15, fill: "#F1F5F9", "font-family": "JetBrains Mono,monospace", "font-size": 11 }, b));
+          chart.appendChild(sEl("rect", { x: 190, y: y + 2, width: w, height: 18, fill: colors[b] }));
+          chart.appendChild(sEl("text", { x: 198 + w, y: y + 15, fill: "#94A3B8", "font-family": "JetBrains Mono,monospace", "font-size": 11 }, `${count} compiled`));
+        });
+      }
+
+      function renderGrid() {
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+        const q = (searchEl.value || "").trim().toLowerCase();
+        const filtered = pubs.filter((p) => {
+          if (brandFilter !== "ALL" && p.brand !== brandFilter) return false;
+          if (!q) return true;
+          return `${p.title} ${p.summary} ${(p.tags || []).join(" ")} ${p.date}`.toLowerCase().includes(q);
+        });
+        if (heroCount) heroCount.textContent = `${filtered.length} / ${pubs.length} EDITIONS`;
+        renderChart(filtered);
+
+        filtered.forEach((p) => {
+          const card = document.createElement("article");
+          card.className = "panel";
+          card.style.display = "flex";
+          card.style.flexDirection = "column";
+          card.style.justifyContent = "space-between";
+          card.style.gap = "0.65rem";
+
+          const top = document.createElement("div");
+          top.style.display = "flex";
+          top.style.justifyContent = "space-between";
+          top.style.gap = "0.35rem";
+          const b1 = document.createElement("span");
+          b1.className = "badge badge-core";
+          b1.textContent = p.brand;
+          const b2 = document.createElement("span");
+          b2.className = `badge ${p.verdict === "PASS" ? "badge-pass" : "badge-hold"}`;
+          b2.textContent = `${p.verdict} · L1 ${p.layer1_score}`;
+          top.appendChild(b1);
+          top.appendChild(b2);
+
+          const body = document.createElement("div");
+          const h = document.createElement("h3");
+          h.style.fontSize = "1.02rem";
+          h.textContent = p.title;
+          const s = document.createElement("p");
+          s.style.fontSize = "0.84rem";
+          s.style.margin = "0.35rem 0 0";
+          s.textContent = p.summary;
+          body.appendChild(h);
+          body.appendChild(s);
+
+          const meta = document.createElement("div");
+          meta.className = "mono";
+          meta.style.fontSize = "0.7rem";
+          meta.style.color = "var(--afos-muted)";
+          meta.textContent = `${p.date} · ${p.reading_time_min}m · sha256:${String(p.sha256 || "").slice(0, 10)}`;
+
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "0.45rem";
+          btns.style.flexWrap = "wrap";
+          const readA = document.createElement("a");
+          readA.className = "btn btn-sm btn-primary";
+          readA.href = window.AFOS.url(`publications/${p.slug}.html`);
+          readA.textContent = "Read Edition →";
+          const inspBtn = document.createElement("button");
+          inspBtn.type = "button";
+          inspBtn.className = "btn btn-sm";
+          inspBtn.textContent = "PROV-O";
+          inspBtn.addEventListener("click", () => window.AFOS && window.AFOS.openInspector({
+            id: `pub:${p.slug}`,
+            title: p.title,
+            layer: p.brand,
+            maturity: p.maturity || "CORE",
+            repoPath: p.source_path,
+            sha256: p.sha256,
+            summary: p.summary,
+            payload: p,
+            href: window.AFOS.url(`publications/${p.slug}.html`),
+          }));
+          btns.appendChild(readA);
+          btns.appendChild(inspBtn);
+
+          card.appendChild(top);
+          card.appendChild(body);
+          card.appendChild(meta);
+          card.appendChild(btns);
+          grid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll("button[data-brand]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          brandFilter = btn.getAttribute("data-brand");
+          document.querySelectorAll("button[data-brand]").forEach((b) => b.classList.remove("btn-primary"));
+          btn.classList.add("btn-primary");
+          renderGrid();
+        });
+      });
+      document.getElementById("btn-skin-broadsheet").addEventListener("click", () => window.AFOS && window.AFOS.setTheme("broadsheet"));
+      document.getElementById("btn-skin-swiss").addEventListener("click", () => window.AFOS && window.AFOS.setTheme("swiss-luxury"));
+      searchEl.addEventListener("input", renderGrid);
+
+      fetch(window.AFOS.url("data/publications.json"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          pubs = Array.isArray(data?.publications) ? data.publications : [];
+          renderGrid();
+        })
+        .catch(() => {});
+    });
+  </script>
+</body>
+</html>

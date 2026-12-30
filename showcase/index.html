@@ -1,244 +1,314 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-adam-role="terminal" data-adam-family="hub">
+<html lang="en" data-theme="obsidian">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ADAM OS // Showcase, Visual Assets &amp; Curated Archive</title>
-  <link rel="stylesheet" href="../shared/ui/adam_tokens.css" />
-  <link rel="stylesheet" href="../shared/ui/adam_print.css" media="print" />
-  <script src="../shared/ui/adam_shell.js" defer></script>
+  <title>//A: AFOS — ADAM Financial Operating System Overview</title>
+  <link rel="stylesheet" href="assets/afos-design.css" />
+  <script src="assets/afos-shell.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
-    "@type": ["CollectionPage", "prov:Entity"],
-    "@id": "https://adamvangrover.github.io/adam/showcase/",
-    "name": "ADAM OS Showcase, Visual Assets & Curated Archive",
-    "url": "https://adamvangrover.github.io/adam/showcase/",
-    "description": "Curated showcase of ADAM OS interactive terminals, visual architecture SVGs, counterfactual crisis simulations, credit memos, and historical Market Mayhem archives."
+    "@type": ["SoftwareApplication", "prov:Entity"],
+    "@id": "https://adamvangrover.github.io/adam/showcase/index.html",
+    "name": "AFOS — ADAM Financial Operating System",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Cross-Platform",
+    "description": "Neuro-symbolic operating software for credit risk control, PD calibration, covenant logic, and multi-fidelity world modeling.",
+    "prov:wasGeneratedBy": {"@type": "prov:Activity", "name": "scripts/build_pages_site.py"}
   }
   </script>
-  <style>
-    .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0; }
-    .sc-visuals { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; margin: 1rem 0; }
-    .sc-visuals img { width: 100%; height: 185px; object-fit: cover; border-radius: 6px; border: 1px solid var(--adam-border-strong); background: #070b12; display: block; }
-    .sc-card { padding: 0.9rem; border: 1px solid var(--adam-border-strong); border-radius: 8px; background: var(--adam-inset); display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem; }
-    .sc-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem; }
-    .sc-links a { text-decoration: none; }
-    .sc-links a:hover { text-decoration: underline; }
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.85rem 0; }
-    .filter-input, .filter-select {
-      background: var(--adam-inset); color: var(--adam-text-primary);
-      border: 1px solid var(--adam-border-strong); border-radius: var(--adam-radius-sm);
-      padding: 0.45rem 0.65rem; font-family: var(--adam-font-mono); font-size: 0.8rem;
-    }
-    .filter-input { flex: 1; min-width: 220px; }
-  </style>
 </head>
-<body>
-  <a class="adam-skip-link" href="#main-content">Skip to showcase</a>
-  <div id="adam-shell-mount"></div>
+<body data-afos-layer="overview" data-maturity="CORE" data-artifact-id="afos:canonical:index">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="afos-shell-header"></div>
 
-  <main id="main-content" class="adam-container" style="padding-top:1.25rem;padding-bottom:2.5rem;">
-    <header style="margin-bottom:1.15rem;">
-      <p class="adam-mono" style="margin:0;font-size:0.75rem;color:var(--adam-accent-gold);">ADAM OS // SHOWCASE &amp; ASSET GALLERY</p>
-      <h1 style="margin:0.25rem 0 0.4rem;font-size:1.7rem;">Interactive Showcase, Visual Assets &amp; Historical Archive</h1>
-      <p style="margin:0 0 0.85rem;max-width:78ch;">
-        Unified entry point to ADAM's live offline-first <strong>AFOS Workstation Suite</strong>, guided walkthroughs, high-resolution SVG regime maps, counterfactual crisis studies, and historical Market Mayhem briefings.
-      </p>
-      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-        <a class="adam-btn adam-btn-primary" href="../workstation/">AFOS Workstation Suite</a>
-        <a class="adam-btn adam-btn-primary" href="../tutorials/">Tutorials &amp; Walkthroughs</a>
-        <a class="adam-btn" href="../directory/archive.html">Complete Archive Index</a>
-        <a class="adam-btn" href="../directory/">Surface Directory</a>
-        <a class="adam-btn" href="../catalog/">Machine Catalog</a>
-        <a class="adam-btn" href="../api/index.html">Read-Only API</a>
+  <main id="main-content" class="afos-main">
+    <section class="hero-split" aria-label="AFOS Institutional Thesis">
+      <div>
+        <div class="afos-eyebrow">//A: AFOS v30.next · NEURO-SYMBOLIC CREDIT OPERATING SOFTWARE</div>
+        <h1 class="hero-title">LLMs Hypothesize &amp; Narrate.<br />Deterministic Kernels Calculate &amp; Gate.</h1>
+        <p style="font-size:0.96rem;">
+          ADAM Financial Operating System (<strong>AFOS</strong>) is institutional-grade open-source operating software for leveraged finance underwriting, Probability of Default (PD) calibration, LMT/covenant logic, and multi-fidelity macro world modeling (<code>AdamWorldModel</code>). Every material decision is bound to versioned JSONLogic/Rust PDIL kernels, multiplicative Layer 0 × Layer 1 gating, and W3C PROV-O hashes.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:1rem;">
+          <a class="btn btn-primary" href="console.html">Open Operator Console →</a>
+          <a class="btn" href="publications.html">Read Publications</a>
+          <a class="btn" href="governance.html">Test Safety Gate</a>
+          <a class="btn" href="architecture.html">Inspect Core Kernel</a>
+        </div>
       </div>
-    </header>
-
-    <section class="adam-panel" aria-label="Featured Visual Assets">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.15rem;">Featured Architecture &amp; Macro Visual Assets</h2>
-        <span class="adam-mono" style="font-size:0.74rem;color:var(--adam-accent-emerald);">ZERO-CDN VECTOR SVGS</span>
+      <div class="hero-media">
+        <img src="assets/images/afos-hero-stack.jpg" alt="AFOS Five-Layer Institutional Operating Stack Architectural Render" />
+        <div class="hero-media-caption">
+          <span>FIG 01 // 5-LAYER OPERATING STACK</span>
+          <span>SAFETY OVER REWARD · EXIT 0 / 2 / 4</span>
+        </div>
       </div>
-      <div class="sc-visuals">
-        <article class="sc-card">
-          <a href="../assets/visuals/2026-lookback-regime-map.svg">
-            <img src="../assets/visuals/2026-lookback-regime-map.svg" alt="2026 Year-End Lookback Macro and Credit Regime Map" loading="lazy" />
-          </a>
-          <div>
-            <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-cyan);">VISUAL 01 // MACRO &amp; CREDIT</div>
-            <strong>2026 Lookback Regime Map</strong>
-            <p style="margin:0.25rem 0 0;font-size:0.82rem;">Quarter-by-quarter credit regime shifts paired with PDIL state thresholds.</p>
-          </div>
-          <a class="adam-btn" href="../market-mayhem/">Open Market Mayhem →</a>
-        </article>
+    </section>
 
-        <article class="sc-card">
-          <a href="../assets/visuals/2027-quarterly-horizon-radar.svg">
-            <img src="../assets/visuals/2027-quarterly-horizon-radar.svg" alt="2027 Quarterly Horizon and Refinancing Wall Radar" loading="lazy" />
-          </a>
-          <div>
-            <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-gold);">VISUAL 02 // 2027 HORIZON</div>
-            <strong>2027 Refinancing Wall &amp; Barbell Radar</strong>
-            <p style="margin:0.25rem 0 0;font-size:0.82rem;">Visualizes maturity cliffs, 75/25 barbell carry, and stress-sim tail envelopes.</p>
-          </div>
-          <a class="adam-btn" href="../outlook-2027/">Open 2027 Outlook Hub →</a>
-        </article>
+    <section class="kpi-strip" aria-label="AFOS System Telemetry">
+      <div class="kpi-cell">
+        <div class="kpi-label">PDIL Kernel</div>
+        <div class="kpi-value" style="color:var(--afos-emerald);">v30.next</div>
+        <div class="kpi-sub">JSONLogic + Rust/PyO3</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Eval Suite</div>
+        <div class="kpi-value" id="kpi-evals">240-Case</div>
+        <div class="kpi-sub">Multi-Family Cross-Verifier</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Assurance Gate</div>
+        <div class="kpi-value">L0 × L1</div>
+        <div class="kpi-sub">45% Ev · 35% Log · 20% Ex</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Provenance</div>
+        <div class="kpi-value">W3C PROV-O</div>
+        <div class="kpi-sub">SHA-256 Content-Addressed</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Compiled Dispatches</div>
+        <div class="kpi-value" id="kpi-pubs">—</div>
+        <div class="kpi-sub">Market Mayhem &amp; F&amp;H</div>
+      </div>
+    </section>
 
-        <article class="sc-card">
-          <a href="../assets/visuals/adam-agui-dual-surface-architecture.svg">
-            <img src="../assets/visuals/adam-agui-dual-surface-architecture.svg" alt="ADAM OS Human UI and Machine AG-UI Dual-Surface Architecture" loading="lazy" />
-          </a>
-          <div>
-            <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-emerald);">VISUAL 03 // AG-UI + WORKSTATION</div>
-            <strong>Dual-Surface Human UI ↔ AG-UI Map</strong>
-            <p style="margin:0.25rem 0 0;font-size:0.82rem;">How static terminals, read-only JSON endpoints, and the 5-tier Workstation interoperate.</p>
+    <section class="afos-section" aria-label="Interactive 5-Layer Operating Stack">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">INTERACTIVE ARCHITECTURE · CLICK ANY LAYER TO INSPECT</div>
+          <h2>Five-Layer Neuro-Symbolic Operating Stack</h2>
+        </div>
+        <span class="badge badge-core">//A: CORE INVARIANT A-J</span>
+      </div>
+      <div class="svg-frame">
+        <svg viewBox="0 0 1120 210" role="img" aria-label="AFOS 5-Layer Operating Stack Diagram">
+          <defs>
+            <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C8A24A" />
+            </marker>
+          </defs>
+          <g class="svg-node" data-layer-id="L01" tabindex="0">
+            <rect x="10" y="34" width="196" height="136" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+            <text x="24" y="60" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">01 // INGEST</text>
+            <text x="24" y="84" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Bitemporal Evidence</text>
+            <text x="24" y="108" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">ts_event / ts_recv</text>
+            <text x="24" y="126" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">SHA-256 Context Fabric</text>
+            <text x="24" y="152" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="10">[OBSERVED] BOUND</text>
+          </g>
+          <line x1="206" y1="102" x2="234" y2="102" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#arr-gold)" />
+
+          <g class="svg-node" data-layer-id="L02" tabindex="0">
+            <rect x="236" y="34" width="196" height="136" fill="var(--afos-surface)" stroke="var(--afos-gold)" stroke-width="1.5" />
+            <text x="250" y="60" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">02 // CORE KERNEL</text>
+            <text x="250" y="84" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Deterministic PDIL</text>
+            <text x="250" y="108" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">jsonLogic + rust/adam_core</text>
+            <text x="250" y="126" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">PD / LGD / Waterfall / VaR</text>
+            <text x="250" y="152" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="10">ZERO LLM MATH</text>
+          </g>
+          <line x1="432" y1="102" x2="460" y2="102" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#arr-gold)" />
+
+          <g class="svg-node" data-layer-id="L03" tabindex="0">
+            <rect x="462" y="34" width="196" height="136" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+            <text x="476" y="60" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">03 // ORCHESTRATION</text>
+            <text x="476" y="84" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Harness &amp; World Model</text>
+            <text x="476" y="108" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">h_ctx · h_ctrl · h_act · h_ver</text>
+            <text x="476" y="126" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">AdamWorldModel + S1/S2</text>
+            <text x="476" y="152" fill="var(--afos-amber)" font-family="JetBrains Mono,monospace" font-size="10">CROSS-FAMILY ROUTING</text>
+          </g>
+          <line x1="658" y1="102" x2="686" y2="102" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#arr-gold)" />
+
+          <g class="svg-node" data-layer-id="L04" tabindex="0">
+            <rect x="688" y="34" width="196" height="136" fill="var(--afos-surface)" stroke="var(--afos-emerald)" stroke-width="1.5" />
+            <text x="702" y="60" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">04 // 2LoD GATE</text>
+            <text x="702" y="84" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Multiplicative L0 × L1</text>
+            <text x="702" y="108" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">PASS / HOLD / FAIL(4)</text>
+            <text x="702" y="126" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">.adam_halt Kill Latch</text>
+            <text x="702" y="152" fill="var(--afos-emerald)" font-family="JetBrains Mono,monospace" font-size="10">TIER 0-3 HITL CONTROL</text>
+          </g>
+          <line x1="884" y1="102" x2="912" y2="102" stroke="#C8A24A" stroke-width="1.5" marker-end="url(#arr-gold)" />
+
+          <g class="svg-node" data-layer-id="L05" tabindex="0">
+            <rect x="914" y="34" width="196" height="136" fill="var(--afos-surface)" stroke="var(--afos-border-strong)" />
+            <text x="928" y="60" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">05 // SEAL &amp; LOOP</text>
+            <text x="928" y="84" fill="var(--afos-text)" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="600">Publication &amp; Eval Loop</text>
+            <text x="928" y="108" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">Market Mayhem · F&amp;H</text>
+            <text x="928" y="126" fill="var(--afos-text-2)" font-family="JetBrains Mono,monospace" font-size="10">EXPERIENCE.md + evals/</text>
+            <text x="928" y="152" fill="var(--afos-gold)" font-family="JetBrains Mono,monospace" font-size="10">PROV-O SEALED LEDGER</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="afos-section" aria-label="Path A vs Path B Firewall">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">CONSTITUTION INVARIANT 1 · AST-ENFORCED FIREWALL</div>
+          <h2>Path A (//A: Core Production) vs. Path B (Lab Velocity)</h2>
+        </div>
+        <a class="btn btn-sm" href="architecture.html">Full Architecture Map →</a>
+      </div>
+      <div class="grid-2">
+        <article class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+            <span class="badge badge-core">//A: CORE · PATH A</span>
+            <span class="badge badge-pass">DETERMINISTIC</span>
           </div>
-          <a class="adam-btn" href="../workstation/afos_workstation_full.html">Launch Full Workstation →</a>
+          <h3>Production Underwriting, Surveillance &amp; PDIL</h3>
+          <p>Strict AST import firewall (`tests/unit/test_architecture_boundaries.py`), Pydantic v2 I/O boundaries, zero `eval`/`pickle.load`, W3C PROV-O traces on every material output, and deterministic Rust/JSONLogic calculation ports.</p>
+          <div class="mono" style="font-size:0.74rem;color:var(--afos-muted);">Roots: src/adam/core/ · src/adam/domains/ · rust/adam_core/ · config/ · schemas/</div>
+        </article>
+        <article class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+            <span class="badge badge-lab">PATH B: LAB</span>
+            <span class="badge">PROMOTE BY COPY + TEST</span>
+          </div>
+          <h3>World Modeling, Shadow Swarms &amp; Calibration</h3>
+          <p>High-velocity research plane for CBF adversarial swarm stress testing, multi-fidelity `AdamWorldModel` calibration, and candidate prompt/model evaluation. Path A may never import Path B — promotion requires explicit copy, tests, and Tier 2 review.</p>
+          <div class="mono" style="font-size:0.74rem;color:var(--afos-muted);">Roots: lab/ · research/ · evals/ · core/experimental/</div>
         </article>
       </div>
     </section>
 
-    <section class="sc-grid" aria-label="Curated Collections" style="margin-top:1.1rem;">
-      <article class="adam-panel">
-        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-gold);">COLLECTION 01 // INTERACTIVE LABS</div>
-        <h2 style="margin:0.3rem 0 0.5rem;font-size:1.12rem;">Workstation &amp; Walkthrough Samples</h2>
-        <ul class="sc-links">
-          <li><a href="../workstation/afos_credit_terminal.html?ticker=BLTC&amp;sofr=200&amp;haircut=20&amp;lmt=25">Stressed BLTC Credit &amp; LMT Lab (+200 bps / 25% priming)</a></li>
-          <li><a href="../workstation/afos_portfolio_studio.html?strategy=BARBELL_75_25">75/25 Fortress &amp; Hunt Barbell + Web Worker VaR</a></li>
-          <li><a href="../workstation/afos_workstation_airgap.html?studio=publishing&amp;ticker=NVDA">Zero-Trust Air-Gap Publishing Desk (NVDA)</a></li>
-          <li><a href="../tutorials/credit-lmt-walkthrough.html">Walkthrough 01: Leveraged Credit &amp; PDIL SNC</a></li>
-          <li><a href="../tutorials/portfolio-barbell-walkthrough.html">Walkthrough 02: Barbell Carry &amp; Risk Limits</a></li>
-          <li><a href="../tutorials/slm-airgap-walkthrough.html">Walkthrough 03: SLM Foundry &amp; afos-bridge</a></li>
-        </ul>
-      </article>
-
-      <article class="adam-panel">
-        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-cyan);">COLLECTION 02 // COUNTERFACTUALS</div>
-        <h2 style="margin:0.3rem 0 0.5rem;font-size:1.12rem;">Counterfactual &amp; Crisis Simulations</h2>
-        <ul class="sc-links">
-          <li><a href="Counterfactual_COUNTERFACTUAL_THE_2008_LEHMAN_BAILOUT.html">Counterfactual: The 2008 Lehman Bailout</a></li>
-          <li><a href="Counterfactual_COUNTERFACTUAL_THE_2024_AI_WINTER.html">Counterfactual: The 2024 AI Winter</a></li>
-          <li><a href="Counterfactual_COUNTERFACTUAL_THE_2000_SOFT_LANDING.html">Counterfactual: The 2000 Soft Landing</a></li>
-          <li><a href="Counterfactual_COUNTERFACTUAL_BITCOIN_BANNED_2013.html">Counterfactual: Bitcoin Banned (2013)</a></li>
-          <li><a href="Counterfactual_COUNTERFACTUAL_AL_GORE_WINS_2000.html">Counterfactual: 2000 Policy Divergence</a></li>
-          <li><a href="1987-10-23_Market_Mayhem.html">Historical Crisis: Oct 1987 Black Monday</a></li>
-          <li><a href="2008-09-19_Market_Mayhem.html">Historical Crisis: Sep 2008 GFC Shock</a></li>
-          <li><a href="2020-03-20_Market_Mayhem.html">Historical Crisis: Mar 2020 Liquidity Freeze</a></li>
-        </ul>
-      </article>
-
-      <article class="adam-panel">
-        <div class="adam-mono" style="font-size:0.72rem;color:var(--adam-accent-emerald);">COLLECTION 03 // RESEARCH DESKS</div>
-        <h2 style="margin:0.3rem 0 0.5rem;font-size:1.12rem;">Credit, Equity &amp; Sovereign Terminals</h2>
-        <ul class="sc-links">
-          <li><a href="1Q26_Equity_Research_Desk.html">1Q26 Equity Research Desk</a></li>
-          <li><a href="Alphabet_Inc_Credit_Risk_Rating_Report_20250309.html">Alphabet Inc. Credit Risk Rating Report</a></li>
-          <li><a href="13f_tracker.html">Institutional 13F Conviction Tracker</a></li>
-          <li><a href="Agent_Alignment_Log_20251212.html">Agent Alignment &amp; Governance Log</a></li>
-          <li><a href="../data/terminal/SOIT_v30.2.html">SOIT v30.2 Sovereign Intelligence Terminal</a></li>
-          <li><a href="../data/terminal/adam_os_v30_0_sovereign_risk_terminal.html">ADAM OS v30.0 Sovereign Risk Terminal</a></li>
-          <li><a href="../briefings/fortress_hunt_20261027.html">Fortress &amp; Hunt Briefing (Oct 2026)</a></li>
-          <li><a href="../directory/archive.html">Browse All Indexed Archive Pages →</a></li>
-        </ul>
-      </article>
-    </section>
-
-    <section class="adam-panel" aria-label="Dynamic Showcase & Site Archive Explorer" style="margin-top:1.1rem;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
-        <h2 style="margin:0;font-size:1.15rem;">Live Showcase &amp; Archive Explorer (<code>site_map.json</code>)</h2>
-        <span id="sc-count" class="adam-mono" style="font-size:0.76rem;color:var(--adam-text-muted);">Loading site index...</span>
+    <section class="afos-section" aria-label="Latest Compiled Dispatches">
+      <div class="afos-section-head">
+        <div>
+          <div class="afos-eyebrow">LIVE FROM data/publications.json</div>
+          <h2>Latest Institutional Dispatches</h2>
+        </div>
+        <a class="btn btn-sm btn-primary" href="publications.html">Open Publications Newsroom →</a>
       </div>
-      <div class="filter-bar" role="search" aria-label="Filter showcase surfaces">
-        <input id="sc-query" class="filter-input" type="search" placeholder="Search across all showcase, briefing, tutorial &amp; workstation pages..." aria-label="Search showcase" />
-        <select id="sc-cat" class="filter-select" aria-label="Filter by category">
-          <option value="all">All categories</option>
-        </select>
-      </div>
-      <div id="sc-results" class="sc-grid"></div>
-      <noscript>
-        <p>JavaScript is disabled. Open the static <a href="../directory/archive.html">Complete Archive Index</a> to browse every surface.</p>
-      </noscript>
+      <div id="latest-dispatches" class="grid-3"></div>
     </section>
   </main>
 
   <script>
-    (() => {
+    window.addEventListener("DOMContentLoaded", () => {
       "use strict";
-      const queryEl = document.getElementById("sc-query");
-      const catEl = document.getElementById("sc-cat");
-      const resultsEl = document.getElementById("sc-results");
-      const countEl = document.getElementById("sc-count");
-      let items = [];
+      const LAYERS = {
+        L01: {
+          id: "afos:layer:01-ingest",
+          title: "01 // Bitemporal Evidence Ingest & Context Fabric",
+          layer: "Layer 01",
+          maturity: "CORE",
+          repoPath: "src/adam/core/context_fabric.py",
+          sha256: "bitemporal-sha256-content-addressed",
+          summary: "Every observed market mark, SEC 10-Q/8-K excerpt, and macro print is stamped with ts_event and ts_recv and content-addressed via SHA-256. Frozen context drift forces HOLD; tampering forces FAIL (exit 4).",
+          payload: { invariant: "Invariant F (Frozen Context)", tags: ["[OBSERVED]", "[CALCULATED]", "[MODEL EST.]", "[PENDING]"], exit_codes: { PASS: 0, HOLD: 2, FAIL: 4 } },
+        },
+        L02: {
+          id: "afos:layer:02-pdil",
+          title: "02 // Deterministic PDIL Core Kernel",
+          layer: "Layer 02",
+          maturity: "CORE",
+          repoPath: "rust/adam_core/src/pdil_gate.rs · reports/market_mayhem/2026-11-25/pdil_v30_next.json",
+          sha256: "pdil_v30.next.2026-11-25",
+          summary: "Probabilistic-to-Deterministic Integration Layer executes all ratios, PD calibration, covenant headroom, LMT waterfalls, and VaR in JSONLogic and Rust/PyO3. Missing jsonLogic_version triggers immediate Layer 0 FAIL.",
+          payload: { jsonLogic_version: "pdil_v30.next.2026-11-25", rust_modules: ["pdil_gate.rs", "risk.rs", "stress.rs", "statistics.rs", "portfolio.rs"] },
+        },
+        L03: {
+          id: "afos:layer:03-harness",
+          title: "03 // Lifecycle Harness & AdamWorldModel",
+          layer: "Layer 03",
+          maturity: "CORE",
+          repoPath: "core/engine/harness/ · core/engine/meta_orchestrator.py",
+          sha256: "harness-v3-lifecycle",
+          summary: "Four lifecycle hooks (h_ctx, h_ctrl, h_act, h_ver) govern System 2 TemplateAgentV30 graphs and System 1 AsyncAgentBase swarms with cross-family verification and SR 11-7 blocked-model enforcement.",
+          payload: { hooks: ["h_ctx (token/staleness)", "h_ctrl (turn cap & breaker)", "h_act (stdout normalization)", "h_ver (provenance & HITL gate)"] },
+        },
+        L04: {
+          id: "afos:layer:04-assurance",
+          title: "04 // Multiplicative L0 × L1 2LoD Safety Gate",
+          layer: "Layer 04",
+          maturity: "CORE",
+          repoPath: "scripts/eval_assurance_gate.py · evals/runner/eval_assurance_gate.py",
+          sha256: "rubric-45-35-20-v1",
+          summary: "Non-compensatory Layer 0 tripwires multiply Layer 1 weighted quality (45% Evidence, 35% Logic/Downside, 20% Execution/Reusability). Any L0 FAIL yields effective score 0.00 regardless of L1 quality.",
+          payload: { rubric_weights: { grounding_evidence_45: 0.45, reasoning_downside_35: 0.35, learning_reusability_20: 0.20 }, kill_latch: ".adam_halt" },
+        },
+        L05: {
+          id: "afos:layer:05-publish",
+          title: "05 // Static Publication & Continuous Eval Loop",
+          layer: "Layer 05",
+          maturity: "CORE",
+          repoPath: "data/publications/ · EXPERIENCE.md · evals/",
+          sha256: "prov-o-sealed-dispatch",
+          summary: "Verified Market Mayhem, Fortress & Hunt, and Credit Dossiers compile into immutable HTML with W3C PROV-O JSON-LD. Operator critiques feed back as JSONL eval candidates and EXPERIENCE.md lessons.",
+          payload: { publications_dir: "data/publications/", feedback_format: "adam-feedback-YYYYMMDD.jsonl" },
+        },
+      };
 
-      function clearNode(node) {
-        while (node.firstChild) node.removeChild(node.firstChild);
-      }
+      document.querySelectorAll(".svg-node[data-layer-id]").forEach((node) => {
+        const open = () => {
+          const spec = LAYERS[node.getAttribute("data-layer-id")];
+          if (spec && window.AFOS) window.AFOS.openInspector(spec);
+        };
+        node.addEventListener("click", open);
+        node.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      });
 
-      function render() {
-        if (!resultsEl) return;
-        clearNode(resultsEl);
-        const q = (queryEl ? queryEl.value : "").trim().toLowerCase();
-        const cat = catEl ? catEl.value : "all";
-        const filtered = items.filter((it) => {
-          if (cat !== "all" && it.category !== cat) return false;
-          if (!q) return true;
-          return `${it.title} ${it.path} ${it.category} ${it.series}`.toLowerCase().includes(q);
-        });
-        if (countEl) countEl.textContent = `Showing ${Math.min(filtered.length, 36)} of ${filtered.length} matching surfaces (${items.length} total)`;
-        filtered.slice(0, 36).forEach((it) => {
-          const card = document.createElement("article");
-          card.className = "sc-card";
-
-          const meta = document.createElement("div");
-          meta.className = "adam-mono";
-          meta.style.fontSize = "0.7rem";
-          meta.style.color = "var(--adam-accent-gold)";
-          meta.textContent = `${it.category} // ${it.series}`;
-
-          const title = document.createElement("strong");
-          title.style.fontSize = "0.92rem";
-          title.textContent = it.title || it.path;
-
-          const pathEl = document.createElement("div");
-          pathEl.className = "adam-mono";
-          pathEl.style.fontSize = "0.72rem";
-          pathEl.style.color = "var(--adam-text-muted)";
-          pathEl.textContent = it.path;
-
-          const link = document.createElement("a");
-          link.className = "adam-btn";
-          link.href = `../${String(it.path || "").replace(/^\/+/, "")}`;
-          link.textContent = "Open Surface →";
-
-          card.appendChild(meta);
-          card.appendChild(title);
-          card.appendChild(pathEl);
-          card.appendChild(link);
-          resultsEl.appendChild(card);
-        });
-      }
-
-      if (queryEl) queryEl.addEventListener("input", render);
-      if (catEl) catEl.addEventListener("change", render);
-
-      fetch("../site_map.json")
+      const pubsEl = document.getElementById("latest-dispatches");
+      const kpiPubs = document.getElementById("kpi-pubs");
+      fetch(window.AFOS.url("data/publications.json"))
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
-          items = Array.isArray(data?.items) ? data.items : [];
-          const cats = Array.from(new Set(items.map((i) => i.category).filter(Boolean))).sort();
-          cats.forEach((c) => {
-            const opt = document.createElement("option");
-            opt.value = c;
-            opt.textContent = c;
-            catEl.appendChild(opt);
+          const list = Array.isArray(data?.publications) ? data.publications : [];
+          if (kpiPubs) kpiPubs.textContent = String(list.length);
+          if (!pubsEl) return;
+          list.slice(0, 6).forEach((p) => {
+            const card = document.createElement("article");
+            card.className = "panel panel-clickable";
+
+            const top = document.createElement("div");
+            top.style.display = "flex";
+            top.style.justifyContent = "space-between";
+            top.style.gap = "0.4rem";
+            top.style.marginBottom = "0.5rem";
+
+            const bBrand = document.createElement("span");
+            bBrand.className = "badge badge-core";
+            bBrand.textContent = p.brand;
+            const bVer = document.createElement("span");
+            bVer.className = `badge ${p.verdict === "PASS" ? "badge-pass" : "badge-hold"}`;
+            bVer.textContent = `${p.verdict} · ${p.layer1_score}`;
+            top.appendChild(bBrand);
+            top.appendChild(bVer);
+
+            const h = document.createElement("h3");
+            h.style.fontSize = "1rem";
+            h.textContent = p.title;
+
+            const sum = document.createElement("p");
+            sum.style.fontSize = "0.84rem";
+            sum.textContent = String(p.summary || "").slice(0, 150);
+
+            const foot = document.createElement("div");
+            foot.style.display = "flex";
+            foot.style.justifyContent = "space-between";
+            foot.style.alignItems = "center";
+            const dt = document.createElement("span");
+            dt.className = "mono";
+            dt.style.fontSize = "0.72rem";
+            dt.style.color = "var(--afos-muted)";
+            dt.textContent = `${p.date} · ${p.reading_time_min}m`;
+            const a = document.createElement("a");
+            a.className = "btn btn-sm";
+            a.href = window.AFOS.url(`publications/${p.slug}.html`);
+            a.textContent = "Read →";
+            foot.appendChild(dt);
+            foot.appendChild(a);
+
+            card.appendChild(top);
+            card.appendChild(h);
+            card.appendChild(sum);
+            card.appendChild(foot);
+            pubsEl.appendChild(card);
           });
-          render();
         })
-        .catch(() => {
-          if (countEl) countEl.textContent = "Open ../directory/archive.html for static archive browsing.";
-        });
-    })();
+        .catch(() => {});
+    });
   </script>
 </body>
 </html>
