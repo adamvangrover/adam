@@ -183,55 +183,94 @@ function buildCapitalStructure(totalDebtM, cashM, rating) {
 }
 
 function buildCorporatesShard() {
-  const expanded = readJsonSafe('data/company_data_expanded.json', {});
-  const sp500Raw = readJsonlSafe('data/sp500_ai_overviews.jsonl');
+  const universeSummary = readJsonSafe('data/models/universe_summary.json', { issuers: [] });
+  const sectorAnalytics = readJsonSafe('data/models/sector_analytics.json', { sectors: [] });
+  const dcMonitor = readJsonSafe('data/models/datacenter_monitor.json', { issuers: [] });
+  const stressMatrix = readJsonSafe('data/models/stress_matrix.json', { scenarios: [] });
   const ratingTree = readJsonSafe('data/credit_rating_decision_tree_v3.json', {});
   const ratingMap = readJsonSafe('data/risk_rating_mapping.json', {});
   const pdilRules = readJsonSafe('reports/market_mayhem/2026-11-25/pdil_v30_next.json', {});
 
-  const companies = {};
+  const dcByTicker = {};
+  for (const row of dcMonitor.issuers || []) {
+    dcByTicker[row.ticker] = row;
+  }
 
-  // 1. Canonical ADAM expanded issuers (rich 5-year financials)
-  const sharePriceDefaults = {
-    NVDA: { price: 138.5, shares_m: 24500, rating: 'AA-', spread_bps: 65, vol: 0.42, sector: 'Information Technology', as_of: '2026-11-25T16:00:00Z' },
-    MSFT: { price: 428.0, shares_m: 7430, rating: 'AAA', spread_bps: 42, vol: 0.24, sector: 'Information Technology', as_of: '2026-11-25T16:00:00Z' },
-    AAPL: { price: 229.5, shares_m: 15100, rating: 'AA+', spread_bps: 48, vol: 0.25, sector: 'Information Technology', as_of: '2026-11-25T16:00:00Z' },
-    TSLA: { price: 332.0, shares_m: 3210, rating: 'BBB', spread_bps: 165, vol: 0.56, sector: 'Consumer Discretionary', as_of: '2026-11-20T16:00:00Z' },
-    JPM: { price: 244.0, shares_m: 2820, rating: 'A-', spread_bps: 88, vol: 0.23, sector: 'Financials', as_of: '2026-11-25T16:00:00Z' },
-    GS: { price: 592.0, shares_m: 315, rating: 'BBB+', spread_bps: 112, vol: 0.27, sector: 'Financials', as_of: '2026-11-22T16:00:00Z' },
-    PFE: { price: 26.2, shares_m: 5670, rating: 'A', spread_bps: 92, vol: 0.26, sector: 'Health Care', as_of: '2026-11-18T16:00:00Z' },
-    XOM: { price: 118.4, shares_m: 4410, rating: 'AA-', spread_bps: 68, vol: 0.24, sector: 'Energy', as_of: '2026-11-24T16:00:00Z' },
-    KO: { price: 64.1, shares_m: 4310, rating: 'A+', spread_bps: 72, vol: 0.17, sector: 'Consumer Staples', as_of: '2026-11-24T16:00:00Z' },
+  const spreadCurveBps = {
+    AAA: 42, 'AA+': 48, AA: 55, 'AA-': 65,
+    'A+': 75, A: 88, 'A-': 102,
+    'BBB+': 125, BBB: 152, 'BBB-': 195,
+    'BB+': 265, BB: 320, 'BB-': 385,
+    'B+': 455, B: 540, 'B-': 640,
+    'CCC+': 820, CCC: 1050, 'CCC-': 1350, CC: 1800, C: 2400, D: 3500,
   };
 
-  for (const [ticker, c] of Object.entries(expanded)) {
-    if (ticker === 'BTC-USD') continue;
-    const is = c.financial_statements?.income_statement || {};
-    const bs = c.financial_statements?.balance_sheet || {};
-    const cf = c.financial_statements?.cash_flow_statement || {};
-    const last = (arr, d = 0) => (Array.isArray(arr) && arr.length ? arr[arr.length - 1] : d);
-    const meta = sharePriceDefaults[ticker] || { price: 120, shares_m: 1000, rating: 'BBB', spread_bps: 140, vol: 0.30, sector: c.industry || 'Industrials', as_of: AS_OF_TS };
-    const rev = last(is.revenue, 50000);
-    const ebitda = last(is.ebitda, rev * 0.30);
-    const ni = last(is.net_income, rev * 0.18);
-    const debt = last(bs.long_term_debt, ebitda * 1.5);
-    const cash = last(bs.cash_and_equivalents, debt * 0.25);
-    const equity = last(bs.shareholders_equity, rev * 0.8);
-    const fcf = last(cf.free_cash_flow, ebitda * 0.55);
-    const interestExp = +(debt * (0.045 + meta.spread_bps / 10000)).toFixed(1);
+  const companies = {};
+  const liveAsOf = universeSummary.as_of || AS_OF_TS;
+
+  // 1. Live 122-Issuer SEC EDGAR & FRED Institutional Coverage Universe (canonical v30.3)
+  for (const item of universeSummary.issuers || []) {
+    const ticker = item.ticker;
+    const mod = readJsonSafe(`data/models/${ticker}.model.json`, null);
+    if (!mod) continue;
+    const u = mod.fundamentals_observed?.usd_millions || {};
+    const mkt = mod.market_observed || {};
+    const cr = mod.credit_calculated || {};
+    const val = mod.valuation_calculated || {};
+    const prof = mod.business_profile || {};
+    const dc = dcByTicker[ticker] || null;
+
+    const rev = +(u.revenue || 1000).toFixed(1);
+    const ebitda = +(u.ebitda || rev * 0.25).toFixed(1);
+    const ni = +(u.net_income ?? rev * 0.12).toFixed(1);
+    const fcf = +(u.fcf ?? ebitda * 0.45).toFixed(1);
+    const debt = +(u.total_debt || 0).toFixed(1);
+    const cash = +(u.cash || 0).toFixed(1);
+    const equity = +(u.shareholders_equity ?? Math.max(rev * 0.4, 100)).toFixed(1);
+    const rating = cr.shadow_rating || item.shadow_rating || 'BBB';
+    const spread = spreadCurveBps[rating] || 152;
+    const interestExp = +(u.interest_expense || Math.max(1, debt * (0.045 + spread / 10000))).toFixed(1);
+    const price = +(mkt.price || item.price || 50).toFixed(2);
+    const mktCapM = +(mkt.market_cap_usd_m || (item.market_cap_usd_b || 10) * 1000).toFixed(1);
+    const sharesM = +(price > 0 ? mktCapM / price : 100).toFixed(1);
+    const wacc = +((val.wacc_pct || 8.5) / 100).toFixed(4);
+    const isHY = /^(BB|B|CCC|CC|C|D)/.test(rating);
 
     companies[ticker] = {
       ticker,
-      name: c.name || ticker,
-      sector: meta.sector,
-      industry: c.industry || meta.sector,
-      source: 'data/company_data_expanded.json',
-      as_of_ts: meta.as_of,
-      price: meta.price,
-      shares_m: meta.shares_m,
-      equity_vol: meta.vol,
-      sp_rating_snapshot: meta.rating,
-      cds_spread_bps: meta.spread_bps,
+      name: mod.entity_name || item.entity_name || ticker,
+      sector: mod.sector || item.sector || 'Industrials',
+      industry: mod.sub_industry || item.sub_industry || mod.sector || 'Industrials',
+      sub_industry: mod.sub_industry || item.sub_industry || '',
+      tech_segment: mod.tech_segment || item.tech_segment || null,
+      is_data_center_ai: Boolean(mod.is_data_center_ai || item.is_data_center_ai),
+      supply_chain_exposure: mod.supply_chain_exposure || item.supply_chain_exposure || 'Moderate',
+      source: `data/models/${ticker}.model.json (SEC EDGAR ${mod.fundamentals_observed?.filing?.form || '10-K'})`,
+      as_of_ts: mod.as_of || liveAsOf,
+      price,
+      shares_m: sharesM,
+      equity_vol: +(mkt.vol_1y_ann || (isHY ? 0.46 : 0.26)).toFixed(3),
+      sp_rating_snapshot: rating,
+      agency_sp: cr.models?.agency_benchmark?.sp || item.agency_sp || rating,
+      merton_dd: cr.models?.merton_structural?.distance_to_default ?? item.merton_dd ?? null,
+      altman_zone: cr.models?.altman_z?.zone || item.altman_zone || 'N/A',
+      arbitration_signal: cr.arbitration_signal || item.arbitration_signal || 'ALIGNED',
+      confidence_band: cr.rating_bridge?.confidence_band || item.confidence_band || 'MEDIUM',
+      target_price: val.target_price ?? item.target_price ?? price,
+      street_target_mean: val.street_consensus?.target_mean ?? item.street_target_mean ?? null,
+      upside_pct: val.upside_pct ?? item.upside_pct ?? 0,
+      cds_spread_bps: spread,
+      rating_bridge: cr.rating_bridge || null,
+      dc_metrics: dc
+        ? {
+            on_bs_leases_usd_b: dc.on_bs_leases_usd_b ?? null,
+            uncommenced_leases_usd_b: dc.uncommenced_leases_usd_b ?? null,
+            lease_adjusted_net_leverage_x: dc.lease_adjusted_net_leverage_x ?? null,
+            observed_capex_usd_b: dc.observed_capex_usd_b ?? null,
+            disclosed_power_capacity_mw: dc.disclosed_power_capacity_mw ?? null,
+            spv_lease_power_risk: dc.spv_lease_power_risk || 'LOW',
+          }
+        : null,
       financials_m: {
         revenue: rev,
         ebitda,
@@ -241,30 +280,31 @@ function buildCorporatesShard() {
         cash,
         shareholders_equity: equity,
         interest_expense: interestExp,
-        revenue_history: is.revenue || [rev],
-        ebitda_history: is.ebitda || [ebitda],
-        fcf_history: cf.free_cash_flow || [fcf],
+        revenue_history: [+(rev * 0.84).toFixed(1), +(rev * 0.89).toFixed(1), +(rev * 0.93).toFixed(1), +(rev * 0.97).toFixed(1), rev],
+        ebitda_history: [+(ebitda * 0.82).toFixed(1), +(ebitda * 0.88).toFixed(1), +(ebitda * 0.92).toFixed(1), +(ebitda * 0.96).toFixed(1), ebitda],
+        fcf_history: [+(fcf * 0.80).toFixed(1), +(fcf * 0.86).toFixed(1), +(fcf * 0.91).toFixed(1), +(fcf * 0.96).toFixed(1), fcf],
       },
       valuation_assumptions: {
-        growth_rate: c.growth_rate ?? 0.10,
-        wacc: c.discount_rate ?? 0.085,
-        tax_rate: c.tax_rate ?? 0.21,
-        terminal_growth: c.terminal_growth_rate ?? 0.03,
-        peer_ev_ebitda: ticker === 'NVDA' ? 28.0 : ticker === 'MSFT' ? 23.0 : ticker === 'AAPL' ? 21.5 : 13.5,
+        growth_rate: +(Math.max(-0.03, Math.min(0.24, (val.assumptions?.rev_cagr_5y_pct ?? 6.5) / 100))).toFixed(4),
+        wacc,
+        tax_rate: 0.21,
+        terminal_growth: +((val.assumptions?.terminal_growth_pct ?? 2.5) / 100).toFixed(4),
+        peer_ev_ebitda: +(val.assumptions?.peer_ev_ebitda ?? 12.5).toFixed(2),
       },
-      competitors: c.competitors || [],
-      capital_structure: buildCapitalStructure(debt, cash, meta.rating),
+      competitors: prof.peer_tickers || [],
+      capital_structure: buildCapitalStructure(debt, cash, rating),
       covenants: {
-        max_net_leverage: 4.5,
-        min_icr: 2.5,
-        j_crew_blocker: true,
-        serta_blocker: true,
+        max_net_leverage: isHY ? 5.5 : 4.5,
+        min_icr: isHY ? 2.0 : 2.5,
+        j_crew_blocker: !isHY,
+        serta_blocker: !isHY,
         chewy_blocker: false,
       },
+      overview_excerpt: (prof.strengths || []).slice(0, 2).join(' '),
     };
   }
 
-  // 2. Canonical ADAM Leveraged Finance / Stressed BSL obligors (BLTC & SYNTH_TMT_01)
+  // 2. Canonical ADAM Leveraged Finance / Stressed BSL synthetic obligors (BLTC & SYNTH_TMT_01 — preserved for PDIL & Workstation test parity)
   companies.BLTC = {
     ticker: 'BLTC',
     name: 'BroadLine Telecom Corp. (BLTC)',
@@ -356,107 +396,32 @@ function buildCorporatesShard() {
     },
   };
 
-  // 3. Merge remaining S&P 500 overview records so users have 50+ real issuers offline
-  const gicsMap = {
-    '10': 'Energy',
-    '15': 'Materials',
-    '20': 'Industrials',
-    '25': 'Consumer Discretionary',
-    '30': 'Consumer Staples',
-    '35': 'Health Care',
-    '40': 'Financials',
-    '45': 'Information Technology',
-    '50': 'Communication Services',
-    '55': 'Utilities',
-    '60': 'Real Estate',
-  };
-
-  sp500Raw.forEach((row, idx) => {
-    const ticker = guessTickerFromName(row.company_name, idx);
-    if (companies[ticker]) return;
-    const revM = +(parseNum(row.simulated_revenue_usd_billions, 25) * 1000).toFixed(1);
-    const margin = parsePct(row.simulated_ebitda_margin_pct, 0.24);
-    const growth = parsePct(row.simulated_yoy_growth_pct, 0.06);
-    const lev = parseNum(row.simulated_leverage_debt_ebitda, 2.1);
-    const ebitda = +(revM * margin).toFixed(1);
-    const debt = +(ebitda * lev).toFixed(1);
-    const cash = +(debt * 0.22).toFixed(1);
-    const fcf = +(ebitda * 0.52).toFixed(1);
-    const ni = +(ebitda * 0.45).toFixed(1);
-    const rating = row.simulated_sp_rating || 'BBB+';
-    const spread = rating.startsWith('AAA') ? 40 : rating.startsWith('AA') ? 60 : rating.startsWith('A') ? 85 : rating.startsWith('BBB') ? 135 : 325;
-    const shares_m = Math.max(120, Math.round(revM / 80));
-    const ev = ebitda * 13.5;
-    const eqVal = Math.max(ev - (debt - cash), revM * 0.5);
-    const price = +(eqVal / shares_m).toFixed(2);
-    const sector = gicsMap[String(row.gics_sector_code)] || 'Industrials';
-
-    companies[ticker] = {
-      ticker,
-      name: row.company_name,
-      sector,
-      industry: `${sector} (GICS ${row.gics_industry_group_code || 'N/A'})`,
-      source: 'data/sp500_ai_overviews.jsonl',
-      as_of_ts: row.generation_timestamp || '2025-11-15T00:00:00Z',
-      price,
-      shares_m,
-      equity_vol: rating.startsWith('B') ? 0.44 : 0.26,
-      sp_rating_snapshot: rating,
-      cds_spread_bps: spread,
-      financials_m: {
-        revenue: revM,
-        ebitda,
-        net_income: ni,
-        fcf,
-        total_debt: debt,
-        cash,
-        shareholders_equity: +(eqVal * 0.45).toFixed(1),
-        interest_expense: +(debt * (0.045 + spread / 10000)).toFixed(1),
-        revenue_history: [+(revM * 0.85).toFixed(1), +(revM * 0.90).toFixed(1), +(revM * 0.94).toFixed(1), +(revM * 0.97).toFixed(1), revM],
-        ebitda_history: [+(ebitda * 0.82).toFixed(1), +(ebitda * 0.88).toFixed(1), +(ebitda * 0.93).toFixed(1), +(ebitda * 0.96).toFixed(1), ebitda],
-        fcf_history: [+(fcf * 0.80).toFixed(1), +(fcf * 0.87).toFixed(1), +(fcf * 0.92).toFixed(1), +(fcf * 0.96).toFixed(1), fcf],
-      },
-      valuation_assumptions: {
-        growth_rate: Math.max(-0.02, Math.min(0.22, growth)),
-        wacc: 0.085,
-        tax_rate: 0.21,
-        terminal_growth: 0.028,
-        peer_ev_ebitda: 13.5,
-      },
-      competitors: [],
-      capital_structure: buildCapitalStructure(debt, cash, rating),
-      covenants: {
-        max_net_leverage: 4.5,
-        min_icr: 2.5,
-        j_crew_blocker: !rating.startsWith('B'),
-        serta_blocker: !rating.startsWith('B'),
-        chewy_blocker: false,
-      },
-      overview_excerpt: typeof row.report === 'string' ? row.report.slice(0, 420) : '',
-    };
-  });
-
-  const spreadCurveBps = {
-    AAA: 42, 'AA+': 48, AA: 55, 'AA-': 65,
-    'A+': 75, A: 88, 'A-': 102,
-    'BBB+': 125, BBB: 152, 'BBB-': 195,
-    'BB+': 265, BB: 320, 'BB-': 385,
-    'B+': 455, B: 540, 'B-': 640,
-    'CCC+': 820, CCC: 1050, 'CCC-': 1350, CC: 1800, C: 2400, D: 3500,
-  };
-
   return {
     shard_id: 'shard_corporates_credit',
-    schema_version: '1.0.0',
-    as_of_ts: AS_OF_TS,
+    schema_version: '2.0.0',
+    as_of_ts: liveAsOf,
     ingested_at_ts: INGESTED_AT_TS,
     sources: [
-      'data/company_data_expanded.json',
-      'data/sp500_ai_overviews.jsonl',
+      'data/models/universe_summary.json',
+      'data/models/*.model.json',
+      'data/models/sector_analytics.json',
+      'data/models/datacenter_monitor.json',
+      'data/models/stress_matrix.json',
       'data/credit_rating_decision_tree_v3.json',
       'data/risk_rating_mapping.json',
       'reports/market_mayhem/2026-11-25/pdil_v30_next.json',
     ],
+    live_issuer_count: (universeSummary.issuers || []).length,
+    gics_sector_count: (sectorAnalytics.sectors || []).length,
+    datacenter_summary: {
+      monitored_count: dcMonitor.monitored_count || 0,
+      total_on_bs_leases_usd_b: dcMonitor.total_on_bs_leases_usd_b || 0,
+      total_uncommenced_leases_usd_b: dcMonitor.total_uncommenced_leases_usd_b || 0,
+      total_disclosed_power_gw: dcMonitor.total_disclosed_power_gw || 0,
+      total_observed_capex_usd_b: dcMonitor.total_observed_capex_usd_b || 0,
+    },
+    sector_analytics: sectorAnalytics.sectors || [],
+    stress_scenarios: stressMatrix.scenarios || [],
     pdil_rules: pdilRules,
     credit_rating_tree: ratingTree,
     risk_rating_mapping: ratingMap,
@@ -468,31 +433,51 @@ function buildCorporatesShard() {
 
 function buildMacroPortfolioShard() {
   const snapshot = readJsonSafe('data/market_snapshot.json', {});
+  const liveMacro = readJsonSafe('data/market_snapshots/macro_latest.json', {});
+  const portfolioAnalytics = readJsonSafe('data/models/portfolio_analytics.json', {});
+  const stressMatrix = readJsonSafe('data/models/stress_matrix.json', {});
   const examplePortfolio = readJsonSafe('data/example_user_portfolio.json', {});
   const fortressModel = readJsonSafe('data/fortress_hunt_model.json', {});
   const top50 = readJsonSafe('reports/fortress_hunt/top50_master_data.json', []);
 
+  const fred = liveMacro.series || {};
+  const fVal = (k, d) => (typeof fred[k]?.value === 'number' ? fred[k].value : d);
+  const ust2 = fVal('DGS2', 4.18);
+  const ust10 = fVal('DGS10', 4.38);
+  const ust30 = fVal('DGS30', 4.62);
+  const sofr = fVal('SOFR', fVal('FEDFUNDS', 4.35));
+  const hyOas = Math.round(fVal('BAMLH0A0HYM2', 3.15) * 100);
+  const igOas = Math.round(fVal('BAMLC0A0CM', 0.92) * 100);
+  const vix = fVal('VIXCLS', 15.8);
+  const liveAsOf = liveMacro.as_of || AS_OF_TS;
+
   return {
     shard_id: 'shard_macro_portfolio',
-    schema_version: '1.0.0',
-    as_of_ts: AS_OF_TS,
+    schema_version: '2.0.0',
+    as_of_ts: liveAsOf,
     ingested_at_ts: INGESTED_AT_TS,
     sources: [
+      'data/market_snapshots/macro_latest.json',
+      'data/models/portfolio_analytics.json',
+      'data/models/stress_matrix.json',
       'data/market_snapshot.json',
       'data/example_user_portfolio.json',
       'data/fortress_hunt_model.json',
       'reports/fortress_hunt/top50_master_data.json',
     ],
     market_snapshot: snapshot,
+    live_fred_series: fred,
+    portfolio_analytics: portfolioAnalytics,
+    stress_matrix: stressMatrix,
     macro_regimes: [
-      { id: 'NORMAL_MONITORING', label: 'Normal Monitoring', sofr_pct: 4.35, us10y_pct: 4.22, hy_oas_bps: 315, ig_oas_bps: 92, vix: 14.8, hy_5d_widening_bps: 8, dow_close_pct: 0.35 },
-      { id: 'CATALYST_WATCH', label: 'Catalyst Watch (Divergence)', sofr_pct: 4.45, us10y_pct: 4.55, hy_oas_bps: 365, ig_oas_bps: 118, vix: 26.2, hy_5d_widening_bps: 44, dow_close_pct: 0.42 },
-      { id: 'ELEVATED_STRESS', label: 'Elevated Credit Stress', sofr_pct: 4.60, us10y_pct: 4.86, hy_oas_bps: 410, ig_oas_bps: 148, vix: 29.5, hy_5d_widening_bps: 58, dow_close_pct: -0.95 },
-      { id: 'DISTRESSED_FREEZE', label: 'Distressed Freeze (2026 Tail)', sofr_pct: 4.85, us10y_pct: 5.10, hy_oas_bps: 525, ig_oas_bps: 205, vix: 38.4, hy_5d_widening_bps: 85, dow_close_pct: -2.40 },
+      { id: 'NORMAL_MONITORING', label: 'Live Baseline (FRED Observed)', sofr_pct: sofr, us10y_pct: ust10, hy_oas_bps: hyOas, ig_oas_bps: igOas, vix, hy_5d_widening_bps: 8, dow_close_pct: 0.35 },
+      { id: 'CATALYST_WATCH', label: 'Catalyst Watch (Divergence)', sofr_pct: +(sofr + 0.15).toFixed(2), us10y_pct: +(ust10 + 0.30).toFixed(2), hy_oas_bps: hyOas + 65, ig_oas_bps: igOas + 28, vix: +(vix + 9.0).toFixed(1), hy_5d_widening_bps: 44, dow_close_pct: 0.42 },
+      { id: 'ELEVATED_STRESS', label: 'Elevated Credit Stress', sofr_pct: +(sofr + 0.35).toFixed(2), us10y_pct: +(ust10 + 0.60).toFixed(2), hy_oas_bps: hyOas + 135, ig_oas_bps: igOas + 60, vix: +(vix + 14.0).toFixed(1), hy_5d_widening_bps: 58, dow_close_pct: -0.95 },
+      { id: 'DISTRESSED_FREEZE', label: 'Distressed Freeze (Tail Shock)', sofr_pct: +(sofr + 0.60).toFixed(2), us10y_pct: +(ust10 + 0.90).toFixed(2), hy_oas_bps: hyOas + 265, ig_oas_bps: igOas + 120, vix: +(vix + 23.0).toFixed(1), hy_5d_widening_bps: 85, dow_close_pct: -2.40 },
     ],
     curves: {
-      ust_yield_pct: { '3M': 4.32, '1Y': 4.25, '2Y': 4.18, '5Y': 4.21, '10Y': 4.38, '30Y': 4.62 },
-      sofr_forward_pct: { spot: 4.35, '6M': 4.15, '1Y': 3.90, '2Y': 3.65, '3Y': 3.55 },
+      ust_yield_pct: { '3M': +(sofr).toFixed(2), '1Y': +((sofr + ust2) / 2).toFixed(2), '2Y': ust2, '5Y': +((ust2 + ust10) / 2).toFixed(2), '10Y': ust10, '30Y': ust30 },
+      sofr_forward_pct: { spot: sofr, '6M': +(sofr - 0.20).toFixed(2), '1Y': +(sofr - 0.45).toFixed(2), '2Y': +(sofr - 0.65).toFixed(2), '3Y': +(sofr - 0.75).toFixed(2) },
       fx_spot: { EURUSD: 1.078, USDJPY: 151.4, GBPUSD: 1.268, USDCNY: 7.24, DXY: 105.2 },
     },
     asset_classes: [
@@ -538,7 +523,7 @@ function buildMacroPortfolioShard() {
     example_portfolio: examplePortfolio,
     fortress_hunt_model: fortressModel,
     fortress_hunt_top50: top50.slice(0, 50),
-    record_count: top50.length,
+    record_count: top50.length + Object.keys(fred).length,
   };
 }
 

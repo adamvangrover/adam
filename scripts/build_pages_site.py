@@ -949,6 +949,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
             "ag-ui.json",
             "adam.manifest.json",
             "api/evals_registry.json",
+            "api/empirical_scorecards.json",
             "api/ratings_targets.json",
             "api/sector_analytics.json",
             "api/datacenter_monitor.json",
@@ -1141,6 +1142,7 @@ def generate_ag_ui_manifest(
             "agentCard": ".well-known/agent.json",
             "adamManifest": "adam.manifest.json",
             "evalsRegistry": "api/evals_registry.json",
+            "empiricalScorecards": "api/empirical_scorecards.json",
             "ratingsTargets": "api/ratings_targets.json",
             "sectorAnalytics": "api/sector_analytics.json",
             "datacenterMonitor": "api/datacenter_monitor.json",
@@ -1178,6 +1180,7 @@ def generate_ag_ui_manifest(
             "agUi": f"{BASE_PATH}ag-ui.json",
             "adamManifest": f"{BASE_PATH}adam.manifest.json",
             "evalsRegistry": f"{BASE_PATH}api/evals_registry.json",
+            "empiricalScorecards": f"{BASE_PATH}api/empirical_scorecards.json",
             "ratingsTargets": f"{BASE_PATH}api/ratings_targets.json",
             "sectorAnalytics": f"{BASE_PATH}api/sector_analytics.json",
             "datacenterMonitor": f"{BASE_PATH}api/datacenter_monitor.json",
@@ -1209,6 +1212,7 @@ def generate_ag_ui_manifest(
     (out / "api").mkdir(parents=True, exist_ok=True)
     for src_rel, dst_name in (
         ("evals/registry.json", "evals_registry.json"),
+        ("evals/scorecards/pdil_v30_3_empirical.json", "empirical_scorecards.json"),
         ("data/models/universe_summary.json", "ratings_targets.json"),
         ("data/models/sector_analytics.json", "sector_analytics.json"),
         ("data/models/datacenter_monitor.json", "datacenter_monitor.json"),
@@ -1229,7 +1233,8 @@ def generate_ag_ui_manifest(
         "\n\n## Static Pages & Machine AG-UI Endpoints (adamvangrover.github.io/adam/)\n"
         f"- Live 122-Issuer 11-GICS Coverage, Reports (Interactive Sliders & Handoff), 8-Slide IC Decks & Targets: `{BASE_PATH}coverage/`\n"
         f"- Live 11-GICS Sector & Industry Analytics Heatmap: `{BASE_PATH}sectors/` (`{BASE_PATH}api/sector_analytics.json`)\n"
-        f"- Live Tech Sector & Data Center / AI Infrastructure Monitor: `{BASE_PATH}datacenter/` (`{BASE_PATH}api/datacenter_monitor.json`)\n"
+        f"- Live Tech Sector & Data Center / AI Infrastructure Monitor (SEC ASC 842 Leases & MW): `{BASE_PATH}datacenter/` (`{BASE_PATH}api/datacenter_monitor.json`)\n"
+        f"- Live Empirical PDIL Calibration & AdamBench Scorecards: `{BASE_PATH}benchmarks.html` (`{BASE_PATH}api/empirical_scorecards.json`)\n"
         f"- Live Portfolio Strengths, Weaknesses & Tail-Risk Dashboard: `{BASE_PATH}portfolio/` (`{BASE_PATH}api/portfolio_analytics.json`)\n"
         f"- Live Fortress & Hunt Quarterly Outlook & Waterfall Terminal: `{BASE_PATH}fortress-hunt/`\n"
         f"- Live Market Mayhem Weekly Macro & Dislocation Desk: `{BASE_PATH}market-mayhem/`\n"

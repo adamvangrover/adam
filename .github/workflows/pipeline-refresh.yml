@@ -37,6 +37,11 @@ jobs:
           python3 -m pip install --upgrade pip --quiet
           python3 -m pip install --quiet pyyaml pydantic json-logic-qubit pytest
 
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Stage 1 — Ingest live FRED macro (11 series), 1Y equity vol/beta & SEC EDGAR XBRL
         env:
           TICKERS: ${{ github.event.inputs.tickers }}
@@ -47,14 +52,16 @@ jobs:
             python3 scripts/pipeline/ingest_market_and_filings.py
           fi
 
-      - name: Stage 1B — Ingest Wall Street consensus, SEC 8-K material events & news sentiment
+      - name: Stage 1B & 1C — Ingest Street consensus, SEC 8-K events, ASC 842 leases & 10-K MW capacity
         env:
           TICKERS: ${{ github.event.inputs.tickers }}
         run: |
           if [ -n "${TICKERS}" ]; then
             python3 scripts/pipeline/ingest_intel.py --tickers "${TICKERS}"
+            python3 scripts/pipeline/ingest_dc_filings.py --tickers "${TICKERS}"
           else
             python3 scripts/pipeline/ingest_intel.py
+            python3 scripts/pipeline/ingest_dc_filings.py
           fi
 
       - name: Stage 2 — Run v30.3 multi-model credit bridge, valuation, 5-scenario stress & rollups
@@ -65,11 +72,13 @@ jobs:
       - name: Stage 3 — Generate 122 reports (peers, drivers, sliders), 8-slide IC decks & Stress Outlook
         run: python3 scripts/pipeline/generate_artifacts.py
 
-      - name: Stage 3B & 3C — Refresh surface classification, 3-cadence desks & Sector/DC/Portfolio hubs
+      - name: Stage 3B, 3C & 3D — Refresh surface classification, desks, analytics hubs, empirical scorecards & offline Workstation shards
         run: |
           python3 scripts/classify_site_surfaces.py
           python3 scripts/pipeline/generate_flagship_desks.py
           python3 scripts/pipeline/generate_analytics_views.py
+          python3 scripts/evals/run_adambench.py --mode pdil-calibration
+          node workstation/scripts/build_shards.mjs
 
       - name: Verify institutional pipeline contract tests
         env:
@@ -81,6 +90,7 @@ jobs:
         run: |
           git add data/fundamentals data/market_snapshots data/intel data/models data/pipeline_runs.json \
             data/daily_briefing.json data/surface_classification.json \
+            evals/scorecards workstation/shards \
             reports/coverage public/sectors public/datacenter public/portfolio \
             public/fortress-hunt public/market-mayhem public/daily public/guide \
             docs/FIELD_GUIDE.md docs/SURFACE_AUDIT_AND_LIFECYCLE.md \
@@ -91,7 +101,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data(pipeline): refresh 122-issuer 11-GICS fundamentals, ratings, hubs & desks"
+          git commit -m "data(pipeline): refresh 122-issuer models, DC MW/leases, empirical scorecards & Workstation shards"
           git pull --rebase
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

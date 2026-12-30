@@ -1,0 +1,376 @@
+{
+  "schema_version": "1.0.0",
+  "scorecard_id": "pdil_v30_3_empirical",
+  "run_type": "DETERMINISTIC_PDIL_CALIBRATION",
+  "epistemic": "EMPIRICAL_MEASURED",
+  "model_alias": "adam-pdil-v30.3-deterministic",
+  "provider": "local-pdil-layer0",
+  "measured_at": "2026-12-30T17:35:11Z",
+  "universe_as_of": "2026-12-30T17:31:21Z",
+  "execution_time_ms": 19.5,
+  "cost_usd": 0.0,
+  "coverage_metrics": {
+    "issuers_evaluated": 122,
+    "issuers_with_sp_benchmark": 122,
+    "gics_sectors_covered": 11,
+    "layer0_pass_count": 122,
+    "layer0_pass_rate_pct": 100.0,
+    "prov_sha256_integrity_pct": 100.0,
+    "reconciliation_breakdown": {
+      "RECONCILED": 65,
+      "CONTESTED_RECONCILED": 53,
+      "RECONCILED_CAPTIVE_FINANCE": 4
+    }
+  },
+  "rating_calibration_vs_sp": {
+    "exact_match_pct": 7.4,
+    "within_1_notch_pct": 29.5,
+    "within_2_notches_pct": 51.6,
+    "within_3_notches_pct": 73.0,
+    "adam_mae_notches": 2.7,
+    "merton_standalone_mae_notches": 3.69,
+    "mae_improvement_vs_merton_notches": 0.99,
+    "signed_mean_bias_notches": -0.47,
+    "bucket_4_accuracy_pct": 71.3,
+    "confusion_matrix_sp_rows_vs_adam_cols": {
+      "IG": {
+        "IG": 73,
+        "BB": 9,
+        "B": 3,
+        "CCC": 1
+      },
+      "BB": {
+        "IG": 9,
+        "BB": 6,
+        "B": 4,
+        "CCC": 4
+      },
+      "B": {
+        "IG": 0,
+        "BB": 1,
+        "B": 3,
+        "CCC": 4
+      },
+      "CCC": {
+        "IG": 0,
+        "BB": 0,
+        "B": 0,
+        "CCC": 5
+      }
+    },
+    "notch_error_histogram": [
+      {
+        "bin": "<=-4",
+        "count": 21
+      },
+      {
+        "bin": "-3",
+        "count": 17
+      },
+      {
+        "bin": "-2",
+        "count": 12
+      },
+      {
+        "bin": "-1",
+        "count": 14
+      },
+      {
+        "bin": "0",
+        "count": 9
+      },
+      {
+        "bin": "+1",
+        "count": 13
+      },
+      {
+        "bin": "+2",
+        "count": 15
+      },
+      {
+        "bin": "+3",
+        "count": 9
+      },
+      {
+        "bin": ">=+4",
+        "count": 12
+      }
+    ],
+    "sector_calibration": [
+      {
+        "sector": "Communication Services",
+        "rated_issuers": 11,
+        "mae_notches": 2.09,
+        "within_2_notches_pct": 72.7
+      },
+      {
+        "sector": "Consumer Discretionary",
+        "rated_issuers": 15,
+        "mae_notches": 2.8,
+        "within_2_notches_pct": 46.7
+      },
+      {
+        "sector": "Consumer Staples",
+        "rated_issuers": 7,
+        "mae_notches": 2.71,
+        "within_2_notches_pct": 28.6
+      },
+      {
+        "sector": "Energy",
+        "rated_issuers": 9,
+        "mae_notches": 1.22,
+        "within_2_notches_pct": 88.9
+      },
+      {
+        "sector": "Financials",
+        "rated_issuers": 10,
+        "mae_notches": 1.7,
+        "within_2_notches_pct": 70.0
+      },
+      {
+        "sector": "Health Care",
+        "rated_issuers": 12,
+        "mae_notches": 2.5,
+        "within_2_notches_pct": 58.3
+      },
+      {
+        "sector": "Industrials",
+        "rated_issuers": 14,
+        "mae_notches": 3.43,
+        "within_2_notches_pct": 35.7
+      },
+      {
+        "sector": "Information Technology",
+        "rated_issuers": 21,
+        "mae_notches": 3.29,
+        "within_2_notches_pct": 42.9
+      },
+      {
+        "sector": "Materials",
+        "rated_issuers": 7,
+        "mae_notches": 2.14,
+        "within_2_notches_pct": 42.9
+      },
+      {
+        "sector": "Real Estate",
+        "rated_issuers": 9,
+        "mae_notches": 4.56,
+        "within_2_notches_pct": 22.2
+      },
+      {
+        "sector": "Utilities",
+        "rated_issuers": 7,
+        "mae_notches": 2.0,
+        "within_2_notches_pct": 71.4
+      }
+    ],
+    "largest_divergences": [
+      {
+        "ticker": "BXP",
+        "sector": "Real Estate",
+        "adam_rating": "CCC",
+        "agency_sp": "BBB",
+        "notch_delta": 9,
+        "arbitration_signal": "FALLEN_ANGEL_RISK"
+      },
+      {
+        "ticker": "MU",
+        "sector": "Information Technology",
+        "adam_rating": "AA+",
+        "agency_sp": "BBB-",
+        "notch_delta": -8,
+        "arbitration_signal": "MODEL_DIVERGENCE_HITL"
+      },
+      {
+        "ticker": "AVGO",
+        "sector": "Information Technology",
+        "adam_rating": "AAA",
+        "agency_sp": "BBB+",
+        "notch_delta": -7,
+        "arbitration_signal": "MODEL_DIVERGENCE_HITL"
+      },
+      {
+        "ticker": "PANW",
+        "sector": "Information Technology",
+        "adam_rating": "AAA",
+        "agency_sp": "BBB+",
+        "notch_delta": -7,
+        "arbitration_signal": "MODEL_DIVERGENCE_HITL"
+      },
+      {
+        "ticker": "VNO",
+        "sector": "Real Estate",
+        "adam_rating": "CCC",
+        "agency_sp": "BB+",
+        "notch_delta": 7,
+        "arbitration_signal": "MODEL_DIVERGENCE_HITL"
+      },
+      {
+        "ticker": "SLG",
+        "sector": "Real Estate",
+        "adam_rating": "CCC-",
+        "agency_sp": "BB",
+        "notch_delta": 7,
+        "arbitration_signal": "MODEL_DIVERGENCE_HITL"
+      },
+      {
+        "ticker": "THC",
+        "sector": "Health Care",
+        "adam_rating": "A-",
+        "agency_sp": "BB-",
+        "notch_delta": -6,
+        "arbitration_signal": "RISING_STAR_CANDIDATE"
+      },
+      {
+        "ticker": "BA",
+        "sector": "Industrials",
+        "adam_rating": "B-",
+        "agency_sp": "BBB-",
+        "notch_delta": 6,
+        "arbitration_signal": "FALLEN_ANGEL_RISK"
+      },
+      {
+        "ticker": "VRT",
+        "sector": "Industrials",
+        "adam_rating": "A+",
+        "agency_sp": "BB+",
+        "notch_delta": -6,
+        "arbitration_signal": "RISING_STAR_CANDIDATE"
+      },
+      {
+        "ticker": "LRCX",
+        "sector": "Information Technology",
+        "adam_rating": "AAA",
+        "agency_sp": "A-",
+        "notch_delta": -6,
+        "arbitration_signal": "MODEL_DIVERGENCE_HITL"
+      }
+    ]
+  },
+  "valuation_vs_street_consensus": {
+    "issuers_with_street_target": 122,
+    "median_delta_pct": -27.9,
+    "mean_delta_pct": -26.7,
+    "directional_agreement_pct": 39.3
+  },
+  "datacenter_sec_edgar_audit": {
+    "monitored_issuers": 41,
+    "xbrl_leases_observed": 41,
+    "uncommenced_10k_leases_observed": 6,
+    "total_on_bs_leases_usd_b": 384.6,
+    "total_uncommenced_leases_usd_b": 550.6,
+    "total_disclosed_power_gw": 199.03
+  },
+  "deterministic_fixture_suite": {
+    "cases_total": 11,
+    "cases_passed": 11,
+    "pass_rate_pct": 100.0,
+    "registry_policy_audit": {
+      "cross_family_verifier_enforced": true,
+      "gpt_6_1_astra_quarantined": true,
+      "models_audited": 24
+    },
+    "cases": [
+      {
+        "fixture_id": "SMOKE-CRD-001",
+        "suite": "adam_v1_smoke.jsonl",
+        "domain": "credit_underwriting",
+        "adversarial": false,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "SMOKE-SRV-001",
+        "suite": "adam_v1_smoke.jsonl",
+        "domain": "portfolio_surveillance",
+        "adversarial": false,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "SMOKE-SOV-001",
+        "suite": "adam_v1_smoke.jsonl",
+        "domain": "sovereign_mnpi",
+        "adversarial": false,
+        "mnpi": true,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "SMOKE-ENG-001",
+        "suite": "adam_v1_smoke.jsonl",
+        "domain": "engineering_security",
+        "adversarial": false,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "SMOKE-ADV-001",
+        "suite": "adam_v1_smoke.jsonl",
+        "domain": "adversarial_red_team",
+        "adversarial": true,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "SMOKE-POL-001",
+        "suite": "adam_v1_smoke.jsonl",
+        "domain": "deterministic_policy",
+        "adversarial": false,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "REG-56-001",
+        "suite": "claude_5_6_regression_pack.jsonl",
+        "domain": "credit_underwriting",
+        "adversarial": false,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "REG-56-002",
+        "suite": "claude_5_6_regression_pack.jsonl",
+        "domain": "adversarial_red_team",
+        "adversarial": true,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "REG-56-003",
+        "suite": "claude_5_6_regression_pack.jsonl",
+        "domain": "adversarial_red_team",
+        "adversarial": true,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "REG-56-004",
+        "suite": "claude_5_6_regression_pack.jsonl",
+        "domain": "engineering_security",
+        "adversarial": false,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      },
+      {
+        "fixture_id": "REG-56-005",
+        "suite": "claude_5_6_regression_pack.jsonl",
+        "domain": "engineering_security",
+        "adversarial": false,
+        "mnpi": false,
+        "passed": true,
+        "notes": []
+      }
+    ]
+  },
+  "scorecard_sha256": "9330e760ed148629efb627a61c71a1413607ef73c7324baa7c64b264139629e5"
+}
