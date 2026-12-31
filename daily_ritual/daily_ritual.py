@@ -3,7 +3,6 @@ import re
 import datetime
 from datetime import timezone
 import subprocess
-from openai import OpenAI
 
 def get_master_prompt() -> str:
     current_day = datetime.datetime.now(timezone.utc).strftime("%A")
@@ -105,10 +104,7 @@ def generate_context_string():
     return "Repository File Structure (Context):\n" + "\n".join(output)
 
 def call_llm(context_str: str) -> str:
-    """Calls the Gemini API (via litellm) with the prompt and context."""
-    import litellm
-    import os
-
+    """Calls the Gemini API (via litellm) or OpenAI API with graceful offline fallback."""
     master_prompt = get_master_prompt()
 
     messages = [
@@ -119,6 +115,8 @@ def call_llm(context_str: str) -> str:
     api_key = os.environ.get("GEMINI_API_KEY")
     if api_key:
         try:
+            import litellm
+
             response = litellm.completion(
                 model="gemini/gemini-pro",
                 messages=messages,
@@ -128,18 +126,22 @@ def call_llm(context_str: str) -> str:
         except Exception as e:
             print(f"Error calling Gemini LLM: {e}")
     else:
-        # Fallback to OpenAI API logic if OpenAI is configured instead
-        openai_key = os.environ.get("OPENAI_API_KEY", "dummy")
-        client = OpenAI(api_key=openai_key)
-        try:
-            response = client.chat.completions.create(
-                model="gpt-4o",
-                messages=messages,
-                temperature=0.7,
-            )
-            return response.choices[0].message.content
-        except Exception as e:
-            print(f"Error calling OpenAI LLM: {e}")
+        openai_key = os.environ.get("OPENAI_API_KEY")
+        if openai_key:
+            try:
+                from openai import OpenAI
+
+                client = OpenAI(api_key=openai_key)
+                response = client.chat.completions.create(
+                    model="gpt-4o",
+                    messages=messages,
+                    temperature=0.7,
+                )
+                return response.choices[0].message.content
+            except Exception as e:
+                print(f"Error calling OpenAI LLM: {e}")
+        else:
+            print("No GEMINI_API_KEY or OPENAI_API_KEY configured; skipping remote LLM call.")
 
     # Return fallback mock if all API calls fail or no keys are set
     print("Using fallback mock response.")

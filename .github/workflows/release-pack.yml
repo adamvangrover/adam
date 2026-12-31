@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  actions: read
+  checks: read
 
 jobs:
   verify-and-pack:
@@ -43,7 +45,14 @@ jobs:
       - name: Install verification dependencies
         run: |
           python3 -m pip install --upgrade pip --quiet
-          python3 -m pip install --quiet pyyaml pydantic jsonschema json-logic-qubit pytest ruff
+          python3 -m pip install --quiet uv pyyaml pydantic jsonschema json-logic-qubit pytest pytest-asyncio pytest-timeout hypothesis aiosqlite ruff
+          if [ -f requirements/base.txt ]; then python3 -m pip install --quiet -r requirements/base.txt; fi
+          python3 -m pip install --quiet -e . --no-deps
+
+      - name: Gate 0 — Kill Latch, Lockfiles (uv.lock / Cargo.lock), Canonical Tree & Shard Manifest Integrity
+        run: |
+          bash scripts/boot_sec_check.sh
+          (cd workstation/shards && sha256sum -c manifest.sha256)
 
       - name: Gate 1 — Instruction, Manifest, Schema & Skill Symlink Parity
         run: python3 scripts/build_instructions.py --verify
@@ -57,10 +66,11 @@ jobs:
             src/adam/core/hotload.py \
             src/adam/core/cli.py
 
-      - name: Gate 3 — Architecture, Accessibility, Hot-Load & Pages Unit Suites
+      - name: Gate 3 — Python Unit, Pages QA & Daily Ritual Readiness Suites
         env:
           PYTHONPATH: .
         run: |
+          python3 -c "import importlib.util, pathlib; spec = importlib.util.spec_from_file_location('daily_ritual_script', pathlib.Path('daily_ritual/daily_ritual.py')); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); assert mod.get_master_prompt()"
           pytest \
             tests/unit/test_architecture_boundaries.py \
             tests/unit/test_ai_agent_accessibility.py \
@@ -68,11 +78,59 @@ jobs:
             tests/unit/test_readonly_endpoints.py \
             tests/unit/test_pages_build.py \
             tests/unit/test_site_map_v2.py \
+            tests/unit/test_design_system_shell.py \
+            tests/unit/test_launchpad_routes.py \
+            tests/unit/test_mm_errata_scrub.py \
+            tests/unit/test_showcase_overhaul.py \
+            tests/unit/test_legacy_html_visuals.py \
+            tests/regression/test_ci_release_gates.py \
             -q
+          pytest -m "not integration" --ignore=tests/unit/test_v23_5_pipeline.py --timeout=120 -q
 
-      - name: Gate 4 — Deterministic GitHub Pages SHA-256 Parity
+      - name: Gate 4 — Deterministic GitHub Pages SHA-256 Parity & Pages QA Gate
         run: |
-          python3 scripts/build_pages_site.py --out _site --skip-npm --deterministic --verify-hash
+          python3 scripts/build_pages_site.py --out _site --skip-npm --deterministic --verify-hash --strict-links
+          python3 scripts/verify_pages_site.py --site _site --skip-playwright
+
+      - name: Gate 5 — Block Tag Release If Required CI Workflows Failed on Head/Main
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["GITHUB_SHA"]
+          # Verify no failed required workflows on the tagged commit
+          raw = subprocess.check_output(
+              ["gh", "api", f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"],
+              text=True,
+          )
+          runs = json.loads(raw).get("workflow_runs", [])
+          required = {"CI / Python Unit", "Pages QA Gate", "Daily Ritual & Flywheel Evaluation"}
+          latest_by_name = {}
+          for r in runs:
+              name = r.get("name")
+              if name in required and name not in latest_by_name:
+                  latest_by_name[name] = r
+          failed = [
+              f"{name}={r.get('conclusion')}"
+              for name, r in latest_by_name.items()
+              if r.get("status") == "completed" and r.get("conclusion") not in ("success", "skipped")
+          ]
+          # Also check latest completed Daily Ritual run on default branch
+          dr_raw = subprocess.check_output(
+              ["gh", "api", f"repos/{repo}/actions/workflows/daily_ritual.yml/runs?branch=main&per_page=5"],
+              text=True,
+          )
+          dr_runs = [r for r in json.loads(dr_raw).get("workflow_runs", []) if r.get("status") == "completed"]
+          if dr_runs and dr_runs[0].get("head_sha") == sha and dr_runs[0].get("conclusion") != "success":
+              failed.append(f"Daily Ritual & Flywheel Evaluation={dr_runs[0].get('conclusion')}")
+          if failed:
+              print("FAIL: Blocking release publish due to failed required workflows:", ", ".join(failed), file=sys.stderr)
+              sys.exit(4)
+          print("PASS: No failed required workflows on tagged commit", sha)
+          PY
 
       - name: Assemble Immutable Hot-Load Pack & SHA-256 Attestation
         id: pack
