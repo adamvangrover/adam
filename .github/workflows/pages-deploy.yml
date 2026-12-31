@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    timeout-minutes: 25
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
@@ -54,6 +55,7 @@ jobs:
         with:
           path: '_site'
   deploy:
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

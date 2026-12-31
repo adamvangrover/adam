@@ -9,8 +9,12 @@ on:
       - '**/*.py'
       - '.github/workflows/ci-lint.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   lint:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     strategy:
       matrix:

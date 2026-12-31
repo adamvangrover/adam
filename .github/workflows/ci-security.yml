@@ -20,8 +20,12 @@ on:
       - 'Cargo.toml'
   schedule:
     - cron: '0 0 * * 0'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   python-security:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -44,6 +48,7 @@ jobs:
       - name: Run pip-audit
         run: pip-audit -r requirements/base.txt || true
   rust-security:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -55,6 +60,7 @@ jobs:
       - name: Run Cargo Audit
         run: cargo audit --file core/experimental/adamos_kernel/Cargo.lock || echo "Cargo.lock might be missing or audit failed, proceeding for now"
   frontend-security:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -69,6 +75,7 @@ jobs:
         working-directory: services/webapp/client
         run: npm audit --audit-level=high || echo "NPM audit found issues"
   codeql-analysis:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     permissions:
       security-events: write

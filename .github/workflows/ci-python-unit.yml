@@ -12,8 +12,12 @@ on:
       - 'archive/**'
   schedule:
     - cron: '0 9 * * 1'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test-unit:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     strategy:
       matrix:

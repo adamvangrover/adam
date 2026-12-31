@@ -16,8 +16,12 @@ permissions:
   actions: read
   checks: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   verify-and-pack:
+    timeout-minutes: 25
     name: Verify Deterministic Gates & Assemble Hot-Load Pack
     runs-on: ubuntu-24.04
     steps:

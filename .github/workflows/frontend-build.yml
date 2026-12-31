@@ -10,8 +10,12 @@ on:
     paths:
       - 'services/webapp/client/**'
       - '.github/workflows/frontend-build.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   frontend-build:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
