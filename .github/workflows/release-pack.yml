@@ -47,7 +47,7 @@ jobs:
           python3 -m pip install --upgrade pip --quiet
           python3 -m pip install --quiet uv pyyaml pydantic jsonschema json-logic-qubit pytest pytest-asyncio pytest-timeout hypothesis aiosqlite ruff
           if [ -f requirements/base.txt ]; then python3 -m pip install --quiet -r requirements/base.txt; fi
-          python3 -m pip install --quiet -e . --no-deps
+          python3 -m pip install --quiet -e .
 
       - name: Gate 0 — Kill Latch, Lockfiles (uv.lock / Cargo.lock), Canonical Tree & Shard Manifest Integrity
         run: |
