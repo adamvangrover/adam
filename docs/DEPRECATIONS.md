@@ -43,3 +43,14 @@ item needs its own Tier 2 approved PR (Sprint 1+).
 Generated dashboards `showcase/dashboards/index_all.html` and `adam_neural_browser_index.html` still link the
 old `docs/adr/ADR-000*` paths; they are generated artifacts and will be refreshed by their generators in Sprint 1.
 
+## Sprint 1 Wave 1 (v30.3 Root Hygiene, 2026-12-30)
+
+| # | Item | Status | Replacement / new location | Notes |
+|:-:|:-----|:-------|:---------------------------|:------|
+| D-008 | `architect_output/` | MOVED → ARCHIVED | `archive/snapshots/architect_output/` (via `git mv`) | Historical March–April 2026 daily-build markdown outputs; zero runtime/CI references. |
+| D-009 | `architectural_map.md`, `README_v30.md`, `tinker_lab_summary.md` | MOVED → ARCHIVED | `archive/snapshots/legacy_root_docs_v30_1/` | Superseded by v30.3 `README.md`, `docs/OVERVIEW.md`, and boot chain (`LLM_README.md` → `AGENTS.md`). |
+| D-010 | Full v30.1 `README.md` long-form reference | MOVED | `docs/OVERVIEW.md` | Root `README.md` streamlined to a concise v30.3 executive front door; full prose preserved verbatim. |
+| D-011 | 37 stray root screenshots, scratch logs, empty `secret.env`, and one-off debug scripts | REMOVED (Tier 2 PR) | Recoverable from tag `v30.3.0` (`df743ee`) | Zero code/CI references verified prior to removal; `secret.env` added to `.gitignore`. |
+| D-012 | Stale branch `release/v30.next` (`82f90c88`) | REMOVED | `main` + `release/v30.3` | 276+ commits behind `main`; retired to prevent stale-target PRs. |
+
+

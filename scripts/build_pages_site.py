@@ -381,6 +381,101 @@ def render_launchpad(repo: Path, out: Path, *, epoch: int | None = None) -> None
     (out / "index.html").write_text(rendered, encoding="utf-8")
 
 
+def render_media_gallery(repo: Path, out: Path, *, epoch: int | None = None) -> None:
+    """Render the ADAM OS Media & Visual Asset Vault at ``_site/media/index.html``."""
+    manifest_path = repo / "assets" / "media" / "manifest.json"
+    if not manifest_path.is_file():
+        return
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return
+    items = manifest.get("items") or []
+    cards: list[str] = []
+    for it in items:
+        rel = str(it.get("path", "")).lstrip("/")
+        if not rel:
+            continue
+        title = html.escape(str(it.get("title") or it.get("slug") or rel))
+        kind = html.escape(str(it.get("kind", "asset")))
+        fmt = html.escape(str(it.get("format", "")).upper())
+        use = html.escape(str(it.get("recommended_use", "")))
+        ed_tag = html.escape(str(it.get("editorial_tag", "[OBSERVED]")))
+        sha_short = html.escape(str(it.get("sha256", ""))[:16])
+        size_kb = max(1, int(it.get("bytes", 0)) // 1024)
+        dims = f"{it['width']}×{it['height']}" if it.get("width") and it.get("height") else "Vector SVG"
+        rel_src = html.escape(f"../{rel}")
+        pub_url = html.escape(f"{BASE_PATH}{rel}")
+        md_snip = html.escape(f"![{it.get('title', rel)}]({rel})", quote=True)
+        html_snip = html.escape(
+            f'<figure data-editorial-tag="{it.get("editorial_tag", "[OBSERVED]")}"><img src="{BASE_PATH}{rel}" alt="{it.get("title", rel)}" loading="lazy" /></figure>',
+            quote=True,
+        )
+        cards.append(
+            f'<article class="adam-panel" style="display:flex;flex-direction:column;gap:0.65rem;padding:0.9rem;" '
+            f'data-afos-tag="LIVE_OBSERVED" data-editorial-tag="{ed_tag}">'
+            f'<div style="aspect-ratio:16/9;overflow:hidden;border-radius:6px;border:1px solid var(--adam-border);'
+            f'background:var(--adam-surface-2, #111622);display:flex;align-items:center;justify-content:center;">'
+            f'<img src="{rel_src}" alt="{title}" loading="lazy" style="width:100%;height:100%;object-fit:contain;" />'
+            f'</div>'
+            f'<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">'
+            f'<strong style="font-size:0.95rem;">{title}</strong>'
+            f'<span class="adam-mono" style="font-size:0.7rem;color:var(--adam-accent-gold);">{fmt} · {dims} · {size_kb} KB</span>'
+            f'</div>'
+            f'<p style="margin:0;font-size:0.82rem;color:var(--adam-text-muted);">{use}</p>'
+            f'<div class="adam-mono" style="font-size:0.7rem;color:var(--adam-text-muted);">{kind} · sha256:{sha_short} · {ed_tag}</div>'
+            f'<div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:auto;">'
+            f'<button type="button" class="adam-btn" data-copy="{pub_url}">Copy URL</button>'
+            f'<button type="button" class="adam-btn" data-copy="{md_snip}">Copy MD</button>'
+            f'<button type="button" class="adam-btn" data-copy="{html_snip}">Copy HTML</button>'
+            f'<a class="adam-btn" href="{rel_src}" target="_blank" rel="noopener">Open Raw ↗</a>'
+            f'</div></article>'
+        )
+
+    media_dir = out / "media"
+    media_dir.mkdir(parents=True, exist_ok=True)
+    gallery_html = (
+        '<!DOCTYPE html>\n<html lang="en" data-theme="obsidian">\n<head>\n'
+        '  <meta charset="utf-8" />\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1" />\n'
+        '  <title>ADAM OS // Media &amp; Visual Asset Vault</title>\n'
+        f'  <meta property="og:title" content="ADAM OS // Media &amp; Visual Asset Vault" />\n'
+        f'  <meta property="og:image" content="{SITE_ORIGIN}{BASE_PATH}assets/media/editorial/og-adam-os.png" />\n'
+        '  <link rel="icon" type="image/svg+xml" href="../assets/media/svg/favicon.svg" />\n'
+        '  <link rel="stylesheet" href="../shared/ui/adam_tokens.css" />\n'
+        '  <link rel="stylesheet" href="../shared/ui/adam_print.css" media="print" />\n'
+        '  <script src="../shared/ui/adam_shell.js" defer></script>\n'
+        '</head>\n<body>\n'
+        '  <a class="adam-skip-link" href="#main-content">Skip to media gallery</a>\n'
+        '  <div id="adam-shell-mount"></div>\n'
+        '  <main id="main-content" class="adam-container" style="padding-top:1.25rem;padding-bottom:2.5rem;">\n'
+        '    <p class="adam-mono" style="margin:0;font-size:0.75rem;color:var(--adam-accent-gold);">'
+        '<a href="../index.html">← Launchpad</a> &nbsp;·&nbsp; <a href="../publications.html">Publications Newsroom</a> &nbsp;·&nbsp; '
+        '<a href="../assets/media/manifest.json">manifest.json</a></p>\n'
+        '    <h1 style="margin:0.35rem 0 0.45rem;font-size:1.7rem;">Media &amp; Visual Asset Vault</h1>\n'
+        f'    <p style="margin:0 0 1.2rem;max-width:82ch;color:var(--adam-text-muted);">Canonical editorial covers, theme-aware SVGs, brand marks, and OpenGraph cards ({len(cards)} sealed assets). Drop new visuals via <code>python3 scripts/ingest_dropin.py --cadence weekly &lt;image&gt;</code>.</p>\n'
+        '    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1rem;">\n'
+        + "\n".join(cards)
+        + '\n    </section>\n'
+        '  </main>\n'
+        '  <script>\n'
+        '    document.querySelectorAll("[data-copy]").forEach(function (btn) {\n'
+        '      btn.addEventListener("click", function () {\n'
+        '        var val = btn.getAttribute("data-copy") || "";\n'
+        '        if (navigator.clipboard && navigator.clipboard.writeText) {\n'
+        '          navigator.clipboard.writeText(val).then(function () {\n'
+        '            var orig = btn.textContent; btn.textContent = "Copied!";\n'
+        '            setTimeout(function () { btn.textContent = orig; }, 1400);\n'
+        '          });\n'
+        '        }\n'
+        '      });\n'
+        '    });\n'
+        '  </script>\n'
+        '</body>\n</html>\n'
+    )
+    (media_dir / "index.html").write_text(gallery_html, encoding="utf-8")
+
+
 def _copy_legacy_secondary_page(repo: Path, out: Path, filename: str = "index_v30_1.html") -> bool:
     """Copy a legacy secondary root HTML page and its existing local assets if present."""
     src_page = repo / filename
@@ -796,6 +891,18 @@ def generate_site_map(
                 "category": "Catalog",
                 "path": "catalog/index.html",
                 "mtime": _mtime(out / "catalog" / "index.html"),
+                "skins": True,
+                "featured": True,
+            }
+        )
+    if (out / "media" / "index.html").is_file():
+        items.append(
+            {
+                "title": "ADAM OS // Media & Visual Asset Vault",
+                "archetype": "gateway",
+                "category": "Media Vault",
+                "path": "media/index.html",
+                "mtime": _mtime(out / "media" / "index.html"),
                 "skins": True,
                 "featured": True,
             }
@@ -1524,6 +1631,7 @@ def build(
     compiled_publications = compile_publications(repo, out_r, epoch=epoch)
     rendered_dossiers = render_dossiers(repo, out_r, cartridge)
     render_launchpad(repo, out_r, epoch=epoch)
+    render_media_gallery(repo, out_r, epoch=epoch)
     cadence_registry: dict | None = None
     cadence_file = repo / "data" / "publications" / "cadence_registry.json"
     if cadence_file.is_file():
