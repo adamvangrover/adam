@@ -284,6 +284,7 @@
       ["Fortress & Hunt", "fortress-hunt/"],
       ["Market Mayhem", "market-mayhem/"],
       ["ADAM Daily", "daily/"],
+      ["Benchmarks", "benchmarks.html"],
       ["Publications", "publications.html"],
       ["Media", "media/index.html"],
       ["Workstation", "workstation/index.html"],
