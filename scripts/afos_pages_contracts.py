@@ -283,6 +283,10 @@ def compile_publications(repo: Path, out: Path, *, epoch: int | None = None) -> 
                 }
             )
 
+    files_src_dir = pubs_src / "files"
+    if files_src_dir.is_dir():
+        shutil.copytree(files_src_dir, pubs_out / "files", dirs_exist_ok=True)
+
     records.sort(key=lambda r: (r.get("date", ""), r.get("slug", "")), reverse=True)
     return records
 

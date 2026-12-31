@@ -200,3 +200,160 @@ def test_sovereign_ai_ipo_terminal_and_shard_pass_dropin_safety_and_parity() -> 
     assert len(shard_data["listed_2026"]) == 9
     assert any(r["ticker"] == "INIO" for r in shard_data["listed_2026"])
     assert any(p["issuer"] == "Anduril" and p["epistemic_tag"] == "[PENDING]" for p in shard_data["pipeline_2027"])
+
+
+def _write_minimal_docx(path: Path, paragraphs: list[str]) -> None:
+    import zipfile
+
+    body = "".join(f"<w:p><w:r><w:t>{p}</w:t></w:r></w:p>" for p in paragraphs)
+    doc_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        f"<w:body>{body}</w:body></w:document>"
+    )
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("word/document.xml", doc_xml)
+
+
+def _write_minimal_xlsx(path: Path, rows: list[list[str]]) -> None:
+    import zipfile
+
+    strings: list[str] = []
+    str_idx: dict[str, int] = {}
+    row_xml_parts: list[str] = []
+    for r_i, row in enumerate(rows, start=1):
+        cells: list[str] = []
+        for c_i, val in enumerate(row):
+            col_letter = chr(ord("A") + c_i)
+            if val not in str_idx:
+                str_idx[val] = len(strings)
+                strings.append(val)
+            cells.append(f'<c r="{col_letter}{r_i}" t="s"><v>{str_idx[val]}</v></c>')
+        row_xml_parts.append(f'<row r="{r_i}">{"".join(cells)}</row>')
+    sst_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        + "".join(f"<si><t>{s}</t></si>" for s in strings)
+        + "</sst>"
+    )
+    sheet_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        f'<sheetData>{"".join(row_xml_parts)}</sheetData></worksheet>'
+    )
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("xl/sharedStrings.xml", sst_xml)
+        zf.writestr("xl/worksheets/sheet1.xml", sheet_xml)
+
+
+def _write_minimal_pptx(path: Path, slides: list[list[str]]) -> None:
+    import zipfile
+
+    with zipfile.ZipFile(path, "w") as zf:
+        for idx, lines in enumerate(slides, start=1):
+            t_xml = "".join(f"<a:t>{line}</a:t>" for line in lines)
+            slide_xml = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+                'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+                f"<p:cSld><p:spTree><p:sp><p:txBody><a:p>{t_xml}</a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>"
+            )
+            zf.writestr(f"ppt/slides/slide{idx}.xml", slide_xml)
+
+
+def test_multiformat_documents_auto_wrap_and_register(tmp_path: Path) -> None:
+    # Markdown
+    (tmp_path / "credit-brief.md").write_text("# Credit Brief\n\n- Leverage: 4.2x\n", encoding="utf-8")
+    # Plain text
+    (tmp_path / "rates-note.txt").write_text("US 10Y: 5.03%\nERP: -40 bps\n", encoding="utf-8")
+    # CSV
+    (tmp_path / "ipo-comps.csv").write_text("Ticker,Issuer,Return\nANT,Anthropic,+89.3%\n", encoding="utf-8")
+    # DOCX
+    _write_minimal_docx(tmp_path / "ic-memo.docx", ["IC Memo Q4", "All figures verified."])
+    # XLSX
+    _write_minimal_xlsx(tmp_path / "model.xlsx", [["Issuer", "Debt"], ["ANT", "0.0"]])
+    # PPTX
+    _write_minimal_pptx(tmp_path / "deck.pptx", [["Slide One Title", "Key Takeaway"], ["Slide Two", "Risk Matrix"]])
+    # PDF (valid %PDF-1.4 header)
+    (tmp_path / "filing.pdf").write_bytes(b"%PDF-1.4\n1 0 obj <<>> endobj\n%%EOF\n")
+
+    files = [
+        "credit-brief.md",
+        "rates-note.txt",
+        "ipo-comps.csv",
+        "ic-memo.docx",
+        "model.xlsx",
+        "deck.pptx",
+        "filing.pdf",
+    ]
+    rc = idrop.main(["--repo-root", str(tmp_path), "--cadence", "weekly", "--skip-build", *files])
+    assert rc == idrop.PASS
+
+    for fname in files:
+        assert not (tmp_path / fname).exists(), f"{fname} should have been moved from root"
+
+    slugs = ["credit-brief", "rates-note", "ipo-comps", "ic-memo", "model", "deck", "filing"]
+    for slug in slugs:
+        wrapped = tmp_path / "data" / "publications" / "html" / f"{slug}.html"
+        sidecar = tmp_path / "data" / "publications" / "html" / f"{slug}.prov.jsonld"
+        assert wrapped.is_file(), f"Missing wrapped HTML for {slug}"
+        assert sidecar.is_file(), f"Missing PROV-O sidecar for {slug}"
+        html_text = wrapped.read_text(encoding="utf-8")
+        errs, meta = idrop.validate_html_safety(html_text)
+        assert errs == [], f"Wrapped HTML for {slug} failed safety: {errs}"
+        assert meta["canonical_epistemic_tag"] == "LIVE_OBSERVED"
+        assert 'data-theme="obsidian"' in html_text
+
+    # Spot-check extracted content inside wrappers
+    assert "Anthropic" in (tmp_path / "data" / "publications" / "html" / "ipo-comps.html").read_text(encoding="utf-8")
+    assert "IC Memo Q4" in (tmp_path / "data" / "publications" / "html" / "ic-memo.html").read_text(encoding="utf-8")
+    assert "Slide One Title" in (tmp_path / "data" / "publications" / "html" / "deck.html").read_text(encoding="utf-8")
+    assert (tmp_path / "data" / "publications" / "files" / "filing" / "filing.pdf").is_file()
+
+    reg = json.loads((tmp_path / "data" / "publications" / "cadence_registry.json").read_text(encoding="utf-8"))
+    registered_slugs = {item["slug"] for item in reg["cadences"]["weekly"]}
+    assert set(slugs).issubset(registered_slugs)
+
+
+def test_multiformat_rejects_bad_pdf_and_malicious_svg_and_bad_png(tmp_path: Path) -> None:
+    # Bad PDF header
+    (tmp_path / "fake.pdf").write_bytes(b"NOT_A_PDF_HEADER")
+    assert idrop.main(["--repo-root", str(tmp_path), "--cadence", "daily", "--skip-build", "fake.pdf"]) == idrop.FAIL
+
+    # Malicious SVG containing <script>
+    bad_svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect width="10" height="10"/></svg>'
+    (tmp_path / "evil.svg").write_text(bad_svg, encoding="utf-8")
+    assert idrop.main(["--repo-root", str(tmp_path), "--cadence", "daily", "--skip-build", "evil.svg"]) == idrop.FAIL
+
+    # Bad PNG magic bytes
+    (tmp_path / "bogus.png").write_bytes(b"JPEG_OR_GARBAGE")
+    assert idrop.main(["--repo-root", str(tmp_path), "--cadence", "daily", "--skip-build", "bogus.png"]) == idrop.FAIL
+
+
+def test_clean_svg_and_png_register_in_media_manifest(tmp_path: Path) -> None:
+    good_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>'
+    (tmp_path / "architecture-badge.svg").write_text(good_svg, encoding="utf-8")
+    # Valid minimal PNG header + IHDR bytes
+    good_png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde"
+    (tmp_path / "hero-card.png").write_bytes(good_png)
+
+    rc = idrop.main(
+        ["--repo-root", str(tmp_path), "--cadence", "quarterly", "--skip-build", "architecture-badge.svg", "hero-card.png"]
+    )
+    assert rc == idrop.PASS
+    assert (tmp_path / "assets" / "media" / "svg" / "architecture-badge.svg").is_file()
+    assert (tmp_path / "assets" / "media" / "editorial" / "hero-card.png").is_file()
+
+    manifest = json.loads((tmp_path / "assets" / "media" / "manifest.json").read_text(encoding="utf-8"))
+    slugs = {a["slug"] for a in manifest["items"]}
+    assert "architecture-badge" in slugs
+    assert "hero-card" in slugs
+
+
+def test_preseeded_starter_publications_exist_and_pass_safety() -> None:
+    for slug in ("2026-2027-ai-ipo-synthesis", "ai-ipos-2026-comps", "daily-sovereign-rates-note"):
+        p = REPO_ROOT / "data" / "publications" / "html" / f"{slug}.html"
+        assert p.is_file(), f"Missing pre-seeded publication: {p}"
+        errs, _ = idrop.validate_html_safety(p.read_text(encoding="utf-8"))
+        assert errs == [], f"Pre-seeded publication {slug} failed safety: {errs}"
+
