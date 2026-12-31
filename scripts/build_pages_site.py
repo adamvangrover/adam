@@ -588,7 +588,13 @@ def emit_jsonld_prov(
     return doc
 
 
-def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | None = None) -> dict:
+def generate_site_map(
+    out: Path,
+    rendered_dossiers: list[dict],
+    *,
+    epoch: int | None = None,
+    cadence_registry: dict | None = None,
+) -> dict:
     def _mtime(path: Path) -> int:
         return epoch if epoch is not None else int(path.stat().st_mtime)
 
@@ -965,8 +971,42 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
         }
     )
 
+    cadences_out: dict[str, list[dict]] = {"daily": [], "weekly": [], "quarterly": []}
+    cadence_by_path: dict[str, str] = {}
+    if isinstance(cadence_registry, dict):
+        raw_cads = cadence_registry.get("cadences") if isinstance(cadence_registry.get("cadences"), dict) else {}
+        for slot in ("daily", "weekly", "quarterly"):
+            entries = raw_cads.get(slot)
+            if isinstance(entries, list):
+                for entry in entries:
+                    if not isinstance(entry, dict):
+                        continue
+                    rel_p = str(entry.get("path", "")).lstrip("/")
+                    ep_tag = str(entry.get("epistemic_tag", "LIVE_OBSERVED"))
+                    if ep_tag not in CANONICAL_EPISTEMIC_TAGS:
+                        ep_tag = "LIVE_OBSERVED"
+                    cadences_out[slot].append(
+                        {
+                            "slug": str(entry.get("slug", "")),
+                            "title": str(entry.get("title", rel_p)),
+                            "path": rel_p,
+                            "url": str(entry.get("url", f"{BASE_PATH}{rel_p}")),
+                            "kind": str(entry.get("kind", "surface")),
+                            "epistemicTag": ep_tag,
+                            "editorialTag": entry.get("editorial_tag"),
+                        }
+                    )
+                    if rel_p:
+                        cadence_by_path[rel_p] = slot
+
     for it in items:
         rel_path = it["path"]
+        if rel_path in cadence_by_path:
+            it["cadence"] = cadence_by_path[rel_path]
+        elif rel_path.startswith("daily/"):
+            it["cadence"] = "daily"
+        elif rel_path.startswith("outlook-2027/"):
+            it["cadence"] = "quarterly"
         _, hrefs = item_html_info.get(rel_path, (None, []))
         target_file = out / (rel_path + "index.html" if rel_path.endswith("/") else rel_path)
         related: list[str] = []
@@ -991,6 +1031,7 @@ def generate_site_map(out: Path, rendered_dossiers: list[dict], *, epoch: int | 
         "generatedAt": gen_dt.isoformat(),
         "basePath": BASE_PATH,
         "featured": featured,
+        "cadences": cadences_out,
         "items": items,
     }
     (out / "site_map.json").write_text(json.dumps(payload, indent=2, sort_keys=bool(epoch is not None)) + "\n", encoding="utf-8")
@@ -1483,7 +1524,14 @@ def build(
     compiled_publications = compile_publications(repo, out_r, epoch=epoch)
     rendered_dossiers = render_dossiers(repo, out_r, cartridge)
     render_launchpad(repo, out_r, epoch=epoch)
-    site_map = generate_site_map(out_r, rendered_dossiers, epoch=epoch)
+    cadence_registry: dict | None = None
+    cadence_file = repo / "data" / "publications" / "cadence_registry.json"
+    if cadence_file.is_file():
+        try:
+            cadence_registry = json.loads(cadence_file.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            cadence_registry = None
+    site_map = generate_site_map(out_r, rendered_dossiers, epoch=epoch, cadence_registry=cadence_registry)
     build_afos_data_contracts(
         repo,
         out_r,
