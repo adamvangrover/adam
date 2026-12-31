@@ -70,7 +70,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          python3 -c "import daily_ritual.daily_ritual as dr; assert dr.get_master_prompt()"
+          python3 -c "import importlib.util, pathlib; spec = importlib.util.spec_from_file_location('daily_ritual_script', pathlib.Path('daily_ritual/daily_ritual.py')); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); assert mod.get_master_prompt()"
           pytest \
             tests/unit/test_architecture_boundaries.py \
             tests/unit/test_ai_agent_accessibility.py \

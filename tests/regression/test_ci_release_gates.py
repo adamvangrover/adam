@@ -12,7 +12,7 @@ Covers:
 
 from __future__ import annotations
 
-import importlib
+import importlib.util
 import sys
 from pathlib import Path
 from unittest import mock
@@ -42,7 +42,7 @@ def test_release_pack_blocks_on_required_gates_and_integrity() -> None:
     assert "scripts/boot_sec_check.sh" in step_runs
     assert "sha256sum -c manifest.sha256" in step_runs
     assert "scripts/verify_pages_site.py" in step_runs
-    assert "daily_ritual.daily_ritual" in step_runs
+    assert "daily_ritual/daily_ritual.py" in step_runs
     assert "CI / Python Unit" in step_runs
     assert "Pages QA Gate" in step_runs
     assert "Daily Ritual & Flywheel Evaluation" in step_runs
@@ -57,9 +57,12 @@ def test_release_pack_blocks_on_required_gates_and_integrity() -> None:
 def test_daily_ritual_imports_and_falls_back_without_optional_sdks(monkeypatch) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    script_path = REPO_ROOT / "daily_ritual" / "daily_ritual.py"
     with mock.patch.dict(sys.modules, {"openai": None, "litellm": None}):
-        sys.modules.pop("daily_ritual.daily_ritual", None)
-        mod = importlib.import_module("daily_ritual.daily_ritual")
+        spec = importlib.util.spec_from_file_location("daily_ritual_script_under_test", script_path)
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
         prompt = mod.get_master_prompt()
         assert "PROTOCOL ARCHITECT_INFINITE" in prompt
         fallback = mod.call_llm("ctx")
