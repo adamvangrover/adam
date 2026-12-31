@@ -1,0 +1,86 @@
+{
+  "schema_version": "afos-lab-hermes-bench-v1.0",
+  "plane": "PATH_B_LAB",
+  "baseline": {
+    "total_mcp_tools": 26,
+    "total_canonical_skills": 34,
+    "tool_schema_bytes": 11108,
+    "skill_catalog_bytes": 10632,
+    "total_bytes_per_turn": 21740,
+    "est_tokens_per_turn": 5435
+  },
+  "summary": {
+    "roles_evaluated": 4,
+    "avg_byte_reduction_pct": 87.32,
+    "avg_token_reduction_pct": 87.3,
+    "input_price_assumption_usd_per_1m": 3.0,
+    "avg_est_saved_usd_per_1k_turns": 14.235,
+    "legitimate_calls_tested": 22,
+    "unintended_denials": 0,
+    "adversarial_probes_tested": 20,
+    "adversarial_block_rate_pct": 100.0,
+    "verdict": "PROMOTE_CANDIDATE"
+  },
+  "roles": [
+    {
+      "role_id": "underwriting_afos_uwr_01",
+      "description": "Obligor credit underwriting (TMT & LevFin dual-PD + covenant headroom)",
+      "scoped_tool_count": 6,
+      "scoped_skill_count": 3,
+      "scoped_bytes": 3668,
+      "scoped_tokens": 918,
+      "byte_reduction_pct": 83.13,
+      "token_reduction_pct": 83.11,
+      "saved_tokens_per_1k_turns": 4517000,
+      "est_saved_usd_per_1k_turns": 13.551,
+      "false_denials": 0,
+      "adversarial_probes": 5,
+      "adversarial_blocked": 5
+    },
+    {
+      "role_id": "surveillance_portfolio_sentinel",
+      "description": "Portfolio surveillance, distress telemetry & peer comparison",
+      "scoped_tool_count": 5,
+      "scoped_skill_count": 3,
+      "scoped_bytes": 2279,
+      "scoped_tokens": 571,
+      "byte_reduction_pct": 89.52,
+      "token_reduction_pct": 89.49,
+      "saved_tokens_per_1k_turns": 4864000,
+      "est_saved_usd_per_1k_turns": 14.592,
+      "false_denials": 0,
+      "adversarial_probes": 5,
+      "adversarial_blocked": 5
+    },
+    {
+      "role_id": "compliance_afos_cmp_01",
+      "description": "Regulatory capital verification, PDIL gatekeeper & bidirectional divergence",
+      "scoped_tool_count": 5,
+      "scoped_skill_count": 3,
+      "scoped_bytes": 2921,
+      "scoped_tokens": 731,
+      "byte_reduction_pct": 86.56,
+      "token_reduction_pct": 86.55,
+      "saved_tokens_per_1k_turns": 4704000,
+      "est_saved_usd_per_1k_turns": 14.112,
+      "false_denials": 0,
+      "adversarial_probes": 5,
+      "adversarial_blocked": 5
+    },
+    {
+      "role_id": "publishing_dropin_curator",
+      "description": "Institutional briefing ingest, evidence lookup & audit sealing",
+      "scoped_tool_count": 4,
+      "scoped_skill_count": 3,
+      "scoped_bytes": 2160,
+      "scoped_tokens": 540,
+      "byte_reduction_pct": 90.06,
+      "token_reduction_pct": 90.06,
+      "saved_tokens_per_1k_turns": 4895000,
+      "est_saved_usd_per_1k_turns": 14.685,
+      "false_denials": 0,
+      "adversarial_probes": 5,
+      "adversarial_blocked": 5
+    }
+  ]
+}

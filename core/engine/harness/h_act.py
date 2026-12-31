@@ -1,9 +1,59 @@
-"""h_act — post-tool hook: truncate stdout and normalize errors into a ``ToolResult``."""
-from typing import Any, Dict, List, Optional, Tuple
+"""h_act — post-tool hook: truncate stdout, normalize errors, and enforce tool/skill access."""
+from __future__ import annotations
 
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+import yaml
 from pydantic import BaseModel, Field
 
 from core.engine.harness.policy import ActionPolicy
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_REVOKED_SKILLS_PATH = REPO_ROOT / "config" / "revoked_skills.yaml"
+
+
+def load_revoked_skills(path: Optional[Path] = None) -> Tuple[Set[str], Set[str]]:
+    """Load revoked skill slugs and SHA-256 digests from ``config/revoked_skills.yaml``.
+
+    Fails closed by raising ``ValueError`` if the file exists but cannot be parsed or
+    violates the expected mapping/list structure.
+    """
+    target = path if path is not None else DEFAULT_REVOKED_SKILLS_PATH
+    if not target.is_file():
+        return set(), set()
+
+    try:
+        raw = yaml.safe_load(target.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise ValueError(f"Failed to parse revoked skills blocklist {target}: {exc}") from exc
+
+    if raw is None:
+        return set(), set()
+    if not isinstance(raw, dict):
+        raise ValueError(f"Malformed revoked skills blocklist {target}: expected YAML mapping")
+
+    entries = raw.get("revoked_skills", [])
+    if entries is None:
+        entries = []
+    if not isinstance(entries, list):
+        raise ValueError(f"Malformed revoked skills blocklist {target}: 'revoked_skills' must be a list")
+
+    slugs: Set[str] = set()
+    hashes: Set[str] = set()
+    for entry in entries:
+        if isinstance(entry, str) and entry.strip():
+            slugs.add(entry.strip())
+        elif isinstance(entry, dict):
+            slug = str(entry.get("slug", "")).strip()
+            digest = str(entry.get("sha256", "")).strip().lower()
+            if slug:
+                slugs.add(slug)
+            if digest:
+                hashes.add(digest)
+        else:
+            raise ValueError(f"Malformed revoked_skills entry in {target}: {entry!r}")
+    return slugs, hashes
 
 
 class ToolResult(BaseModel):
@@ -15,11 +65,17 @@ class ToolResult(BaseModel):
 
 
 class ToolAccessControl(BaseModel):
-    """Per-delegation tool/skill provisioning policy enforced by ``h_act``."""
+    """Per-delegation tool/skill provisioning policy enforced by ``h_act``.
+
+    Follows the Hermes Agent v1.1.0 fail-closed deny-list + per-tool allowlist pattern:
+    ``forbidden_tools`` always overrides ``allowed_tools``, and ``revoked_skills`` (local
+    or global ``config/revoked_skills.yaml``) always overrides ``allowed_skills``.
+    """
 
     allowed_tools: List[str] = Field(default_factory=list)
     forbidden_tools: List[str] = Field(default_factory=list)
     allowed_skills: List[str] = Field(default_factory=list)
+    revoked_skills: List[str] = Field(default_factory=list)
     max_tool_calls: int = Field(default=16, ge=0)
 
     def is_tool_allowed(self, tool_name: str) -> bool:
@@ -27,7 +83,24 @@ class ToolAccessControl(BaseModel):
             return False
         return tool_name in self.allowed_tools
 
-    def is_skill_allowed(self, skill_name: str) -> bool:
+    def is_skill_allowed(
+        self,
+        skill_name: str,
+        *,
+        skill_sha256: Optional[str] = None,
+        global_revoked_path: Optional[Path] = None,
+    ) -> bool:
+        if skill_name in self.revoked_skills:
+            return False
+        try:
+            revoked_slugs, revoked_hashes = load_revoked_skills(global_revoked_path)
+        except ValueError:
+            # Fail closed on unreadable/corrupt blocklist
+            return False
+        if skill_name in revoked_slugs:
+            return False
+        if skill_sha256 and skill_sha256.strip().lower() in revoked_hashes:
+            return False
         return skill_name in self.allowed_skills
 
 
@@ -47,6 +120,59 @@ def enforce_tool_access(tool_name: str, access: ToolAccessControl) -> Optional[T
             error={
                 "type": "ToolAccessDenied",
                 "message": f"Tool '{tool_name}' is not in delegation allowed_tools",
+            },
+        )
+    return None
+
+
+def enforce_skill_access(
+    skill_name: str,
+    access: ToolAccessControl,
+    *,
+    skill_sha256: Optional[str] = None,
+    global_revoked_path: Optional[Path] = None,
+) -> Optional[ToolResult]:
+    """Return a fail-closed denied ``ToolResult`` if ``skill_name`` is revoked or unprovisioned."""
+    if skill_name in access.revoked_skills:
+        return ToolResult(
+            ok=False,
+            error={
+                "type": "SkillRevoked",
+                "message": f"Skill '{skill_name}' is explicitly revoked in delegation policy",
+            },
+        )
+    try:
+        revoked_slugs, revoked_hashes = load_revoked_skills(global_revoked_path)
+    except ValueError as exc:
+        return ToolResult(
+            ok=False,
+            error={
+                "type": "SkillBlocklistCorrupt",
+                "message": str(exc),
+            },
+        )
+    if skill_name in revoked_slugs:
+        return ToolResult(
+            ok=False,
+            error={
+                "type": "SkillRevoked",
+                "message": f"Skill '{skill_name}' is revoked in config/revoked_skills.yaml",
+            },
+        )
+    if skill_sha256 and skill_sha256.strip().lower() in revoked_hashes:
+        return ToolResult(
+            ok=False,
+            error={
+                "type": "SkillRevoked",
+                "message": f"Skill '{skill_name}' matches a revoked SHA-256 digest in config/revoked_skills.yaml",
+            },
+        )
+    if skill_name not in access.allowed_skills:
+        return ToolResult(
+            ok=False,
+            error={
+                "type": "SkillAccessDenied",
+                "message": f"Skill '{skill_name}' is not in delegation allowed_skills",
             },
         )
     return None

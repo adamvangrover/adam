@@ -5,35 +5,106 @@ manifest, confined canonical skills, Top-50 Layer-0-guarded prompt library, and 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = REPO_ROOT / "adam.manifest.json"
 EVALS_REGISTRY_PATH = REPO_ROOT / "evals" / "registry.json"
 SKILLS_DISCOVERY_DIR = REPO_ROOT / ".agents" / "skills"
+REVOKED_SKILLS_PATH = REPO_ROOT / "config" / "revoked_skills.yaml"
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 PROMPT_ID_RE = re.compile(r"^ADAM-\d{2}$")
 
 
-def _load_manifest() -> dict[str, Any]:
-    if not MANIFEST_PATH.is_file():
+def _load_manifest(manifest_path: Path = MANIFEST_PATH) -> dict[str, Any]:
+    if not manifest_path.is_file():
         return {"error": "adam.manifest.json not found; run python3 scripts/build_machine_index.py"}
-    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    return json.loads(manifest_path.read_text(encoding="utf-8"))
 
 
-def _read_confined_skill(slug: str) -> str:
+def _load_revoked_skills(revoked_path: Path = REVOKED_SKILLS_PATH) -> tuple[set[str], set[str]]:
+    """Load revoked skill slugs and SHA-256 hashes; raise ValueError on malformed YAML."""
+    if not revoked_path.is_file():
+        return set(), set()
+    raw = yaml.safe_load(revoked_path.read_text(encoding="utf-8"))
+    if raw is None:
+        return set(), set()
+    if not isinstance(raw, dict):
+        raise ValueError(f"Malformed revoked skills blocklist: {revoked_path}")
+    entries = raw.get("revoked_skills", []) or []
+    if not isinstance(entries, list):
+        raise ValueError(f"Malformed revoked_skills list in {revoked_path}")
+    slugs: set[str] = set()
+    hashes: set[str] = set()
+    for entry in entries:
+        if isinstance(entry, str) and entry.strip():
+            slugs.add(entry.strip())
+        elif isinstance(entry, dict):
+            slug = str(entry.get("slug", "")).strip()
+            digest = str(entry.get("sha256", "")).strip().lower()
+            if slug:
+                slugs.add(slug)
+            if digest:
+                hashes.add(digest)
+        else:
+            raise ValueError(f"Invalid entry in revoked_skills: {entry!r}")
+    return slugs, hashes
+
+
+def _read_confined_skill(
+    slug: str,
+    *,
+    revoked_path: Path = REVOKED_SKILLS_PATH,
+    manifest_path: Path = MANIFEST_PATH,
+    skills_dir: Path = SKILLS_DISCOVERY_DIR,
+    repo_root: Path = REPO_ROOT,
+) -> str:
     if not SLUG_RE.match(slug):
         return f"Error: invalid skill slug '{slug}'."
-    candidate = SKILLS_DISCOVERY_DIR / slug / "SKILL.md"
+
+    try:
+        revoked_slugs, revoked_hashes = _load_revoked_skills(revoked_path)
+    except Exception as exc:
+        return f"Error: Layer 0 fail-closed — unable to parse revoked skills blocklist: {exc}"
+
+    if slug in revoked_slugs:
+        return f"Error: Layer 0 revoked skill '{slug}' is blocked by config/revoked_skills.yaml."
+
+    candidate = skills_dir / slug / "SKILL.md"
     if not candidate.is_file():
         return f"Error: skill '{slug}' not found in .agents/skills/."
     resolved = candidate.resolve()
-    if not resolved.is_relative_to(REPO_ROOT.resolve()):
+    if not resolved.is_relative_to(repo_root.resolve()):
         return f"Error: skill '{slug}' resolves outside repository root."
-    return resolved.read_text(encoding="utf-8")
+
+    raw_bytes = resolved.read_bytes()
+    actual_sha = hashlib.sha256(raw_bytes).hexdigest()
+    if actual_sha in revoked_hashes:
+        return f"Error: Layer 0 revoked skill digest ({actual_sha[:12]}...) blocked by config/revoked_skills.yaml."
+
+    manifest = _load_manifest(manifest_path)
+    if "error" in manifest:
+        return f"Error: Layer 0 fail-closed — {manifest['error']}"
+    pinned = next(
+        (s for s in manifest.get("skills", []) if isinstance(s, dict) and s.get("id") == slug),
+        None,
+    )
+    if pinned is None:
+        return f"Error: Layer 0 integrity check failed — skill '{slug}' is not pinned in adam.manifest.json."
+    expected_sha = str(pinned.get("sha256", "")).strip().lower()
+    if not expected_sha or actual_sha != expected_sha:
+        return (
+            f"Error: Layer 0 SHA-256 integrity mismatch for skill '{slug}' "
+            f"(expected {expected_sha[:12]}..., got {actual_sha[:12]}...)."
+        )
+
+    return raw_bytes.decode("utf-8")
 
 
 def _render_library_prompt(prompt_id: str, variables_json: str = "{}") -> str:

@@ -52,6 +52,7 @@ Execute lifecycle transitions conservatively with explicit user approval before 
 2. **Deprecate (optional grace period):** Narrow the legacy skill's `description` to prevent accidental triggering and mark it as deprecated in its summary while parallel validation finishes.
 3. **Disable on retirement:** Once the user approves retirement, disable the skill (setting `enabled=false`) so it stops triggering while remaining recoverable.
 4. **Permanent deletion:** Because skills cannot be permanently deleted via chat, direct the user to remove disabled retired skills through the **Skills Manager** UI once no longer needed.
+5. **Emergency supply-chain revocation:** If a skill is flagged for prompt injection, credential leakage, or upstream compromise, immediately add both its `slug` and `SKILL.md` `sha256` digest to `config/revoked_skills.yaml` (Tier 2 auditable change). Both `core/engine/harness/h_act.py` (`ToolAccessControl`) and `server/mcp_hotload_bindings.py` fail closed on revoked slugs or digests even if the skill is listed in `allowed_skills` or renamed.
 
 ## Gotchas
 

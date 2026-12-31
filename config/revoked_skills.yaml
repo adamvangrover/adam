@@ -1,0 +1,17 @@
+# ADAM OS v30.next — Layer 0 Revoked-Skills Blocklist (Hermes v1.1.0 Pattern)
+# Fail-closed supply-chain defense enforced by:
+#   - core/engine/harness/h_act.py (ToolAccessControl / enforce_skill_access)
+#   - server/mcp_hotload_bindings.py (_read_confined_skill + adam.manifest.json SHA-256 parity)
+#
+# Entry schema (add entries under `revoked_skills` to immediately quarantine a skill):
+#   - slug: "compromised-skill-slug"
+#     sha256: "<64-hex-char SHA-256 of SKILL.md bytes>"   # optional if slug-only, recommended to block renames
+#     reason: "Supply-chain advisory / prompt-injection indicator"
+#     revoked_at: "2026-12-30T00:00:00Z"
+#     severity: "critical"  # critical | high | medium
+#
+# Governance: Modifying this file is a Tier 2 auditable change. Empty list = no active revocations.
+
+schema_version: afos-revoked-skills-v1.0
+fail_closed: true
+revoked_skills: []
