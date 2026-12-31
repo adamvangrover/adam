@@ -83,6 +83,7 @@ from core.system.agent_orchestrator import AgentOrchestrator
 from core.utils.logging_utils import SwarmLogger
 from core.utils.proof_of_thought import ProofOfThoughtLogger
 from core.utils.repo_context import RepoContextManager
+from core.zero_trust.pdil_bridge import PDILGateDecision, evaluate_pdil_gate as _evaluate_pdil_gate
 
 import yaml
 
@@ -282,6 +283,24 @@ class MetaOrchestrator:
         # (see core/experimental/adamos_kernel/). The `route_registry` will eventually be
         # handled by the WASM plugin system.
         # Current status: PROTOTYPING.
+
+    @staticmethod
+    def evaluate_pdil_gate(
+        payload: Dict[str, Any],
+        *,
+        jev_conviction: float,
+        vpin_toxicity: float,
+        stressed_dscr: float,
+        cedar_forbid_triggered: bool,
+        raw_quality_score: float,
+        require_rust: bool = False,
+    ) -> PDILGateDecision:
+        """Expose the deterministic Layer 0 gate at the orchestration boundary."""
+        return _evaluate_pdil_gate(
+            payload, jev_conviction=jev_conviction, vpin_toxicity=vpin_toxicity,
+            stressed_dscr=stressed_dscr, cedar_forbid_triggered=cedar_forbid_triggered,
+            raw_quality_score=raw_quality_score, require_rust=require_rust,
+        )
 
     @staticmethod
     def _resolve_config(config: OrchestratorConfig) -> OrchestratorConfig:
