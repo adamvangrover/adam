@@ -7,6 +7,7 @@ Pure Python 3 stdlib only (no third-party dependencies required).
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import posixpath
@@ -196,6 +197,8 @@ def compile_publications(repo: Path, out: Path, *, epoch: int | None = None) -> 
 
     records: list[dict[str, Any]] = []
     for jf in sorted(pubs_src.glob("*.json")):
+        if jf.name == "cadence_registry.json":
+            continue
         rec = json.loads(jf.read_text(encoding="utf-8"))
         slug = rec["slug"]
         brand = rec.get("brand", "Market Mayhem")
@@ -241,6 +244,44 @@ def compile_publications(repo: Path, out: Path, *, epoch: int | None = None) -> 
         meta_only = {k: v for k, v in rec.items() if k != "body_markdown"}
         meta_only["url"] = f"publications/{slug}.html"
         records.append(meta_only)
+
+    # Also stage standalone drop-in / sovereign HTML publications under data/publications/html/
+    html_src_dir = pubs_src / "html"
+    cadence_by_slug: dict[str, dict[str, Any]] = {}
+    cadence_file = pubs_src / "cadence_registry.json"
+    if cadence_file.is_file():
+        try:
+            reg = json.loads(cadence_file.read_text(encoding="utf-8"))
+            for cad_name, entries in (reg.get("cadences") or {}).items():
+                if isinstance(entries, list):
+                    for entry in entries:
+                        if isinstance(entry, dict) and entry.get("slug"):
+                            cadence_by_slug[str(entry["slug"])] = {**entry, "cadence": cad_name}
+        except json.JSONDecodeError:
+            pass
+
+    if html_src_dir.is_dir():
+        for hf in sorted(html_src_dir.glob("*.html")):
+            slug = hf.stem
+            raw_bytes = hf.read_bytes()
+            (pubs_out / hf.name).write_bytes(raw_bytes)
+            title_m = re.search(r"<title>(.*?)</title>", raw_bytes.decode("utf-8", errors="ignore"), re.I | re.S)
+            title = html.unescape(title_m.group(1).strip()) if title_m else slug.replace("-", " ").title()
+            cad_info = cadence_by_slug.get(slug, {})
+            records.append(
+                {
+                    "slug": slug,
+                    "title": cad_info.get("title") or title,
+                    "brand": "ADAM OS Sovereign",
+                    "cadence": cad_info.get("cadence", "weekly"),
+                    "date": str(cad_info.get("as_of_time", "2026-12-24"))[:10],
+                    "maturity": "CORE",
+                    "verdict": "PASS",
+                    "source_path": f"data/publications/html/{hf.name}",
+                    "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+                    "url": f"publications/{hf.name}",
+                }
+            )
 
     records.sort(key=lambda r: (r.get("date", ""), r.get("slug", "")), reverse=True)
     return records
