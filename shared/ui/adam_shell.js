@@ -246,6 +246,13 @@
 
   function mountShell() {
     applyTheme(getSavedTheme());
+    if (document.head && !document.head.querySelector('link[rel="icon"]')) {
+      const fav = document.createElement("link");
+      fav.rel = "icon";
+      fav.type = "image/svg+xml";
+      fav.href = resolvePath("assets/media/svg/favicon.svg");
+      document.head.appendChild(fav);
+    }
 
     const mount = document.getElementById("adam-shell-mount");
     const header = document.createElement("header");
@@ -278,6 +285,8 @@
       ["Market Mayhem", "market-mayhem/"],
       ["ADAM Daily", "daily/"],
       ["Benchmarks", "benchmarks.html"],
+      ["Publications", "publications.html"],
+      ["Media", "media/index.html"],
       ["Workstation", "workstation/index.html"],
       ["Guide & FAQ", "guide/"],
       ["Directory", "directory/"],
