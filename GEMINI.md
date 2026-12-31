@@ -12,7 +12,7 @@
 ## 3. Core Architectural Invariants & Constraints
 - **Stack:** Python 3.12 (`uv` workspace), Rust (`adam-core/`, `rust_ext/`, `core/rust_pricing/`), Pydantic v2, LangGraph, JSONLogic/YAML (`assets/`, `config/`), and static HTML/React/Three.js (`showcase/`, `services/webapp/`).
 - **Invariant A (Zero LLM Math):** LLMs only parse text and orchestrate. All financial math (PD, LGD, VaR, DCF, Monte Carlo) must execute in deterministic Python or Rust engines (`core/credit_sentinel/`, `rust_ext/`, `core/rust_pricing/`).
-- **PDIL & Provenance:** Route unstructured System 1 telemetry through `core/zero_trust/` and the Probabilistic-to-Deterministic Integration Layer (`src/pdil/` / `rust_ext/src/pdil_gate.rs`). Every `AgentOutput` must carry a valid W3C PROV-O `provenance_trace`.
+- **PDIL & Provenance:** Route unstructured System 1 telemetry through `core/zero_trust/` and the Probabilistic-to-Deterministic Integration Layer (`src/pdil/` / `rust/adam_core/src/pdil_gate.rs`). Every `AgentOutput` must carry a valid W3C PROV-O `provenance_trace`.
 - **Isolation Rules:**
   - Never import UI libraries (`streamlit`, `react`) inside `core/` or `adam_*/`.
   - Never import from `archive/snapshots/` or `research/` into production `core/`.
