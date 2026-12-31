@@ -38,6 +38,7 @@ Prioritize active runtime risk over archived noise:
 
 - **Active vs. archived manifests:** Separate Critical/High alerts in active lockfiles (`uv.lock`, `Cargo.lock`, `package-lock.json`, `pnpm-lock.yaml`) from archived or template directories (`archive/`, `examples/`).
 - **Install-script and hook inspection:** Flag any dependency PR (Dependabot or automated agent) that modifies `package.json` lifecycle scripts (`prepare`, `postinstall`, `preinstall`) or introduces Python `.pth` startup hooks.
+- **Skill & MCP supply-chain integrity (Hermes Layer 0 gate):** Verify `config/revoked_skills.yaml` parses cleanly (`fail_closed: true`) and confirm every loaded `skills/*/SKILL.md` SHA-256 matches its pinned digest in `adam.manifest.json` (enforced by `server/mcp_hotload_bindings.py` and `core/engine/harness/h_act.py`). Flag any unpinned or digest-drifted skill as `ACTION REQUIRED`.
 - **CI/CD gate health:** Report failing security, lint, unit, or integration workflows on `main` and confirm whether fail-closed gates are holding properly.
 
 ### 4. Synthesize Delta-First Report
