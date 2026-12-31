@@ -8,8 +8,12 @@ on:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build-docs:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code

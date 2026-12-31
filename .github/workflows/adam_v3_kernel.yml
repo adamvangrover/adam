@@ -7,9 +7,12 @@ on:
   schedule:
     - cron: '0 12 * * *'  # Run daily
   workflow_dispatch:
-
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   kernel_build_and_eval:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

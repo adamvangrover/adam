@@ -2,8 +2,12 @@ name: "Pull Request Labeler"
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   triage:
+    timeout-minutes: 25
     if: github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read

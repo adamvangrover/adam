@@ -17,9 +17,12 @@ on:
 
 permissions:
   contents: read
-
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   layer0-assurance-gate:
+    timeout-minutes: 25
     name: Layer 0 Non-Compensatory & Schema Gate
     runs-on: ubuntu-latest
     env:

@@ -8,8 +8,12 @@ on:
     paths:
       - '**/*.py'
       - 'requirements/**'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test-integration:
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     strategy:
       matrix:
