@@ -1,0 +1,84 @@
+"""Regression seam tests for v30.3 CI / release-tag gating and epistemic tag isolation.
+
+Covers:
+1. Pull Request Labeler avoids GitHub's restricted ``pull_request_target`` trigger.
+2. Release Hot-Load Pack Gate blocks tag publishing unless boot/lockfile/manifest
+   integrity, Pages QA Gate, Python Unit, and Daily Ritual checks pass.
+3. ``daily_ritual.daily_ritual`` imports and runs fallback cleanly without optional
+   ``openai`` / ``litellm`` packages installed.
+4. ``scripts/build_pages_site.py`` preserves canonical epistemic tags strictly
+   separated from ``data-editorial-tag`` editorial labels.
+"""
+
+from __future__ import annotations
+
+import importlib
+import sys
+from pathlib import Path
+from unittest import mock
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_pr_labeler_avoids_restricted_pull_request_target() -> None:
+    wf_path = REPO_ROOT / ".github" / "workflows" / "pr-labeler.yml"
+    doc = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
+    triggers = doc.get("on", doc.get(True))
+    assert "pull_request_target" not in str(triggers)
+    assert "pull_request" in str(triggers)
+    triage_job = doc["jobs"]["triage"]
+    assert "github.repository" in str(triage_job.get("if", ""))
+
+
+def test_release_pack_blocks_on_required_gates_and_integrity() -> None:
+    wf_path = REPO_ROOT / ".github" / "workflows" / "release-pack.yml"
+    raw = wf_path.read_text(encoding="utf-8")
+    doc = yaml.safe_load(raw)
+    steps = doc["jobs"]["verify-and-pack"]["steps"]
+    step_runs = "\n".join(str(s.get("run", "")) for s in steps)
+
+    assert "scripts/boot_sec_check.sh" in step_runs
+    assert "sha256sum -c manifest.sha256" in step_runs
+    assert "scripts/verify_pages_site.py" in step_runs
+    assert "daily_ritual.daily_ritual" in step_runs
+    assert "CI / Python Unit" in step_runs
+    assert "Pages QA Gate" in step_runs
+    assert "Daily Ritual & Flywheel Evaluation" in step_runs
+
+    # Publish step must come after all verification gates
+    step_names = [s.get("name", "") for s in steps]
+    gate5_idx = next(i for i, n in enumerate(step_names) if "Gate 5" in n)
+    pub_idx = next(i for i, n in enumerate(step_names) if "Publish GitHub Release" in n)
+    assert gate5_idx < pub_idx
+
+
+def test_daily_ritual_imports_and_falls_back_without_optional_sdks(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with mock.patch.dict(sys.modules, {"openai": None, "litellm": None}):
+        sys.modules.pop("daily_ritual.daily_ritual", None)
+        mod = importlib.import_module("daily_ritual.daily_ritual")
+        prompt = mod.get_master_prompt()
+        assert "PROTOCOL ARCHITECT_INFINITE" in prompt
+        fallback = mod.call_llm("ctx")
+        assert "JULES' RATIONALE" in fallback
+
+
+def test_build_pages_site_preserves_canonical_epistemic_tags() -> None:
+    import scripts.build_pages_site as bps
+
+    assert bps.CANONICAL_EPISTEMIC_TAGS == (
+        "LIVE_OBSERVED",
+        "STRESS_SIM_TAIL",
+        "FEED_REQ",
+        "API_HYDRATE",
+    )
+    assert "[OBSERVED]" in bps.EDITORIAL_TAGS
+    assert "[CALCULATED]" in bps.EDITORIAL_TAGS
+    assert "[MODEL EST.]" in bps.EDITORIAL_TAGS
+    assert "[PENDING]" in bps.EDITORIAL_TAGS
+    assert "[REJECTED]" in bps.EDITORIAL_TAGS
+    # Ensure no editorial tag leaks into canonical epistemic tags
+    assert set(bps.CANONICAL_EPISTEMIC_TAGS).isdisjoint(set(bps.EDITORIAL_TAGS))

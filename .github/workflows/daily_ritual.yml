@@ -11,11 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - name: Install dependencies
-        run: pip install uv && uv sync --extra finance && uv pip install psutil pyarrow pandera
+        run: pip install uv && uv sync --frozen --extra finance && uv pip install psutil pyarrow pandera
+      - name: Layer 0 Boot & Lockfile Preflight
+        run: PATH="$PWD/.venv/bin:$PATH" bash scripts/boot_sec_check.sh
       - name: MCP Ingestion & Knowledge Base Update
         run: uv run python scripts/run_daily_ingestion.py
       - name: Fortress & Hunt Sentinel Assessments
