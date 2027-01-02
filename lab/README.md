@@ -8,3 +8,9 @@ Run lab code in the isolated Compose profile: `docker compose -f deploy/compose.
 
 Sprint 0 ships no code here. Legacy labs (`research/`, `experimental/`, `tinker_lab/`, `core/experimental/`,
 `prototype/`, `simulation_environment/`) are harvested in Sprint 1 per `config/canonical_tree.yaml`.
+
+## Experiments
+
+* `lab/swarm_priors/prior_response.py` — how MiroFish personas should respond to a prior from earlier runs
+  (`context_only` / `herd` / `fade`) on the run-scoped board. Run
+  `python -m lab.swarm_priors.prior_response --seeds 20`; outputs are `[MODEL_EST]`.
