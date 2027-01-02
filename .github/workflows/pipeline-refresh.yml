@@ -12,7 +12,7 @@ on:
 
 permissions:
   contents: write
-  actions: write
+  pull-requests: write
 
 concurrency:
   group: institutional-pipeline-refresh
@@ -85,29 +85,34 @@ jobs:
           PYTHONPATH: .
         run: pytest tests/unit/test_institutional_pipeline.py -q
 
-      - name: Commit refreshed data, models & deliverables
-        id: commit
-        run: |
-          git add data/fundamentals data/market_snapshots data/intel data/models data/pipeline_runs.json \
-            data/daily_briefing.json data/surface_classification.json \
-            evals/scorecards workstation/shards \
-            reports/coverage public/sectors public/datacenter public/portfolio \
-            public/fortress-hunt public/market-mayhem public/daily public/guide \
-            docs/FIELD_GUIDE.md docs/SURFACE_AUDIT_AND_LIFECYCLE.md \
-            state/ratings_targets.jsonl state/pipeline_runs.jsonl
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data(pipeline): refresh 122-issuer models, DC MW/leases, empirical scorecards & Workstation shards"
-          git pull --rebase
-          git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Trigger GitHub Pages redeploy with fresh artifacts
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run pages-deploy.yml --ref main
+      - name: Create reviewable data refresh pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "data(pipeline): refresh institutional data and research artifacts"
+          branch: automation/institutional-pipeline-refresh
+          delete-branch: true
+          title: "data(pipeline): refresh institutional data and research artifacts"
+          body: |
+            Automated data refresh for human review. Merging this pull request triggers the normal Pages deployment.
+          add-paths: |
+            data/fundamentals
+            data/market_snapshots
+            data/intel
+            data/models
+            data/pipeline_runs.json
+            data/daily_briefing.json
+            data/surface_classification.json
+            evals/scorecards
+            workstation/shards
+            reports/coverage
+            public/sectors
+            public/datacenter
+            public/portfolio
+            public/fortress-hunt
+            public/market-mayhem
+            public/daily
+            public/guide
+            docs/FIELD_GUIDE.md
+            docs/SURFACE_AUDIT_AND_LIFECYCLE.md
+            state/ratings_targets.jsonl
+            state/pipeline_runs.jsonl

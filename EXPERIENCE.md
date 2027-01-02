@@ -38,3 +38,9 @@ This root `EXPERIENCE.md` captures durable operational lessons from live Market 
 - **Layer:** Layer 2 (Meta-Governance / Rubric Integrity)
 - **Rule:** Lock the Layer 1 assurance rubric in `config/assurance_rubric.json` to scale `1.0–5.0` and weights `{grounding: 0.45, reasoning: 0.35, learning_reusability: 0.20}` using canonical ledger keys (`grounding_evidence_45`, `reasoning_downside_35`, `learning_reusability_20`). Reject legacy or forbidden aliases (including `compliance`) and verify deterministic rounded weighted math within `0.01`.
 - **Verification:** Enforced by `load_rubric()`, `compute_layer1_score()`, and `validate_ledger_entry()` in `evals/runner/eval_assurance_gate.py`.
+
+### `OPS-CI-01` — Scheduled Data Writes Require Human Review
+- **Symptom:** Scheduled FRED and institutional refresh runs failed when their commits were rejected by main-branch protection; Daily Ritual also emitted an unconfigured Git-identity error and failed test collection.
+- **Root cause:** Jobs pushed directly to `main` despite the required `test-unit (3.12)` check. Daily Ritual ran the entire repository suite in a narrower environment than CI and tried to commit internally before its pull-request action.
+- **Fix:** Publish scheduled data changes through stable, idempotent pull-request branches; let the pull-request action own Git writes; run the focused FRED, institutional-pipeline, and Daily Ritual regression tests.
+- **Regression guardrail:** Workflow tests prohibit direct `git push`, the Daily Ritual test verifies Git is untouched in Actions, and FRED timeout tests require source fallback or no write—never fabricated observations.

@@ -320,6 +320,10 @@ def update_changelog(rationale: str, drift: str, added_files: list):
         print("Created CHANGELOG.md")
 
 def create_branch_and_commit(commit_msg: str, added_files: list):
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print("Skipping internal Git commit; the workflow opens a reviewable pull request.")
+        return
+
     date_str = datetime.datetime.now().strftime("%b-%d").lower()
     branch_name = f"jules/daily-build-{date_str}"
 

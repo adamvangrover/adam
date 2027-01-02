@@ -12,6 +12,7 @@ permissions:
 
 concurrency:
   group: fred-daily-rates
+  cancel-in-progress: false
 
 jobs:
   record:
@@ -20,6 +21,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
@@ -27,11 +29,13 @@ jobs:
           python-version: "3.12"
       - run: python3 -m pip install --disable-pip-version-check pydantic==2.14.0 pyyaml==6.0.3 json-logic-qubit==0.9.1
       - run: python3 scripts/ingest_fred_rates.py
-      - name: Commit new rows
-        run: |
-          git diff --quiet -- state/observations.jsonl && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data(rates): record FRED rates" -- state/observations.jsonl
-          git pull --rebase
-          git push
+      - name: Create reviewable FRED rates pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "data(rates): record FRED rates"
+          branch: automation/fred-daily-rates
+          delete-branch: true
+          title: "data(rates): record FRED rates"
+          body: |
+            Append-only FRED observations for human review. No values are invented when a source is unavailable.
+          add-paths: state/observations.jsonl

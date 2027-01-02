@@ -66,6 +66,30 @@ def test_blocked_csv_falls_back_to_the_data_table_without_duplicates(tmp_path):
     assert job.ingest(store, CFG, NOW, fetcher=_csv(ROWS)) == []
 
 
+def test_csv_timeout_falls_back_to_table_and_all_timeouts_write_nothing(tmp_path):
+    store = tmp_path / "observations.jsonl"
+
+    def timeout_then_table(url):
+        if "fredgraph" in url:
+            raise TimeoutError("FRED request timed out")
+        series = url.rsplit("/", 1)[1]
+        return "".join(
+            f'<tr><th scope="row">{day}</th><td>{value}</td></tr>'
+            for day, value in ROWS[series].items()
+        )
+
+    assert len(job.ingest(store, CFG, NOW, fetcher=timeout_then_table)) == 5
+
+    untouched = tmp_path / "untouched.jsonl"
+
+    def always_timeout(_url):
+        raise TimeoutError("FRED request timed out")
+
+    with pytest.raises(ValueError, match="SOFR: csv: FRED request timed out; table: FRED request timed out"):
+        job.ingest(untouched, CFG, NOW, fetcher=always_timeout)
+    assert not untouched.exists()
+
+
 def test_nothing_is_written_if_one_series_fails_or_on_a_dry_run(tmp_path):
     store = tmp_path / "observations.jsonl"
     with pytest.raises(ValueError, match="SOFR: csv: no values.*table: no values"):

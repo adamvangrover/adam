@@ -12,6 +12,9 @@ jobs:
   daily_ritual:
     timeout-minutes: 25
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
@@ -32,8 +35,14 @@ jobs:
         run: uv run python daily_ritual/daily_ritual.py
       - name: Generate Multiformat Human Reports
         run: uv run python scripts/generate_human_reports.py
-      - name: Run Tests & Coverage
-        run: PYTHONPATH=.:src:core:adam_v3 uv run pytest tests/ --cov=src --cov=adam_v3 --cov-fail-under=80
+      - name: Run scheduled-pipeline tests
+        env:
+          PYTHONPATH: .:src:core:adam_v3
+        run: |
+          uv run pytest -q \
+            tests/regression/test_ci_release_gates.py \
+            tests/unit/test_ingest_fred_rates.py \
+            tests/unit/test_institutional_pipeline.py
       - name: Run Provenance Check
         run: uv run python ops/checks/check_provenance.py
       - name: Build Docs
