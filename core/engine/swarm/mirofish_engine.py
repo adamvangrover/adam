@@ -3,10 +3,13 @@ import importlib
 import inspect
 import logging
 import pkgutil
+import random
 from typing import Any, Dict, List
 
 from core.agents.agent_base import AgentBase
 from core.engine.harness import h_ctrl
+from core.engine.swarm import board_seed
+from core.engine.swarm.board_seed import RunScope
 from core.engine.swarm.personas import (
     BasePersona,
     InstitutionalTraderPersona,
@@ -26,8 +29,8 @@ class AgentPersonaAdapter(BasePersona):
     within the MiroFish Swarm simulation, ensuring they adhere
     to the required `act` interface.
     """
-    def __init__(self, agent: AgentBase, board: PheromoneBoard):
-        super().__init__(agent.name, board)
+    def __init__(self, agent: AgentBase, board: PheromoneBoard, scope: RunScope | None = None):
+        super().__init__(agent.name, board, scope)
         self.agent = agent
 
     def _determine_action(self, cycle: int, global_events: list, agent_actions: list) -> PersonaAction | None:
@@ -39,8 +42,7 @@ class AgentPersonaAdapter(BasePersona):
         """
         Evaluate the environment using the underlying agent's logic.
         """
-        recent_events = await self.board.sniff("simulation.events.global")
-        other_actions = await self.board.sniff("simulation.actions.agent")
+        recent_events, other_actions = await self.read_board()
 
         context = {
             "cycle": cycle,
@@ -81,13 +83,7 @@ class AgentPersonaAdapter(BasePersona):
                 confidence=float(confidence)
             )
 
-            self.memory.append(action.model_dump())
-            await self.board.deposit(
-                signal_type="simulation.actions.agent",
-                data={"cycle": cycle, **action.model_dump()},
-                intensity=action.confidence * 10,
-                source=self.agent_id
-            )
+            await self.publish(cycle, action)
             return action
 
         except Exception as e:
@@ -113,39 +109,49 @@ class MiroFishSwarmEngine:
         self.active_agents = []
         self.is_running = False
         self.halt_record: Dict[str, Any] | None = None
+        self.scope: RunScope = board_seed.LEGACY_SCOPE
+        self.seed_snapshot: Dict[str, Any] | None = None
 
         self.llm = LLMPlugin(config={
             "provider": "gemini",
             "gemini_model_name": "gemini-3-pro"
         })
 
-    async def initialize_environment(self, seed_parameters: Dict[str, Any]):
+    async def initialize_environment(
+        self, seed_parameters: Dict[str, Any], run_id: str | None = None, rng_seed: int | None = None
+    ):
         """
         Wind-up Phase:
         Extracts entities from seed parameters and constructs the foundational digital sandbox reality.
         Spawns heterogeneous agents based on the target scale.
+        Opens a new run: only this run's actions vote; replaying the same seeds and ``rng_seed``
+        reproduces the run regardless of what other runs left on the board.
         """
         logger.info(f"[MiroFish] Initializing environment with {self.agent_count} heterogeneous agents.")
+        run_id, rng_seed = board_seed.new_scope(run_id, rng_seed)
+        scope = RunScope(run_id=run_id, rng=random.Random(rng_seed))
 
         # 1. Post environmental state to the bus
         for key, value in seed_parameters.items():
             self._apply_symbolic_certification(key, value)
 
             await self.board.deposit(
-                signal_type="simulation.events.global",
-                data={"event": "ENVIRONMENT_INIT", "key": key, "value": value},
+                signal_type=board_seed.GLOBAL_EVENTS,
+                data=board_seed.envelope(board_seed.SEED, scope, event="ENVIRONMENT_INIT", key=key, value=value),
                 intensity=10.0,
                 source="OASIS_System"
             )
+        self.scope = RunScope(run_id=run_id, rng=scope.rng, seed_watermark=self.board.last_sequence_no)
+        self.seed_snapshot = board_seed.seed_snapshot(self.scope, rng_seed, seed_parameters)
 
         # 2. Wind-up Agents (Heterogeneous mixture)
         retail_count = int(self.agent_count * 0.5)
         inst_count = int(self.agent_count * 0.25)
         reg_count = max(1, int(self.agent_count * 0.05))
 
-        self.active_agents.extend([RetailInvestorPersona(f"Retail_{i}", self.board) for i in range(retail_count)])
-        self.active_agents.extend([InstitutionalTraderPersona(f"Inst_{i}", self.board) for i in range(inst_count)])
-        self.active_agents.extend([RegulatorPersona(f"Reg_{i}", self.board) for i in range(reg_count)])
+        self.active_agents.extend([RetailInvestorPersona(f"Retail_{i}", self.board, self.scope) for i in range(retail_count)])
+        self.active_agents.extend([InstitutionalTraderPersona(f"Inst_{i}", self.board, self.scope) for i in range(inst_count)])
+        self.active_agents.extend([RegulatorPersona(f"Reg_{i}", self.board, self.scope) for i in range(reg_count)])
 
         # 3. Load Dynamic Core Agents into Swarm
         self._load_dynamic_agents()
@@ -179,7 +185,7 @@ class MiroFishSwarmEngine:
                         if issubclass(obj, AgentBase) and obj is not AgentBase and not name.startswith("Pydantic"):
                             # Instantiate the agent
                             agent_instance = obj(config={"agent_id": f"Dynamic_{name}_{loaded_count}"})
-                            adapter = AgentPersonaAdapter(agent_instance, self.board)
+                            adapter = AgentPersonaAdapter(agent_instance, self.board, self.scope)
                             self.active_agents.append(adapter)
                             loaded_count += 1
                 except Exception:
@@ -239,8 +245,7 @@ class MiroFishSwarmEngine:
         finally:
             await self._wind_down_environment()
 
-        emergent_events = await self.board.sniff("simulation.actions.agent")
-        return [event.data for event in emergent_events]
+        return [event.data for event in await self._run_actions()]
 
     def _latch_halt(self, **where: Any) -> bool:
         """Record a kill-latch halt if the out-of-band latch is present."""
@@ -252,12 +257,16 @@ class MiroFishSwarmEngine:
         logger.warning(f"[MiroFish] Kill latch present at {latch}; halting ({where}).")
         return True
 
+    async def _run_actions(self) -> list:
+        """Actions that may vote: ``kind == "action"`` from the current run only."""
+        return board_seed.in_run(await self.board.sniff(board_seed.AGENT_ACTIONS), self.scope, board_seed.ACTION)
+
     async def _check_consensus_reached(self, cycle: int) -> bool:
         """
         Analyzes the current event bus to determine if the swarm has aligned
         on a specific outcome, preventing wasted token expenditure on further cycles.
         """
-        events = await self.board.sniff("simulation.actions.agent")
+        events = await self._run_actions()
         if not events:
             return False
 
@@ -296,7 +305,7 @@ class MiroFishSwarmEngine:
         """
         logger.info("[MiroFish] Synthesizing emergent report.")
 
-        events = await self.board.sniff("simulation.actions.agent")
+        events = await self._run_actions()
 
         if not events:
             return "Swarm collapsed into immediate consensus or failed to initialize. No emergent dynamics observed."

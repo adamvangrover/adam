@@ -3,6 +3,8 @@ from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, Field
 
+from core.engine.swarm import board_seed
+from core.engine.swarm.board_seed import RunScope
 from core.engine.swarm.pheromone_board import PheromoneBoard
 
 
@@ -20,31 +22,42 @@ class BasePersona:
     Base class for MiroFish Swarm Personas.
     Simulates individual actor logic responding to the environment.
     """
-    def __init__(self, agent_id: str, board: PheromoneBoard):
+    def __init__(self, agent_id: str, board: PheromoneBoard, scope: Optional[RunScope] = None):
         self.agent_id = agent_id
         self.board = board
+        self.scope = scope or board_seed.LEGACY_SCOPE
+        self.rng = self.scope.rng
         self.memory: list[Dict[str, Any]] = []
+
+    async def read_board(self) -> tuple[list, list]:
+        """This run's frozen seeds and this run's actions; other runs' messages never reach a persona."""
+        events = await self.board.sniff(board_seed.GLOBAL_EVENTS)
+        actions = await self.board.sniff(board_seed.AGENT_ACTIONS)
+        return board_seed.in_run(events, self.scope, board_seed.SEED), board_seed.in_run(
+            actions, self.scope, board_seed.ACTION
+        )
+
+    async def publish(self, cycle: int, action: PersonaAction) -> None:
+        self.memory.append(action.model_dump())
+        await self.board.deposit(
+            signal_type=board_seed.AGENT_ACTIONS,
+            data=board_seed.envelope(board_seed.ACTION, self.scope, cycle=cycle, **action.model_dump()),
+            intensity=action.confidence * 10,
+            source=self.agent_id,
+        )
 
     async def act(self, cycle: int) -> Optional[PersonaAction]:
         """
         Evaluate the environment and execute an action.
         """
         # Read the environment (e.g., global events or other agent actions)
-        recent_events = await self.board.sniff("simulation.events.global")
-        other_actions = await self.board.sniff("simulation.actions.agent")
+        recent_events, other_actions = await self.read_board()
 
         # Analyze and determine response
         action = self._determine_action(cycle, recent_events, other_actions)
 
         if action:
-            self.memory.append(action.model_dump())
-            # Publish action to the event bus
-            await self.board.deposit(
-                signal_type="simulation.actions.agent",
-                data={"cycle": cycle, **action.model_dump()},
-                intensity=action.confidence * 10,
-                source=self.agent_id
-            )
+            await self.publish(cycle, action)
 
         return action
 
@@ -69,7 +82,7 @@ class RetailInvestorPersona(BasePersona):
             sentiment = "Bullish"
             action_type = "FOMO_BUY"
         else:
-            sentiment = random.choice(["Bullish", "Bearish", "Neutral"])
+            sentiment = self.rng.choice(["Bullish", "Bearish", "Neutral"])
             action_type = "POST"
 
         return PersonaAction(
@@ -77,7 +90,7 @@ class RetailInvestorPersona(BasePersona):
             action_type=action_type,
             sentiment=sentiment,
             rationale="Following retail momentum trends.",
-            confidence=random.uniform(0.2, 0.6)
+            confidence=self.rng.uniform(0.2, 0.6)
         )
 
 
@@ -110,7 +123,7 @@ class InstitutionalTraderPersona(BasePersona):
             action_type=action_type,
             sentiment=sentiment,
             rationale=rationale,
-            confidence=random.uniform(0.7, 0.95)
+            confidence=self.rng.uniform(0.7, 0.95)
         )
 
 
@@ -133,7 +146,7 @@ class RegulatorPersona(BasePersona):
             )
 
         # Regulators are typically inactive unless stressed
-        if random.random() < 0.1:
+        if self.rng.random() < 0.1:
             return PersonaAction(
                 agent_id=self.agent_id,
                 action_type="OBSERVE",
