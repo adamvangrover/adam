@@ -69,6 +69,35 @@ def test_daily_ritual_imports_and_falls_back_without_optional_sdks(monkeypatch) 
         assert "JULES' RATIONALE" in fallback
 
 
+def test_scheduled_data_workflows_open_pull_requests_instead_of_pushing_to_main() -> None:
+    for workflow_name, expected_branch in (
+        ("pipeline-refresh.yml", "automation/institutional-pipeline-refresh"),
+        ("fred-daily-rates.yml", "automation/fred-daily-rates"),
+    ):
+        wf_path = REPO_ROOT / ".github" / "workflows" / workflow_name
+        raw = wf_path.read_text(encoding="utf-8")
+        doc = yaml.safe_load(raw)
+        steps = [step for job in doc["jobs"].values() for step in job.get("steps", [])]
+        assert "git push" not in raw
+        assert any(
+            step.get("uses", "").startswith("peter-evans/create-pull-request@")
+            and step.get("with", {}).get("branch") == expected_branch
+            for step in steps
+        )
+
+
+def test_daily_ritual_leaves_git_writes_to_pull_request_action(monkeypatch) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    script_path = REPO_ROOT / "daily_ritual" / "daily_ritual.py"
+    spec = importlib.util.spec_from_file_location("daily_ritual_git_test", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    with mock.patch.object(mod.subprocess, "run") as git_run:
+        mod.create_branch_and_commit("ignored in Actions", [])
+    git_run.assert_not_called()
+
+
 def test_build_pages_site_preserves_canonical_epistemic_tags() -> None:
     import scripts.build_pages_site as bps
 
